@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Disallow admin panel from search engines
+Disallow: /admin/
+Disallow: /admin
+
+Sitemap: https://mathmaroc.ma/sitemap.xml

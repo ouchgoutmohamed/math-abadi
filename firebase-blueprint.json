@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "Cycle": {
+      "title": "Cycle",
+      "description": "Educational cycle (e.g., Collège, Lycée)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "name"]
+    },
+    "Level": {
+      "title": "Level",
+      "description": "Educational level within a cycle (e.g., 3ème année Collège)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "cycleId": { "type": "string" },
+        "name": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "cycleId", "name"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "A chapter within a level",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "levelId": { "type": "string" },
+        "cycleId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "levelId", "cycleId", "title"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "A specific course within a chapter",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "levelId": { "type": "string" },
+        "cycleId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "content": { "type": "string" },
+        "objectives": { "type": "array", "items": { "type": "string" } },
+        "pdfUrl": { "type": "string" },
+        "youtubeUrl": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["Débutant", "Intermédiaire", "Avancé", "Expert"] },
+        "duration": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "chapterId", "levelId", "cycleId", "title", "content"]
+    },
+    "Resource": {
+      "title": "Resource",
+      "description": "An exercise or exam resource",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "courseId": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["pdf", "video", "exercise", "exam"] },
+        "url": { "type": "string" }
+      },
+      "required": ["id", "title", "type", "url"]
+    },
+    "Filiere": {
+      "title": "Filière",
+      "description": "Educational track (e.g., Sciences Mathématiques, PC, SVT)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "levelIds": { "type": "array", "items": { "type": "string" } },
+        "isActive": { "type": "boolean" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "name", "levelIds"]
+    },
+    "Exercise": {
+      "title": "Exercise",
+      "description": "A collection of exercises for a specific topic",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "level": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["Débutant", "Intermédiaire", "Avancé", "Expert"] },
+        "count": { "type": "number" },
+        "fileUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "level", "difficulty"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Admin user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "editor"] }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/cycles/{cycleId}": {
+      "schema": "Cycle",
+      "description": "Educational cycles"
+    },
+    "/levels/{levelId}": {
+      "schema": "Level",
+      "description": "Educational levels"
+    },
+    "/chapters/{chapterId}": {
+      "schema": "Chapter",
+      "description": "Chapters within levels"
+    },
+    "/courses/{courseId}": {
+      "schema": "Course",
+      "description": "Courses within chapters"
+    },
+    "/resources/{resourceId}": {
+      "schema": "Resource",
+      "description": "Exercises and exams"
+    },
+    "/filieres/{filiereId}": {
+      "schema": "Filiere",
+      "description": "Educational tracks for Lycée"
+    },
+    "/exercises/{exerciseId}": {
+      "schema": "Exercise",
+      "description": "Collections of exercises"
+    },
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "Admin users"
+    }
+  }
+}

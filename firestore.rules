@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: cycles
+    // Fields: id (string), name (string), order (number)
+    //
+    // Collection: levels
+    // Fields: id (string), cycleId (string), name (string), order (number)
+    //
+    // Collection: chapters
+    // Fields: id (string), levelId (string), cycleId (string), title (string), description (string), order (number)
+    //
+    // Collection: courses
+    // Fields: id (string), chapterId (string), levelId (string), cycleId (string), title (string), content (string), status (string)
+    //
+    // Collection: filieres
+    // Fields: id (string), name (string), description (string), levelIds (list), isActive (bool), order (number)
+    //
+    // Collection: users
+    // Fields: uid (string), email (string), role (string)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "mohummedouchkout@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidCycle(data) {
+      return data.id is string && data.name is string && data.name.size() > 0 && data.name.size() < 100;
+    }
+
+    function isValidLevel(data) {
+      return data.id is string && data.cycleId is string && data.name is string && data.name.size() > 0;
+    }
+
+    function isValidChapter(data) {
+      return data.id is string && data.levelId is string && data.title is string && data.title.size() > 0;
+    }
+
+    function isValidCourse(data) {
+      return data.id is string && data.chapterId is string && data.title is string && data.content is string &&
+             data.status in ['draft', 'published'];
+    }
+
+    function isValidFiliere(data) {
+      return data.id is string && data.name is string && data.name.size() > 0 &&
+             data.levelIds is list && data.isActive is bool;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Publicly readable content (Cycles, Levels, Chapters, Courses)
+    // But only if published for courses
+    match /cycles/{cycleId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /levels/{levelId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /chapters/{chapterId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /courses/{courseId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin() && isValidCourse(request.resource.data);
+    }
+
+    match /resources/{resourceId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /exercises/{exerciseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /filieres/{filiereId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin() && isValidFiliere(request.resource.data);
+    }
+
+    match /users/{uid} {
+      allow read: if isAuthenticated() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,206 @@
+import React, { useEffect, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { 
+  ArrowLeft, 
+  Download, 
+  Play, 
+  FileText, 
+  CheckCircle2, 
+  ChevronRight, 
+  ChevronLeft,
+  Clock,
+  BarChart,
+  Tag,
+  Youtube,
+  Loader2,
+  Search
+} from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import { SEO } from '../components/SEO';
+import { db } from '../lib/firestore';
+import { doc, getDoc } from 'firebase/firestore';
+
+const CoursePage = () => {
+  const { cycleId, levelId, chapterId, courseId } = useParams();
+  const [course, setCourse] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (courseId) {
+      fetchCourse();
+    }
+  }, [courseId]);
+
+  const fetchCourse = async () => {
+    setIsLoading(true);
+    try {
+      const docRef = doc(db, 'courses', courseId!);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        setCourse({ id: docSnap.id, ...docSnap.data() });
+      }
+    } catch (error) {
+      console.error('Error fetching course:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-10 h-10 text-zinc-900 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!course) {
+    return (
+      <div className="container mx-auto px-4 py-20 text-center space-y-4">
+        <div className="w-20 h-20 bg-zinc-100 rounded-full flex items-center justify-center mx-auto">
+          <Search className="w-8 h-8 text-zinc-300" />
+        </div>
+        <p className="text-zinc-500 font-medium">Cours non trouvé.</p>
+        <Link to={`/curriculum/${cycleId}/${levelId}/${chapterId}`} className="text-zinc-900 font-bold underline">
+          Retour au chapitre
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-12 space-y-12">
+      <SEO 
+        title={`${course.title} | MathMaroc`}
+        description={course.description}
+      />
+
+      {/* Back Link */}
+      <Link to={`/curriculum/${cycleId}/${levelId}/${chapterId}`} className="inline-flex items-center gap-2 text-sm font-bold text-zinc-400 hover:text-zinc-900 transition-colors group">
+        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+        Retour au chapitre
+      </Link>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        {/* Main Content */}
+        <div className="lg:col-span-2 space-y-12">
+          <div className="space-y-6">
+            <h1 className="text-4xl md:text-5xl font-bold text-zinc-900 leading-tight">{course.title}</h1>
+            <div className="flex flex-wrap gap-4">
+              {course.tags?.map((tag: string) => (
+                <span key={tag} className="flex items-center gap-1.5 px-3 py-1 bg-zinc-100 text-zinc-500 rounded-full text-xs font-bold">
+                  <Tag className="w-3 h-3" /> {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Video Placeholder */}
+          {course.youtubeUrl && (
+            <div className="aspect-video bg-zinc-900 rounded-[40px] relative overflow-hidden group cursor-pointer shadow-2xl">
+              <img 
+                src={`https://picsum.photos/seed/${course.id}/1280/720`} 
+                alt={course.title}
+                className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700"
+                referrerPolicy="no-referrer"
+              />
+              <a 
+                href={course.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute inset-0 flex flex-col items-center justify-center text-white gap-4"
+              >
+                <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Play className="w-8 h-8 fill-white" />
+                </div>
+                <span className="font-bold text-lg">Regarder l'explication vidéo</span>
+              </a>
+            </div>
+          )}
+
+          {/* Course Content */}
+          <div className="bg-white p-8 md:p-12 rounded-[48px] border border-zinc-200 shadow-sm prose prose-zinc max-w-none">
+            <h2 className="text-2xl font-bold mb-8">Contenu du cours</h2>
+            <div className="markdown-body">
+              <ReactMarkdown 
+                remarkPlugins={[remarkMath]} 
+                rehypePlugins={[rehypeKatex]}
+              >
+                {course.content}
+              </ReactMarkdown>
+            </div>
+          </div>
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-8">
+          <div className="bg-white p-8 rounded-[40px] border border-zinc-200 shadow-sm space-y-8 sticky top-32">
+            <div className="space-y-4">
+              <h3 className="text-xl font-bold text-zinc-900">Résumé du cours</h3>
+              <p className="text-sm text-zinc-500 leading-relaxed">
+                {course.description}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 bg-zinc-50 rounded-2xl">
+                <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Difficulté</div>
+                <div className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                  <BarChart className="w-4 h-4 text-zinc-400" /> {course.difficulty}
+                </div>
+              </div>
+              <div className="p-4 bg-zinc-50 rounded-2xl">
+                <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Durée</div>
+                <div className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-zinc-400" /> {course.duration}
+                </div>
+              </div>
+            </div>
+
+            {course.objectives?.length > 0 && (
+              <div className="space-y-4">
+                <h4 className="font-bold text-zinc-900">Objectifs pédagogiques</h4>
+                <ul className="space-y-3">
+                  {course.objectives.map((obj: string, i: number) => (
+                    <li key={i} className="flex items-start gap-3 text-sm text-zinc-500 leading-relaxed">
+                      <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                      {obj}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="pt-8 border-t border-zinc-100 space-y-3">
+              {course.pdfUrl && (
+                <a 
+                  href={course.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-4 bg-zinc-900 text-white rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-zinc-800 transition-all shadow-xl shadow-zinc-900/10"
+                >
+                  <Download className="w-4 h-4" /> Télécharger le PDF
+                </a>
+              )}
+              {course.youtubeUrl && (
+                <a 
+                  href={course.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-4 bg-white border border-zinc-200 text-zinc-900 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-zinc-50 transition-all"
+                >
+                  <Youtube className="w-4 h-4 text-red-600" /> Voir sur YouTube
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CoursePage;

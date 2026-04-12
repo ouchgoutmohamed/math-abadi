@@ -1,0 +1,203 @@
+import React, { useEffect, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { 
+  BookOpen, 
+  ChevronRight, 
+  Download, 
+  Play, 
+  FileText, 
+  CheckCircle2, 
+  ArrowLeft,
+  GraduationCap,
+  Clock,
+  BarChart,
+  Loader2,
+  Search
+} from 'lucide-react';
+import { SEO } from '../components/SEO';
+import { curriculumService, db } from '../lib/firestore';
+import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
+
+const ChapterPage = () => {
+  const { cycleId, levelId, chapterId } = useParams();
+  const [chapter, setChapter] = useState<any>(null);
+  const [courses, setCourses] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Mock mapping for names
+  const cycleNames: Record<string, string> = { college: 'Collège', lycee: 'Lycée' };
+  const levelNames: Record<string, string> = {
+    '1apic': '1ère année Collège', '2apic': '2ème année Collège', '3apic': '3ème année Collège',
+    'tc': 'Tronc Commun', '1bac': '1ère année Bac', '2bac': '2ème année Bac'
+  };
+
+  useEffect(() => {
+    if (chapterId) {
+      fetchChapterData();
+    }
+  }, [chapterId]);
+
+  const fetchChapterData = async () => {
+    setIsLoading(true);
+    try {
+      // Fetch Chapter
+      const chapterDoc = await getDoc(doc(db, 'chapters', chapterId!));
+      if (chapterDoc.exists()) {
+        setChapter({ id: chapterDoc.id, ...chapterDoc.data() });
+      }
+
+      // Fetch Courses for this chapter
+      const q = query(collection(db, 'courses'), where('chapterId', '==', chapterId), where('status', '==', 'published'));
+      const snapshot = await getDocs(q);
+      setCourses(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    } catch (error) {
+      console.error('Error fetching chapter data:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-10 h-10 text-zinc-900 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!chapter) {
+    return (
+      <div className="container mx-auto px-4 py-20 text-center space-y-4">
+        <div className="w-20 h-20 bg-zinc-100 rounded-full flex items-center justify-center mx-auto">
+          <Search className="w-8 h-8 text-zinc-300" />
+        </div>
+        <p className="text-zinc-500 font-medium">Chapitre non trouvé.</p>
+        <Link to={`/curriculum/${cycleId}/${levelId}`} className="text-zinc-900 font-bold underline">
+          Retour à la liste
+        </Link>
+      </div>
+    );
+  }
+
+  const cycleName = cycleId ? cycleNames[cycleId] || cycleId : '';
+  const levelName = levelId ? levelNames[levelId] || levelId : '';
+
+  return (
+    <div className="container mx-auto px-4 py-12 space-y-12">
+      <SEO 
+        title={`${chapter.title} - ${levelName} | MathMaroc`}
+        description={chapter.description}
+      />
+
+      {/* Back Link */}
+      <Link to={`/curriculum/${cycleId}/${levelId}`} className="inline-flex items-center gap-2 text-sm font-bold text-zinc-400 hover:text-zinc-900 transition-colors group">
+        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+        Retour à la liste des chapitres
+      </Link>
+
+      {/* Hero Header */}
+      <div className="bg-zinc-900 rounded-[48px] p-8 md:p-16 text-white relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-zinc-800 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl opacity-50" />
+        
+        <div className="relative z-10 max-w-3xl">
+          <div className="flex items-center gap-3 text-zinc-400 font-bold uppercase tracking-widest text-xs mb-6">
+            <GraduationCap className="w-4 h-4" />
+            <span>{cycleName}</span>
+            <ChevronRight className="w-3 h-3" />
+            <span>{levelName}</span>
+          </div>
+          <h1 className="text-4xl md:text-6xl font-bold mb-8 leading-tight">{chapter.title}</h1>
+          <p className="text-xl text-zinc-400 leading-relaxed mb-10">
+            {chapter.description}
+          </p>
+          
+          <div className="flex flex-wrap gap-6">
+            <div className="flex items-center gap-2 text-sm font-bold">
+              <div className="w-8 h-8 bg-zinc-800 rounded-lg flex items-center justify-center text-zinc-400">
+                <BookOpen className="w-4 h-4" />
+              </div>
+              {courses.length} Cours
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        {/* Main Content: Courses List */}
+        <div className="lg:col-span-2 space-y-8">
+          <h2 className="text-2xl font-bold text-zinc-900">Cours du chapitre</h2>
+          {courses.length > 0 ? (
+            <div className="space-y-4">
+              {courses.map((course, i) => (
+                <motion.div
+                  key={course.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.1 }}
+                  className="bg-white p-6 rounded-3xl border border-zinc-200 hover:border-zinc-900 transition-all group"
+                >
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 bg-zinc-50 rounded-2xl flex items-center justify-center text-zinc-400 group-hover:bg-zinc-900 group-hover:text-white transition-all shrink-0">
+                        <BookOpen className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-zinc-900 group-hover:text-zinc-900 transition-colors">{course.title}</h3>
+                        <p className="text-sm text-zinc-500 mt-1 line-clamp-1">{course.description}</p>
+                        <div className="flex flex-wrap gap-4 mt-4">
+                          <span className="flex items-center gap-1.5 text-xs font-bold text-zinc-400">
+                            <Clock className="w-3.5 h-3.5" /> {course.duration}
+                          </span>
+                          <span className="flex items-center gap-1.5 text-xs font-bold text-zinc-400">
+                            <BarChart className="w-3.5 h-3.5" /> {course.difficulty}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <Link 
+                      to={`/curriculum/${cycleId}/${levelId}/${chapterId}/${course.id}`}
+                      className="px-6 py-3 bg-zinc-900 text-white rounded-2xl font-bold text-sm hover:bg-zinc-800 transition-all text-center"
+                    >
+                      Accéder au cours
+                    </Link>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-12 text-center bg-zinc-50 rounded-3xl border border-dashed border-zinc-200">
+              <p className="text-zinc-500">Aucun cours publié pour ce chapitre pour le moment.</p>
+            </div>
+          )}
+        </div>
+
+        {/* Sidebar: Resources & Info */}
+        <div className="space-y-8">
+          {courses.length > 0 && courses[0].objectives?.length > 0 && (
+            <div className="bg-white p-8 rounded-[32px] border border-zinc-200 shadow-sm space-y-8">
+              <h3 className="text-xl font-bold text-zinc-900">Objectifs du chapitre</h3>
+              <ul className="space-y-4">
+                {courses[0].objectives.map((obj: string, i: number) => (
+                  <li key={i} className="flex items-start gap-3 text-sm text-zinc-500 leading-relaxed">
+                    <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
+                    {obj}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="bg-zinc-100 p-8 rounded-[32px] space-y-6">
+            <h3 className="text-xl font-bold text-zinc-900">Ressources Globales</h3>
+            <div className="space-y-3">
+              <p className="text-sm text-zinc-500 italic">Bientôt disponible...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ChapterPage;
