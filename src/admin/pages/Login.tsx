@@ -10,6 +10,24 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  'auth/unauthorized-domain': 'Ce domaine n\'est pas autorise dans Firebase Auth. Ajoutez ce site dans Authentication > Settings > Authorized domains.',
+  'auth/popup-blocked': 'Le navigateur a bloque la popup Google. Autorisez les popups puis reessayez.',
+  'auth/popup-closed-by-user': 'La fenetre de connexion a ete fermee avant la fin. Reessayez.',
+  'auth/cancelled-popup-request': 'Une autre tentative de connexion est deja en cours. Reessayez dans quelques secondes.',
+  'auth/operation-not-allowed': 'Le provider Google n\'est pas active dans Firebase Authentication.',
+  'auth/network-request-failed': 'Erreur reseau. Verifiez votre connexion internet puis reessayez.'
+};
+
+const getAuthErrorMessage = (error: unknown) => {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: string }).code)
+      : '';
+
+  return AUTH_ERROR_MESSAGES[code] || 'Echec de la connexion. Veuillez reessayer.';
+};
+
 const Login = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
@@ -30,8 +48,8 @@ const Login = () => {
     try {
       await login();
       navigate('/admin');
-    } catch (err: any) {
-      setError('Échec de la connexion. Veuillez réessayer.');
+    } catch (err) {
+      setError(getAuthErrorMessage(err));
       console.error(err);
     } finally {
       setIsLoading(false);
