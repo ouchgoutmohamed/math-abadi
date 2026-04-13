@@ -1,36 +1,39 @@
-import React, { useEffect, useState } from 'react';
-import { 
-  ArrowLeft, 
-  Save, 
-  Eye, 
-  Image as ImageIcon, 
-  Plus, 
-  CheckCircle2,
-  AlertCircle,
-  Loader2
-} from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { cn } from '@/src/lib/utils';
-import { doc, getDoc, setDoc, addDoc, collection, getDocs, query, orderBy, where } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '../../../lib/firebase';
-import { useAuth } from '../../context/AuthContext';
+import React from 'react';
+import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { AdminErrorState } from '../../components/AdminStates';
+import {
+  courseService,
+  curriculumService,
+  cycleService,
+  filiereService,
+  levelService,
+  storageService,
+} from '../../../lib/firestore';
+import { DIFFICULTY_OPTIONS } from '../../types';
+import { normalizeStringList, normalizeTagList, toCommaSeparatedString, toMultilineString } from '../../lib/utils';
+import type { Chapter, Course, Cycle, Filiere, Level } from '../../types';
 
 const CourseForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const [isLoading, setIsLoading] = useState(false);
-  const [isFetching, setIsFetching] = useState(!!id);
-  const [uploadProgress, setUploadProgress] = useState<{ [key: string]: boolean }>({});
-  
-  const [formData, setFormData] = useState({
+  const [cycles, setCycles] = React.useState<Cycle[]>([]);
+  const [levels, setLevels] = React.useState<Level[]>([]);
+  const [chapters, setChapters] = React.useState<Chapter[]>([]);
+  const [filieres, setFilieres] = React.useState<Filiere[]>([]);
+  const [pdfFile, setPdfFile] = React.useState<File | null>(null);
+  const [coverFile, setCoverFile] = React.useState<File | null>(null);
+  const [objectivesInput, setObjectivesInput] = React.useState('');
+  const [tagsInput, setTagsInput] = React.useState('');
+  const [isSaving, setIsSaving] = React.useState(false);
+  const [isFetching, setIsFetching] = React.useState(true);
+  const [error, setError] = React.useState('');
+  const [formData, setFormData] = React.useState<Omit<Course, 'id'>>({
     title: '',
     description: '',
     content: '',
-    cycleId: 'college',
-    levelId: '3apic',
+    cycleId: '',
+    levelId: '',
     chapterId: '',
     filiereId: '',
     status: 'draft',
@@ -38,116 +41,133 @@ const CourseForm = () => {
     duration: '1h',
     youtubeUrl: '',
     pdfUrl: '',
-    objectives: [] as string[],
-    tags: [] as string[]
+    coverImageUrl: '',
+    objectives: [],
+    tags: [],
+    authorId: '',
+    authorName: '',
   });
 
-  const [chapters, setChapters] = useState<any[]>([]);
-  const [filieres, setFilieres] = useState<any[]>([]);
+  React.useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [cycleData, levelData, chapterData, filiereData] = await Promise.all([
+          cycleService.getCycles(),
+          levelService.getLevels(),
+          curriculumService.getChapters(),
+          filiereService.getFilieres(),
+        ]);
 
-  useEffect(() => {
-    fetchChapters();
-    fetchFilieres();
-    if (id) {
-      fetchCourse();
-    }
+        setCycles(cycleData);
+        setLevels(levelData);
+        setChapters(chapterData);
+        setFilieres(filiereData);
+
+        if (id) {
+          const course = await courseService.getCourse(id);
+          if (!course) {
+            setError('Cours introuvable.');
+            return;
+          }
+
+          setFormData({
+            title: course.title || '',
+            description: course.description || '',
+            content: course.content || '',
+            cycleId: course.cycleId || '',
+            levelId: course.levelId || '',
+            chapterId: course.chapterId || '',
+            filiereId: course.filiereId || '',
+            status: course.status || 'draft',
+            difficulty: course.difficulty || 'Intermédiaire',
+            duration: course.duration || '1h',
+            youtubeUrl: course.youtubeUrl || '',
+            pdfUrl: course.pdfUrl || '',
+            coverImageUrl: course.coverImageUrl || '',
+            objectives: course.objectives || [],
+            tags: course.tags || [],
+            authorId: course.authorId || '',
+            authorName: course.authorName || '',
+            createdAt: course.createdAt,
+            updatedAt: course.updatedAt,
+          });
+          setObjectivesInput(toMultilineString(course.objectives || []));
+          setTagsInput(toCommaSeparatedString(course.tags || []));
+        } else {
+          setFormData((current) => ({
+            ...current,
+            cycleId: cycleData[0]?.id || '',
+            levelId: levelData[0]?.id || '',
+          }));
+        }
+      } catch (err) {
+        console.error(err);
+        setError('Impossible de charger le formulaire du cours.');
+      } finally {
+        setIsFetching(false);
+      }
+    };
+
+    void fetchData();
   }, [id]);
 
-  const fetchChapters = async () => {
-    try {
-      const q = query(collection(db, 'chapters'), orderBy('title', 'asc'));
-      const snapshot = await getDocs(q);
-      setChapters(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-    } catch (error) {
-      console.error('Error fetching chapters:', error);
-    }
-  };
+  const filteredLevels = levels.filter((level) => !formData.cycleId || level.cycleId === formData.cycleId);
+  const filteredChapters = chapters.filter((chapter) => !formData.levelId || chapter.levelId === formData.levelId);
+  const filteredFilieres = filieres.filter((filiere) => !formData.levelId || filiere.levelIds.includes(formData.levelId));
 
-  const fetchFilieres = async () => {
-    try {
-      const q = query(collection(db, 'filieres'), where('isActive', '==', true), orderBy('order', 'asc'));
-      const snapshot = await getDocs(q);
-      setFilieres(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-    } catch (error) {
-      console.error('Error fetching filieres:', error);
-    }
-  };
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setIsSaving(true);
+    setError('');
 
-  const fetchCourse = async () => {
-    if (!id) return;
     try {
-      const docRef = doc(db, 'courses', id);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        setFormData(prev => ({ ...prev, ...data }));
+      let pdfUrl = formData.pdfUrl;
+      let coverImageUrl = formData.coverImageUrl;
+
+      if (pdfFile) {
+        const upload = await storageService.uploadMediaFile(pdfFile, 'courses');
+        pdfUrl = upload.url;
       }
-    } catch (error) {
-      console.error('Error fetching course:', error);
-    } finally {
-      setIsFetching(false);
-    }
-  };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: 'pdfUrl') => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+      if (coverFile) {
+        const upload = await storageService.uploadMediaFile(coverFile, 'courses/covers');
+        coverImageUrl = upload.url;
+      }
 
-    setUploadProgress(prev => ({ ...prev, [field]: true }));
-    try {
-      const storageRef = ref(storage, `courses/${Date.now()}_${file.name}`);
-      const snapshot = await uploadBytes(storageRef, file);
-      const url = await getDownloadURL(snapshot.ref);
-      setFormData(prev => ({ ...prev, [field]: url }));
-    } catch (error) {
-      console.error('Error uploading file:', error);
-      alert('Erreur lors de l\'upload du fichier.');
-    } finally {
-      setUploadProgress(prev => ({ ...prev, [field]: false }));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    try {
-      const courseData = {
+      await courseService.saveCourse(id || null, {
         ...formData,
-        updatedAt: new Date().toISOString(),
-        authorId: user?.uid,
-        authorName: user?.displayName || user?.email
-      };
+        objectives: normalizeStringList(objectivesInput),
+        tags: normalizeTagList(tagsInput),
+        pdfUrl,
+        coverImageUrl,
+      });
 
-      if (id) {
-        await setDoc(doc(db, 'courses', id), courseData);
-      } else {
-        await addDoc(collection(db, 'courses'), {
-          ...courseData,
-          createdAt: new Date().toISOString()
-        });
-      }
       navigate('/admin/courses');
-    } catch (error) {
-      console.error('Error saving course:', error);
-      alert('Erreur lors de l\'enregistrement du cours.');
+    } catch (err) {
+      console.error(err);
+      setError('La sauvegarde du cours a échoué.');
     } finally {
-      setIsLoading(false);
+      setIsSaving(false);
     }
   };
 
   if (isFetching) {
     return (
-      <div className="min-h-[400px] flex items-center justify-center">
+      <div className="min-h-[320px] flex items-center justify-center">
         <Loader2 className="w-8 h-8 text-zinc-900 animate-spin" />
       </div>
     );
+  }
+
+  if (error && id && !formData.title) {
+    return <AdminErrorState message={error} onRetry={() => navigate('/admin/courses')} />;
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8 max-w-5xl mx-auto">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button 
+          <button
             type="button"
             onClick={() => navigate(-1)}
             className="p-2 hover:bg-zinc-100 rounded-xl transition-all text-zinc-500 hover:text-zinc-900"
@@ -156,216 +176,226 @@ const CourseForm = () => {
           </button>
           <div>
             <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier le cours' : 'Ajouter un cours'}</h1>
-            <div className="flex items-center gap-2 text-sm text-zinc-500 mt-1">
-              <Link to="/admin" className="hover:text-zinc-900">Admin</Link>
-              <span>/</span>
-              <Link to="/admin/courses" className="hover:text-zinc-900">Cours</Link>
-              <span>/</span>
-              <span className="text-zinc-900 font-medium">{id ? 'Modifier' : 'Nouveau'}</span>
-            </div>
+            <p className="text-zinc-500 mt-1">Tous les champs du cours sont reliés à Firestore et Storage.</p>
           </div>
         </div>
-        <div className="flex gap-3">
-          <button 
-            type="submit" 
-            disabled={isLoading}
-            className="px-6 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-800 transition-all shadow-lg shadow-zinc-900/10 disabled:opacity-50"
-          >
-            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            Enregistrer
-          </button>
-        </div>
+        <button
+          type="submit"
+          disabled={isSaving}
+          className="px-6 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-800 disabled:opacity-50"
+        >
+          {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          Enregistrer
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Main Form */}
-        <div className="lg:col-span-2 space-y-6">
+      {error ? <AdminErrorState message={error} /> : null}
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        <div className="xl:col-span-2 space-y-6">
           <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
             <div className="space-y-2">
               <label className="text-sm font-bold text-zinc-900">Titre du cours</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 required
                 value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Ex: Les limites de suites numériques" 
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
+                onChange={(event) => setFormData((current) => ({ ...current, title: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-bold text-zinc-900">Description courte</label>
-              <textarea 
-                rows={3}
+              <label className="text-sm font-bold text-zinc-900">Description</label>
+              <textarea
+                rows={4}
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Un court résumé pour les cartes de cours..." 
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none resize-none"
-              ></textarea>
+                onChange={(event) => setFormData((current) => ({ ...current, description: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-zinc-900"
+              />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-bold text-zinc-900">Contenu (Markdown / LaTeX)</label>
-              <div className="border border-zinc-100 rounded-xl overflow-hidden">
-                <textarea 
-                  rows={12}
-                  required
-                  value={formData.content}
-                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  placeholder="Rédigez votre cours ici..." 
-                  className="w-full px-4 py-4 bg-white text-sm focus:ring-0 transition-all outline-none resize-none font-mono"
-                ></textarea>
-              </div>
+              <label className="text-sm font-bold text-zinc-900">Contenu</label>
+              <textarea
+                rows={16}
+                required
+                value={formData.content}
+                onChange={(event) => setFormData((current) => ({ ...current, content: event.target.value }))}
+                className="w-full px-4 py-4 bg-white border border-zinc-100 rounded-xl text-sm outline-none resize-none font-mono focus:ring-2 focus:ring-zinc-900"
+              />
             </div>
           </div>
 
           <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
-            <h3 className="font-bold text-zinc-900">Ressources externes</h3>
-            <div className="grid grid-cols-1 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-zinc-900">Fichier PDF du cours</label>
-                <div className="flex gap-4">
-                  <input 
-                    type="text" 
-                    value={formData.pdfUrl}
-                    onChange={(e) => setFormData({ ...formData, pdfUrl: e.target.value })}
-                    placeholder="https://..." 
-                    className="flex-grow px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
-                  />
-                  <div className="relative">
-                    <input 
-                      type="file" 
-                      accept=".pdf"
-                      onChange={(e) => handleFileUpload(e, 'pdfUrl')}
-                      className="absolute inset-0 opacity-0 cursor-pointer"
-                    />
-                    <button 
-                      type="button"
-                      className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 transition-all"
-                    >
-                      {uploadProgress.pdfUrl ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-                      Upload
-                    </button>
-                  </div>
-                </div>
+            <h3 className="font-bold text-zinc-900">Ressources et médias</h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-3">
+                <label className="text-sm font-bold text-zinc-900">PDF du cours</label>
+                <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
+                  <Upload className="w-4 h-4" />
+                  Choisir un PDF
+                  <input type="file" accept=".pdf" onChange={(event) => setPdfFile(event.target.files?.[0] || null)} className="hidden" />
+                </label>
+                <p className="text-sm text-zinc-500">{pdfFile?.name || formData.pdfUrl || 'Aucun PDF sélectionné'}</p>
               </div>
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-zinc-900">URL Vidéo YouTube</label>
-                <input 
-                  type="url" 
-                  value={formData.youtubeUrl}
-                  onChange={(e) => setFormData({ ...formData, youtubeUrl: e.target.value })}
-                  placeholder="https://youtube.com/watch?v=..." 
-                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
-                />
+
+              <div className="space-y-3">
+                <label className="text-sm font-bold text-zinc-900">Image de couverture</label>
+                <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
+                  <Upload className="w-4 h-4" />
+                  Choisir une image
+                  <input type="file" accept="image/*" onChange={(event) => setCoverFile(event.target.files?.[0] || null)} className="hidden" />
+                </label>
+                <p className="text-sm text-zinc-500">{coverFile?.name || formData.coverImageUrl || 'Aucune image sélectionnée'}</p>
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-bold text-zinc-900">URL YouTube</label>
+              <input
+                type="url"
+                value={formData.youtubeUrl}
+                onChange={(event) => setFormData((current) => ({ ...current, youtubeUrl: event.target.value }))}
+                placeholder="https://youtube.com/watch?v=..."
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              />
             </div>
           </div>
         </div>
 
-        {/* Sidebar Form */}
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
+          <div className="bg-white p-6 rounded-3xl border border-zinc-200 shadow-sm space-y-4">
             <h3 className="font-bold text-zinc-900">Publication</h3>
-            
-            <div className="space-y-3">
-              <button 
-                type="button"
-                onClick={() => setFormData({ ...formData, status: 'published' })}
-                className={cn(
-                  "w-full flex items-center justify-between p-3 rounded-xl border transition-all",
-                  formData.status === 'published' ? "bg-green-50 border-green-200 text-green-700" : "bg-white border-zinc-100 text-zinc-500 hover:border-zinc-200"
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <CheckCircle2 className="w-5 h-5" />
-                  <span className="text-sm font-bold">Publié</span>
-                </div>
-                {formData.status === 'published' && <div className="w-2 h-2 bg-green-500 rounded-full"></div>}
-              </button>
 
-              <button 
-                type="button"
-                onClick={() => setFormData({ ...formData, status: 'draft' })}
-                className={cn(
-                  "w-full flex items-center justify-between p-3 rounded-xl border transition-all",
-                  formData.status === 'draft' ? "bg-orange-50 border-orange-200 text-orange-700" : "bg-white border-zinc-100 text-zinc-500 hover:border-zinc-200"
-                )}
+            <select
+              value={formData.status}
+              onChange={(event) => setFormData((current) => ({ ...current, status: event.target.value as Course['status'] }))}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            >
+              <option value="draft">Brouillon</option>
+              <option value="published">Publié</option>
+            </select>
+          </div>
+
+          <div className="bg-white p-6 rounded-3xl border border-zinc-200 shadow-sm space-y-4">
+            <h3 className="font-bold text-zinc-900">Catégorisation</h3>
+
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Cycle</label>
+              <select
+                value={formData.cycleId}
+                onChange={(event) => setFormData((current) => ({ ...current, cycleId: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
               >
-                <div className="flex items-center gap-3">
-                  <AlertCircle className="w-5 h-5" />
-                  <span className="text-sm font-bold">Brouillon</span>
-                </div>
-                {formData.status === 'draft' && <div className="w-2 h-2 bg-orange-500 rounded-full"></div>}
-              </button>
+                {cycles.map((cycle) => (
+                  <option key={cycle.id} value={cycle.id}>
+                    {cycle.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Niveau</label>
+              <select
+                value={formData.levelId}
+                onChange={(event) => setFormData((current) => ({ ...current, levelId: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              >
+                {filteredLevels.map((level) => (
+                  <option key={level.id} value={level.id}>
+                    {level.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Chapitre</label>
+              <select
+                required
+                value={formData.chapterId}
+                onChange={(event) => setFormData((current) => ({ ...current, chapterId: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              >
+                <option value="">Sélectionner un chapitre</option>
+                {filteredChapters.map((chapter) => (
+                  <option key={chapter.id} value={chapter.id}>
+                    {chapter.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Filière</label>
+              <select
+                value={formData.filiereId}
+                onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              >
+                <option value="">Toutes</option>
+                {filteredFilieres.map((filiere) => (
+                  <option key={filiere.id} value={filiere.id}>
+                    {filiere.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
-            <h3 className="font-bold text-zinc-900">Catégorisation</h3>
-            
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Cycle</label>
-                <select 
-                  value={formData.cycleId}
-                  onChange={(e) => setFormData({ ...formData, cycleId: e.target.value })}
-                  className="w-full px-4 py-2 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
-                >
-                  <option value="college">Collège</option>
-                  <option value="lycee">Lycée</option>
-                </select>
-              </div>
+          <div className="bg-white p-6 rounded-3xl border border-zinc-200 shadow-sm space-y-4">
+            <h3 className="font-bold text-zinc-900">Métadonnées</h3>
 
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Niveau</label>
-                <select 
-                  value={formData.levelId}
-                  onChange={(e) => setFormData({ ...formData, levelId: e.target.value })}
-                  className="w-full px-4 py-2 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
-                >
-                  <option value="1apic">1ère année Collège</option>
-                  <option value="2apic">2ème année Collège</option>
-                  <option value="3apic">3ème année Collège</option>
-                  <option value="tc">Tronc Commun</option>
-                  <option value="1bac">1ère année Bac</option>
-                  <option value="2bac">2ème année Bac</option>
-                </select>
-              </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Difficulté</label>
+              <select
+                value={formData.difficulty}
+                onChange={(event) =>
+                  setFormData((current) => ({ ...current, difficulty: event.target.value as Course['difficulty'] }))
+                }
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              >
+                {DIFFICULTY_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-              {formData.cycleId === 'lycee' && (
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Filière</label>
-                  <select 
-                    value={formData.filiereId}
-                    onChange={(e) => setFormData({ ...formData, filiereId: e.target.value })}
-                    className="w-full px-4 py-2 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
-                  >
-                    <option value="">Tronc Commun / Toutes</option>
-                    {filieres
-                      .filter(f => f.levelIds.includes(formData.levelId))
-                      .map(filiere => (
-                        <option key={filiere.id} value={filiere.id}>{filiere.name}</option>
-                      ))
-                    }
-                  </select>
-                </div>
-              )}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Durée</label>
+              <input
+                type="text"
+                value={formData.duration}
+                onChange={(event) => setFormData((current) => ({ ...current, duration: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              />
+            </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Chapitre</label>
-                <select 
-                  required
-                  value={formData.chapterId}
-                  onChange={(e) => setFormData({ ...formData, chapterId: e.target.value })}
-                  className="w-full px-4 py-2 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
-                >
-                  <option value="">Sélectionner un chapitre</option>
-                  {chapters.map(chapter => (
-                    <option key={chapter.id} value={chapter.id}>{chapter.title}</option>
-                  ))}
-                </select>
-              </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Objectifs pédagogiques</label>
+              <textarea
+                rows={5}
+                value={objectivesInput}
+                onChange={(event) => setObjectivesInput(event.target.value)}
+                placeholder={'Un objectif par ligne'}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-zinc-900"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Tags</label>
+              <input
+                type="text"
+                value={tagsInput}
+                onChange={(event) => setTagsInput(event.target.value)}
+                placeholder="algèbre, suites, bac"
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              />
             </div>
           </div>
         </div>

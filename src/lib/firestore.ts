@@ -1,23 +1,29 @@
-import { 
-  collection, 
-  getDocs, 
-  query, 
-  where, 
-  orderBy, 
-  doc, 
-  getDoc,
-  addDoc,
-  updateDoc,
+import {
+  Timestamp,
+  collection,
   deleteDoc,
-  Timestamp
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
 } from 'firebase/firestore';
-import { 
-  ref, 
-  uploadBytes, 
-  getDownloadURL, 
-  deleteObject 
-} from 'firebase/storage';
+import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import type {
+  Chapter,
+  Course,
+  Cycle,
+  Exam,
+  Exercise,
+  Filiere,
+  Level,
+  MediaFile,
+  Resource,
+  SiteSettings,
+} from '../admin/types';
+import { DEFAULT_SITE_SETTINGS } from '../admin/types';
+import { getMediaKindFromMimeType } from '../admin/lib/utils';
 import { db, storage } from './firebase';
+
 export { db, storage };
 
 export enum OperationType {
@@ -34,269 +40,358 @@ interface FirestoreErrorInfo {
   error: string;
   operationType: OperationType;
   path: string | null;
-  authInfo: any;
 }
 
-function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
-    authInfo: 'Auth info not available in this helper',
     operationType,
-    path
+    path,
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
+
+  console.error('Firestore Error:', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
 }
 
-// Data Services
+function toEntity<T>(id: string, data: Record<string, unknown>) {
+  return { id, ...data } as T;
+}
+
+async function listCollection<T extends { id: string }>(
+  collectionName: string,
+  sorter?: (a: T, b: T) => number
+) {
+  try {
+    const snapshot = await getDocs(collection(db, collectionName));
+    const items = snapshot.docs.map((item) => toEntity<T>(item.id, item.data() as Record<string, unknown>));
+    return sorter ? items.sort(sorter) : items;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, collectionName);
+  }
+}
+
+async function getCollectionDocument<T extends { id: string }>(collectionName: string, id: string) {
+  try {
+    const snapshot = await getDoc(doc(db, collectionName, id));
+    if (!snapshot.exists()) {
+      return null;
+    }
+
+    return toEntity<T>(snapshot.id, snapshot.data() as Record<string, unknown>);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `${collectionName}/${id}`);
+  }
+}
+
+async function saveCollectionDocument<T extends Record<string, unknown>>(
+  collectionName: string,
+  id: string | null,
+  data: T
+) {
+  try {
+    if (id) {
+      await setDoc(
+        doc(db, collectionName, id),
+        {
+          ...data,
+          id,
+          updatedAt: Timestamp.now(),
+        },
+        { merge: true }
+      );
+      return id;
+    }
+
+    const newRef = doc(collection(db, collectionName));
+    await setDoc(newRef, {
+      ...data,
+      id: newRef.id,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+    });
+    return newRef.id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, collectionName);
+  }
+}
+
+async function deleteCollectionDocument(collectionName: string, id: string) {
+  try {
+    await deleteDoc(doc(db, collectionName, id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `${collectionName}/${id}`);
+  }
+}
+
+function sortByString<T>(key: keyof T) {
+  return (left: T, right: T) =>
+    String(left[key] || '').localeCompare(String(right[key] || ''), 'fr', { sensitivity: 'base' });
+}
+
+function sortByNumber<T>(key: keyof T) {
+  return (left: T, right: T) => Number(left[key] || 0) - Number(right[key] || 0);
+}
+
+function sortByTimestampDesc<T>(key: keyof T) {
+  return (left: T, right: T) => {
+    const leftValue = left[key];
+    const rightValue = right[key];
+
+    const toMillis = (value: unknown) => {
+      if (!value) {
+        return 0;
+      }
+
+      if (typeof value === 'string') {
+        return new Date(value).getTime() || 0;
+      }
+
+      if (value instanceof Date) {
+        return value.getTime();
+      }
+
+      if (typeof value === 'object' && value && 'toMillis' in value && typeof value.toMillis === 'function') {
+        return value.toMillis();
+      }
+
+      return 0;
+    };
+
+    return toMillis(rightValue) - toMillis(leftValue);
+  };
+}
+
+export const cycleService = {
+  async getCycles() {
+    return (await listCollection<Cycle>('cycles', sortByNumber<Cycle>('order'))) || [];
+  },
+  async getCycle(id: string) {
+    return getCollectionDocument<Cycle>('cycles', id);
+  },
+  async saveCycle(id: string | null, data: Omit<Cycle, 'id'>) {
+    return saveCollectionDocument('cycles', id, data);
+  },
+  async deleteCycle(id: string) {
+    return deleteCollectionDocument('cycles', id);
+  },
+};
+
+export const levelService = {
+  async getLevels(cycleId?: string) {
+    const levels = (await listCollection<Level>('levels', sortByNumber<Level>('order'))) || [];
+    return cycleId ? levels.filter((item) => item.cycleId === cycleId) : levels;
+  },
+  async getLevel(id: string) {
+    return getCollectionDocument<Level>('levels', id);
+  },
+  async saveLevel(id: string | null, data: Omit<Level, 'id'>) {
+    return saveCollectionDocument('levels', id, data);
+  },
+  async deleteLevel(id: string) {
+    return deleteCollectionDocument('levels', id);
+  },
+};
+
 export const curriculumService = {
   async getCycles() {
-    try {
-      const q = query(collection(db, 'cycles'), orderBy('order', 'asc'));
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, 'cycles');
-    }
+    return cycleService.getCycles();
   },
 
   async getLevels(cycleId: string) {
-    try {
-      const q = query(
-        collection(db, 'levels'), 
-        where('cycleId', '==', cycleId),
-        orderBy('order', 'asc')
-      );
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, `levels?cycleId=${cycleId}`);
-    }
+    return levelService.getLevels(cycleId);
   },
 
   async getChapters(levelId?: string) {
-    try {
-      let q;
-      if (levelId) {
-        q = query(
-          collection(db, 'chapters'), 
-          where('levelId', '==', levelId),
-          orderBy('order', 'asc')
-        );
-      } else {
-        q = query(
-          collection(db, 'chapters'), 
-          orderBy('title', 'asc')
-        );
-      }
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() as object) }));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, levelId ? `chapters?levelId=${levelId}` : 'chapters');
-    }
+    const chapters = (await listCollection<Chapter>('chapters', sortByNumber<Chapter>('order'))) || [];
+    return levelId ? chapters.filter((item) => item.levelId === levelId) : chapters;
   },
 
-  async getCourses(chapterId: string) {
-    try {
-      const q = query(
-        collection(db, 'courses'), 
-        where('chapterId', '==', chapterId),
-        orderBy('order', 'asc')
-      );
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() as object) }));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, `courses?chapterId=${chapterId}`);
-    }
+  async getChapter(chapterId: string) {
+    return getCollectionDocument<Chapter>('chapters', chapterId);
+  },
+
+  async getCourses(chapterId: string, includeDrafts = false) {
+    const courses = (await listCollection<Course>('courses', sortByString<Course>('title'))) || [];
+    return courses.filter(
+      (item) => item.chapterId === chapterId && (includeDrafts || item.status === 'published')
+    );
   },
 
   async getCourse(courseId: string) {
-    try {
-      const docRef = doc(db, 'courses', courseId);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        return { id: docSnap.id, ...docSnap.data() };
-      }
-      return null;
-    } catch (error) {
-      handleFirestoreError(error, OperationType.GET, `courses/${courseId}`);
-    }
+    return getCollectionDocument<Course>('courses', courseId);
   },
 
-  async saveChapter(id: string | null, data: any) {
-    try {
-      if (id) {
-        const docRef = doc(db, 'chapters', id);
-        await updateDoc(docRef, { ...data, updatedAt: Timestamp.now() });
-        return id;
-      } else {
-        const docRef = await addDoc(collection(db, 'chapters'), {
-          ...data,
-          createdAt: Timestamp.now(),
-          updatedAt: Timestamp.now()
-        });
-        return docRef.id;
-      }
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, 'chapters');
-    }
+  async saveChapter(id: string | null, data: Omit<Chapter, 'id'>) {
+    return saveCollectionDocument('chapters', id, data);
   },
 
   async deleteChapter(id: string) {
-    try {
-      await deleteDoc(doc(db, 'chapters', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `chapters/${id}`);
-    }
-  }
+    return deleteCollectionDocument('chapters', id);
+  },
+};
+
+export const courseService = {
+  async getCourses(filters?: { includeDrafts?: boolean; chapterId?: string; levelId?: string }) {
+    const courses = (await listCollection<Course>('courses', sortByString<Course>('title'))) || [];
+
+    return courses.filter((course) => {
+      if (!filters?.includeDrafts && course.status !== 'published') {
+        return false;
+      }
+
+      if (filters?.chapterId && course.chapterId !== filters.chapterId) {
+        return false;
+      }
+
+      if (filters?.levelId && course.levelId !== filters.levelId) {
+        return false;
+      }
+
+      return true;
+    });
+  },
+  async getCourse(id: string) {
+    return getCollectionDocument<Course>('courses', id);
+  },
+  async saveCourse(id: string | null, data: Omit<Course, 'id'>) {
+    return saveCollectionDocument('courses', id, data);
+  },
+  async deleteCourse(id: string) {
+    return deleteCollectionDocument('courses', id);
+  },
 };
 
 export const resourceService = {
-  async getResources(courseId?: string) {
-    try {
-      let q = query(collection(db, 'resources'), orderBy('createdAt', 'desc'));
-      if (courseId) {
-        q = query(collection(db, 'resources'), where('courseId', '==', courseId), orderBy('createdAt', 'desc'));
+  async getResources(filters?: { courseId?: string; includeDrafts?: boolean }) {
+    const resources = (await listCollection<Resource>('resources', sortByTimestampDesc<Resource>('createdAt'))) || [];
+
+    return resources.filter((item) => {
+      if (!filters?.includeDrafts && item.status !== 'published') {
+        return false;
       }
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() as object) }));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, 'resources');
-    }
+
+      if (filters?.courseId && item.courseId !== filters.courseId) {
+        return false;
+      }
+
+      return true;
+    });
   },
 
-  async saveResource(id: string | null, data: any) {
-    try {
-      if (id) {
-        const docRef = doc(db, 'resources', id);
-        await updateDoc(docRef, { ...data, updatedAt: Timestamp.now() });
-        return id;
-      } else {
-        const docRef = await addDoc(collection(db, 'resources'), {
-          ...data,
-          createdAt: Timestamp.now(),
-          updatedAt: Timestamp.now()
-        });
-        return docRef.id;
-      }
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, 'resources');
-    }
+  async getResource(id: string) {
+    return getCollectionDocument<Resource>('resources', id);
+  },
+
+  async saveResource(id: string | null, data: Omit<Resource, 'id'>) {
+    return saveCollectionDocument('resources', id, data);
   },
 
   async deleteResource(id: string) {
-    try {
-      await deleteDoc(doc(db, 'resources', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `resources/${id}`);
-    }
-  }
+    return deleteCollectionDocument('resources', id);
+  },
 };
 
 export const filiereService = {
   async getFilieres() {
-    try {
-      const q = query(collection(db, 'filieres'), orderBy('order', 'asc'));
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, 'filieres');
-    }
+    return (await listCollection<Filiere>('filieres', sortByNumber<Filiere>('order'))) || [];
   },
 
   async getFilieresByLevel(levelId: string) {
-    try {
-      const q = query(
-        collection(db, 'filieres'),
-        where('levelIds', 'array-contains', levelId),
-        where('isActive', '==', true),
-        orderBy('order', 'asc')
-      );
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, `filieres?levelId=${levelId}`);
-    }
+    const filieres = (await this.getFilieres()) || [];
+    return filieres.filter((item) => item.levelIds.includes(levelId) && item.isActive);
   },
 
   async getFiliere(id: string) {
-    try {
-      const docRef = doc(db, 'filieres', id);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        return { id: docSnap.id, ...docSnap.data() };
-      }
-      return null;
-    } catch (error) {
-      handleFirestoreError(error, OperationType.GET, `filieres/${id}`);
-    }
+    return getCollectionDocument<Filiere>('filieres', id);
   },
 
-  async saveFiliere(id: string | null, data: any) {
-    try {
-      if (id) {
-        const docRef = doc(db, 'filieres', id);
-        await updateDoc(docRef, { ...data, updatedAt: Timestamp.now() });
-        return id;
-      } else {
-        const docRef = await addDoc(collection(db, 'filieres'), {
-          ...data,
-          createdAt: Timestamp.now(),
-          updatedAt: Timestamp.now()
-        });
-        return docRef.id;
-      }
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, 'filieres');
-    }
+  async saveFiliere(id: string | null, data: Omit<Filiere, 'id'> | Partial<Filiere>) {
+    return saveCollectionDocument('filieres', id, data);
   },
 
   async deleteFiliere(id: string) {
-    try {
-      await deleteDoc(doc(db, 'filieres', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `filieres/${id}`);
-    }
-  }
+    return deleteCollectionDocument('filieres', id);
+  },
 };
 
 export const exerciseService = {
-  async getExercises() {
-    try {
-      const q = query(collection(db, 'exercises'), orderBy('createdAt', 'desc'));
-      const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() as object) }));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, 'exercises');
-    }
+  async getExercises(filters?: { includeDrafts?: boolean }) {
+    const exercises =
+      (await listCollection<Exercise>('exercises', sortByTimestampDesc<Exercise>('createdAt'))) || [];
+    return exercises.filter((item) => filters?.includeDrafts || item.status === 'published');
   },
 
-  async saveExercise(id: string | null, data: any) {
-    try {
-      if (id) {
-        const docRef = doc(db, 'exercises', id);
-        await updateDoc(docRef, { ...data, updatedAt: Timestamp.now() });
-        return id;
-      } else {
-        const docRef = await addDoc(collection(db, 'exercises'), {
-          ...data,
-          createdAt: Timestamp.now(),
-          updatedAt: Timestamp.now()
-        });
-        return docRef.id;
-      }
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, 'exercises');
-    }
+  async getExercise(id: string) {
+    return getCollectionDocument<Exercise>('exercises', id);
+  },
+
+  async saveExercise(id: string | null, data: Omit<Exercise, 'id'>) {
+    return saveCollectionDocument('exercises', id, data);
   },
 
   async deleteExercise(id: string) {
+    return deleteCollectionDocument('exercises', id);
+  },
+};
+
+export const examService = {
+  async getExams(filters?: { includeDrafts?: boolean }) {
+    const exams = (await listCollection<Exam>('exams', sortByTimestampDesc<Exam>('createdAt'))) || [];
+    return exams.filter((item) => filters?.includeDrafts || item.status === 'published');
+  },
+
+  async getExam(id: string) {
+    return getCollectionDocument<Exam>('exams', id);
+  },
+
+  async saveExam(id: string | null, data: Omit<Exam, 'id'>) {
+    return saveCollectionDocument('exams', id, data);
+  },
+
+  async deleteExam(id: string) {
+    return deleteCollectionDocument('exams', id);
+  },
+};
+
+export const mediaService = {
+  async getMediaFiles() {
+    return (await listCollection<MediaFile>('media', sortByTimestampDesc<MediaFile>('createdAt'))) || [];
+  },
+  async saveMediaFile(id: string | null, data: Omit<MediaFile, 'id'>) {
+    return saveCollectionDocument('media', id, data);
+  },
+  async deleteMediaFile(id: string) {
+    return deleteCollectionDocument('media', id);
+  },
+};
+
+export const settingsService = {
+  async getSiteSettings() {
     try {
-      await deleteDoc(doc(db, 'exercises', id));
+      const snapshot = await getDoc(doc(db, 'settings', 'site'));
+      if (!snapshot.exists()) {
+        return DEFAULT_SITE_SETTINGS;
+      }
+
+      return { ...DEFAULT_SITE_SETTINGS, ...(snapshot.data() as Partial<SiteSettings>) };
     } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `exercises/${id}`);
+      handleFirestoreError(error, OperationType.GET, 'settings/site');
     }
-  }
+  },
+  async saveSiteSettings(data: SiteSettings) {
+    try {
+      await setDoc(
+        doc(db, 'settings', 'site'),
+        {
+          ...data,
+          updatedAt: Timestamp.now(),
+        },
+        { merge: true }
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'settings/site');
+    }
+  },
 };
 
 export const storageService = {
@@ -311,6 +406,26 @@ export const storageService = {
     }
   },
 
+  async uploadMediaFile(file: File, folder = 'media') {
+    try {
+      const storagePath = `${folder}/${Date.now()}_${file.name}`;
+      const storageRef = ref(storage, storagePath);
+      const snapshot = await uploadBytes(storageRef, file);
+      const url = await getDownloadURL(snapshot.ref);
+
+      return {
+        name: file.name,
+        url,
+        storagePath,
+        size: file.size,
+        contentType: file.type || 'application/octet-stream',
+        type: getMediaKindFromMimeType(file.type || ''),
+      };
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPLOAD, folder);
+    }
+  },
+
   async deleteFile(path: string) {
     try {
       const storageRef = ref(storage, path);
@@ -318,5 +433,5 @@ export const storageService = {
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, path);
     }
-  }
+  },
 };

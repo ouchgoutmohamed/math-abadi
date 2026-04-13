@@ -1,14 +1,15 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { 
-  onAuthStateChanged, 
-  signInWithPopup, 
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  GoogleAuthProvider,
+  User,
+  onAuthStateChanged,
+  signInWithPopup,
   signInWithRedirect,
-  GoogleAuthProvider, 
   signOut,
-  User
 } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, Timestamp } from 'firebase/firestore';
 import { auth, db } from '../../lib/firebase';
+import { DEFAULT_ADMIN_EMAILS } from '../types';
 
 interface AuthContextType {
   user: User | null;
@@ -22,6 +23,40 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+async function resolveUserRole(user: User) {
+  const isBootstrapAdmin = user.email ? DEFAULT_ADMIN_EMAILS.includes(user.email) : false;
+
+  try {
+    const userDoc = await getDoc(doc(db, 'users', user.uid));
+
+    if (userDoc.exists()) {
+      const data = userDoc.data();
+      return (data.role as string) || (isBootstrapAdmin ? 'admin' : 'user');
+    }
+
+    if (isBootstrapAdmin) {
+      await setDoc(
+        doc(db, 'users', user.uid),
+        {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName || '',
+          role: 'admin',
+          createdAt: Timestamp.now(),
+          updatedAt: Timestamp.now(),
+        },
+        { merge: true }
+      );
+      return 'admin';
+    }
+
+    return 'user';
+  } catch (error) {
+    console.error('Error fetching user role:', error);
+    return isBootstrapAdmin ? 'admin' : 'user';
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<string | null>(null);
@@ -29,28 +64,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setIsLoading(true);
       setUser(user);
+
       if (user) {
-        // Fetch user role from Firestore
-        try {
-          const userDoc = await getDoc(doc(db, 'users', user.uid));
-          if (userDoc.exists()) {
-            setRole(userDoc.data().role);
-          } else {
-            // Check if it's the default admin
-            if (user.email === "mohummedouchkout@gmail.com") {
-              setRole('admin');
-            } else {
-              setRole('user');
-            }
-          }
-        } catch (error) {
-          console.error('Error fetching user role:', error);
-          setRole('user');
-        }
+        setRole(await resolveUserRole(user));
       } else {
         setRole(null);
       }
+
       setIsLoading(false);
     });
 
@@ -84,18 +106,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const isAdmin = role === 'admin';
+  const value = useMemo(
+    () => ({
+      user,
+      role,
+      isAuthenticated: !!user,
+      isAdmin: role === 'admin',
+      login,
+      logout,
+      isLoading,
+    }),
+    [isLoading, role, user]
+  );
 
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      role,
-      isAuthenticated: !!user, 
-      isAdmin,
-      login, 
-      logout, 
-      isLoading 
-    }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

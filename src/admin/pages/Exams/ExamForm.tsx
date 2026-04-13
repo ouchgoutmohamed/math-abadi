@@ -1,0 +1,313 @@
+import React from 'react';
+import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { AdminErrorState } from '../../components/AdminStates';
+import { EXAM_SESSION_OPTIONS } from '../../types';
+import {
+  cycleService,
+  examService,
+  filiereService,
+  levelService,
+  storageService,
+} from '../../../lib/firestore';
+import type { Cycle, Exam, Filiere, Level } from '../../types';
+
+const ExamForm = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [cycles, setCycles] = React.useState<Cycle[]>([]);
+  const [levels, setLevels] = React.useState<Level[]>([]);
+  const [filieres, setFilieres] = React.useState<Filiere[]>([]);
+  const [subjectFile, setSubjectFile] = React.useState<File | null>(null);
+  const [correctionFile, setCorrectionFile] = React.useState<File | null>(null);
+  const [isSaving, setIsSaving] = React.useState(false);
+  const [isFetching, setIsFetching] = React.useState(true);
+  const [error, setError] = React.useState('');
+  const [formData, setFormData] = React.useState<Omit<Exam, 'id'>>({
+    title: '',
+    description: '',
+    status: 'draft',
+    cycleId: '',
+    levelId: '',
+    filiereId: '',
+    year: new Date().getFullYear(),
+    session: 'normale',
+    subject: 'Mathématiques',
+    fileUrl: '',
+    correctionUrl: '',
+    filePath: '',
+  });
+
+  React.useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [cycleData, levelData, filiereData] = await Promise.all([
+          cycleService.getCycles(),
+          levelService.getLevels(),
+          filiereService.getFilieres(),
+        ]);
+        setCycles(cycleData);
+        setLevels(levelData);
+        setFilieres(filiereData);
+
+        if (id) {
+          const exam = await examService.getExam(id);
+          if (!exam) {
+            setError('Examen introuvable.');
+            return;
+          }
+          setFormData({
+            title: exam.title || '',
+            description: exam.description || '',
+            status: exam.status || 'draft',
+            cycleId: exam.cycleId || '',
+            levelId: exam.levelId || '',
+            filiereId: exam.filiereId || '',
+            year: exam.year || new Date().getFullYear(),
+            session: exam.session || 'normale',
+            subject: exam.subject || 'Mathématiques',
+            fileUrl: exam.fileUrl || '',
+            correctionUrl: exam.correctionUrl || '',
+            filePath: exam.filePath || '',
+            createdAt: exam.createdAt,
+            updatedAt: exam.updatedAt,
+          });
+        } else {
+          setFormData((current) => ({
+            ...current,
+            cycleId: cycleData[0]?.id || '',
+            levelId: levelData[0]?.id || '',
+          }));
+        }
+      } catch (err) {
+        console.error(err);
+        setError('Impossible de charger le formulaire examen.');
+      } finally {
+        setIsFetching(false);
+      }
+    };
+
+    void fetchData();
+  }, [id]);
+
+  const filteredLevels = levels.filter((level) => !formData.cycleId || level.cycleId === formData.cycleId);
+  const filteredFilieres = filieres.filter((filiere) => !formData.levelId || filiere.levelIds.includes(formData.levelId));
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setIsSaving(true);
+    setError('');
+
+    try {
+      let fileUrl = formData.fileUrl;
+      let filePath = formData.filePath;
+      let correctionUrl = formData.correctionUrl;
+
+      if (subjectFile) {
+        const upload = await storageService.uploadMediaFile(subjectFile, 'exams');
+        fileUrl = upload.url;
+        filePath = upload.storagePath;
+      }
+
+      if (correctionFile) {
+        const upload = await storageService.uploadMediaFile(correctionFile, 'exams/corrections');
+        correctionUrl = upload.url;
+      }
+
+      await examService.saveExam(id || null, {
+        ...formData,
+        fileUrl,
+        filePath,
+        correctionUrl,
+      });
+      navigate('/admin/exams');
+    } catch (err) {
+      console.error(err);
+      setError('La sauvegarde de l’examen a échoué.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isFetching) {
+    return (
+      <div className="min-h-[320px] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-zinc-900 animate-spin" />
+      </div>
+    );
+  }
+
+  if (error && id && !formData.title) {
+    return <AdminErrorState message={error} onRetry={() => navigate('/admin/exams')} />;
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl mx-auto">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="p-2 hover:bg-zinc-100 rounded-xl transition-all text-zinc-500 hover:text-zinc-900"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <div>
+            <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier un examen' : 'Ajouter un examen'}</h1>
+            <p className="text-zinc-500 mt-1">Publiez sujets et corrections avec les bons rattachements.</p>
+          </div>
+        </div>
+        <button
+          type="submit"
+          disabled={isSaving}
+          className="px-6 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-800 disabled:opacity-50"
+        >
+          {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          Enregistrer
+        </button>
+      </div>
+
+      {error ? <AdminErrorState message={error} /> : null}
+
+      <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-zinc-900">Titre</label>
+            <input
+              type="text"
+              required
+              value={formData.title}
+              onChange={(event) => setFormData((current) => ({ ...current, title: event.target.value }))}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-zinc-900">Matière</label>
+            <input
+              type="text"
+              value={formData.subject}
+              onChange={(event) => setFormData((current) => ({ ...current, subject: event.target.value }))}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-sm font-bold text-zinc-900">Description</label>
+          <textarea
+            rows={4}
+            value={formData.description}
+            onChange={(event) => setFormData((current) => ({ ...current, description: event.target.value }))}
+            className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-zinc-900"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-zinc-900">Cycle</label>
+            <select
+              value={formData.cycleId}
+              onChange={(event) => setFormData((current) => ({ ...current, cycleId: event.target.value }))}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            >
+              <option value="">Aucun</option>
+              {cycles.map((cycle) => (
+                <option key={cycle.id} value={cycle.id}>
+                  {cycle.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-zinc-900">Niveau</label>
+            <select
+              value={formData.levelId}
+              onChange={(event) => setFormData((current) => ({ ...current, levelId: event.target.value }))}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            >
+              <option value="">Aucun</option>
+              {filteredLevels.map((level) => (
+                <option key={level.id} value={level.id}>
+                  {level.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-zinc-900">Filière</label>
+            <select
+              value={formData.filiereId}
+              onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value }))}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            >
+              <option value="">Toutes</option>
+              {filteredFilieres.map((filiere) => (
+                <option key={filiere.id} value={filiere.id}>
+                  {filiere.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-zinc-900">Année</label>
+            <input
+              type="number"
+              value={formData.year}
+              onChange={(event) => setFormData((current) => ({ ...current, year: Number(event.target.value) || new Date().getFullYear() }))}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-zinc-900">Session</label>
+            <select
+              value={formData.session}
+              onChange={(event) => setFormData((current) => ({ ...current, session: event.target.value as Exam['session'] }))}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            >
+              {EXAM_SESSION_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-3">
+            <label className="text-sm font-bold text-zinc-900">Sujet</label>
+            <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
+              <Upload className="w-4 h-4" />
+              Choisir le PDF
+              <input type="file" accept=".pdf" onChange={(event) => setSubjectFile(event.target.files?.[0] || null)} className="hidden" />
+            </label>
+            <p className="text-sm text-zinc-500">{subjectFile?.name || formData.fileUrl || 'Aucun sujet sélectionné'}</p>
+          </div>
+          <div className="space-y-3">
+            <label className="text-sm font-bold text-zinc-900">Corrigé</label>
+            <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
+              <Upload className="w-4 h-4" />
+              Choisir le corrigé
+              <input type="file" accept=".pdf" onChange={(event) => setCorrectionFile(event.target.files?.[0] || null)} className="hidden" />
+            </label>
+            <p className="text-sm text-zinc-500">{correctionFile?.name || formData.correctionUrl || 'Aucun corrigé sélectionné'}</p>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-sm font-bold text-zinc-900">Statut</label>
+          <select
+            value={formData.status}
+            onChange={(event) => setFormData((current) => ({ ...current, status: event.target.value as Exam['status'] }))}
+            className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+          >
+            <option value="draft">Brouillon</option>
+            <option value="published">Publié</option>
+          </select>
+        </div>
+      </div>
+    </form>
+  );
+};
+
+export default ExamForm;

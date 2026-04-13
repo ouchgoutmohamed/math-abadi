@@ -1,31 +1,87 @@
 import React from 'react';
-import { 
-  Globe, 
-  Mail, 
-  Palette, 
-  Shield, 
-  Share2, 
-  Save,
-  Layout,
-  Smartphone
-} from 'lucide-react';
-import { motion } from 'motion/react';
+import { Globe, Mail, Palette, Save, Share2, Upload } from 'lucide-react';
+import { AdminErrorState, AdminLoadingState } from '../components/AdminStates';
+import { settingsService, storageService } from '../../lib/firestore';
+import { DEFAULT_SITE_SETTINGS } from '../types';
+import type { SiteSettings } from '../types';
 
 const Settings = () => {
+  const [formData, setFormData] = React.useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  const [logoFile, setLogoFile] = React.useState<File | null>(null);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [isSaving, setIsSaving] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const [successMessage, setSuccessMessage] = React.useState('');
+
+  React.useEffect(() => {
+    const fetchSettings = async () => {
+      setIsLoading(true);
+      setError('');
+      try {
+        setFormData(await settingsService.getSiteSettings());
+      } catch (err) {
+        console.error(err);
+        setError('Impossible de charger les paramètres du site.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    void fetchSettings();
+  }, []);
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setIsSaving(true);
+    setError('');
+    setSuccessMessage('');
+
+    try {
+      let logoUrl = formData.logoUrl;
+
+      if (logoFile) {
+        const upload = await storageService.uploadMediaFile(logoFile, 'settings');
+        logoUrl = upload.url;
+      }
+
+      await settingsService.saveSiteSettings({
+        ...formData,
+        logoUrl,
+      });
+      setFormData((current) => ({ ...current, logoUrl }));
+      setSuccessMessage('Paramètres enregistrés avec succès.');
+    } catch (err) {
+      console.error(err);
+      setError('La sauvegarde des paramètres a échoué.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return <AdminLoadingState message="Chargement des paramètres..." />;
+  }
+
   return (
-    <div className="space-y-8 max-w-4xl">
+    <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl">
       <div className="flex items-end justify-between">
         <div>
           <h1 className="text-3xl font-bold text-zinc-900">Paramètres du site</h1>
-          <p className="text-zinc-500 mt-1">Configurez les informations générales et l'apparence de votre plateforme.</p>
+          <p className="text-zinc-500 mt-1">Toutes les sections ci-dessous sont maintenant sauvegardées dans Firestore.</p>
         </div>
-        <button className="px-6 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-800 transition-all shadow-lg shadow-zinc-900/10">
-          <Save className="w-4 h-4" /> Enregistrer les modifications
+        <button
+          type="submit"
+          disabled={isSaving}
+          className="px-6 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-800 disabled:opacity-50"
+        >
+          <Save className="w-4 h-4" /> {isSaving ? 'Enregistrement...' : 'Enregistrer'}
         </button>
       </div>
 
+      {error ? <AdminErrorState message={error} /> : null}
+      {successMessage ? <div className="p-4 rounded-2xl bg-green-50 text-green-700 text-sm font-medium">{successMessage}</div> : null}
+
       <div className="grid grid-cols-1 gap-8">
-        {/* General Settings */}
         <section className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
           <div className="p-6 border-b border-zinc-100 flex items-center gap-3">
             <div className="p-2 bg-zinc-100 rounded-lg">
@@ -36,31 +92,34 @@ const Settings = () => {
           <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="text-sm font-bold text-zinc-900">Nom du site</label>
-              <input 
-                type="text" 
-                defaultValue="EduVantage"
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
+              <input
+                type="text"
+                value={formData.siteName}
+                onChange={(event) => setFormData((current) => ({ ...current, siteName: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
               />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-bold text-zinc-900">Slogan</label>
-              <input 
-                type="text" 
-                defaultValue="Les mathématiques accessibles à tous."
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
+              <input
+                type="text"
+                value={formData.tagline}
+                onChange={(event) => setFormData((current) => ({ ...current, tagline: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
               />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-bold text-zinc-900">Description SEO (Meta Description)</label>
-              <textarea 
-                rows={3}
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none resize-none"
-              >Plateforme pédagogique gratuite proposant des cours, exercices et vidéos de mathématiques du collège au lycée.</textarea>
+              <label className="text-sm font-bold text-zinc-900">Description SEO</label>
+              <textarea
+                rows={4}
+                value={formData.seoDescription}
+                onChange={(event) => setFormData((current) => ({ ...current, seoDescription: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-zinc-900"
+              />
             </div>
           </div>
         </section>
 
-        {/* Appearance */}
         <section className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
           <div className="p-6 border-b border-zinc-100 flex items-center gap-3">
             <div className="p-2 bg-zinc-100 rounded-lg">
@@ -68,70 +127,71 @@ const Settings = () => {
             </div>
             <h2 className="font-bold text-zinc-900">Apparence & Branding</h2>
           </div>
-          <div className="p-8 space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="space-y-4">
-                <label className="text-sm font-bold text-zinc-900">Logo principal</label>
-                <div className="aspect-square w-32 bg-zinc-900 rounded-2xl flex items-center justify-center relative group cursor-pointer">
-                  <div className="text-white font-bold text-2xl">EV</div>
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all rounded-2xl flex items-center justify-center">
-                    <span className="text-[10px] text-white font-bold uppercase tracking-wider">Changer</span>
-                  </div>
+          <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-4">
+              <label className="text-sm font-bold text-zinc-900">Logo principal</label>
+              <div className="flex items-center gap-4">
+                <div className="w-24 h-24 bg-zinc-100 rounded-2xl overflow-hidden flex items-center justify-center">
+                  {formData.logoUrl ? <img src={formData.logoUrl} alt="Logo" className="w-full h-full object-cover" /> : <span className="text-zinc-400 text-xs">Aucun logo</span>}
                 </div>
+                <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
+                  <Upload className="w-4 h-4" />
+                  Choisir un logo
+                  <input type="file" accept="image/*" onChange={(event) => setLogoFile(event.target.files?.[0] || null)} className="hidden" />
+                </label>
               </div>
-              <div className="space-y-4 md:col-span-2">
-                <label className="text-sm font-bold text-zinc-900">Couleurs de la marque</label>
-                <div className="flex gap-4">
-                  <div className="space-y-2">
-                    <div className="w-12 h-12 bg-zinc-900 rounded-xl border border-zinc-200"></div>
-                    <div className="text-[10px] font-bold text-zinc-400 text-center">Primaire</div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="w-12 h-12 bg-white rounded-xl border border-zinc-200"></div>
-                    <div className="text-[10px] font-bold text-zinc-400 text-center">Secondaire</div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="w-12 h-12 bg-green-500 rounded-xl border border-zinc-200"></div>
-                    <div className="text-[10px] font-bold text-zinc-400 text-center">Accent</div>
-                  </div>
-                </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-zinc-900">Primaire</label>
+                <input type="color" value={formData.primaryColor} onChange={(event) => setFormData((current) => ({ ...current, primaryColor: event.target.value }))} className="w-full h-12 rounded-xl" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-zinc-900">Secondaire</label>
+                <input type="color" value={formData.secondaryColor} onChange={(event) => setFormData((current) => ({ ...current, secondaryColor: event.target.value }))} className="w-full h-12 rounded-xl" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-zinc-900">Accent</label>
+                <input type="color" value={formData.accentColor} onChange={(event) => setFormData((current) => ({ ...current, accentColor: event.target.value }))} className="w-full h-12 rounded-xl" />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Contact & Social */}
         <section className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
           <div className="p-6 border-b border-zinc-100 flex items-center gap-3">
             <div className="p-2 bg-zinc-100 rounded-lg">
               <Share2 className="w-5 h-5 text-zinc-600" />
             </div>
-            <h2 className="font-bold text-zinc-900">Contact & Réseaux Sociaux</h2>
+            <h2 className="font-bold text-zinc-900">Contact & Réseaux</h2>
           </div>
           <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="text-sm font-bold text-zinc-900">Email de contact</label>
               <div className="relative">
                 <Mail className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
-                <input 
-                  type="email" 
-                  defaultValue="contact@eduvantage.fr"
-                  className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
+                <input
+                  type="email"
+                  value={formData.contactEmail}
+                  onChange={(event) => setFormData((current) => ({ ...current, contactEmail: event.target.value }))}
+                  className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
                 />
               </div>
             </div>
             <div className="space-y-2">
               <label className="text-sm font-bold text-zinc-900">Lien YouTube</label>
-              <input 
-                type="text" 
-                defaultValue="https://youtube.com/@mathsettiques"
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all outline-none"
+              <input
+                type="url"
+                value={formData.youtubeUrl}
+                onChange={(event) => setFormData((current) => ({ ...current, youtubeUrl: event.target.value }))}
+                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
               />
             </div>
           </div>
         </section>
       </div>
-    </div>
+    </form>
   );
 };
 
