@@ -19,15 +19,32 @@ const hasEnvFirebaseConfig = Boolean(
   envFirebaseConfig.apiKey &&
     envFirebaseConfig.authDomain &&
     envFirebaseConfig.projectId &&
-    envFirebaseConfig.appId
+    envFirebaseConfig.appId &&
+    envFirebaseConfig.storageBucket
 );
 
 const activeFirebaseConfig = hasEnvFirebaseConfig ? envFirebaseConfig : firebaseConfig;
+const isBundledAiStudioProject = Boolean(firebaseConfig.projectId?.startsWith('gen-lang-client-'));
+const isProductionBuild = import.meta.env.PROD;
+const isUnsafeProductionFallback = isProductionBuild && !hasEnvFirebaseConfig && isBundledAiStudioProject;
 
 export const firebaseRuntimeInfo = {
   projectId: activeFirebaseConfig.projectId,
   authDomain: activeFirebaseConfig.authDomain,
+  storageBucket: activeFirebaseConfig.storageBucket,
+  configSource: hasEnvFirebaseConfig ? 'env' : 'bundled',
+  isUnsafeProductionFallback,
 };
+
+if (isUnsafeProductionFallback) {
+  console.error(
+    [
+      'Firebase env configuration is missing in production.',
+      `The app is falling back to bundled AI Studio config for project "${firebaseConfig.projectId}".`,
+      'Set VITE_FIREBASE_* variables in Vercel before using admin uploads or Firestore writes in production.',
+    ].join(' ')
+  );
+}
 
 // Initialize Firebase
 const app = initializeApp(activeFirebaseConfig);

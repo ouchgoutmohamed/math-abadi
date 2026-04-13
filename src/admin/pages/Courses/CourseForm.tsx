@@ -20,6 +20,7 @@ import {
 } from '../../lib/utils';
 import type { Chapter, Course, Cycle, Filiere, Level } from '../../types';
 import { useAuth } from '../../context/AuthContext';
+import { firebaseRuntimeInfo } from '../../../lib/firebase';
 
 const CourseForm = () => {
   const { id } = useParams();
@@ -259,6 +260,9 @@ const CourseForm = () => {
 
       {error ? <AdminErrorState message={error} /> : null}
       {validationError ? <AdminErrorState message={validationError} /> : null}
+      {firebaseRuntimeInfo.isUnsafeProductionFallback ? (
+        <AdminErrorState message="Cette instance utilise encore la configuration Firebase embarquée d’AI Studio au lieu des variables Vercel. Tant que VITE_FIREBASE_STORAGE_BUCKET et les autres VITE_FIREBASE_* ne sont pas configurés sur Vercel, les uploads et certaines écritures admin peuvent échouer." />
+      ) : null}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div className="xl:col-span-2 space-y-6">

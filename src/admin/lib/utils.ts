@@ -128,8 +128,18 @@ export function getInitials(name?: string | null, email?: string | null) {
 
 export function parseFirebaseErrorMessage(error: unknown) {
   if (error instanceof Error) {
+    const rawMessage = error.message || '';
+
+    if (
+      rawMessage.includes('firebasestorage.googleapis.com') ||
+      rawMessage.toLowerCase().includes('cors policy') ||
+      rawMessage.includes('ERR_FAILED')
+    ) {
+      return 'Upload bloqué par la configuration Firebase Storage. En production, vérifie surtout VITE_FIREBASE_STORAGE_BUCKET sur Vercel et le projet Firebase réellement ciblé.';
+    }
+
     try {
-      const parsed = JSON.parse(error.message) as {
+      const parsed = JSON.parse(rawMessage) as {
         error?: string;
         path?: string | null;
         operationType?: string;
@@ -141,6 +151,14 @@ export function parseFirebaseErrorMessage(error: unknown) {
 
       if (parsed.error?.includes('client is offline')) {
         return 'Firebase est hors ligne ou inaccessible. Vérifie la configuration du projet et ta connexion.';
+      }
+
+      if (
+        parsed.error?.includes('firebasestorage.googleapis.com') ||
+        parsed.error?.toLowerCase().includes('cors') ||
+        parsed.error?.includes('storage/unknown')
+      ) {
+        return 'Upload bloqué par Firebase Storage. Vérifie VITE_FIREBASE_STORAGE_BUCKET côté Vercel, puis redéploie.';
       }
 
       if (parsed.error) {
