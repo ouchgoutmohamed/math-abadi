@@ -9,6 +9,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
+import { firebaseRuntimeInfo } from '../../lib/firebase';
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/unauthorized-domain': 'Ce domaine n\'est pas autorise dans Firebase Auth. Ajoutez ce site dans Authentication > Settings > Authorized domains.',
@@ -24,6 +25,11 @@ const getAuthErrorMessage = (error: unknown) => {
     typeof error === 'object' && error !== null && 'code' in error
       ? String((error as { code?: string }).code)
       : '';
+
+  if (code === 'auth/unauthorized-domain') {
+    const currentHost = window.location.hostname;
+    return `Domaine non autorise. Ajoutez "${currentHost}" dans Firebase Authentication > Settings > Authorized domains du projet "${firebaseRuntimeInfo.projectId}" (authDomain: ${firebaseRuntimeInfo.authDomain}).`;
+  }
 
   return AUTH_ERROR_MESSAGES[code] || 'Echec de la connexion. Veuillez reessayer.';
 };

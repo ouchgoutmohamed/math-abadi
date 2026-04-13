@@ -18,4 +18,22 @@ View your app in AI Studio: https://ai.studio/apps/e0739e51-9a37-4f5e-bdda-f858a
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Firebase Production Config (Vercel)
+
+If admin Google login fails in production, configure these Vercel environment variables:
+
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_STORAGE_BUCKET`
+- `VITE_FIREBASE_MESSAGING_SENDER_ID`
+- `VITE_FIREBASE_APP_ID`
+- `VITE_FIREBASE_DATABASE_ID` (optional, only if you use a non-default Firestore database)
+
+Then ensure your deployed domain is allowed in Firebase:
+
+- Firebase Console -> Authentication -> Settings -> Authorized domains
+- Add `math-abadi.vercel.app` (and your custom domain if any)
+
 # math-abadi
