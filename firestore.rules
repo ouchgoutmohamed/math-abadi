@@ -6,8 +6,12 @@ service cloud.firestore {
     }
 
     function isBootstrapAdminEmail() {
-      return request.auth.token.email == "mohummedouchkout@gmail.com" &&
-        request.auth.token.email_verified == true;
+      return request.auth.token.email_verified == true &&
+        request.auth.token.email in [
+          "ouchgoutmohamed@gmail.com",
+          "mohammedouchgout@gmail.com",
+          "mohummedouchkout@gmail.com"
+        ];
     }
 
     function isAdmin() {

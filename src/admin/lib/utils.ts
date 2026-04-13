@@ -125,3 +125,37 @@ export function getInitials(name?: string | null, email?: string | null) {
     .slice(0, 2)
     .toUpperCase();
 }
+
+export function parseFirebaseErrorMessage(error: unknown) {
+  if (error instanceof Error) {
+    try {
+      const parsed = JSON.parse(error.message) as {
+        error?: string;
+        path?: string | null;
+        operationType?: string;
+      };
+
+      if (parsed.error?.includes('Missing or insufficient permissions')) {
+        return 'Permissions insuffisantes dans Firebase. Vérifie le rôle admin dans Firestore et redéploie les règles de sécurité.';
+      }
+
+      if (parsed.error?.includes('client is offline')) {
+        return 'Firebase est hors ligne ou inaccessible. Vérifie la configuration du projet et ta connexion.';
+      }
+
+      if (parsed.error) {
+        return parsed.path
+          ? `${parsed.error} (chemin: ${parsed.path})`
+          : parsed.error;
+      }
+    } catch {
+      if (error.message) {
+        return error.message;
+      }
+    }
+
+    return error.message;
+  }
+
+  return 'Une erreur inconnue est survenue.';
+}
