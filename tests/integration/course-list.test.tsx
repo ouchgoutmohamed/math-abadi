@@ -6,18 +6,18 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { makeChapter, makeCourse, makeLevel } from '@/src/test/fixtures';
 
-const courseServiceMock = {
-  getCourses: vi.fn(),
-  deleteCourse: vi.fn(),
-};
-
-const curriculumServiceMock = {
-  getChapters: vi.fn(),
-};
-
-const levelServiceMock = {
-  getLevels: vi.fn(),
-};
+const { courseServiceMock, curriculumServiceMock, levelServiceMock } = vi.hoisted(() => ({
+  courseServiceMock: {
+    getCourses: vi.fn(),
+    deleteCourse: vi.fn(),
+  },
+  curriculumServiceMock: {
+    getChapters: vi.fn(),
+  },
+  levelServiceMock: {
+    getLevels: vi.fn(),
+  },
+}));
 
 vi.mock('@/src/lib/firestore', () => ({
   courseService: courseServiceMock,

@@ -13,12 +13,21 @@ import {
   makeResource,
 } from '@/src/test/fixtures';
 
-const cycleServiceMock = { getCycles: vi.fn() };
-const levelServiceMock = { getLevels: vi.fn() };
-const curriculumServiceMock = { getChapters: vi.fn() };
-const courseServiceMock = { getCourses: vi.fn() };
-const exerciseServiceMock = { getExercises: vi.fn() };
-const resourceServiceMock = { getResources: vi.fn() };
+const {
+  cycleServiceMock,
+  levelServiceMock,
+  curriculumServiceMock,
+  courseServiceMock,
+  exerciseServiceMock,
+  resourceServiceMock,
+} = vi.hoisted(() => ({
+  cycleServiceMock: { getCycles: vi.fn() },
+  levelServiceMock: { getLevels: vi.fn() },
+  curriculumServiceMock: { getChapters: vi.fn() },
+  courseServiceMock: { getCourses: vi.fn() },
+  exerciseServiceMock: { getExercises: vi.fn() },
+  resourceServiceMock: { getResources: vi.fn() },
+}));
 
 vi.mock('@/src/lib/firestore', () => ({
   cycleService: cycleServiceMock,

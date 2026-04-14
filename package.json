@@ -19,7 +19,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "test:perf": "npm run build && lhci autorun --config=./lighthouserc.json"
+    "test:perf": "npm run build && CHROME_PATH=$(node -e \"console.log(require('playwright-core').chromium.executablePath())\") lhci autorun --config=./lighthouserc.json"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",

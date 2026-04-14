@@ -34,13 +34,7 @@ async function syncUserProfile(
     updatedAt?: Timestamp;
   }
 ) {
-  const refs = [doc(db, 'users', user.uid)];
-
-  if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-    refs.push(doc(defaultDb, 'users', user.uid));
-  }
-
-  await Promise.all(refs.map((ref) => setDoc(ref, data, { merge: true })));
+  await setDoc(doc(db, 'users', user.uid), data, { merge: true });
 }
 
 async function resolveUserRole(user: User) {
@@ -63,6 +57,14 @@ async function resolveUserRole(user: User) {
         if (defaultUserDoc.exists()) {
           const defaultData = defaultUserDoc.data();
           if ((defaultData.role as string) === 'admin' || isBootstrapAdmin) {
+            await syncUserProfile(user, {
+              uid: user.uid,
+              email: user.email,
+              displayName: user.displayName || '',
+              role: 'admin',
+              createdAt: (defaultData.createdAt as Timestamp | undefined) || Timestamp.now(),
+              updatedAt: Timestamp.now(),
+            });
             return 'admin';
           }
         }

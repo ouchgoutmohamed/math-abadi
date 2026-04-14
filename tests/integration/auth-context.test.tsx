@@ -3,12 +3,21 @@ import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-const onAuthStateChangedMock = vi.fn();
-const signInWithPopupMock = vi.fn();
-const signInWithRedirectMock = vi.fn();
-const signOutMock = vi.fn();
-const getDocMock = vi.fn();
-const setDocMock = vi.fn();
+const {
+  onAuthStateChangedMock,
+  signInWithPopupMock,
+  signInWithRedirectMock,
+  signOutMock,
+  getDocMock,
+  setDocMock,
+} = vi.hoisted(() => ({
+  onAuthStateChangedMock: vi.fn(),
+  signInWithPopupMock: vi.fn(),
+  signInWithRedirectMock: vi.fn(),
+  signOutMock: vi.fn(),
+  getDocMock: vi.fn(),
+  setDocMock: vi.fn(),
+}));
 
 vi.mock('firebase/auth', () => ({
   GoogleAuthProvider: class {
@@ -102,7 +111,12 @@ describe('AuthContext', () => {
     });
 
     expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
-    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock).toHaveBeenCalledTimes(1);
+    expect(setDocMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ role: 'admin' }),
+      { merge: true }
+    );
   });
 
   it('syncs role from the default database when the active database has no user document yet', async () => {
@@ -137,7 +151,7 @@ describe('AuthContext', () => {
       expect(screen.getByTestId('role')).toHaveTextContent('admin');
     });
 
-    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock).not.toHaveBeenCalled();
   });
 
   it('falls back to redirect login when popup is blocked', async () => {

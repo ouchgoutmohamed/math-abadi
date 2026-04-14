@@ -1,6 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { makeCourse, makeResource, makeSiteSettings } from '@/src/test/fixtures';
+import {
+  makeChapter,
+  makeCourse,
+  makeExercise,
+  makeFiliere,
+  makeLevel,
+  makeResource,
+  makeSiteSettings,
+} from '@/src/test/fixtures';
 
 type DocRecord = Record<string, Record<string, Record<string, unknown>>>;
 
@@ -118,6 +126,50 @@ describe('firestore services', () => {
     await expect(courseService.getCourses({ includeDrafts: true })).resolves.toHaveLength(2);
   });
 
+  it('returns published exercises only by default and can include drafts', async () => {
+    store.exercises = {
+      'exercise-1': makeExercise({ id: 'exercise-1', status: 'published' }),
+      'exercise-2': makeExercise({ id: 'exercise-2', status: 'draft' }),
+    };
+
+    const { exerciseService } = await import('@/src/lib/firestore');
+
+    await expect(exerciseService.getExercises()).resolves.toHaveLength(1);
+    await expect(exerciseService.getExercises({ includeDrafts: true })).resolves.toHaveLength(2);
+  });
+
+  it('blocks level deletion when linked chapters exist', async () => {
+    store.levels = {
+      'level-1': makeLevel({ id: 'level-1' }),
+    };
+    store.chapters = {
+      'chapter-1': makeChapter({ id: 'chapter-1', levelId: 'level-1' }),
+    };
+
+    const { levelService } = await import('@/src/lib/firestore');
+
+    await expect(levelService.deleteLevel('level-1')).rejects.toThrow(
+      'Impossible de supprimer ce niveau tant que des chapitres lui sont rattachés.'
+    );
+    expect(deleteDocMock).not.toHaveBeenCalled();
+  });
+
+  it('blocks filiere deletion when linked courses exist', async () => {
+    store.filieres = {
+      'filiere-1': makeFiliere({ id: 'filiere-1' }),
+    };
+    store.courses = {
+      'course-1': makeCourse({ id: 'course-1', filiereId: 'filiere-1' }),
+    };
+
+    const { filiereService } = await import('@/src/lib/firestore');
+
+    await expect(filiereService.deleteFiliere('filiere-1')).rejects.toThrow(
+      'Impossible de supprimer cette filière tant que des cours lui sont rattachés.'
+    );
+    expect(deleteDocMock).not.toHaveBeenCalled();
+  });
+
   it('blocks course deletion when linked resources still exist', async () => {
     store.courses = {
       'course-1': makeCourse({ id: 'course-1' }),
@@ -168,6 +220,24 @@ describe('firestore services', () => {
 
     expect(deleteObjectMock).not.toHaveBeenCalled();
     expect(deleteDocMock).toHaveBeenCalledWith({ collectionName: 'resources', id: 'resource-1' });
+  });
+
+  it('deletes storage assets for exercise files before removing the exercise document', async () => {
+    store.exercises = {
+      'exercise-1': makeExercise({
+        id: 'exercise-1',
+        filePath: 'exercises/exercise-1.pdf',
+        correctionPath: 'exercises/exercise-1-correction.pdf',
+      }),
+    };
+
+    const { exerciseService } = await import('@/src/lib/firestore');
+
+    await exerciseService.deleteExercise('exercise-1');
+
+    expect(deleteObjectMock).toHaveBeenCalledWith({ fullPath: 'exercises/exercise-1.pdf' });
+    expect(deleteObjectMock).toHaveBeenCalledWith({ fullPath: 'exercises/exercise-1-correction.pdf' });
+    expect(deleteDocMock).toHaveBeenCalledWith({ collectionName: 'exercises', id: 'exercise-1' });
   });
 
   it('saves site settings into the dedicated settings document', async () => {
