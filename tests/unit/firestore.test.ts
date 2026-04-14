@@ -1,0 +1,184 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { makeCourse, makeResource, makeSiteSettings } from '@/src/test/fixtures';
+
+type DocRecord = Record<string, Record<string, Record<string, unknown>>>;
+
+const store: DocRecord = {};
+let generatedId = 0;
+
+const deleteDocMock = vi.fn(async (ref: { collectionName: string; id: string }) => {
+  delete store[ref.collectionName]?.[ref.id];
+});
+
+const getDocsMock = vi.fn(async (ref: { name: string }) => ({
+  docs: Object.entries(store[ref.name] || {}).map(([id, data]) => ({
+    id,
+    data: () => data,
+  })),
+}));
+
+const getDocMock = vi.fn(async (ref: { collectionName: string; id: string }) => {
+  const data = store[ref.collectionName]?.[ref.id];
+  return {
+    id: ref.id,
+    exists: () => Boolean(data),
+    data: () => data,
+  };
+});
+
+const setDocMock = vi.fn(
+  async (
+    ref: { collectionName: string; id: string },
+    data: Record<string, unknown>,
+    options?: { merge?: boolean }
+  ) => {
+    const current = store[ref.collectionName]?.[ref.id] || {};
+    store[ref.collectionName] ||= {};
+    store[ref.collectionName][ref.id] = options?.merge ? { ...current, ...data } : data;
+  }
+);
+
+const deleteObjectMock = vi.fn(async () => undefined);
+const uploadBytesMock = vi.fn(async () => ({ ref: { fullPath: 'uploaded/test.pdf' } }));
+const getDownloadURLMock = vi.fn(async () => 'https://example.com/uploaded/test.pdf');
+
+vi.mock('firebase/firestore', () => {
+  return {
+    Timestamp: {
+      now: () => ({
+        toMillis: () => 1710000000000,
+        toDate: () => new Date('2026-01-01T00:00:00.000Z'),
+      }),
+    },
+    collection: (_db: unknown, name: string) => ({ __collection: true, name }),
+    doc: (arg1: unknown, arg2?: string, arg3?: string) => {
+      if (typeof arg2 === 'string' && typeof arg3 === 'string') {
+        return { collectionName: arg2, id: arg3 };
+      }
+
+      const collectionRef = arg1 as { __collection?: boolean; name?: string };
+      generatedId += 1;
+      return { collectionName: collectionRef.name || 'unknown', id: `generated-${generatedId}` };
+    },
+    getDocs: getDocsMock,
+    getDoc: getDocMock,
+    setDoc: setDocMock,
+    deleteDoc: deleteDocMock,
+  };
+});
+
+vi.mock('firebase/storage', () => ({
+  ref: (_storage: unknown, path: string) => ({ fullPath: path }),
+  deleteObject: deleteObjectMock,
+  uploadBytes: uploadBytesMock,
+  getDownloadURL: getDownloadURLMock,
+}));
+
+vi.mock('@/src/lib/firebase', () => ({
+  db: {},
+  storage: {},
+}));
+
+vi.mock('@/src/lib/supabase', () => ({
+  hasSupabaseStorageConfig: false,
+  supabaseStorageRuntimeInfo: {
+    url: '',
+    bucket: '',
+  },
+  supabaseStorageService: {
+    uploadFile: vi.fn(),
+    deleteFile: vi.fn(),
+  },
+}));
+
+describe('firestore services', () => {
+  beforeEach(() => {
+    generatedId = 0;
+    deleteDocMock.mockClear();
+    getDocsMock.mockClear();
+    getDocMock.mockClear();
+    setDocMock.mockClear();
+    deleteObjectMock.mockClear();
+    uploadBytesMock.mockClear();
+    getDownloadURLMock.mockClear();
+
+    Object.keys(store).forEach((collectionName) => delete store[collectionName]);
+  });
+
+  it('returns published courses only by default and can include drafts', async () => {
+    store.courses = {
+      'course-1': makeCourse({ id: 'course-1', title: 'Publié', status: 'published' }),
+      'course-2': makeCourse({ id: 'course-2', title: 'Brouillon', status: 'draft' }),
+    };
+
+    const { courseService } = await import('@/src/lib/firestore');
+
+    await expect(courseService.getCourses()).resolves.toHaveLength(1);
+    await expect(courseService.getCourses({ includeDrafts: true })).resolves.toHaveLength(2);
+  });
+
+  it('blocks course deletion when linked resources still exist', async () => {
+    store.courses = {
+      'course-1': makeCourse({ id: 'course-1' }),
+    };
+    store.resources = {
+      'resource-1': makeResource({ id: 'resource-1', courseId: 'course-1' }),
+    };
+
+    const { courseService } = await import('@/src/lib/firestore');
+
+    await expect(courseService.deleteCourse('course-1')).rejects.toThrow(
+      'Impossible de supprimer ce cours tant que des ressources lui sont rattachées.'
+    );
+    expect(deleteDocMock).not.toHaveBeenCalled();
+  });
+
+  it('deletes linked storage files and the course document when deletion is allowed', async () => {
+    store.courses = {
+      'course-1': makeCourse({
+        id: 'course-1',
+        pdfPath: 'courses/course-1.pdf',
+        coverImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/courses%2Fcovers%2Fcover.png?alt=media',
+      }),
+    };
+    store.resources = {};
+
+    const { courseService } = await import('@/src/lib/firestore');
+
+    await courseService.deleteCourse('course-1');
+
+    expect(deleteObjectMock).toHaveBeenCalledTimes(2);
+    expect(deleteObjectMock).toHaveBeenNthCalledWith(1, { fullPath: 'courses/course-1.pdf' });
+    expect(deleteObjectMock).toHaveBeenNthCalledWith(2, { fullPath: 'courses/covers/cover.png' });
+    expect(deleteDocMock).toHaveBeenCalledWith({ collectionName: 'courses', id: 'course-1' });
+  });
+
+  it('skips storage cleanup for external links while still deleting the resource document', async () => {
+    store.resources = {
+      'resource-1': makeResource({
+        id: 'resource-1',
+        fileUrl: 'https://example.com/guide.pdf',
+      }),
+    };
+
+    const { resourceService } = await import('@/src/lib/firestore');
+
+    await resourceService.deleteResource('resource-1');
+
+    expect(deleteObjectMock).not.toHaveBeenCalled();
+    expect(deleteDocMock).toHaveBeenCalledWith({ collectionName: 'resources', id: 'resource-1' });
+  });
+
+  it('saves site settings into the dedicated settings document', async () => {
+    const { settingsService } = await import('@/src/lib/firestore');
+
+    await settingsService.saveSiteSettings(makeSiteSettings({ siteName: 'Math QA' }));
+
+    expect(setDocMock).toHaveBeenCalledWith(
+      { collectionName: 'settings', id: 'site' },
+      expect.objectContaining({ siteName: 'Math QA' }),
+      { merge: true }
+    );
+  });
+});
