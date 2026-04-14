@@ -134,6 +134,7 @@ export interface SiteSettings {
   secondaryColor: string;
   accentColor: string;
   logoUrl: string;
+  logoPath?: string;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -147,6 +148,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   secondaryColor: '#ffffff',
   accentColor: '#22c55e',
   logoUrl: '',
+  logoPath: '',
 };
 
 export const DEFAULT_ADMIN_EMAILS = [

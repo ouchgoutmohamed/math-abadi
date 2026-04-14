@@ -8,7 +8,6 @@ import {
   FileText, 
   CheckCircle2, 
   ChevronRight, 
-  ChevronLeft,
   Clock,
   BarChart,
   Tag,
@@ -20,7 +19,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { SEO } from '../components/SEO';
-import { courseService, resourceService } from '../lib/firestore';
+import { courseService, curriculumService, cycleService, levelService, resourceService } from '../lib/firestore';
 import type { Course, Resource } from '../admin/types';
 
 const CoursePage = () => {
@@ -40,14 +39,39 @@ const CoursePage = () => {
     setIsLoading(true);
     setError('');
     try {
-      const [courseData, resourceData] = await Promise.all([
+      const [courseData, resourceData, chapterData, cycleData, levelData] = await Promise.all([
         courseService.getCourse(courseId!),
         resourceService.getResources({ courseId: courseId!, includeDrafts: false }),
+        chapterId ? curriculumService.getChapter(chapterId) : Promise.resolve(null),
+        cycleService.getCycles(),
+        levelService.getLevels(),
       ]);
 
       if (!courseData || courseData.status !== 'published') {
         setCourse(null);
         setResources([]);
+        return;
+      }
+
+      const activeCycles = cycleData.filter((cycle) => cycle.isActive);
+      const activeLevels = levelData.filter((level) => level.isActive);
+      const currentLevel = activeLevels.find((level) => level.id === courseData.levelId);
+
+      if (
+        !chapterData ||
+        chapterData.isActive === false ||
+        chapterData.id !== chapterId ||
+        courseData.cycleId !== cycleId ||
+        courseData.levelId !== levelId ||
+        chapterData.id !== courseData.chapterId ||
+        !currentLevel ||
+        currentLevel.id !== courseData.levelId ||
+        currentLevel.cycleId !== courseData.cycleId ||
+        !activeCycles.some((cycle) => cycle.id === courseData.cycleId)
+      ) {
+        setCourse(null);
+        setResources([]);
+        setError('Ce cours n’est pas disponible publiquement.');
         return;
       }
 

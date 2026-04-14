@@ -11,6 +11,7 @@ import {
   cycleService,
 } from '../../../lib/firestore';
 import { RESOURCE_TYPE_OPTIONS } from '../../types';
+import { normalizeExternalFileUrl } from '../../lib/utils';
 import type { Chapter, Course, Cycle, Level, Resource } from '../../types';
 
 const ResourceForm = () => {
@@ -113,6 +114,7 @@ const ResourceForm = () => {
     setError('');
 
     try {
+      const normalizedExternalUrl = normalizeExternalFileUrl(formData.externalUrl || '');
       let uploadedData: Partial<Resource> = {};
 
       if (file) {
@@ -127,6 +129,11 @@ const ResourceForm = () => {
 
       await resourceService.saveResource(id || null, {
         ...formData,
+        externalUrl: normalizedExternalUrl,
+        fileUrl: file ? uploadedData.fileUrl || '' : normalizedExternalUrl ? '' : formData.fileUrl,
+        imageUrl: file ? uploadedData.imageUrl || '' : normalizedExternalUrl ? '' : formData.imageUrl,
+        filePath: file ? uploadedData.filePath || '' : normalizedExternalUrl ? '' : formData.filePath,
+        size: file ? uploadedData.size || '' : normalizedExternalUrl ? '' : formData.size,
         ...uploadedData,
       });
       navigate('/admin/resources');
@@ -282,14 +289,33 @@ const ResourceForm = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-900">Lien externe</label>
+            <label className="text-sm font-bold text-zinc-900">Lien public web</label>
             <input
               type="url"
               value={formData.externalUrl}
-              onChange={(event) => setFormData((current) => ({ ...current, externalUrl: event.target.value }))}
-              placeholder="https://..."
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  externalUrl: event.target.value,
+                  filePath: '',
+                }))
+              }
+              onBlur={(event) => {
+                const normalizedUrl = normalizeExternalFileUrl(event.target.value);
+                if (normalizedUrl !== formData.externalUrl) {
+                  setFormData((current) => ({
+                    ...current,
+                    externalUrl: normalizedUrl,
+                    filePath: '',
+                  }));
+                }
+              }}
+              placeholder="https://... ou partage Google Drive"
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             />
+            <p className="text-xs text-zinc-400">
+              Recommande: colle un lien public web si tu ne veux pas uploader de fichier.
+            </p>
           </div>
 
           <div className="space-y-2">

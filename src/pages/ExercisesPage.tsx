@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Search, Filter, FileText, ChevronRight, GraduationCap, Loader2, AlertCircle } from 'lucide-react';
+import { Search, Filter, FileText, ChevronRight, Download, GraduationCap, Loader2, AlertCircle } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { exerciseService } from '../lib/firestore';
 import type { Exercise } from '../admin/types';
@@ -141,19 +141,31 @@ const ExercisesPage = () => {
               </div>
               <div className="flex items-center justify-between pt-6 border-t border-zinc-50">
                 <span className="text-xs font-bold text-zinc-400">{ex.count || 0} exercices</span>
-                {ex.fileUrl ? (
-                  <a 
-                    href={ex.fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm font-bold text-zinc-900 hover:gap-2 transition-all"
-                  >
-                    Accéder <ChevronRight className="w-4 h-4" />
-                  </a>
+                {ex.fileUrl || ex.correctionUrl ? (
+                  <div className="flex items-center gap-3">
+                    {ex.fileUrl ? (
+                      <a 
+                        href={ex.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-sm font-bold text-zinc-900 hover:gap-2 transition-all"
+                      >
+                        Sujet <ChevronRight className="w-4 h-4" />
+                      </a>
+                    ) : null}
+                    {ex.correctionUrl ? (
+                      <a
+                        href={ex.correctionUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-sm font-bold text-zinc-500 hover:text-zinc-900 transition-all"
+                      >
+                        Corrigé <Download className="w-4 h-4" />
+                      </a>
+                    ) : null}
+                  </div>
                 ) : (
-                  <button className="flex items-center gap-1 text-sm font-bold text-zinc-900 hover:gap-2 transition-all">
-                    Accéder <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <span className="text-xs font-bold text-zinc-400">Aucun fichier publié</span>
                 )}
               </div>
             </motion.div>

@@ -3,6 +3,7 @@ import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { EXAM_SESSION_OPTIONS } from '../../types';
+import { normalizeExternalFileUrl } from '../../lib/utils';
 import {
   cycleService,
   examService,
@@ -112,6 +113,20 @@ const ExamForm = () => {
       let filePath = formData.filePath;
       let correctionUrl = formData.correctionUrl;
       let correctionPath = formData.correctionPath;
+
+      if (!subjectFile) {
+        fileUrl = normalizeExternalFileUrl(formData.fileUrl || '');
+        if (fileUrl !== formData.fileUrl) {
+          filePath = '';
+        }
+      }
+
+      if (!correctionFile) {
+        correctionUrl = normalizeExternalFileUrl(formData.correctionUrl || '');
+        if (correctionUrl !== formData.correctionUrl) {
+          correctionPath = '';
+        }
+      }
 
       if (subjectFile) {
         const upload = await storageService.uploadMediaFile(subjectFile, 'exams');
@@ -295,6 +310,29 @@ const ExamForm = () => {
               <input type="file" accept=".pdf" onChange={(event) => setSubjectFile(event.target.files?.[0] || null)} className="hidden" />
             </label>
             <p className="text-sm text-zinc-500">{subjectFile?.name || formData.fileUrl || 'Aucun sujet sélectionné'}</p>
+            <input
+              type="url"
+              value={formData.fileUrl}
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  fileUrl: event.target.value,
+                  filePath: '',
+                }))
+              }
+              onBlur={(event) => {
+                const normalizedUrl = normalizeExternalFileUrl(event.target.value);
+                if (normalizedUrl !== formData.fileUrl) {
+                  setFormData((current) => ({
+                    ...current,
+                    fileUrl: normalizedUrl,
+                    filePath: '',
+                  }));
+                }
+              }}
+              placeholder="Lien public web du sujet ou partage Google Drive"
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            />
           </div>
           <div className="space-y-3">
             <label className="text-sm font-bold text-zinc-900">Corrigé</label>
@@ -304,6 +342,29 @@ const ExamForm = () => {
               <input type="file" accept=".pdf" onChange={(event) => setCorrectionFile(event.target.files?.[0] || null)} className="hidden" />
             </label>
             <p className="text-sm text-zinc-500">{correctionFile?.name || formData.correctionUrl || 'Aucun corrigé sélectionné'}</p>
+            <input
+              type="url"
+              value={formData.correctionUrl}
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  correctionUrl: event.target.value,
+                  correctionPath: '',
+                }))
+              }
+              onBlur={(event) => {
+                const normalizedUrl = normalizeExternalFileUrl(event.target.value);
+                if (normalizedUrl !== formData.correctionUrl) {
+                  setFormData((current) => ({
+                    ...current,
+                    correctionUrl: normalizedUrl,
+                    correctionPath: '',
+                  }));
+                }
+              }}
+              placeholder="Lien public web du corrige ou partage Google Drive"
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            />
           </div>
         </div>
 

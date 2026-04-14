@@ -61,6 +61,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       .filter((level) => level.cycleId === cycle.id)
       .sort((left, right) => (left.order || 0) - (right.order || 0)),
   }));
+  const collegeCycle =
+    groupedCycles.find((cycle) => `${cycle.id} ${cycle.name}`.toLowerCase().includes('college') || `${cycle.id} ${cycle.name}`.toLowerCase().includes('collège')) ||
+    groupedCycles[0];
+  const lyceeCycle =
+    groupedCycles.find((cycle) => `${cycle.id} ${cycle.name}`.toLowerCase().includes('lycee') || `${cycle.id} ${cycle.name}`.toLowerCase().includes('lycée')) ||
+    groupedCycles.find((cycle) => cycle.id !== collegeCycle?.id) ||
+    groupedCycles[0];
 
   return (
     <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 font-sans selection:bg-zinc-900 selection:text-white">
@@ -239,11 +246,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <div>
               <h4 className="font-bold mb-6 text-zinc-900">Collège</h4>
               <ul className="space-y-3 text-sm text-zinc-500">
-                {groupedCycles
-                  .find((cycle) => cycle.id === 'college')
-                  ?.levels?.map((level) => (
+                {collegeCycle?.levels?.map((level) => (
                     <li key={level.id}>
-                      <Link to={`/curriculum/college/${level.id}`} className="hover:text-zinc-900">
+                      <Link to={`/curriculum/${collegeCycle.id}/${level.id}`} className="hover:text-zinc-900">
                         {level.name}
                       </Link>
                     </li>
@@ -253,11 +258,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <div>
               <h4 className="font-bold mb-6 text-zinc-900">Lycée</h4>
               <ul className="space-y-3 text-sm text-zinc-500">
-                {groupedCycles
-                  .find((cycle) => cycle.id === 'lycee')
-                  ?.levels?.map((level) => (
+                {lyceeCycle?.levels?.map((level) => (
                     <li key={level.id}>
-                      <Link to={`/curriculum/lycee/${level.id}`} className="hover:text-zinc-900">
+                      <Link to={`/curriculum/${lyceeCycle.id}/${level.id}`} className="hover:text-zinc-900">
                         {level.name}
                       </Link>
                     </li>

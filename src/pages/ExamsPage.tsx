@@ -103,15 +103,29 @@ const ExamsPage = () => {
 
               <div className="flex items-center justify-between pt-6 border-t border-zinc-50">
                 <span className="text-xs font-bold text-zinc-400">{exam.levelId || 'Niveau'}</span>
-                {exam.fileUrl ? (
-                  <a
-                    href={exam.fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-sm font-bold text-zinc-900"
-                  >
-                    Télécharger <Download className="w-4 h-4" />
-                  </a>
+                {exam.fileUrl || exam.correctionUrl ? (
+                  <div className="flex items-center gap-3">
+                    {exam.fileUrl ? (
+                      <a
+                        href={exam.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 text-sm font-bold text-zinc-900"
+                      >
+                        Sujet <Download className="w-4 h-4" />
+                      </a>
+                    ) : null}
+                    {exam.correctionUrl ? (
+                      <a
+                        href={exam.correctionUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 text-sm font-bold text-zinc-500 hover:text-zinc-900"
+                      >
+                        Corrigé <Download className="w-4 h-4" />
+                      </a>
+                    ) : null}
+                  </div>
                 ) : (
                   <span className="text-xs text-zinc-400">Aucun PDF</span>
                 )}

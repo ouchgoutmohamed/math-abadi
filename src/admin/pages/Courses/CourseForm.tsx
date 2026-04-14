@@ -8,11 +8,11 @@ import {
   cycleService,
   filiereService,
   levelService,
-  supabaseStorageRuntimeInfo,
   storageService,
 } from '../../../lib/firestore';
 import { DIFFICULTY_OPTIONS } from '../../types';
 import {
+  normalizeExternalFileUrl,
   normalizeStringList,
   normalizeTagList,
   parseFirebaseErrorMessage,
@@ -21,22 +21,6 @@ import {
 } from '../../lib/utils';
 import type { Chapter, Course, Cycle, Filiere, Level } from '../../types';
 import { useAuth } from '../../context/AuthContext';
-import { firebaseRuntimeInfo } from '../../../lib/firebase';
-
-function normalizeExternalPdfUrl(value: string) {
-  const trimmedValue = value.trim();
-
-  if (!trimmedValue) {
-    return '';
-  }
-
-  const googleDriveMatch = trimmedValue.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
-  if (googleDriveMatch?.[1]) {
-    return `https://drive.google.com/uc?export=download&id=${googleDriveMatch[1]}`;
-  }
-
-  return trimmedValue;
-}
 
 const CourseForm = () => {
   const { id } = useParams();
@@ -217,7 +201,7 @@ const CourseForm = () => {
     }
 
     try {
-      let pdfUrl = normalizeExternalPdfUrl(formData.pdfUrl);
+      let pdfUrl = normalizeExternalFileUrl(formData.pdfUrl);
       let pdfPath = formData.pdfPath;
       let coverImageUrl = formData.coverImageUrl;
       let coverImagePath = formData.coverImagePath;
@@ -232,6 +216,12 @@ const CourseForm = () => {
         const upload = await storageService.uploadMediaFile(coverFile, 'courses/covers');
         coverImageUrl = upload.url;
         coverImagePath = upload.storagePath;
+      } else {
+        const normalizedCoverImageUrl = normalizeExternalFileUrl(formData.coverImageUrl || '');
+        if (normalizedCoverImageUrl !== formData.coverImageUrl) {
+          coverImageUrl = normalizedCoverImageUrl;
+          coverImagePath = '';
+        }
       }
 
       await courseService.saveCourse(id || null, {
@@ -281,7 +271,7 @@ const CourseForm = () => {
           </button>
           <div>
             <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier le cours' : 'Ajouter un cours'}</h1>
-            <p className="text-zinc-500 mt-1">Le cours peut utiliser un upload ou un lien PDF direct enregistré dans Firestore.</p>
+            <p className="text-zinc-500 mt-1">Flux recommande: colle un lien public web, Google Drive ou un lien direct dans Firestore.</p>
           </div>
         </div>
         <button
@@ -296,9 +286,6 @@ const CourseForm = () => {
 
       {error ? <AdminErrorState message={error} /> : null}
       {validationError ? <AdminErrorState message={validationError} /> : null}
-      {!supabaseStorageRuntimeInfo.hasConfig && firebaseRuntimeInfo.isUnsafeProductionFallback ? (
-        <AdminErrorState message="Cette instance n’a pas encore de storage exploitable pour les uploads. Tu peux quand même publier un cours en collant un lien PDF direct externe, ou configurer Supabase dans Vercel pour activer les uploads." />
-      ) : null}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div className="xl:col-span-2 space-y-6">
@@ -359,7 +346,7 @@ const CourseForm = () => {
                     }))
                   }
                   onBlur={(event) => {
-                    const normalizedUrl = normalizeExternalPdfUrl(event.target.value);
+                    const normalizedUrl = normalizeExternalFileUrl(event.target.value);
                     if (normalizedUrl !== formData.pdfUrl) {
                       setFormData((current) => ({
                         ...current,
@@ -368,11 +355,11 @@ const CourseForm = () => {
                       }));
                     }
                   }}
-                  placeholder="https://... ou lien Google Drive partagé"
+                  placeholder="https://... lien web public ou partage Google Drive"
                   className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
                 />
                 <p className="text-xs text-zinc-400">
-                  Option la plus simple: colle ici un lien PDF public direct. Si tu utilises Google Drive, le lien sera normalisé automatiquement.
+                  Option recommandee: colle ici un lien public web. Les liens Google Drive partages seront normalises automatiquement.
                 </p>
               </div>
 
@@ -384,6 +371,29 @@ const CourseForm = () => {
                   <input type="file" accept="image/*" onChange={(event) => setCoverFile(event.target.files?.[0] || null)} className="hidden" />
                 </label>
                 <p className="text-sm text-zinc-500">{coverFile?.name || formData.coverImageUrl || 'Aucune image sélectionnée'}</p>
+                <input
+                  type="url"
+                  value={formData.coverImageUrl}
+                  onChange={(event) =>
+                    setFormData((current) => ({
+                      ...current,
+                      coverImageUrl: event.target.value,
+                      coverImagePath: '',
+                    }))
+                  }
+                  onBlur={(event) => {
+                    const normalizedUrl = normalizeExternalFileUrl(event.target.value);
+                    if (normalizedUrl !== formData.coverImageUrl) {
+                      setFormData((current) => ({
+                        ...current,
+                        coverImageUrl: normalizedUrl,
+                        coverImagePath: '',
+                      }));
+                    }
+                  }}
+                  placeholder="Lien public web de l'image ou partage Google Drive"
+                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                />
               </div>
             </div>
 

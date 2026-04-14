@@ -13,6 +13,16 @@ import {
 } from '../lib/firestore';
 import type { Chapter, Cycle, Level } from '../admin/types';
 
+function isCollegeCycle(cycle: Cycle) {
+  const value = `${cycle.id} ${cycle.name}`.toLowerCase();
+  return value.includes('college') || value.includes('collège');
+}
+
+function isLyceeCycle(cycle: Cycle) {
+  const value = `${cycle.id} ${cycle.name}`.toLowerCase();
+  return value.includes('lycee') || value.includes('lycée');
+}
+
 const Home = () => {
   const [cycles, setCycles] = React.useState<Cycle[]>([]);
   const [levels, setLevels] = React.useState<Level[]>([]);
@@ -49,7 +59,12 @@ const Home = () => {
         setLevels(activeLevels);
         setPopularChapters(
           chapterData
-            .filter((chapter) => chapter.isActive !== false)
+            .filter(
+              (chapter) =>
+                chapter.isActive !== false &&
+                activeCycles.some((cycle) => cycle.id === chapter.cycleId) &&
+                activeLevels.some((level) => level.id === chapter.levelId)
+            )
             .map((chapter) => ({
               ...chapter,
               courseCount: courseCountByChapter.get(chapter.id) || 0,
@@ -77,6 +92,15 @@ const Home = () => {
       .filter((level) => level.cycleId === cycle.id)
       .sort((left, right) => (left.order || 0) - (right.order || 0)),
   }));
+  const collegeCycle = groupedCycles.find(isCollegeCycle) || groupedCycles[0];
+  const lyceeCycle = groupedCycles.find(isLyceeCycle) || groupedCycles.find((cycle) => cycle.id !== collegeCycle?.id) || groupedCycles[0];
+  const collegeStartLevel = collegeCycle?.levels[0] || groupedCycles[0]?.levels[0];
+  const lyceeStartLevel = lyceeCycle?.levels[0] || groupedCycles[0]?.levels[0];
+  const collegeStartLink =
+    collegeCycle && collegeStartLevel ? `/curriculum/${collegeCycle.id}/${collegeStartLevel.id}` : '/resources';
+  const lyceeStartLink =
+    lyceeCycle && lyceeStartLevel ? `/curriculum/${lyceeCycle.id}/${lyceeStartLevel.id}` : '/resources';
+  const allChaptersLink = collegeStartLink;
 
   return (
     <div className="space-y-24 pb-20">
@@ -125,10 +149,10 @@ const Home = () => {
             transition={{ delay: 0.3 }}
             className="flex flex-wrap justify-center gap-4"
           >
-            <Link to="/curriculum/college/3apic" className="px-8 py-4 bg-zinc-900 text-white rounded-2xl font-bold hover:bg-zinc-800 transition-all shadow-xl shadow-zinc-900/20 flex items-center gap-2 group">
+            <Link to={collegeStartLink} className="px-8 py-4 bg-zinc-900 text-white rounded-2xl font-bold hover:bg-zinc-800 transition-all shadow-xl shadow-zinc-900/20 flex items-center gap-2 group">
               Commencer par le Collège <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Link>
-            <Link to="/curriculum/lycee/2bac" className="px-8 py-4 bg-white border border-zinc-200 text-zinc-900 rounded-2xl font-bold hover:bg-zinc-50 transition-all flex items-center gap-2">
+            <Link to={lyceeStartLink} className="px-8 py-4 bg-white border border-zinc-200 text-zinc-900 rounded-2xl font-bold hover:bg-zinc-50 transition-all flex items-center gap-2">
               Préparer le Bac <ChevronRight className="w-5 h-5" />
             </Link>
           </motion.div>
@@ -148,7 +172,7 @@ const Home = () => {
             >
               <div className="flex items-center gap-4 mb-8">
                 <div className="w-16 h-16 bg-zinc-900 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                  {cycle.id === 'college' ? <GraduationCap className="text-white w-8 h-8" /> : <BookOpen className="text-white w-8 h-8" />}
+                  {isCollegeCycle(cycle) ? <GraduationCap className="text-white w-8 h-8" /> : <BookOpen className="text-white w-8 h-8" />}
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-zinc-900">{cycle.name}</h2>
@@ -179,7 +203,7 @@ const Home = () => {
             <h2 className="text-3xl font-bold text-zinc-900">Chapitres Populaires</h2>
             <p className="text-zinc-500 mt-2">Les sujets les plus consultés par les élèves.</p>
           </div>
-          <Link to="/curriculum/college/3apic" className="text-sm font-bold text-zinc-400 hover:text-zinc-900 transition-colors flex items-center gap-1">
+          <Link to={allChaptersLink} className="text-sm font-bold text-zinc-400 hover:text-zinc-900 transition-colors flex items-center gap-1">
             Tout voir <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
@@ -246,7 +270,7 @@ const Home = () => {
             Rejoignez des milliers d'élèves marocains qui utilisent MathMaroc pour réussir leurs examens.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/curriculum/lycee/2bac" className="px-10 py-5 bg-zinc-900 text-white rounded-2xl font-bold hover:bg-zinc-800 transition-all shadow-xl shadow-zinc-900/20">
+            <Link to={lyceeStartLink} className="px-10 py-5 bg-zinc-900 text-white rounded-2xl font-bold hover:bg-zinc-800 transition-all shadow-xl shadow-zinc-900/20">
               Accéder au Programme Bac
             </Link>
             <Link to="/resources" className="px-10 py-5 bg-white border border-zinc-200 text-zinc-900 rounded-2xl font-bold hover:bg-zinc-50 transition-all">

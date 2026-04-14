@@ -94,6 +94,21 @@ export function getMediaKindFromMimeType(contentType: string): MediaKind {
   return 'other';
 }
 
+export function normalizeExternalFileUrl(value: string) {
+  const trimmedValue = value.trim();
+
+  if (!trimmedValue) {
+    return '';
+  }
+
+  const googleDriveMatch = trimmedValue.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+  if (googleDriveMatch?.[1]) {
+    return `https://drive.google.com/uc?export=download&id=${googleDriveMatch[1]}`;
+  }
+
+  return trimmedValue;
+}
+
 export function normalizeStringList(value: string) {
   return value
     .split('\n')
@@ -136,7 +151,7 @@ export function parseFirebaseErrorMessage(error: unknown) {
       rawMessage.includes('ERR_FAILED') ||
       rawMessage.includes('Supabase upload failed')
     ) {
-      return 'Upload bloqué par la configuration du storage. Vérifie en priorité VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, le bucket public utilisé et ses policies.';
+      return 'Upload bloque par la configuration du storage. Si vous ne voulez pas gerer de storage maintenant, utilisez un lien public web dans Firestore.';
     }
 
     try {
@@ -160,7 +175,7 @@ export function parseFirebaseErrorMessage(error: unknown) {
         parsed.error?.includes('storage/unknown') ||
         parsed.error?.includes('Supabase upload failed')
       ) {
-        return 'Upload bloqué par le storage configuré. Vérifie VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, le bucket et ses policies côté Supabase/Vercel.';
+        return 'Upload bloque par le storage configure. Si vous publiez via un lien web, colle simplement un lien public dans le champ prevu.';
       }
 
       if (parsed.error) {

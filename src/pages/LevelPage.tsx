@@ -31,8 +31,19 @@ const LevelPage = () => {
         curriculumService.getChapters(levelId!),
       ]);
 
-      setCycles(cycleData);
-      setLevels(levelData);
+      const activeCycles = cycleData.filter((cycle) => cycle.isActive);
+      const activeLevels = levelData.filter((level) => level.isActive);
+      const currentLevel = activeLevels.find((level) => level.id === levelId);
+
+      setCycles(activeCycles);
+      setLevels(activeLevels);
+
+      if (!currentLevel || currentLevel.cycleId !== cycleId || !activeCycles.some((cycle) => cycle.id === cycleId)) {
+        setChapters([]);
+        setError('Ce niveau n’est pas disponible publiquement.');
+        return;
+      }
+
       setChapters((chapterData || []).filter((chapter) => chapter.isActive !== false));
     } catch (error) {
       console.error('Error fetching chapters:', error);

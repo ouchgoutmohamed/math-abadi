@@ -22,17 +22,17 @@ service cloud.firestore {
     }
 
     match /cycles/{cycleId} {
-      allow read: if true;
+      allow read: if resource.data.isActive == true || isAdmin();
       allow write: if isAdmin();
     }
 
     match /levels/{levelId} {
-      allow read: if true;
+      allow read: if resource.data.isActive == true || isAdmin();
       allow write: if isAdmin();
     }
 
     match /chapters/{chapterId} {
-      allow read: if true;
+      allow read: if resource.data.isActive == true || isAdmin();
       allow write: if isAdmin();
     }
 

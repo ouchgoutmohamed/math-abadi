@@ -187,6 +187,17 @@ function resolveStoragePath(...candidates: Array<string | null | undefined>) {
   return null;
 }
 
+function isIgnorableStorageDeleteError(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+
+  return (
+    message.includes('storage/object-not-found') ||
+    message.includes('No such object') ||
+    message.includes('Object not found') ||
+    message.includes('HTTP 404')
+  );
+}
+
 async function deleteStorageAssetIfPresent(path: string | null | undefined) {
   if (!path) {
     return;
@@ -677,20 +688,32 @@ export const storageService = {
   },
 
   async deleteFile(path: string) {
+    let lastError: unknown = null;
+    let deleted = false;
+
     if (hasSupabaseStorageConfig) {
       try {
         await supabaseStorageService.deleteFile(path);
-        return;
+        deleted = true;
       } catch (error) {
-        handleFirestoreError(error, OperationType.DELETE, path);
+        if (!isIgnorableStorageDeleteError(error)) {
+          lastError = error;
+        }
       }
     }
 
     try {
       const storageRef = ref(storage, path);
       await deleteObject(storageRef);
+      deleted = true;
     } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, path);
+      if (!isIgnorableStorageDeleteError(error) && !lastError) {
+        lastError = error;
+      }
+    }
+
+    if (!deleted && lastError) {
+      handleFirestoreError(lastError, OperationType.DELETE, path);
     }
   },
 };

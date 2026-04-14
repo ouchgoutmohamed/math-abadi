@@ -47,13 +47,30 @@ const ChapterPage = () => {
         resourceService.getResources({ includeDrafts: false }),
       ]);
 
-      setCycles(cycleData);
-      setLevels(levelData);
+      const activeCycles = cycleData.filter((cycle) => cycle.isActive);
+      const activeLevels = levelData.filter((level) => level.isActive);
+
+      setCycles(activeCycles);
+      setLevels(activeLevels);
 
       if (!chapterData || chapterData.isActive === false) {
         setChapter(null);
         setCourses([]);
         setResources([]);
+        return;
+      }
+
+      const currentLevel = activeLevels.find((level) => level.id === chapterData.levelId);
+      if (
+        !currentLevel ||
+        currentLevel.id !== levelId ||
+        currentLevel.cycleId !== cycleId ||
+        !activeCycles.some((cycle) => cycle.id === chapterData.cycleId)
+      ) {
+        setChapter(null);
+        setCourses([]);
+        setResources([]);
+        setError('Ce chapitre n’est pas disponible publiquement.');
         return;
       }
 

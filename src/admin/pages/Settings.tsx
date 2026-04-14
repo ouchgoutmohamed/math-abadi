@@ -4,6 +4,7 @@ import { AdminErrorState, AdminLoadingState } from '../components/AdminStates';
 import { settingsService, storageService } from '../../lib/firestore';
 import { DEFAULT_SITE_SETTINGS } from '../types';
 import type { SiteSettings } from '../types';
+import { normalizeExternalFileUrl } from '../lib/utils';
 
 const Settings = () => {
   const [formData, setFormData] = React.useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -37,18 +38,31 @@ const Settings = () => {
     setSuccessMessage('');
 
     try {
-      let logoUrl = formData.logoUrl;
+      let logoUrl = normalizeExternalFileUrl(formData.logoUrl);
+      let logoPath = formData.logoPath || '';
+      const previousLogoPath = formData.logoPath || '';
 
       if (logoFile) {
         const upload = await storageService.uploadMediaFile(logoFile, 'settings');
         logoUrl = upload.url;
+        logoPath = upload.storagePath;
       }
 
       await settingsService.saveSiteSettings({
         ...formData,
         logoUrl,
+        logoPath,
       });
-      setFormData((current) => ({ ...current, logoUrl }));
+
+      if (logoFile && previousLogoPath && previousLogoPath !== logoPath) {
+        try {
+          await storageService.deleteFile(previousLogoPath);
+        } catch (cleanupError) {
+          console.warn('Previous logo cleanup failed', cleanupError);
+        }
+      }
+
+      setFormData((current) => ({ ...current, logoUrl, logoPath }));
       setSuccessMessage('Paramètres enregistrés avec succès.');
     } catch (err) {
       console.error(err);
@@ -134,11 +148,36 @@ const Settings = () => {
                 <div className="w-24 h-24 bg-zinc-100 rounded-2xl overflow-hidden flex items-center justify-center">
                   {formData.logoUrl ? <img src={formData.logoUrl} alt="Logo" className="w-full h-full object-cover" /> : <span className="text-zinc-400 text-xs">Aucun logo</span>}
                 </div>
-                <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
-                  <Upload className="w-4 h-4" />
-                  Choisir un logo
-                  <input type="file" accept="image/*" onChange={(event) => setLogoFile(event.target.files?.[0] || null)} className="hidden" />
-                </label>
+                <div className="space-y-3">
+                  <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
+                    <Upload className="w-4 h-4" />
+                    Choisir un logo
+                    <input type="file" accept="image/*" onChange={(event) => setLogoFile(event.target.files?.[0] || null)} className="hidden" />
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.logoUrl}
+                    onChange={(event) =>
+                      setFormData((current) => ({
+                        ...current,
+                        logoUrl: event.target.value,
+                        logoPath: '',
+                      }))
+                    }
+                    onBlur={(event) => {
+                      const normalizedUrl = normalizeExternalFileUrl(event.target.value);
+                      if (normalizedUrl !== formData.logoUrl) {
+                        setFormData((current) => ({
+                          ...current,
+                          logoUrl: normalizedUrl,
+                          logoPath: '',
+                        }));
+                      }
+                    }}
+                    placeholder="Lien public web du logo ou partage Google Drive"
+                    className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                  />
+                </div>
               </div>
             </div>
 

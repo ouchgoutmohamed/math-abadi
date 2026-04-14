@@ -6,6 +6,27 @@ import { SEO } from '../components/SEO';
 import { resourceService } from '../lib/firestore';
 import type { Resource } from '../admin/types';
 
+function formatResourceDate(value: Resource['createdAt']) {
+  if (!value) {
+    return 'Récemment';
+  }
+
+  if (typeof value === 'string') {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? 'Récemment' : parsed.toLocaleDateString('fr-FR');
+  }
+
+  if (value instanceof Date) {
+    return value.toLocaleDateString('fr-FR');
+  }
+
+  if (typeof value === 'object' && 'toDate' in value && typeof value.toDate === 'function') {
+    return value.toDate().toLocaleDateString('fr-FR');
+  }
+
+  return 'Récemment';
+}
+
 const ResourcesPage = () => {
   const [resources, setResources] = useState<Resource[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -118,13 +139,13 @@ const ResourcesPage = () => {
                   <div className="w-12 h-12 bg-zinc-100 rounded-xl flex items-center justify-center text-zinc-400 group-hover:bg-zinc-900 group-hover:text-white transition-all">
                     <FileText className="w-6 h-6" />
                   </div>
-                  <div>
-                    <div className="font-bold text-zinc-900">{doc.title}</div>
-                    <div className="text-xs text-zinc-400 mt-1">
-                      {doc.type || 'PDF'} • {doc.size || 'N/A'} • Ajouté {doc.createdAt?.toDate ? doc.createdAt.toDate().toLocaleDateString() : 'Récemment'}
+                    <div>
+                      <div className="font-bold text-zinc-900">{doc.title}</div>
+                      <div className="text-xs text-zinc-400 mt-1">
+                        {doc.type || 'PDF'} • {doc.size || 'N/A'} • Ajouté {formatResourceDate(doc.createdAt)}
+                      </div>
                     </div>
                   </div>
-                </div>
                 {(doc.fileUrl || doc.externalUrl) && (
                   <a 
                     href={doc.fileUrl || doc.externalUrl}
