@@ -73,7 +73,7 @@ describe('admin shell components', () => {
     useAuthMock.mockReturnValue({
       user: {
         displayName: 'Mohamed Ouchgout',
-        email: 'ouchgoutmohamed@gmail.com',
+        email: 'admin.qa@example.com',
       },
       role: 'admin',
     });

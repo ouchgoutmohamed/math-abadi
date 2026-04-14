@@ -66,7 +66,7 @@ describe('admin utils', () => {
 
   it('builds initials from name or email fallback', () => {
     expect(getInitials('Mohamed Ouchgout', null)).toBe('MO');
-    expect(getInitials(null, 'ouchgoutmohamed@gmail.com')).toBe('O');
+    expect(getInitials(null, 'owner@example.com')).toBe('O');
     expect(getInitials(undefined, undefined)).toBe('A');
   });
 

@@ -14,20 +14,10 @@ service firebase.storage {
         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    function isBootstrapAdminEmail() {
-      return isAuthenticated() &&
-        request.auth.token.email in [
-          "ouchgoutmohamed@gmail.com",
-          "mohammedouchgout@gmail.com",
-          "mohummedouchkout@gmail.com"
-        ];
-    }
-
     function isAdmin() {
       return isAuthenticated() &&
         (hasAdminClaim() ||
-         hasFirestoreAdminRole() ||
-         isBootstrapAdminEmail());
+         hasFirestoreAdminRole());
     }
 
     match /courses/{allPaths=**} {

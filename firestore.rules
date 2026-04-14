@@ -19,20 +19,10 @@ service cloud.firestore {
       );
     }
 
-    function isBootstrapAdminEmail() {
-      return isAuthenticated() &&
-        request.auth.token.email in [
-          "ouchgoutmohamed@gmail.com",
-          "mohammedouchgout@gmail.com",
-          "mohummedouchkout@gmail.com"
-        ];
-    }
-
     function isAdmin() {
       return isAuthenticated() &&
         (hasAdminClaim() ||
-         hasFirestoreAdminRole() ||
-         isBootstrapAdminEmail());
+         hasFirestoreAdminRole());
     }
 
     match /cycles/{cycleId} {
@@ -88,7 +78,7 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isAuthenticated() && (request.auth.uid == uid || isAdmin());
       allow create: if isAuthenticated() && request.auth.uid == uid &&
-        (isBootstrapAdminEmail() || hasAdminClaim() || request.resource.data.role == 'user');
+        (hasAdminClaim() || request.resource.data.role == 'user');
       allow update: if isAdmin() ||
         (isAuthenticated() && request.auth.uid == uid &&
           (!('role' in request.resource.data) || request.resource.data.role == resource.data.role));

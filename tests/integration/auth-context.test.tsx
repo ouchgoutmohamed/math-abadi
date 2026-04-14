@@ -78,11 +78,11 @@ describe('AuthContext', () => {
     setDocMock.mockReset();
   });
 
-  it('resolves bootstrap admin users and syncs them across active and default databases', async () => {
+  it('resolves admin role from active database and syncs profile', async () => {
     const authUser = {
-      uid: 'x0Tik2xfyfd1AzqEF1tmA5j9qNw2',
-      email: 'mohummedouchkout@gmail.com',
-      displayName: 'mohummed ouchkout',
+      uid: 'admin-user-1',
+      email: 'admin.qa@example.com',
+      displayName: 'Admin QA',
     };
 
     onAuthStateChangedMock.mockImplementation((_auth, callback) => {
@@ -93,7 +93,7 @@ describe('AuthContext', () => {
     getDocMock
       .mockResolvedValueOnce({
         exists: () => true,
-        data: () => ({ role: 'user' }),
+        data: () => ({ role: 'admin' }),
       })
       .mockResolvedValueOnce({
         exists: () => false,
@@ -111,12 +111,7 @@ describe('AuthContext', () => {
     });
 
     expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
-    expect(setDocMock).toHaveBeenCalledTimes(1);
-    expect(setDocMock).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ role: 'admin' }),
-      { merge: true }
-    );
+    expect(setDocMock).not.toHaveBeenCalled();
   });
 
   it('syncs role from the default database when the active database has no user document yet', async () => {
