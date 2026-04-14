@@ -23,6 +23,21 @@ import type { Chapter, Course, Cycle, Filiere, Level } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { firebaseRuntimeInfo } from '../../../lib/firebase';
 
+function normalizeExternalPdfUrl(value: string) {
+  const trimmedValue = value.trim();
+
+  if (!trimmedValue) {
+    return '';
+  }
+
+  const googleDriveMatch = trimmedValue.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+  if (googleDriveMatch?.[1]) {
+    return `https://drive.google.com/uc?export=download&id=${googleDriveMatch[1]}`;
+  }
+
+  return trimmedValue;
+}
+
 const CourseForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -202,7 +217,7 @@ const CourseForm = () => {
     }
 
     try {
-      let pdfUrl = formData.pdfUrl;
+      let pdfUrl = normalizeExternalPdfUrl(formData.pdfUrl);
       let pdfPath = formData.pdfPath;
       let coverImageUrl = formData.coverImageUrl;
       let coverImagePath = formData.coverImagePath;
@@ -266,7 +281,7 @@ const CourseForm = () => {
           </button>
           <div>
             <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier le cours' : 'Ajouter un cours'}</h1>
-            <p className="text-zinc-500 mt-1">Tous les champs du cours sont reliés à Firestore et Storage.</p>
+            <p className="text-zinc-500 mt-1">Le cours peut utiliser un upload ou un lien PDF direct enregistré dans Firestore.</p>
           </div>
         </div>
         <button
@@ -282,7 +297,7 @@ const CourseForm = () => {
       {error ? <AdminErrorState message={error} /> : null}
       {validationError ? <AdminErrorState message={validationError} /> : null}
       {!supabaseStorageRuntimeInfo.hasConfig && firebaseRuntimeInfo.isUnsafeProductionFallback ? (
-        <AdminErrorState message="Cette instance utilise encore la configuration Firebase embarquée d’AI Studio et aucun Storage Supabase n’est configuré. Ajoute au minimum VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_KEY dans Vercel pour rendre les uploads admin réellement fonctionnels." />
+        <AdminErrorState message="Cette instance n’a pas encore de storage exploitable pour les uploads. Tu peux quand même publier un cours en collant un lien PDF direct externe, ou configurer Supabase dans Vercel pour activer les uploads." />
       ) : null}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
@@ -333,6 +348,32 @@ const CourseForm = () => {
                   <input type="file" accept=".pdf" onChange={(event) => setPdfFile(event.target.files?.[0] || null)} className="hidden" />
                 </label>
                 <p className="text-sm text-zinc-500">{pdfFile?.name || formData.pdfUrl || 'Aucun PDF sélectionné'}</p>
+                <input
+                  type="url"
+                  value={formData.pdfUrl}
+                  onChange={(event) =>
+                    setFormData((current) => ({
+                      ...current,
+                      pdfUrl: event.target.value,
+                      pdfPath: '',
+                    }))
+                  }
+                  onBlur={(event) => {
+                    const normalizedUrl = normalizeExternalPdfUrl(event.target.value);
+                    if (normalizedUrl !== formData.pdfUrl) {
+                      setFormData((current) => ({
+                        ...current,
+                        pdfUrl: normalizedUrl,
+                        pdfPath: '',
+                      }));
+                    }
+                  }}
+                  placeholder="https://... ou lien Google Drive partagé"
+                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                />
+                <p className="text-xs text-zinc-400">
+                  Option la plus simple: colle ici un lien PDF public direct. Si tu utilises Google Drive, le lien sera normalisé automatiquement.
+                </p>
               </div>
 
               <div className="space-y-3">
