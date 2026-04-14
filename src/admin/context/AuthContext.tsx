@@ -53,6 +53,21 @@ async function resolveUserRole(user: User) {
     if (userDoc.exists()) {
       const data = userDoc.data();
 
+      if (data.role === 'admin') {
+        return 'admin';
+      }
+
+      if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
+        const defaultUserDoc = await getDoc(doc(defaultDb, 'users', user.uid));
+
+        if (defaultUserDoc.exists()) {
+          const defaultData = defaultUserDoc.data();
+          if ((defaultData.role as string) === 'admin' || isBootstrapAdmin) {
+            return 'admin';
+          }
+        }
+      }
+
       // Keep bootstrap admins in sync if a stale role is present.
       if (isBootstrapAdmin && data.role !== 'admin') {
         await syncUserProfile(user, {
@@ -72,14 +87,16 @@ async function resolveUserRole(user: User) {
         const data = defaultUserDoc.data();
         const role = ((data.role as string) || (isBootstrapAdmin ? 'admin' : 'user')) as string;
 
-        await syncUserProfile(user, {
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName || '',
-          role,
-          createdAt: (data.createdAt as Timestamp | undefined) || Timestamp.now(),
-          updatedAt: Timestamp.now(),
-        });
+        if (role !== 'admin') {
+          await syncUserProfile(user, {
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName || '',
+            role,
+            createdAt: (data.createdAt as Timestamp | undefined) || Timestamp.now(),
+            updatedAt: Timestamp.now(),
+          });
+        }
 
         return role;
       }
