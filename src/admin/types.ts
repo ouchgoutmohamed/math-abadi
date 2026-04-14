@@ -151,11 +151,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   logoPath: '',
 };
 
-export const DEFAULT_ADMIN_EMAILS = [
-  'ouchgoutmohamed@gmail.com',
-  'mohammedouchgout@gmail.com',
-  'mohummedouchkout@gmail.com',
-];
+export const DEFAULT_ADMIN_EMAILS: string[] = [];
 
 export const DIFFICULTY_OPTIONS: DifficultyLevel[] = [
   'Débutant',

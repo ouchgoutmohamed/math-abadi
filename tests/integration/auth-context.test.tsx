@@ -80,9 +80,9 @@ describe('AuthContext', () => {
 
   it('resolves bootstrap admin users and syncs them across active and default databases', async () => {
     const authUser = {
-      uid: 'user-1',
-      email: 'ouchgoutmohamed@gmail.com',
-      displayName: 'Mohamed',
+      uid: 'x0Tik2xfyfd1AzqEF1tmA5j9qNw2',
+      email: 'mohummedouchkout@gmail.com',
+      displayName: 'mohummed ouchkout',
     };
 
     onAuthStateChangedMock.mockImplementation((_auth, callback) => {
