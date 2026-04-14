@@ -4,6 +4,8 @@ import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 
+const DEFAULT_FIRESTORE_DATABASE_ID = '(default)';
+
 const envFirebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -27,11 +29,13 @@ const activeFirebaseConfig = hasEnvFirebaseConfig ? envFirebaseConfig : firebase
 const isBundledAiStudioProject = Boolean(firebaseConfig.projectId?.startsWith('gen-lang-client-'));
 const isProductionBuild = import.meta.env.PROD;
 const isUnsafeProductionFallback = isProductionBuild && !hasEnvFirebaseConfig && isBundledAiStudioProject;
+const resolvedFirestoreDatabaseId = activeFirebaseConfig.firestoreDatabaseId || DEFAULT_FIRESTORE_DATABASE_ID;
 
 export const firebaseRuntimeInfo = {
   projectId: activeFirebaseConfig.projectId,
   authDomain: activeFirebaseConfig.authDomain,
   storageBucket: activeFirebaseConfig.storageBucket,
+  firestoreDatabaseId: resolvedFirestoreDatabaseId,
   configSource: hasEnvFirebaseConfig ? 'env' : 'bundled',
   isUnsafeProductionFallback,
 };
@@ -51,7 +55,11 @@ const app = initializeApp(activeFirebaseConfig);
 
 // Initialize Services
 export const auth = getAuth(app);
-export const db = getFirestore(app, activeFirebaseConfig.firestoreDatabaseId);
+export const defaultDb = getFirestore(app, DEFAULT_FIRESTORE_DATABASE_ID);
+export const db =
+  resolvedFirestoreDatabaseId === DEFAULT_FIRESTORE_DATABASE_ID
+    ? defaultDb
+    : getFirestore(app, resolvedFirestoreDatabaseId);
 export const storage = getStorage(app);
 
 // Connection Test

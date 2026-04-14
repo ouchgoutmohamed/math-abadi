@@ -1,3 +1,4 @@
+import { firebaseRuntimeInfo } from '../../lib/firebase';
 import type { FirestoreDate, MediaKind } from '../types';
 
 const cycleLabels: Record<string, string> = {
@@ -164,7 +165,7 @@ export function parseFirebaseErrorMessage(error: unknown) {
       if (parsed.error?.includes('Missing or insufficient permissions')) {
         const operation = parsed.operationType ? `Action bloquée: ${parsed.operationType}. ` : '';
         const path = parsed.path ? `Chemin: ${parsed.path}. ` : '';
-        return `${operation}${path}Permissions insuffisantes dans Firebase. Vérifie le rôle admin dans users/{uid}, confirme VITE_FIREBASE_DATABASE_ID, puis redéploie les règles Firestore/Storage.`;
+        return `${operation}${path}Permissions insuffisantes dans Firebase. Vérifie le rôle admin dans users/{uid}, confirme VITE_FIREBASE_DATABASE_ID (base active: ${firebaseRuntimeInfo.firestoreDatabaseId}), puis redéploie les règles Firestore/Storage.`;
       }
 
       if (parsed.error?.includes('client is offline')) {

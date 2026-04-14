@@ -8,7 +8,7 @@ import {
   signOut,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, Timestamp } from 'firebase/firestore';
-import { auth, db } from '../../lib/firebase';
+import { auth, db, defaultDb, firebaseRuntimeInfo } from '../../lib/firebase';
 import { DEFAULT_ADMIN_EMAILS } from '../types';
 
 interface AuthContextType {
@@ -23,6 +23,26 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+async function syncUserProfile(
+  user: User,
+  data: {
+    uid?: string;
+    email?: string | null;
+    displayName?: string;
+    role?: string;
+    createdAt?: Timestamp;
+    updatedAt?: Timestamp;
+  }
+) {
+  const refs = [doc(db, 'users', user.uid)];
+
+  if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
+    refs.push(doc(defaultDb, 'users', user.uid));
+  }
+
+  await Promise.all(refs.map((ref) => setDoc(ref, data, { merge: true })));
+}
+
 async function resolveUserRole(user: User) {
   const normalizedEmail = (user.email || '').toLowerCase();
   const isBootstrapAdmin = normalizedEmail ? DEFAULT_ADMIN_EMAILS.includes(normalizedEmail) : false;
@@ -35,33 +55,45 @@ async function resolveUserRole(user: User) {
 
       // Keep bootstrap admins in sync if a stale role is present.
       if (isBootstrapAdmin && data.role !== 'admin') {
-        await setDoc(
-          doc(db, 'users', user.uid),
-          {
-            role: 'admin',
-            updatedAt: Timestamp.now(),
-          },
-          { merge: true }
-        );
+        await syncUserProfile(user, {
+          role: 'admin',
+          updatedAt: Timestamp.now(),
+        });
         return 'admin';
       }
 
       return (data.role as string) || (isBootstrapAdmin ? 'admin' : 'user');
     }
 
-    if (isBootstrapAdmin) {
-      await setDoc(
-        doc(db, 'users', user.uid),
-        {
+    if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
+      const defaultUserDoc = await getDoc(doc(defaultDb, 'users', user.uid));
+
+      if (defaultUserDoc.exists()) {
+        const data = defaultUserDoc.data();
+        const role = ((data.role as string) || (isBootstrapAdmin ? 'admin' : 'user')) as string;
+
+        await syncUserProfile(user, {
           uid: user.uid,
           email: user.email,
           displayName: user.displayName || '',
-          role: 'admin',
-          createdAt: Timestamp.now(),
+          role,
+          createdAt: (data.createdAt as Timestamp | undefined) || Timestamp.now(),
           updatedAt: Timestamp.now(),
-        },
-        { merge: true }
-      );
+        });
+
+        return role;
+      }
+    }
+
+    if (isBootstrapAdmin) {
+      await syncUserProfile(user, {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName || '',
+        role: 'admin',
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
+      });
       return 'admin';
     }
 
