@@ -13,8 +13,8 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/src/lib/utils';
-import { cycleService, levelService, settingsService } from '../lib/firestore';
-import type { Cycle, Level, SiteSettings } from '../admin/types';
+import { courseService, curriculumService, cycleService, levelService, settingsService } from '../lib/firestore';
+import type { Chapter, Course, Cycle, Level, SiteSettings } from '../admin/types';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -25,6 +25,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [activeMegaMenu, setActiveMegaMenu] = React.useState<string | null>(null);
   const [cycles, setCycles] = React.useState<Cycle[]>([]);
   const [levels, setLevels] = React.useState<Level[]>([]);
+  const [chapters, setChapters] = React.useState<Chapter[]>([]);
+  const [courses, setCourses] = React.useState<Course[]>([]);
   const [settings, setSettings] = React.useState<SiteSettings | null>(null);
   const location = useLocation();
 
@@ -38,14 +40,18 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   React.useEffect(() => {
     const loadNavigationData = async () => {
       try {
-        const [cycleData, levelData, settingsData] = await Promise.all([
+        const [cycleData, levelData, chapterData, courseData, settingsData] = await Promise.all([
           cycleService.getCycles(),
           levelService.getLevels(),
+          curriculumService.getChapters(),
+          courseService.getCourses({ includeDrafts: false }),
           settingsService.getSiteSettings(),
         ]);
 
         setCycles(cycleData.filter((cycle) => cycle.isActive));
         setLevels(levelData.filter((level) => level.isActive));
+        setChapters((chapterData || []).filter((chapter) => chapter.isActive !== false));
+        setCourses(courseData || []);
         setSettings(settingsData);
       } catch (error) {
         console.error('Unable to load public navigation data:', error);
@@ -68,6 +74,64 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     groupedCycles.find((cycle) => `${cycle.id} ${cycle.name}`.toLowerCase().includes('lycee') || `${cycle.id} ${cycle.name}`.toLowerCase().includes('lycée')) ||
     groupedCycles.find((cycle) => cycle.id !== collegeCycle?.id) ||
     groupedCycles[0];
+
+  const cycleMap = React.useMemo(
+    () => new Map(cycles.map((cycle) => [cycle.id, cycle.name])),
+    [cycles]
+  );
+  const levelMap = React.useMemo(
+    () => new Map(levels.map((level) => [level.id, level.name])),
+    [levels]
+  );
+  const chapterMap = React.useMemo(
+    () => new Map(chapters.map((chapter) => [chapter.id, chapter.title])),
+    [chapters]
+  );
+  const courseMap = React.useMemo(
+    () => new Map(courses.map((course) => [course.id, course.title])),
+    [courses]
+  );
+
+  const getBreadcrumbLabel = React.useCallback(
+    (crumb: string, index: number) => {
+      const previousCrumb = breadcrumbs[index - 1] || '';
+
+      if (index === 0) {
+        const rootLabelMap: Record<string, string> = {
+          curriculum: 'Programme',
+          exercises: 'Exercices',
+          exams: 'Examens',
+          resources: 'Ressources',
+        };
+        return rootLabelMap[crumb] || crumb.replace(/-/g, ' ');
+      }
+
+      if (breadcrumbs[0] === 'curriculum') {
+        if (index === 1) {
+          return cycleMap.get(crumb) || crumb;
+        }
+
+        if (index === 2) {
+          return levelMap.get(crumb) || crumb;
+        }
+
+        if (index === 3) {
+          return chapterMap.get(crumb) || crumb;
+        }
+
+        if (index === 4) {
+          return courseMap.get(crumb) || crumb;
+        }
+      }
+
+      if (previousCrumb === 'curriculum') {
+        return cycleMap.get(crumb) || crumb;
+      }
+
+      return crumb.replace(/-/g, ' ');
+    },
+    [breadcrumbs, chapterMap, courseMap, cycleMap, levelMap]
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 font-sans selection:bg-zinc-900 selection:text-white">
@@ -207,16 +271,16 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <span>Accueil</span>
           </Link>
           {breadcrumbs.map((crumb, i) => (
-            <React.Fragment key={crumb}>
+            <React.Fragment key={`${crumb}-${i}`}>
               <ChevronRight className="w-3.5 h-3.5 shrink-0" />
               <Link 
                 to={`/${breadcrumbs.slice(0, i + 1).join('/')}`}
                 className={cn(
-                  "capitalize hover:text-zinc-900 shrink-0",
+                  'capitalize hover:text-zinc-900 shrink-0',
                   i === breadcrumbs.length - 1 && "text-zinc-900 font-bold pointer-events-none"
                 )}
               >
-                {crumb.replace(/-/g, ' ')}
+                {getBreadcrumbLabel(crumb, i)}
               </Link>
             </React.Fragment>
           ))}

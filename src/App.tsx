@@ -29,6 +29,8 @@ const AdminChapterList = lazy(() => import('./admin/pages/Chapters/ChapterList')
 const AdminChapterForm = lazy(() => import('./admin/pages/Chapters/ChapterForm'));
 const AdminFiliereList = lazy(() => import('./admin/pages/Filieres/FiliereList'));
 const AdminFiliereForm = lazy(() => import('./admin/pages/Filieres/FiliereForm'));
+const AdminSubjectList = lazy(() => import('./admin/pages/Subjects/SubjectList'));
+const AdminSubjectForm = lazy(() => import('./admin/pages/Subjects/SubjectForm'));
 const AdminResourceList = lazy(() => import('./admin/pages/Resources/ResourceList'));
 const AdminResourceForm = lazy(() => import('./admin/pages/Resources/ResourceForm'));
 const AdminExerciseList = lazy(() => import('./admin/pages/Exercises/ExerciseList'));
@@ -90,6 +92,9 @@ const AppRoutes = () => {
               <Route path="/admin/filieres" element={<AdminFiliereList />} />
               <Route path="/admin/filieres/new" element={<AdminFiliereForm />} />
               <Route path="/admin/filieres/edit/:id" element={<AdminFiliereForm />} />
+              <Route path="/admin/subjects" element={<AdminSubjectList />} />
+              <Route path="/admin/subjects/new" element={<AdminSubjectForm />} />
+              <Route path="/admin/subjects/edit/:id" element={<AdminSubjectForm />} />
               <Route path="/admin/resources" element={<AdminResourceList />} />
               <Route path="/admin/resources/new" element={<AdminResourceForm />} />
               <Route path="/admin/resources/edit/:id" element={<AdminResourceForm />} />

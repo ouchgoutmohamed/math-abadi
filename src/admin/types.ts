@@ -45,6 +45,13 @@ export interface Filiere extends BaseEntity {
   order: number;
 }
 
+export interface Subject extends BaseEntity {
+  name: string;
+  description: string;
+  isActive: boolean;
+  order: number;
+}
+
 export interface Course extends BaseEntity {
   title: string;
   description: string;
@@ -89,6 +96,7 @@ export interface Exercise extends BaseEntity {
   status: PublishStatus;
   cycleId?: string;
   levelId?: string;
+  filiereId?: string;
   chapterId?: string;
   difficulty: DifficultyLevel;
   count: number;
@@ -106,6 +114,7 @@ export interface Exam extends BaseEntity {
   cycleId: string;
   levelId: string;
   filiereId?: string;
+  subjectId?: string;
   year: number;
   session: ExamSession;
   subject: string;
@@ -180,3 +189,16 @@ export const EXAM_SESSION_OPTIONS: Array<{ value: ExamSession; label: string }> 
   { value: 'rattrapage', label: 'Session rattrapage' },
   { value: 'blanc', label: 'Examen blanc' },
 ];
+
+export const MOROCCO_LEVEL_OPTIONS: Record<string, Array<{ value: string; label: string }>> = {
+  college: [
+    { value: '1apic', label: '1ère année Collège' },
+    { value: '2apic', label: '2ème année Collège' },
+    { value: '3apic', label: '3ème année Collège' },
+  ],
+  lycee: [
+    { value: 'tc', label: 'Tronc Commun' },
+    { value: '1bac', label: '1ère année Bac' },
+    { value: '2bac', label: '2ème année Bac' },
+  ],
+};

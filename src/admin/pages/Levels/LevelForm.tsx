@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { cycleService, levelService } from '../../../lib/firestore';
 import { parseFirebaseErrorMessage } from '../../lib/utils';
+import { MOROCCO_LEVEL_OPTIONS } from '../../types';
 import type { Cycle } from '../../types';
 
 const LevelForm = () => {
@@ -20,6 +21,9 @@ const LevelForm = () => {
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
+
+  const selectedCycle = cycles.find((cycle) => cycle.id === formData.cycleId);
+  const levelOptions = selectedCycle ? MOROCCO_LEVEL_OPTIONS[selectedCycle.id] || [] : [];
 
   React.useEffect(() => {
     const fetchData = async () => {
@@ -54,6 +58,22 @@ const LevelForm = () => {
 
     void fetchData();
   }, [id]);
+
+  React.useEffect(() => {
+    if (!formData.cycleId && cycles[0]) {
+      setFormData((current) => ({ ...current, cycleId: cycles[0].id, name: '' }));
+    }
+  }, [cycles, formData.cycleId]);
+
+  React.useEffect(() => {
+    if (levelOptions.length === 0) {
+      return;
+    }
+
+    if (!levelOptions.some((option) => option.label === formData.name)) {
+      setFormData((current) => ({ ...current, name: levelOptions[0].label }));
+    }
+  }, [levelOptions, formData.name]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -114,13 +134,19 @@ const LevelForm = () => {
       <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
         <div className="space-y-2">
           <label className="text-sm font-bold text-zinc-900">Nom</label>
-          <input
-            type="text"
+          <select
             required
             value={formData.name}
             onChange={(event) => setFormData((current) => ({ ...current, name: event.target.value }))}
             className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
           />
+            <option value="">Choisir un niveau marocain</option>
+            {levelOptions.map((option) => (
+              <option key={option.value} value={option.label}>
+                {option.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="space-y-2">
@@ -139,9 +165,10 @@ const LevelForm = () => {
             <select
               required
               value={formData.cycleId}
-              onChange={(event) => setFormData((current) => ({ ...current, cycleId: event.target.value }))}
+              onChange={(event) => setFormData((current) => ({ ...current, cycleId: event.target.value, name: '' }))}
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             >
+              <option value="">Choisir un cycle</option>
               {cycles.map((cycle) => (
                 <option key={cycle.id} value={cycle.id}>
                   {cycle.name}

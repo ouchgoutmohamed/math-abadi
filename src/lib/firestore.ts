@@ -18,6 +18,7 @@ import type {
   Level,
   MediaFile,
   Resource,
+  Subject,
   SiteSettings,
 } from '../admin/types';
 import { DEFAULT_SITE_SETTINGS } from '../admin/types';
@@ -523,6 +524,24 @@ export const filiereService = {
     );
 
     return deleteCollectionDocument('filieres', id);
+  },
+};
+
+export const subjectService = {
+  async getSubjects() {
+    return (await listCollection<Subject>('subjects', sortByNumber<Subject>('order'))) || [];
+  },
+
+  async getSubject(id: string) {
+    return getCollectionDocument<Subject>('subjects', id);
+  },
+
+  async saveSubject(id: string | null, data: Omit<Subject, 'id'>) {
+    return saveCollectionDocument('subjects', id, data);
+  },
+
+  async deleteSubject(id: string) {
+    return deleteCollectionDocument('subjects', id);
   },
 };
 

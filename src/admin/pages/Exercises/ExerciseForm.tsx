@@ -5,12 +5,13 @@ import { AdminErrorState } from '../../components/AdminStates';
 import {
   curriculumService,
   exerciseService,
+  filiereService,
   levelService,
   cycleService,
 } from '../../../lib/firestore';
 import { DIFFICULTY_OPTIONS } from '../../types';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
-import type { Chapter, Cycle, Exercise, Level } from '../../types';
+import type { Chapter, Cycle, Exercise, Filiere, Level } from '../../types';
 
 const ExerciseForm = () => {
   const { id } = useParams();
@@ -18,9 +19,11 @@ const ExerciseForm = () => {
   const [cycles, setCycles] = React.useState<Cycle[]>([]);
   const [levels, setLevels] = React.useState<Level[]>([]);
   const [chapters, setChapters] = React.useState<Chapter[]>([]);
+  const [filieres, setFilieres] = React.useState<Filiere[]>([]);
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
+  const [validationError, setValidationError] = React.useState('');
   const submitLockRef = React.useRef(false);
   const [formData, setFormData] = React.useState<Omit<Exercise, 'id'>>({
     title: '',
@@ -28,6 +31,7 @@ const ExerciseForm = () => {
     status: 'draft',
     cycleId: '',
     levelId: '',
+    filiereId: '',
     chapterId: '',
     difficulty: 'Intermédiaire',
     count: 1,
@@ -41,14 +45,16 @@ const ExerciseForm = () => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const [cycleData, levelData, chapterData] = await Promise.all([
+        const [cycleData, levelData, chapterData, filiereData] = await Promise.all([
           cycleService.getCycles(),
           levelService.getLevels(),
           curriculumService.getChapters(),
+          filiereService.getFilieres(),
         ]);
         setCycles(cycleData);
         setLevels(levelData);
         setChapters(chapterData);
+        setFilieres(filiereData);
 
         if (id) {
           const exercise = await exerciseService.getExercise(id);
@@ -62,6 +68,7 @@ const ExerciseForm = () => {
             status: exercise.status || 'draft',
             cycleId: exercise.cycleId || '',
             levelId: exercise.levelId || '',
+            filiereId: exercise.filiereId || '',
             chapterId: exercise.chapterId || '',
             difficulty: exercise.difficulty || 'Intermédiaire',
             count: exercise.count || 1,
@@ -74,11 +81,9 @@ const ExerciseForm = () => {
             updatedAt: exercise.updatedAt,
           });
         } else {
-          setFormData((current) => ({
-            ...current,
-            cycleId: cycleData[0]?.id || '',
-            levelId: levelData[0]?.id || '',
-          }));
+          const initialCycleId = cycleData[0]?.id || '';
+          const initialLevelId = levelData.find((level) => level.cycleId === initialCycleId)?.id || '';
+          setFormData((current) => ({ ...current, cycleId: initialCycleId, levelId: initialLevelId }));
         }
       } catch (err) {
         console.error(err);
@@ -93,6 +98,41 @@ const ExerciseForm = () => {
 
   const filteredLevels = levels.filter((level) => !formData.cycleId || level.cycleId === formData.cycleId);
   const filteredChapters = chapters.filter((chapter) => !formData.levelId || chapter.levelId === formData.levelId);
+  const filteredFilieres = filieres.filter((filiere) => !formData.levelId || filiere.levelIds.includes(formData.levelId));
+
+  React.useEffect(() => {
+    if (!formData.cycleId && cycles[0]) {
+      setFormData((current) => ({ ...current, cycleId: cycles[0].id }));
+    }
+  }, [cycles, formData.cycleId]);
+
+  React.useEffect(() => {
+    if (filteredLevels.length === 0) {
+      setFormData((current) => ({ ...current, levelId: '', chapterId: '', filiereId: '' }));
+      return;
+    }
+
+    if (!filteredLevels.some((level) => level.id === formData.levelId)) {
+      setFormData((current) => ({
+        ...current,
+        levelId: filteredLevels[0].id,
+        chapterId: '',
+        filiereId: '',
+      }));
+    }
+  }, [filteredLevels, formData.levelId]);
+
+  React.useEffect(() => {
+    if (!filteredChapters.some((chapter) => chapter.id === formData.chapterId)) {
+      setFormData((current) => ({ ...current, chapterId: '' }));
+    }
+  }, [filteredChapters, formData.chapterId]);
+
+  React.useEffect(() => {
+    if (!filteredFilieres.some((filiere) => filiere.id === formData.filiereId)) {
+      setFormData((current) => ({ ...current, filiereId: '' }));
+    }
+  }, [filteredFilieres, formData.filiereId]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -104,6 +144,21 @@ const ExerciseForm = () => {
     submitLockRef.current = true;
     setIsSaving(true);
     setError('');
+    setValidationError('');
+
+    if (!formData.cycleId) {
+      setValidationError('Sélectionne un cycle avant d’enregistrer l’exercice.');
+      setIsSaving(false);
+      submitLockRef.current = false;
+      return;
+    }
+
+    if (!formData.levelId) {
+      setValidationError('Sélectionne un niveau avant d’enregistrer l’exercice.');
+      setIsSaving(false);
+      submitLockRef.current = false;
+      return;
+    }
 
     try {
       const fileUrl = normalizeExternalFileUrl(formData.fileUrl || '');
@@ -167,7 +222,8 @@ const ExerciseForm = () => {
         </button>
       </div>
 
-      {error ? <AdminErrorState message={error} /> : null}
+        {error ? <AdminErrorState message={error} /> : null}
+        {validationError ? <AdminErrorState message={validationError} /> : null}
 
       <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -209,15 +265,22 @@ const ExerciseForm = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
           <div className="space-y-2">
             <label className="text-sm font-bold text-zinc-900">Cycle</label>
             <select
               value={formData.cycleId}
-              onChange={(event) => setFormData((current) => ({ ...current, cycleId: event.target.value }))}
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  cycleId: event.target.value,
+                  levelId: '',
+                  chapterId: '',
+                  filiereId: '',
+                }))
+              }
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             >
-              <option value="">Aucun</option>
               {cycles.map((cycle) => (
                 <option key={cycle.id} value={cycle.id}>
                   {cycle.name}
@@ -229,13 +292,34 @@ const ExerciseForm = () => {
             <label className="text-sm font-bold text-zinc-900">Niveau</label>
             <select
               value={formData.levelId}
-              onChange={(event) => setFormData((current) => ({ ...current, levelId: event.target.value }))}
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  levelId: event.target.value,
+                  chapterId: '',
+                  filiereId: '',
+                }))
+              }
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             >
-              <option value="">Aucun</option>
               {filteredLevels.map((level) => (
                 <option key={level.id} value={level.id}>
                   {level.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-zinc-900">Filière</label>
+            <select
+              value={formData.filiereId}
+              onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value }))}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            >
+              <option value="">Toutes</option>
+              {filteredFilieres.map((filiere) => (
+                <option key={filiere.id} value={filiere.id}>
+                  {filiere.name}
                 </option>
               ))}
             </select>

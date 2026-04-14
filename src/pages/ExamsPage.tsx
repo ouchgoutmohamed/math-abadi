@@ -2,14 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Download, FileText, GraduationCap, Loader2, Search, AlertCircle } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { examService } from '../lib/firestore';
-import type { Exam } from '../admin/types';
+import { cycleService, examService, filiereService, levelService } from '../lib/firestore';
+import type { Cycle, Exam, Filiere, Level } from '../admin/types';
 
 const ExamsPage = () => {
   const [exams, setExams] = useState<Exam[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
+  const [cycles, setCycles] = useState<Cycle[]>([]);
+  const [levels, setLevels] = useState<Level[]>([]);
+  const [filieres, setFilieres] = useState<Filiere[]>([]);
 
   useEffect(() => {
     void fetchExams();
@@ -20,7 +23,17 @@ const ExamsPage = () => {
     setError('');
 
     try {
-      setExams(await examService.getExams());
+      const [examData, cycleData, levelData, filiereData] = await Promise.all([
+        examService.getExams(),
+        cycleService.getCycles(),
+        levelService.getLevels(),
+        filiereService.getFilieres(),
+      ]);
+
+      setExams(examData || []);
+      setCycles((cycleData || []).filter((cycle) => cycle.isActive));
+      setLevels((levelData || []).filter((level) => level.isActive));
+      setFilieres((filiereData || []).filter((filiere) => filiere.isActive));
     } catch (err) {
       console.error(err);
       setError('Impossible de charger les examens publiés.');
@@ -29,12 +42,21 @@ const ExamsPage = () => {
     }
   };
 
-  const filteredExams = exams.filter((exam) =>
-    [exam.title, exam.description, exam.subject, String(exam.year)]
+  const cycleMap = new Map(cycles.map((cycle) => [cycle.id, cycle.name]));
+  const levelMap = new Map(levels.map((level) => [level.id, level]));
+  const filiereMap = new Map(filieres.map((filiere) => [filiere.id, filiere.name]));
+
+  const filteredExams = exams.filter((exam) => {
+    const level = levelMap.get(exam.levelId);
+    const cycleLabel = cycleMap.get(exam.cycleId) || (level ? cycleMap.get(level.cycleId) : '') || '';
+    const levelLabel = level?.name || exam.levelId || '';
+    const filiereLabel = exam.filiereId ? filiereMap.get(exam.filiereId) || '' : '';
+
+    return [exam.title, exam.description, exam.subject, String(exam.year), cycleLabel, levelLabel, filiereLabel]
       .join(' ')
       .toLowerCase()
-      .includes(searchQuery.toLowerCase())
-  );
+      .includes(searchQuery.toLowerCase());
+  });
 
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
@@ -102,7 +124,15 @@ const ExamsPage = () => {
               <div className="text-sm text-zinc-500 mb-6">{exam.year}</div>
 
               <div className="flex items-center justify-between pt-6 border-t border-zinc-50">
-                <span className="text-xs font-bold text-zinc-400">{exam.levelId || 'Niveau'}</span>
+                <span className="text-xs font-bold text-zinc-400">
+                  {(() => {
+                    const level = levelMap.get(exam.levelId);
+                    const cycleLabel = cycleMap.get(exam.cycleId) || (level ? cycleMap.get(level.cycleId) : '') || '';
+                    const levelLabel = level?.name || exam.levelId || '';
+                    const filiereLabel = exam.filiereId ? filiereMap.get(exam.filiereId) || '' : '';
+                    return [cycleLabel, levelLabel, filiereLabel].filter(Boolean).join(' • ') || 'Niveau';
+                  })()}
+                </span>
                 {exam.fileUrl || exam.correctionUrl ? (
                   <div className="flex items-center gap-3">
                     {exam.fileUrl ? (

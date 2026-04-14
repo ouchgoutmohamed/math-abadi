@@ -2,8 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Search, Filter, FileText, ChevronRight, Download, GraduationCap, Loader2, AlertCircle } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { exerciseService } from '../lib/firestore';
-import type { Exercise } from '../admin/types';
+import { cycleService, exerciseService, filiereService, levelService } from '../lib/firestore';
+import type { Cycle, Exercise, Filiere, Level } from '../admin/types';
+
+function normalizeText(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function hasKeyword(value: string | undefined, keyword: string) {
+  return normalizeText(value || '').includes(normalizeText(keyword));
+}
 
 const ExercisesPage = () => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -11,6 +22,9 @@ const ExercisesPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('Tous');
   const [error, setError] = useState('');
+  const [cycles, setCycles] = useState<Cycle[]>([]);
+  const [levels, setLevels] = useState<Level[]>([]);
+  const [filieres, setFilieres] = useState<Filiere[]>([]);
 
   useEffect(() => {
     fetchExercises();
@@ -20,8 +34,16 @@ const ExercisesPage = () => {
     setIsLoading(true);
     setError('');
     try {
-      const data = await exerciseService.getExercises();
+      const [data, cycleData, levelData, filiereData] = await Promise.all([
+        exerciseService.getExercises(),
+        cycleService.getCycles(),
+        levelService.getLevels(),
+        filiereService.getFilieres(),
+      ]);
       setExercises(data || []);
+      setCycles((cycleData || []).filter((cycle) => cycle.isActive));
+      setLevels((levelData || []).filter((level) => level.isActive));
+      setFilieres((filiereData || []).filter((filiere) => filiere.isActive));
     } catch (error) {
       console.error('Error fetching exercises:', error);
       setError('Impossible de charger les exercices publiés.');
@@ -30,11 +52,44 @@ const ExercisesPage = () => {
     }
   };
 
-  const filteredExercises = exercises.filter(ex => {
-    const matchesSearch = ex.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         ex.level.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = activeCategory === 'Tous' || 
-                           ex.level.toLowerCase().includes(activeCategory.toLowerCase());
+  const levelMap = new Map(levels.map((level) => [level.id, level]));
+  const cycleMap = new Map(cycles.map((cycle) => [cycle.id, cycle]));
+  const filiereMap = new Map(filieres.map((filiere) => [filiere.id, filiere]));
+
+  const filteredExercises = exercises.filter((ex) => {
+    const level = ex.levelId ? levelMap.get(ex.levelId) : undefined;
+    const resolvedCycle = ex.cycleId ? cycleMap.get(ex.cycleId) : level?.cycleId ? cycleMap.get(level.cycleId) : undefined;
+    const filiere = ex.filiereId ? filiereMap.get(ex.filiereId) : undefined;
+    const displayLevel = level?.name || ex.level || '';
+    const displayCycle = resolvedCycle?.name || '';
+    const displayFiliere = filiere?.name || '';
+
+    const isBaccalaureat =
+      hasKeyword(displayLevel, 'bac') ||
+      hasKeyword(displayFiliere, 'bac') ||
+      hasKeyword(ex.title, 'bac') ||
+      hasKeyword(ex.description, 'bac');
+    const isLycee = hasKeyword(displayCycle, 'lycee') || hasKeyword(displayLevel, 'lycee') || isBaccalaureat;
+    const isCollege = hasKeyword(displayCycle, 'college') || hasKeyword(displayLevel, 'college') || hasKeyword(displayLevel, 'apic');
+
+    const searchableText = [
+      ex.title,
+      ex.description,
+      displayLevel,
+      displayCycle,
+      displayFiliere,
+      ex.difficulty,
+    ]
+      .join(' ')
+      .toLowerCase();
+    const matchesSearch = searchableText.includes(searchQuery.toLowerCase());
+
+    const matchesCategory =
+      activeCategory === 'Tous' ||
+      (activeCategory === 'Collège' && isCollege) ||
+      (activeCategory === 'Lycée' && isLycee) ||
+      (activeCategory === 'Baccalauréat' && isBaccalaureat);
+
     return matchesSearch && matchesCategory;
   });
 
@@ -137,7 +192,21 @@ const ExercisesPage = () => {
               </div>
               <h3 className="text-xl font-bold text-zinc-900 mb-2">{ex.title}</h3>
               <div className="flex items-center gap-2 text-xs font-bold text-zinc-400 mb-6">
-                <GraduationCap className="w-3.5 h-3.5" /> {ex.level}
+                <GraduationCap className="w-3.5 h-3.5" />
+                {(() => {
+                  const level = ex.levelId ? levelMap.get(ex.levelId) : undefined;
+                  const filiere = ex.filiereId ? filiereMap.get(ex.filiereId) : undefined;
+                  const resolvedCycle = ex.cycleId
+                    ? cycleMap.get(ex.cycleId)
+                    : level?.cycleId
+                      ? cycleMap.get(level.cycleId)
+                      : undefined;
+                  const levelLabel = level?.name || ex.level || 'Niveau non défini';
+                  const cycleLabel = resolvedCycle?.name || '';
+                  const filiereLabel = filiere?.name || '';
+                  const parts = [cycleLabel, levelLabel, filiereLabel].filter(Boolean);
+                  return parts.join(' • ');
+                })()}
               </div>
               <div className="flex items-center justify-between pt-6 border-t border-zinc-50">
                 <span className="text-xs font-bold text-zinc-400">{ex.count || 0} exercices</span>

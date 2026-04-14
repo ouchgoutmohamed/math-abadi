@@ -9,8 +9,9 @@ import {
   examService,
   filiereService,
   levelService,
+  subjectService,
 } from '../../../lib/firestore';
-import type { Cycle, Exam, Filiere, Level } from '../../types';
+import type { Cycle, Exam, Filiere, Level, Subject } from '../../types';
 
 const ExamForm = () => {
   const { id } = useParams();
@@ -18,9 +19,11 @@ const ExamForm = () => {
   const [cycles, setCycles] = React.useState<Cycle[]>([]);
   const [levels, setLevels] = React.useState<Level[]>([]);
   const [filieres, setFilieres] = React.useState<Filiere[]>([]);
+  const [subjects, setSubjects] = React.useState<Subject[]>([]);
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
+  const [validationError, setValidationError] = React.useState('');
   const submitLockRef = React.useRef(false);
   const [formData, setFormData] = React.useState<Omit<Exam, 'id'>>({
     title: '',
@@ -32,6 +35,7 @@ const ExamForm = () => {
     year: new Date().getFullYear(),
     session: 'normale',
     subject: 'Mathématiques',
+    subjectId: '',
     fileUrl: '',
     correctionUrl: '',
     filePath: '',
@@ -41,14 +45,16 @@ const ExamForm = () => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const [cycleData, levelData, filiereData] = await Promise.all([
+        const [cycleData, levelData, filiereData, subjectData] = await Promise.all([
           cycleService.getCycles(),
           levelService.getLevels(),
           filiereService.getFilieres(),
+          subjectService.getSubjects(),
         ]);
         setCycles(cycleData);
         setLevels(levelData);
         setFilieres(filiereData);
+        setSubjects(subjectData);
 
         if (id) {
           const exam = await examService.getExam(id);
@@ -63,6 +69,7 @@ const ExamForm = () => {
             cycleId: exam.cycleId || '',
             levelId: exam.levelId || '',
             filiereId: exam.filiereId || '',
+            subjectId: exam.subjectId || '',
             year: exam.year || new Date().getFullYear(),
             session: exam.session || 'normale',
             subject: exam.subject || 'Mathématiques',
@@ -74,11 +81,9 @@ const ExamForm = () => {
             updatedAt: exam.updatedAt,
           });
         } else {
-          setFormData((current) => ({
-            ...current,
-            cycleId: cycleData[0]?.id || '',
-            levelId: levelData[0]?.id || '',
-          }));
+          const initialCycleId = cycleData[0]?.id || '';
+          const initialLevelId = levelData.find((level) => level.cycleId === initialCycleId)?.id || '';
+          setFormData((current) => ({ ...current, cycleId: initialCycleId, levelId: initialLevelId }));
         }
       } catch (err) {
         console.error(err);
@@ -94,6 +99,44 @@ const ExamForm = () => {
   const filteredLevels = levels.filter((level) => !formData.cycleId || level.cycleId === formData.cycleId);
   const filteredFilieres = filieres.filter((filiere) => !formData.levelId || filiere.levelIds.includes(formData.levelId));
 
+  React.useEffect(() => {
+    if (!filteredFilieres.some((filiere) => filiere.id === formData.filiereId)) {
+      setFormData((current) => ({ ...current, filiereId: '' }));
+    }
+  }, [filteredFilieres, formData.filiereId]);
+
+  React.useEffect(() => {
+    if (!formData.subjectId && subjects.length > 0) {
+      const matchedSubject = subjects.find((subject) => subject.name === formData.subject);
+      if (matchedSubject) {
+        setFormData((current) => ({ ...current, subjectId: matchedSubject.id }));
+      }
+    }
+  }, [subjects, formData.subject, formData.subjectId]);
+
+  React.useEffect(() => {
+    if (!formData.cycleId && cycles[0]) {
+      setFormData((current) => ({ ...current, cycleId: cycles[0].id }));
+    }
+  }, [cycles, formData.cycleId]);
+
+  React.useEffect(() => {
+    if (filteredLevels.length === 0) {
+      setFormData((current) => ({ ...current, levelId: '', filiereId: '' }));
+      return;
+    }
+
+    if (!filteredLevels.some((level) => level.id === formData.levelId)) {
+      setFormData((current) => ({ ...current, levelId: filteredLevels[0].id, filiereId: '' }));
+    }
+  }, [filteredLevels, formData.levelId]);
+
+  React.useEffect(() => {
+    if (!filteredFilieres.some((filiere) => filiere.id === formData.filiereId)) {
+      setFormData((current) => ({ ...current, filiereId: '' }));
+    }
+  }, [filteredFilieres, formData.filiereId]);
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
@@ -104,13 +147,37 @@ const ExamForm = () => {
     submitLockRef.current = true;
     setIsSaving(true);
     setError('');
+    setValidationError('');
+
+    if (!formData.cycleId) {
+      setValidationError('Sélectionne un cycle avant d’enregistrer l’examen.');
+      setIsSaving(false);
+      submitLockRef.current = false;
+      return;
+    }
+
+    if (!formData.levelId) {
+      setValidationError('Sélectionne un niveau avant d’enregistrer l’examen.');
+      setIsSaving(false);
+      submitLockRef.current = false;
+      return;
+    }
+
+    if (!formData.subjectId && subjects.length > 0) {
+      setValidationError('Sélectionne une matière avant d’enregistrer l’examen.');
+      setIsSaving(false);
+      submitLockRef.current = false;
+      return;
+    }
 
     try {
       const fileUrl = normalizeExternalFileUrl(formData.fileUrl || '');
       const correctionUrl = normalizeExternalFileUrl(formData.correctionUrl || '');
+      const selectedSubject = subjects.find((subject) => subject.id === formData.subjectId);
 
       await examService.saveExam(id || null, {
         ...formData,
+        subject: selectedSubject?.name || formData.subject,
         fileUrl,
         filePath: '',
         correctionUrl,
@@ -164,7 +231,8 @@ const ExamForm = () => {
         </button>
       </div>
 
-      {error ? <AdminErrorState message={error} /> : null}
+        {error ? <AdminErrorState message={error} /> : null}
+        {validationError ? <AdminErrorState message={validationError} /> : null}
 
       <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -180,12 +248,28 @@ const ExamForm = () => {
           </div>
           <div className="space-y-2">
             <label className="text-sm font-bold text-zinc-900">Matière</label>
-            <input
-              type="text"
-              value={formData.subject}
-              onChange={(event) => setFormData((current) => ({ ...current, subject: event.target.value }))}
+            <select
+              value={formData.subjectId}
+              onChange={(event) => {
+                const selectedSubject = subjects.find((subject) => subject.id === event.target.value);
+                setFormData((current) => ({
+                  ...current,
+                  subjectId: event.target.value,
+                  subject: selectedSubject?.name || current.subject,
+                }));
+              }}
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
-            />
+            >
+              <option value="">Choisir une matière</option>
+              {subjects.map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {subject.name}
+                </option>
+              ))}
+            </select>
+            {subjects.length === 0 ? (
+              <p className="text-xs text-amber-700">Crée d’abord une matière dans l’admin pour utiliser ce champ.</p>
+            ) : null}
           </div>
         </div>
 
@@ -204,10 +288,16 @@ const ExamForm = () => {
             <label className="text-sm font-bold text-zinc-900">Cycle</label>
             <select
               value={formData.cycleId}
-              onChange={(event) => setFormData((current) => ({ ...current, cycleId: event.target.value }))}
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  cycleId: event.target.value,
+                  levelId: '',
+                  filiereId: '',
+                }))
+              }
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             >
-              <option value="">Aucun</option>
               {cycles.map((cycle) => (
                 <option key={cycle.id} value={cycle.id}>
                   {cycle.name}
@@ -219,10 +309,15 @@ const ExamForm = () => {
             <label className="text-sm font-bold text-zinc-900">Niveau</label>
             <select
               value={formData.levelId}
-              onChange={(event) => setFormData((current) => ({ ...current, levelId: event.target.value }))}
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  levelId: event.target.value,
+                  filiereId: '',
+                }))
+              }
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             >
-              <option value="">Aucun</option>
               {filteredLevels.map((level) => (
                 <option key={level.id} value={level.id}>
                   {level.name}
