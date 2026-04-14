@@ -24,6 +24,7 @@ const ResourceForm = () => {
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
+  const submitLockRef = React.useRef(false);
   const [formData, setFormData] = React.useState<Omit<Resource, 'id'>>({
     title: '',
     description: '',
@@ -102,6 +103,12 @@ const ResourceForm = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+
+    if (submitLockRef.current) {
+      return;
+    }
+
+    submitLockRef.current = true;
     setIsSaving(true);
     setError('');
 
@@ -128,6 +135,7 @@ const ResourceForm = () => {
       setError('La sauvegarde de la ressource a échoué.');
     } finally {
       setIsSaving(false);
+      submitLockRef.current = false;
     }
   };
 

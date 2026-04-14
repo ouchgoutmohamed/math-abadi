@@ -23,6 +23,7 @@ const ExamForm = () => {
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
+  const submitLockRef = React.useRef(false);
   const [formData, setFormData] = React.useState<Omit<Exam, 'id'>>({
     title: '',
     description: '',
@@ -95,6 +96,12 @@ const ExamForm = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+
+    if (submitLockRef.current) {
+      return;
+    }
+
+    submitLockRef.current = true;
     setIsSaving(true);
     setError('');
 
@@ -126,6 +133,7 @@ const ExamForm = () => {
       setError('La sauvegarde de l’examen a échoué.');
     } finally {
       setIsSaving(false);
+      submitLockRef.current = false;
     }
   };
 

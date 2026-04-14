@@ -39,6 +39,7 @@ const CourseForm = () => {
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
   const [validationError, setValidationError] = React.useState('');
+  const submitLockRef = React.useRef(false);
   const [formData, setFormData] = React.useState<Omit<Course, 'id'>>({
     title: '',
     description: '',
@@ -172,6 +173,12 @@ const CourseForm = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+
+    if (submitLockRef.current) {
+      return;
+    }
+
+    submitLockRef.current = true;
     setIsSaving(true);
     setError('');
     setValidationError('');
@@ -179,12 +186,14 @@ const CourseForm = () => {
     if (!formData.levelId) {
       setValidationError('Sélectionne un niveau avant d’enregistrer le cours.');
       setIsSaving(false);
+      submitLockRef.current = false;
       return;
     }
 
     if (!formData.chapterId) {
       setValidationError('Aucun chapitre disponible pour ce niveau. Crée d’abord un chapitre ou sélectionne un autre niveau.');
       setIsSaving(false);
+      submitLockRef.current = false;
       return;
     }
 
@@ -218,6 +227,7 @@ const CourseForm = () => {
       setError(parseFirebaseErrorMessage(err) || 'La sauvegarde du cours a échoué.');
     } finally {
       setIsSaving(false);
+      submitLockRef.current = false;
     }
   };
 
