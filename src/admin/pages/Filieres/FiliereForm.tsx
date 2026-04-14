@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { cn } from '@/src/lib/utils';
 import { AdminErrorState } from '../../components/AdminStates';
 import { filiereService, levelService } from '../../../lib/firestore';
+import { parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Filiere, Level } from '../../types';
 
 const FiliereForm = () => {
@@ -79,7 +80,7 @@ const FiliereForm = () => {
       navigate('/admin/filieres');
     } catch (err) {
       console.error(err);
-      setError('La sauvegarde de la filière a échoué.');
+      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde de la filière a échoué.');
     } finally {
       setIsSaving(false);
     }

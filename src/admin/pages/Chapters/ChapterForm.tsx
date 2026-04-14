@@ -3,6 +3,7 @@ import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { curriculumService, cycleService, levelService } from '../../../lib/firestore';
+import { parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Chapter, Cycle, Level } from '../../types';
 
 const ChapterForm = () => {
@@ -75,7 +76,7 @@ const ChapterForm = () => {
       navigate('/admin/chapters');
     } catch (err) {
       console.error(err);
-      setError('La sauvegarde du chapitre a échoué.');
+      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde du chapitre a échoué.');
     } finally {
       setIsSaving(false);
     }

@@ -24,13 +24,28 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 async function resolveUserRole(user: User) {
-  const isBootstrapAdmin = user.email ? DEFAULT_ADMIN_EMAILS.includes(user.email) : false;
+  const normalizedEmail = (user.email || '').toLowerCase();
+  const isBootstrapAdmin = normalizedEmail ? DEFAULT_ADMIN_EMAILS.includes(normalizedEmail) : false;
 
   try {
     const userDoc = await getDoc(doc(db, 'users', user.uid));
 
     if (userDoc.exists()) {
       const data = userDoc.data();
+
+      // Keep bootstrap admins in sync if a stale role is present.
+      if (isBootstrapAdmin && data.role !== 'admin') {
+        await setDoc(
+          doc(db, 'users', user.uid),
+          {
+            role: 'admin',
+            updatedAt: Timestamp.now(),
+          },
+          { merge: true }
+        );
+        return 'admin';
+      }
+
       return (data.role as string) || (isBootstrapAdmin ? 'admin' : 'user');
     }
 

@@ -5,8 +5,17 @@ service firebase.storage {
       return request.auth != null;
     }
 
+    function hasAdminClaim() {
+      return request.auth.token.admin == true || request.auth.token.role == 'admin';
+    }
+
+    function hasFirestoreAdminRole() {
+      return firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
     function isBootstrapAdminEmail() {
-      return request.auth.token.email_verified == true &&
+      return isAuthenticated() &&
         request.auth.token.email in [
           "ouchgoutmohamed@gmail.com",
           "mohammedouchgout@gmail.com",
@@ -15,9 +24,9 @@ service firebase.storage {
     }
 
     function isAdmin() {
-      return isAuthenticated() && 
-        ((firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
-          firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+      return isAuthenticated() &&
+        (hasAdminClaim() ||
+         hasFirestoreAdminRole() ||
          isBootstrapAdminEmail());
     }
 

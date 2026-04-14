@@ -4,7 +4,7 @@ import { AdminErrorState, AdminLoadingState } from '../components/AdminStates';
 import { settingsService, storageService } from '../../lib/firestore';
 import { DEFAULT_SITE_SETTINGS } from '../types';
 import type { SiteSettings } from '../types';
-import { normalizeExternalFileUrl } from '../lib/utils';
+import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../lib/utils';
 
 const Settings = () => {
   const [formData, setFormData] = React.useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -66,7 +66,7 @@ const Settings = () => {
       setSuccessMessage('Paramètres enregistrés avec succès.');
     } catch (err) {
       console.error(err);
-      setError('La sauvegarde des paramètres a échoué.');
+      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde des paramètres a échoué.');
     } finally {
       setIsSaving(false);
     }

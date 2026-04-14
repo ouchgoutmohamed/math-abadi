@@ -3,7 +3,7 @@ import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { EXAM_SESSION_OPTIONS } from '../../types';
-import { normalizeExternalFileUrl } from '../../lib/utils';
+import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
 import {
   cycleService,
   examService,
@@ -150,7 +150,7 @@ const ExamForm = () => {
       navigate('/admin/exams');
     } catch (err) {
       console.error(err);
-      setError('La sauvegarde de l’examen a échoué.');
+      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde de l’examen a échoué.');
     } finally {
       setIsSaving(false);
       submitLockRef.current = false;

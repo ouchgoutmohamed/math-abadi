@@ -10,7 +10,7 @@ import {
   cycleService,
 } from '../../../lib/firestore';
 import { DIFFICULTY_OPTIONS } from '../../types';
-import { normalizeExternalFileUrl } from '../../lib/utils';
+import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Chapter, Cycle, Exercise, Level } from '../../types';
 
 const ExerciseForm = () => {
@@ -153,7 +153,7 @@ const ExerciseForm = () => {
       navigate('/admin/exercises');
     } catch (err) {
       console.error(err);
-      setError('La sauvegarde de l’exercice a échoué.');
+      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde de l’exercice a échoué.');
     } finally {
       setIsSaving(false);
       submitLockRef.current = false;

@@ -3,6 +3,7 @@ import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { cycleService } from '../../../lib/firestore';
+import { parseFirebaseErrorMessage } from '../../lib/utils';
 
 const CycleForm = () => {
   const { id } = useParams();
@@ -57,7 +58,7 @@ const CycleForm = () => {
       navigate('/admin/cycles');
     } catch (err) {
       console.error(err);
-      setError('La sauvegarde du cycle a échoué.');
+      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde du cycle a échoué.');
     } finally {
       setIsSaving(false);
     }

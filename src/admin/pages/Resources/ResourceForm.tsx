@@ -11,7 +11,7 @@ import {
   cycleService,
 } from '../../../lib/firestore';
 import { RESOURCE_TYPE_OPTIONS } from '../../types';
-import { normalizeExternalFileUrl } from '../../lib/utils';
+import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Chapter, Course, Cycle, Level, Resource } from '../../types';
 
 const ResourceForm = () => {
@@ -139,7 +139,7 @@ const ResourceForm = () => {
       navigate('/admin/resources');
     } catch (err) {
       console.error(err);
-      setError('La sauvegarde de la ressource a échoué.');
+      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde de la ressource a échoué.');
     } finally {
       setIsSaving(false);
       submitLockRef.current = false;

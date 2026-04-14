@@ -3,6 +3,7 @@ import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { cycleService, levelService } from '../../../lib/firestore';
+import { parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Cycle } from '../../types';
 
 const LevelForm = () => {
@@ -64,7 +65,7 @@ const LevelForm = () => {
       navigate('/admin/levels');
     } catch (err) {
       console.error(err);
-      setError('La sauvegarde du niveau a échoué.');
+      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde du niveau a échoué.');
     } finally {
       setIsSaving(false);
     }

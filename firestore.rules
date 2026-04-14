@@ -5,8 +5,17 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function hasAdminClaim() {
+      return request.auth.token.admin == true || request.auth.token.role == 'admin';
+    }
+
+    function hasFirestoreAdminRole() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
     function isBootstrapAdminEmail() {
-      return request.auth.token.email_verified == true &&
+      return isAuthenticated() &&
         request.auth.token.email in [
           "ouchgoutmohamed@gmail.com",
           "mohammedouchgout@gmail.com",
@@ -15,9 +24,9 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isAuthenticated() && 
-        ((exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+      return isAuthenticated() &&
+        (hasAdminClaim() ||
+         hasFirestoreAdminRole() ||
          isBootstrapAdminEmail());
     }
 
@@ -73,7 +82,12 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isAuthenticated() && (request.auth.uid == uid || isAdmin());
-      allow write: if isAdmin();
+      allow create: if isAuthenticated() && request.auth.uid == uid &&
+        (isBootstrapAdminEmail() || hasAdminClaim() || request.resource.data.role == 'user');
+      allow update: if isAdmin() ||
+        (isAuthenticated() && request.auth.uid == uid &&
+          (!('role' in request.resource.data) || request.resource.data.role == resource.data.role));
+      allow delete: if isAdmin();
     }
   }
 }
