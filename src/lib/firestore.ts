@@ -23,8 +23,14 @@ import type {
 import { DEFAULT_SITE_SETTINGS } from '../admin/types';
 import { getMediaKindFromMimeType } from '../admin/lib/utils';
 import { db, storage } from './firebase';
+import {
+  hasSupabaseStorageConfig,
+  supabaseStorageRuntimeInfo,
+  supabaseStorageService,
+} from './supabase';
 
 export { db, storage };
+export { supabaseStorageRuntimeInfo };
 
 export enum OperationType {
   CREATE = 'create',
@@ -396,6 +402,15 @@ export const settingsService = {
 
 export const storageService = {
   async uploadFile(file: File, path: string) {
+    if (hasSupabaseStorageConfig) {
+      try {
+        const upload = await supabaseStorageService.uploadFile(file, path);
+        return upload.url;
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPLOAD, path);
+      }
+    }
+
     try {
       const storageRef = ref(storage, path);
       const snapshot = await uploadBytes(storageRef, file);
@@ -407,6 +422,24 @@ export const storageService = {
   },
 
   async uploadMediaFile(file: File, folder = 'media') {
+    if (hasSupabaseStorageConfig) {
+      try {
+        const storagePath = `${folder}/${Date.now()}_${file.name}`;
+        const upload = await supabaseStorageService.uploadFile(file, storagePath);
+
+        return {
+          name: upload.name,
+          url: upload.url,
+          storagePath: upload.storagePath,
+          size: upload.size,
+          contentType: upload.contentType,
+          type: getMediaKindFromMimeType(upload.contentType),
+        };
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPLOAD, folder);
+      }
+    }
+
     try {
       const storagePath = `${folder}/${Date.now()}_${file.name}`;
       const storageRef = ref(storage, storagePath);
@@ -427,6 +460,15 @@ export const storageService = {
   },
 
   async deleteFile(path: string) {
+    if (hasSupabaseStorageConfig) {
+      try {
+        await supabaseStorageService.deleteFile(path);
+        return;
+      } catch (error) {
+        handleFirestoreError(error, OperationType.DELETE, path);
+      }
+    }
+
     try {
       const storageRef = ref(storage, path);
       await deleteObject(storageRef);

@@ -8,6 +8,7 @@ import {
   cycleService,
   filiereService,
   levelService,
+  supabaseStorageRuntimeInfo,
   storageService,
 } from '../../../lib/firestore';
 import { DIFFICULTY_OPTIONS } from '../../types';
@@ -260,8 +261,8 @@ const CourseForm = () => {
 
       {error ? <AdminErrorState message={error} /> : null}
       {validationError ? <AdminErrorState message={validationError} /> : null}
-      {firebaseRuntimeInfo.isUnsafeProductionFallback ? (
-        <AdminErrorState message="Cette instance utilise encore la configuration Firebase embarquée d’AI Studio au lieu des variables Vercel. Tant que VITE_FIREBASE_STORAGE_BUCKET et les autres VITE_FIREBASE_* ne sont pas configurés sur Vercel, les uploads et certaines écritures admin peuvent échouer." />
+      {!supabaseStorageRuntimeInfo.hasConfig && firebaseRuntimeInfo.isUnsafeProductionFallback ? (
+        <AdminErrorState message="Cette instance utilise encore la configuration Firebase embarquée d’AI Studio et aucun Storage Supabase n’est configuré. Ajoute au minimum VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_KEY dans Vercel pour rendre les uploads admin réellement fonctionnels." />
       ) : null}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
