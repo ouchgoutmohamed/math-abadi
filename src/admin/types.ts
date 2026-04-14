@@ -58,7 +58,9 @@ export interface Course extends BaseEntity {
   duration: string;
   youtubeUrl?: string;
   pdfUrl?: string;
+  pdfPath?: string;
   coverImageUrl?: string;
+  coverImagePath?: string;
   objectives: string[];
   tags: string[];
   authorId?: string;

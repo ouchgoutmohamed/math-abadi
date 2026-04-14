@@ -129,6 +129,76 @@ async function deleteCollectionDocument(collectionName: string, id: string) {
   }
 }
 
+function decodeFirebaseStoragePath(url: string) {
+  try {
+    const parsedUrl = new URL(url);
+    const markerIndex = parsedUrl.pathname.indexOf('/o/');
+
+    if (markerIndex === -1) {
+      return null;
+    }
+
+    return decodeURIComponent(parsedUrl.pathname.slice(markerIndex + 3));
+  } catch {
+    return null;
+  }
+}
+
+function decodeSupabaseStoragePath(url: string) {
+  if (!supabaseStorageRuntimeInfo.url || !supabaseStorageRuntimeInfo.bucket) {
+    return null;
+  }
+
+  try {
+    const parsedUrl = new URL(url);
+    const prefix = `/storage/v1/object/public/${supabaseStorageRuntimeInfo.bucket}/`;
+
+    if (!parsedUrl.pathname.startsWith(prefix)) {
+      return null;
+    }
+
+    return decodeURIComponent(parsedUrl.pathname.slice(prefix.length));
+  } catch {
+    return null;
+  }
+}
+
+function resolveStoragePath(...candidates: Array<string | null | undefined>) {
+  for (const candidate of candidates) {
+    if (!candidate) {
+      continue;
+    }
+
+    if (!candidate.startsWith('http://') && !candidate.startsWith('https://')) {
+      return candidate;
+    }
+
+    const supabasePath = decodeSupabaseStoragePath(candidate);
+    if (supabasePath) {
+      return supabasePath;
+    }
+
+    const firebasePath = decodeFirebaseStoragePath(candidate);
+    if (firebasePath) {
+      return firebasePath;
+    }
+  }
+
+  return null;
+}
+
+async function deleteStorageAssetIfPresent(path: string | null | undefined) {
+  if (!path) {
+    return;
+  }
+
+  try {
+    await storageService.deleteFile(path);
+  } catch (error) {
+    console.warn(`Storage cleanup skipped for "${path}"`, error);
+  }
+}
+
 function sortByString<T>(key: keyof T) {
   return (left: T, right: T) =>
     String(left[key] || '').localeCompare(String(right[key] || ''), 'fr', { sensitivity: 'base' });
@@ -263,6 +333,20 @@ export const courseService = {
     return saveCollectionDocument('courses', id, data);
   },
   async deleteCourse(id: string) {
+    const course = await getCollectionDocument<Course>('courses', id);
+
+    if (!course) {
+      return;
+    }
+
+    const pdfPath = resolveStoragePath(course.pdfPath, course.pdfUrl);
+    const coverImagePath = resolveStoragePath(course.coverImagePath, course.coverImageUrl);
+
+    await Promise.all([
+      deleteStorageAssetIfPresent(pdfPath),
+      deleteStorageAssetIfPresent(coverImagePath),
+    ]);
+
     return deleteCollectionDocument('courses', id);
   },
 };

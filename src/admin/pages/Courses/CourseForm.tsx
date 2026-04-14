@@ -53,7 +53,9 @@ const CourseForm = () => {
     duration: '1h',
     youtubeUrl: '',
     pdfUrl: '',
+    pdfPath: '',
     coverImageUrl: '',
+    coverImagePath: '',
     objectives: [],
     tags: [],
     authorId: '',
@@ -95,7 +97,9 @@ const CourseForm = () => {
             duration: course.duration || '1h',
             youtubeUrl: course.youtubeUrl || '',
             pdfUrl: course.pdfUrl || '',
+            pdfPath: course.pdfPath || '',
             coverImageUrl: course.coverImageUrl || '',
+            coverImagePath: course.coverImagePath || '',
             objectives: course.objectives || [],
             tags: course.tags || [],
             authorId: course.authorId || '',
@@ -199,16 +203,20 @@ const CourseForm = () => {
 
     try {
       let pdfUrl = formData.pdfUrl;
+      let pdfPath = formData.pdfPath;
       let coverImageUrl = formData.coverImageUrl;
+      let coverImagePath = formData.coverImagePath;
 
       if (pdfFile) {
         const upload = await storageService.uploadMediaFile(pdfFile, 'courses');
         pdfUrl = upload.url;
+        pdfPath = upload.storagePath;
       }
 
       if (coverFile) {
         const upload = await storageService.uploadMediaFile(coverFile, 'courses/covers');
         coverImageUrl = upload.url;
+        coverImagePath = upload.storagePath;
       }
 
       await courseService.saveCourse(id || null, {
@@ -216,7 +224,9 @@ const CourseForm = () => {
         objectives: normalizeStringList(objectivesInput),
         tags: normalizeTagList(tagsInput),
         pdfUrl,
+        pdfPath,
         coverImageUrl,
+        coverImagePath,
         authorId: user?.uid || formData.authorId || '',
         authorName: user?.displayName || user?.email || formData.authorName || '',
       });
