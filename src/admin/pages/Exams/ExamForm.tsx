@@ -37,6 +37,7 @@ const ExamForm = () => {
     fileUrl: '',
     correctionUrl: '',
     filePath: '',
+    correctionPath: '',
   });
 
   React.useEffect(() => {
@@ -70,6 +71,7 @@ const ExamForm = () => {
             fileUrl: exam.fileUrl || '',
             correctionUrl: exam.correctionUrl || '',
             filePath: exam.filePath || '',
+            correctionPath: exam.correctionPath || '',
             createdAt: exam.createdAt,
             updatedAt: exam.updatedAt,
           });
@@ -109,6 +111,7 @@ const ExamForm = () => {
       let fileUrl = formData.fileUrl;
       let filePath = formData.filePath;
       let correctionUrl = formData.correctionUrl;
+      let correctionPath = formData.correctionPath;
 
       if (subjectFile) {
         const upload = await storageService.uploadMediaFile(subjectFile, 'exams');
@@ -119,6 +122,7 @@ const ExamForm = () => {
       if (correctionFile) {
         const upload = await storageService.uploadMediaFile(correctionFile, 'exams/corrections');
         correctionUrl = upload.url;
+        correctionPath = upload.storagePath;
       }
 
       await examService.saveExam(id || null, {
@@ -126,6 +130,7 @@ const ExamForm = () => {
         fileUrl,
         filePath,
         correctionUrl,
+        correctionPath,
       });
       navigate('/admin/exams');
     } catch (err) {

@@ -4,8 +4,6 @@ import { motion } from 'motion/react';
 import { 
   BookOpen, 
   ChevronRight, 
-  Download, 
-  Play, 
   FileText, 
   CheckCircle2, 
   ArrowLeft,
@@ -13,46 +11,68 @@ import {
   Clock,
   BarChart,
   Loader2,
-  Search
+  Search,
+  AlertCircle,
+  Download
 } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { curriculumService, db } from '../lib/firestore';
-import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
+import { curriculumService, courseService, cycleService, levelService, resourceService } from '../lib/firestore';
+import type { Chapter, Course, Cycle, Level, Resource } from '../admin/types';
 
 const ChapterPage = () => {
   const { cycleId, levelId, chapterId } = useParams();
-  const [chapter, setChapter] = useState<any>(null);
-  const [courses, setCourses] = useState<any[]>([]);
+  const [chapter, setChapter] = useState<Chapter | null>(null);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [resources, setResources] = useState<Resource[]>([]);
+  const [cycles, setCycles] = useState<Cycle[]>([]);
+  const [levels, setLevels] = useState<Level[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  // Mock mapping for names
-  const cycleNames: Record<string, string> = { college: 'Collège', lycee: 'Lycée' };
-  const levelNames: Record<string, string> = {
-    '1apic': '1ère année Collège', '2apic': '2ème année Collège', '3apic': '3ème année Collège',
-    'tc': 'Tronc Commun', '1bac': '1ère année Bac', '2bac': '2ème année Bac'
-  };
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (chapterId) {
-      fetchChapterData();
+      void fetchChapterData();
     }
   }, [chapterId]);
 
   const fetchChapterData = async () => {
     setIsLoading(true);
+    setError('');
     try {
-      // Fetch Chapter
-      const chapterDoc = await getDoc(doc(db, 'chapters', chapterId!));
-      if (chapterDoc.exists()) {
-        setChapter({ id: chapterDoc.id, ...chapterDoc.data() });
+      const [cycleData, levelData, chapterData, courseData, resourceData] = await Promise.all([
+        cycleService.getCycles(),
+        levelService.getLevels(),
+        curriculumService.getChapter(chapterId!),
+        courseService.getCourses({ chapterId: chapterId!, includeDrafts: false }),
+        resourceService.getResources({ includeDrafts: false }),
+      ]);
+
+      setCycles(cycleData);
+      setLevels(levelData);
+
+      if (!chapterData || chapterData.isActive === false) {
+        setChapter(null);
+        setCourses([]);
+        setResources([]);
+        return;
       }
 
-      // Fetch Courses for this chapter
-      const q = query(collection(db, 'courses'), where('chapterId', '==', chapterId), where('status', '==', 'published'));
-      const snapshot = await getDocs(q);
-      setCourses(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      const publishedCourses = (courseData || []).filter((course) => course.status === 'published');
+      const courseIds = new Set(publishedCourses.map((course) => course.id));
+
+      setChapter(chapterData);
+      setCourses(publishedCourses);
+      setResources(
+        (resourceData || []).filter(
+          (resource) =>
+            resource.status === 'published' &&
+            Boolean(resource.fileUrl || resource.externalUrl) &&
+            (resource.chapterId === chapterId || (resource.courseId ? courseIds.has(resource.courseId) : false))
+        )
+      );
     } catch (error) {
       console.error('Error fetching chapter data:', error);
+      setError('Impossible de charger ce chapitre pour le moment.');
     } finally {
       setIsLoading(false);
     }
@@ -70,9 +90,9 @@ const ChapterPage = () => {
     return (
       <div className="container mx-auto px-4 py-20 text-center space-y-4">
         <div className="w-20 h-20 bg-zinc-100 rounded-full flex items-center justify-center mx-auto">
-          <Search className="w-8 h-8 text-zinc-300" />
+          {error ? <AlertCircle className="w-8 h-8 text-red-300" /> : <Search className="w-8 h-8 text-zinc-300" />}
         </div>
-        <p className="text-zinc-500 font-medium">Chapitre non trouvé.</p>
+        <p className="text-zinc-500 font-medium">{error || 'Chapitre non trouvé.'}</p>
         <Link to={`/curriculum/${cycleId}/${levelId}`} className="text-zinc-900 font-bold underline">
           Retour à la liste
         </Link>
@@ -80,8 +100,8 @@ const ChapterPage = () => {
     );
   }
 
-  const cycleName = cycleId ? cycleNames[cycleId] || cycleId : '';
-  const levelName = levelId ? levelNames[levelId] || levelId : '';
+  const cycleName = cycles.find((item) => item.id === cycleId)?.name || cycleId || '';
+  const levelName = levels.find((item) => item.id === levelId)?.name || levelId || '';
 
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
@@ -89,7 +109,6 @@ const ChapterPage = () => {
         title={`${chapter.title} - ${levelName} | MathMaroc`}
         description={chapter.description}
       />
-
       {/* Back Link */}
       <Link to={`/curriculum/${cycleId}/${levelId}`} className="inline-flex items-center gap-2 text-sm font-bold text-zinc-400 hover:text-zinc-900 transition-colors group">
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -189,10 +208,28 @@ const ChapterPage = () => {
           )}
 
           <div className="bg-zinc-100 p-8 rounded-[32px] space-y-6">
-            <h3 className="text-xl font-bold text-zinc-900">Ressources Globales</h3>
-            <div className="space-y-3">
-              <p className="text-sm text-zinc-500 italic">Bientôt disponible...</p>
-            </div>
+            <h3 className="text-xl font-bold text-zinc-900">Ressources liées</h3>
+            {resources.length > 0 ? (
+              <div className="space-y-3">
+                {resources.slice(0, 5).map((resource) => (
+                  <a
+                    key={resource.id}
+                    href={resource.fileUrl || resource.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between gap-3 p-3 bg-white rounded-2xl hover:bg-zinc-50 transition-all"
+                  >
+                    <div>
+                      <div className="text-sm font-bold text-zinc-900">{resource.title}</div>
+                      <div className="text-xs text-zinc-500 uppercase">{resource.type}</div>
+                    </div>
+                    <Download className="w-4 h-4 text-zinc-400" />
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-zinc-500 italic">Aucune ressource publiée pour ce chapitre.</p>
+            )}
           </div>
         </div>
       </div>

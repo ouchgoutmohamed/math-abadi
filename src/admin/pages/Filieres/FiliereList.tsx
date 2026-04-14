@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
 import { filiereService } from '../../../lib/firestore';
-import { getLevelLabel } from '../../lib/utils';
+import { getLevelLabel, parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Filiere } from '../../types';
 
 const FiliereList = () => {
@@ -40,7 +40,7 @@ const FiliereList = () => {
       setFilieres((current) => current.filter((item) => item.id !== id));
     } catch (err) {
       console.error(err);
-      window.alert('La suppression de la filière a échoué.');
+      window.alert(parseFirebaseErrorMessage(err) || 'La suppression de la filière a échoué.');
     }
   };
 
@@ -52,7 +52,7 @@ const FiliereList = () => {
       );
     } catch (err) {
       console.error(err);
-      window.alert('La mise à jour du statut a échoué.');
+      window.alert(parseFirebaseErrorMessage(err) || 'La mise à jour du statut a échoué.');
     }
   };
 

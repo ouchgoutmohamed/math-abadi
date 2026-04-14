@@ -199,6 +199,16 @@ async function deleteStorageAssetIfPresent(path: string | null | undefined) {
   }
 }
 
+function assertNoLinkedDocuments<T extends { id: string }>(
+  items: T[],
+  predicate: (item: T) => boolean,
+  errorMessage: string
+) {
+  if (items.some(predicate)) {
+    throw new Error(errorMessage);
+  }
+}
+
 function sortByString<T>(key: keyof T) {
   return (left: T, right: T) =>
     String(left[key] || '').localeCompare(String(right[key] || ''), 'fr', { sensitivity: 'base' });
@@ -248,6 +258,13 @@ export const cycleService = {
     return saveCollectionDocument('cycles', id, data);
   },
   async deleteCycle(id: string) {
+    const levels = (await levelService.getLevels()) || [];
+    assertNoLinkedDocuments(
+      levels,
+      (level) => level.cycleId === id,
+      'Impossible de supprimer ce cycle tant que des niveaux lui sont rattachés.'
+    );
+
     return deleteCollectionDocument('cycles', id);
   },
 };
@@ -264,6 +281,46 @@ export const levelService = {
     return saveCollectionDocument('levels', id, data);
   },
   async deleteLevel(id: string) {
+    const [chapters, courses, resources, exercises, exams, filieres] = await Promise.all([
+      curriculumService.getChapters(),
+      courseService.getCourses({ includeDrafts: true }),
+      resourceService.getResources({ includeDrafts: true }),
+      exerciseService.getExercises({ includeDrafts: true }),
+      examService.getExams({ includeDrafts: true }),
+      filiereService.getFilieres(),
+    ]);
+
+    assertNoLinkedDocuments(
+      chapters,
+      (chapter) => chapter.levelId === id,
+      'Impossible de supprimer ce niveau tant que des chapitres lui sont rattachés.'
+    );
+    assertNoLinkedDocuments(
+      courses,
+      (course) => course.levelId === id,
+      'Impossible de supprimer ce niveau tant que des cours lui sont rattachés.'
+    );
+    assertNoLinkedDocuments(
+      resources,
+      (resource) => resource.levelId === id,
+      'Impossible de supprimer ce niveau tant que des ressources lui sont rattachées.'
+    );
+    assertNoLinkedDocuments(
+      exercises,
+      (exercise) => exercise.levelId === id,
+      'Impossible de supprimer ce niveau tant que des exercices lui sont rattachés.'
+    );
+    assertNoLinkedDocuments(
+      exams,
+      (exam) => exam.levelId === id,
+      'Impossible de supprimer ce niveau tant que des examens lui sont rattachés.'
+    );
+    assertNoLinkedDocuments(
+      filieres,
+      (filiere) => filiere.levelIds.includes(id),
+      'Impossible de supprimer ce niveau tant que des filières lui sont rattachées.'
+    );
+
     return deleteCollectionDocument('levels', id);
   },
 };
@@ -302,6 +359,28 @@ export const curriculumService = {
   },
 
   async deleteChapter(id: string) {
+    const [courses, resources, exercises] = await Promise.all([
+      courseService.getCourses({ includeDrafts: true }),
+      resourceService.getResources({ includeDrafts: true }),
+      exerciseService.getExercises({ includeDrafts: true }),
+    ]);
+
+    assertNoLinkedDocuments(
+      courses,
+      (course) => course.chapterId === id,
+      'Impossible de supprimer ce chapitre tant que des cours lui sont rattachés.'
+    );
+    assertNoLinkedDocuments(
+      resources,
+      (resource) => resource.chapterId === id,
+      'Impossible de supprimer ce chapitre tant que des ressources lui sont rattachées.'
+    );
+    assertNoLinkedDocuments(
+      exercises,
+      (exercise) => exercise.chapterId === id,
+      'Impossible de supprimer ce chapitre tant que des exercices lui sont rattachés.'
+    );
+
     return deleteCollectionDocument('chapters', id);
   },
 };
@@ -338,6 +417,13 @@ export const courseService = {
     if (!course) {
       return;
     }
+
+    const resources = (await resourceService.getResources({ includeDrafts: true })) || [];
+    assertNoLinkedDocuments(
+      resources,
+      (resource) => resource.courseId === id,
+      'Impossible de supprimer ce cours tant que des ressources lui sont rattachées.'
+    );
 
     const pdfPath = resolveStoragePath(course.pdfPath, course.pdfUrl);
     const coverImagePath = resolveStoragePath(course.coverImagePath, course.coverImageUrl);
@@ -377,6 +463,15 @@ export const resourceService = {
   },
 
   async deleteResource(id: string) {
+    const resource = await getCollectionDocument<Resource>('resources', id);
+
+    if (!resource) {
+      return;
+    }
+
+    const filePath = resolveStoragePath(resource.filePath, resource.fileUrl, resource.imageUrl);
+    await deleteStorageAssetIfPresent(filePath);
+
     return deleteCollectionDocument('resources', id);
   },
 };
@@ -400,6 +495,22 @@ export const filiereService = {
   },
 
   async deleteFiliere(id: string) {
+    const [courses, exams] = await Promise.all([
+      courseService.getCourses({ includeDrafts: true }),
+      examService.getExams({ includeDrafts: true }),
+    ]);
+
+    assertNoLinkedDocuments(
+      courses,
+      (course) => course.filiereId === id,
+      'Impossible de supprimer cette filière tant que des cours lui sont rattachés.'
+    );
+    assertNoLinkedDocuments(
+      exams,
+      (exam) => exam.filiereId === id,
+      'Impossible de supprimer cette filière tant que des examens lui sont rattachés.'
+    );
+
     return deleteCollectionDocument('filieres', id);
   },
 };
@@ -420,6 +531,17 @@ export const exerciseService = {
   },
 
   async deleteExercise(id: string) {
+    const exercise = await getCollectionDocument<Exercise>('exercises', id);
+
+    if (!exercise) {
+      return;
+    }
+
+    await Promise.all([
+      deleteStorageAssetIfPresent(resolveStoragePath(exercise.filePath, exercise.fileUrl)),
+      deleteStorageAssetIfPresent(resolveStoragePath(exercise.correctionPath, exercise.correctionUrl)),
+    ]);
+
     return deleteCollectionDocument('exercises', id);
   },
 };
@@ -439,6 +561,17 @@ export const examService = {
   },
 
   async deleteExam(id: string) {
+    const exam = await getCollectionDocument<Exam>('exams', id);
+
+    if (!exam) {
+      return;
+    }
+
+    await Promise.all([
+      deleteStorageAssetIfPresent(resolveStoragePath(exam.filePath, exam.fileUrl)),
+      deleteStorageAssetIfPresent(resolveStoragePath(exam.correctionPath, exam.correctionUrl)),
+    ]);
+
     return deleteCollectionDocument('exams', id);
   },
 };

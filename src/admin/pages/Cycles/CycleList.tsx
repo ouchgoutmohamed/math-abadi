@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
 import { cycleService, levelService } from '../../../lib/firestore';
+import { parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Cycle, Level } from '../../types';
 
 const CycleList = () => {
@@ -48,7 +49,7 @@ const CycleList = () => {
       setCycles((current) => current.filter((item) => item.id !== id));
     } catch (err) {
       console.error(err);
-      window.alert('La suppression du cycle a échoué.');
+      window.alert(parseFirebaseErrorMessage(err) || 'La suppression du cycle a échoué.');
     }
   };
 

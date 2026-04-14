@@ -1,55 +1,55 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { BookOpen, ChevronRight, Search, Filter, FileText, Play, GraduationCap, Loader2 } from 'lucide-react';
+import { BookOpen, ChevronRight, Search, GraduationCap, Loader2, AlertCircle } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { curriculumService } from '../lib/firestore';
+import { curriculumService, cycleService, levelService } from '../lib/firestore';
+import type { Chapter, Cycle, Level } from '../admin/types';
 
 const LevelPage = () => {
   const { cycleId, levelId } = useParams();
   const [searchQuery, setSearchQuery] = useState('');
-  const [chapters, setChapters] = useState<any[]>([]);
+  const [cycles, setCycles] = useState<Cycle[]>([]);
+  const [levels, setLevels] = useState<Level[]>([]);
+  const [chapters, setChapters] = useState<Chapter[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  // Mock mapping for names since we don't have a cycle/level service yet for public
-  const cycleNames: Record<string, string> = {
-    college: 'Collège',
-    lycee: 'Lycée'
-  };
-  
-  const levelNames: Record<string, string> = {
-    '1apic': '1ère année Collège',
-    '2apic': '2ème année Collège',
-    '3apic': '3ème année Collège',
-    'tc': 'Tronc Commun',
-    '1bac': '1ère année Bac',
-    '2bac': '2ème année Bac'
-  };
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (levelId) {
-      fetchChapters();
+      void fetchChapters();
     }
   }, [levelId]);
 
   const fetchChapters = async () => {
     setIsLoading(true);
+    setError('');
     try {
-      const data = await curriculumService.getChapters(levelId!);
-      setChapters(data || []);
+      const [cycleData, levelData, chapterData] = await Promise.all([
+        cycleService.getCycles(),
+        levelService.getLevels(),
+        curriculumService.getChapters(levelId!),
+      ]);
+
+      setCycles(cycleData);
+      setLevels(levelData);
+      setChapters((chapterData || []).filter((chapter) => chapter.isActive !== false));
     } catch (error) {
       console.error('Error fetching chapters:', error);
+      setError('Impossible de charger les chapitres de ce niveau.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const filteredChapters = chapters.filter(chapter => 
+  const filteredChapters = chapters.filter((chapter) => 
     chapter.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const cycleName = cycleId ? cycleNames[cycleId] || cycleId : '';
-  const levelName = levelId ? levelNames[levelId] || levelId : '';
+  const cycle = cycles.find((item) => item.id === cycleId);
+  const level = levels.find((item) => item.id === levelId);
+  const cycleName = cycle?.name || cycleId || '';
+  const levelName = level?.name || levelId || '';
 
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
@@ -90,6 +90,16 @@ const LevelPage = () => {
       {isLoading ? (
         <div className="py-20 flex justify-center">
           <Loader2 className="w-10 h-10 text-zinc-900 animate-spin" />
+        </div>
+      ) : error ? (
+        <div className="py-20 text-center space-y-4">
+          <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto">
+            <AlertCircle className="w-8 h-8 text-red-400" />
+          </div>
+          <p className="text-zinc-500 font-medium">{error}</p>
+          <button onClick={() => void fetchChapters()} className="text-zinc-900 font-bold underline">
+            Réessayer
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

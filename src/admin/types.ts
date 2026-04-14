@@ -96,6 +96,7 @@ export interface Exercise extends BaseEntity {
   fileUrl?: string;
   correctionUrl?: string;
   filePath?: string;
+  correctionPath?: string;
 }
 
 export interface Exam extends BaseEntity {
@@ -111,6 +112,7 @@ export interface Exam extends BaseEntity {
   fileUrl?: string;
   correctionUrl?: string;
   filePath?: string;
+  correctionPath?: string;
 }
 
 export interface MediaFile extends BaseEntity {

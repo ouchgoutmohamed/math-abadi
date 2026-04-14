@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Search, Filter, FileText, ChevronRight, GraduationCap, Loader2 } from 'lucide-react';
+import { Search, Filter, FileText, ChevronRight, GraduationCap, Loader2, AlertCircle } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { exerciseService } from '../lib/firestore';
+import type { Exercise } from '../admin/types';
 
 const ExercisesPage = () => {
-  const [exercises, setExercises] = useState<any[]>([]);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('Tous');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetchExercises();
@@ -16,11 +18,13 @@ const ExercisesPage = () => {
 
   const fetchExercises = async () => {
     setIsLoading(true);
+    setError('');
     try {
       const data = await exerciseService.getExercises();
       setExercises(data || []);
     } catch (error) {
       console.error('Error fetching exercises:', error);
+      setError('Impossible de charger les exercices publiés.');
     } finally {
       setIsLoading(false);
     }
@@ -63,8 +67,16 @@ const ExercisesPage = () => {
               className="pl-10 pr-4 py-3 bg-white border border-zinc-200 rounded-2xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all w-full sm:w-64 outline-none shadow-sm"
             />
           </div>
-          <button className="flex items-center justify-center gap-2 px-6 py-3 bg-white border border-zinc-200 rounded-2xl text-sm font-bold hover:bg-zinc-50 transition-all shadow-sm">
-            <Filter className="w-4 h-4" /> Filtres
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setActiveCategory('Tous');
+            }}
+            className="flex items-center justify-center gap-2 px-6 py-3 bg-white border border-zinc-200 rounded-2xl text-sm font-bold hover:bg-zinc-50 transition-all shadow-sm"
+          >
+            <Filter className="w-4 h-4" />
+            Réinitialiser
           </button>
         </div>
       </div>
@@ -90,6 +102,16 @@ const ExercisesPage = () => {
       {isLoading ? (
         <div className="py-20 flex justify-center">
           <Loader2 className="w-10 h-10 text-zinc-900 animate-spin" />
+        </div>
+      ) : error ? (
+        <div className="py-20 text-center space-y-4">
+          <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto">
+            <AlertCircle className="w-8 h-8 text-red-400" />
+          </div>
+          <p className="text-zinc-500">{error}</p>
+          <button onClick={() => void fetchExercises()} className="text-zinc-900 font-bold underline">
+            Réessayer
+          </button>
         </div>
       ) : filteredExercises.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

@@ -1,11 +1,83 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
-import { BookOpen, GraduationCap, Youtube, FileText, ChevronRight, Star, Users, Clock, Play } from 'lucide-react';
+import { BookOpen, GraduationCap, Youtube, FileText, ChevronRight, Star, Users, Play } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { CURRICULUM } from '../data/curriculum';
+import {
+  courseService,
+  curriculumService,
+  cycleService,
+  exerciseService,
+  levelService,
+  resourceService,
+} from '../lib/firestore';
+import type { Chapter, Cycle, Level } from '../admin/types';
 
 const Home = () => {
+  const [cycles, setCycles] = React.useState<Cycle[]>([]);
+  const [levels, setLevels] = React.useState<Level[]>([]);
+  const [popularChapters, setPopularChapters] = React.useState<Array<Chapter & { courseCount: number }>>([]);
+  const [stats, setStats] = React.useState([
+    { label: 'Cours publiés', value: '0+', icon: BookOpen },
+    { label: 'Exercices publiés', value: '0+', icon: FileText },
+    { label: 'Ressources', value: '0+', icon: Youtube },
+    { label: 'Niveaux actifs', value: '0', icon: Users },
+  ]);
+
+  React.useEffect(() => {
+    const loadHomeData = async () => {
+      try {
+        const [cycleData, levelData, chapterData, courseData, exerciseData, resourceData] = await Promise.all([
+          cycleService.getCycles(),
+          levelService.getLevels(),
+          curriculumService.getChapters(),
+          courseService.getCourses(),
+          exerciseService.getExercises(),
+          resourceService.getResources(),
+        ]);
+
+        const activeCycles = cycleData.filter((cycle) => cycle.isActive);
+        const activeLevels = levelData.filter((level) => level.isActive);
+        const publishedCourses = courseData.filter((course) => course.status === 'published');
+
+        const courseCountByChapter = new Map<string, number>();
+        publishedCourses.forEach((course) => {
+          courseCountByChapter.set(course.chapterId, (courseCountByChapter.get(course.chapterId) || 0) + 1);
+        });
+
+        setCycles(activeCycles);
+        setLevels(activeLevels);
+        setPopularChapters(
+          chapterData
+            .filter((chapter) => chapter.isActive !== false)
+            .map((chapter) => ({
+              ...chapter,
+              courseCount: courseCountByChapter.get(chapter.id) || 0,
+            }))
+            .sort((left, right) => right.courseCount - left.courseCount || left.title.localeCompare(right.title))
+            .slice(0, 3)
+        );
+        setStats([
+          { label: 'Cours publiés', value: `${publishedCourses.length}+`, icon: BookOpen },
+          { label: 'Exercices publiés', value: `${exerciseData.length}+`, icon: FileText },
+          { label: 'Ressources', value: `${resourceData.length}+`, icon: Youtube },
+          { label: 'Niveaux actifs', value: String(activeLevels.length), icon: Users },
+        ]);
+      } catch (error) {
+        console.error('Unable to load homepage Firestore data:', error);
+      }
+    };
+
+    void loadHomeData();
+  }, []);
+
+  const groupedCycles = cycles.map((cycle) => ({
+    ...cycle,
+    levels: levels
+      .filter((level) => level.cycleId === cycle.id)
+      .sort((left, right) => (left.order || 0) - (right.order || 0)),
+  }));
+
   return (
     <div className="space-y-24 pb-20">
       <SEO 
@@ -66,7 +138,7 @@ const Home = () => {
       {/* Quick Access Grid */}
       <section className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {CURRICULUM.map((cycle, i) => (
+          {groupedCycles.map((cycle, i) => (
             <motion.div
               key={cycle.id}
               initial={{ opacity: 0, x: i === 0 ? -20 : 20 }}
@@ -84,7 +156,7 @@ const Home = () => {
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-3">
-                {cycle.levels.map(level => (
+                {cycle.levels.map((level) => (
                   <Link 
                     key={level.id}
                     to={`/curriculum/${cycle.id}/${level.id}`}
@@ -113,33 +185,34 @@ const Home = () => {
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {[
-            { title: 'Équations et Inéquations', level: '3ème année Collège', icon: FileText, color: 'bg-blue-500' },
-            { title: 'Limites et Continuité', level: '2ème année Bac', icon: Star, color: 'bg-purple-500' },
-            { title: 'Nombres Complexes', level: '2ème année Bac', icon: BookOpen, color: 'bg-orange-500' },
-          ].map((chapter, i) => (
-            <motion.div
+          {popularChapters.map((chapter, i) => (
+            <Link
               key={chapter.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="bg-white p-6 rounded-3xl border border-zinc-200 hover:border-zinc-900 transition-all group cursor-pointer"
+              to={`/curriculum/${chapter.cycleId}/${chapter.levelId}/${chapter.id}`}
+              className="block"
             >
-              <div className={`w-12 h-12 ${chapter.color} bg-opacity-10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                <chapter.icon className={`w-6 h-6 ${chapter.color.replace('bg-', 'text-')}`} />
-              </div>
-              <h3 className="text-xl font-bold text-zinc-900 mb-2">{chapter.title}</h3>
-              <p className="text-sm text-zinc-500 mb-6">{chapter.level}</p>
-              <div className="flex items-center justify-between pt-6 border-t border-zinc-50">
-                <div className="flex items-center gap-2 text-xs font-bold text-zinc-400">
-                  <Play className="w-3 h-3" /> 12 Vidéos
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="bg-white p-6 rounded-3xl border border-zinc-200 hover:border-zinc-900 transition-all group cursor-pointer"
+              >
+                <div className="w-12 h-12 bg-zinc-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                  <BookOpen className="w-6 h-6 text-zinc-700" />
                 </div>
-                <div className="flex items-center gap-2 text-xs font-bold text-zinc-400">
-                  <FileText className="w-3 h-3" /> 8 PDF
+                <h3 className="text-xl font-bold text-zinc-900 mb-2">{chapter.title}</h3>
+                <p className="text-sm text-zinc-500 mb-6">{levels.find((level) => level.id === chapter.levelId)?.name || 'Programme officiel'}</p>
+                <div className="flex items-center justify-between pt-6 border-t border-zinc-50">
+                  <div className="flex items-center gap-2 text-xs font-bold text-zinc-400">
+                    <Play className="w-3 h-3" /> Contenu publié
+                  </div>
+                  <div className="flex items-center gap-2 text-xs font-bold text-zinc-400">
+                    <FileText className="w-3 h-3" /> {chapter.courseCount} cours
+                  </div>
                 </div>
-              </div>
-            </motion.div>
+              </motion.div>
+            </Link>
           ))}
         </div>
       </section>
@@ -148,12 +221,7 @@ const Home = () => {
       <section className="bg-zinc-900 py-24 text-white">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-12 text-center">
-            {[
-              { label: 'Cours Gratuits', value: '150+', icon: BookOpen },
-              { label: 'Exercices Corrigés', value: '2500+', icon: FileText },
-              { label: 'Vidéos YouTube', value: '800+', icon: Youtube },
-              { label: 'Élèves par mois', value: '50k+', icon: Users },
-            ].map((stat, i) => (
+            {stats.map((stat, i) => (
               <motion.div
                 key={stat.label}
                 initial={{ opacity: 0, scale: 0.9 }}

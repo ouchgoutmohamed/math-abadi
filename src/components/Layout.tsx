@@ -6,20 +6,15 @@ import {
   ChevronRight, 
   Menu, 
   X, 
-  Search, 
   ChevronDown, 
-  Download, 
-  Play, 
   FileText,
-  Facebook,
-  Instagram,
   Youtube,
-  Twitter,
   Mail
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/src/lib/utils';
-import { CURRICULUM } from '../data/curriculum';
+import { cycleService, levelService, settingsService } from '../lib/firestore';
+import type { Cycle, Level, SiteSettings } from '../admin/types';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -28,6 +23,9 @@ interface LayoutProps {
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const [activeMegaMenu, setActiveMegaMenu] = React.useState<string | null>(null);
+  const [cycles, setCycles] = React.useState<Cycle[]>([]);
+  const [levels, setLevels] = React.useState<Level[]>([]);
+  const [settings, setSettings] = React.useState<SiteSettings | null>(null);
   const location = useLocation();
 
   const breadcrumbs = location.pathname.split('/').filter(Boolean);
@@ -36,6 +34,33 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     setIsMenuOpen(false);
     setActiveMegaMenu(null);
   };
+
+  React.useEffect(() => {
+    const loadNavigationData = async () => {
+      try {
+        const [cycleData, levelData, settingsData] = await Promise.all([
+          cycleService.getCycles(),
+          levelService.getLevels(),
+          settingsService.getSiteSettings(),
+        ]);
+
+        setCycles(cycleData.filter((cycle) => cycle.isActive));
+        setLevels(levelData.filter((level) => level.isActive));
+        setSettings(settingsData);
+      } catch (error) {
+        console.error('Unable to load public navigation data:', error);
+      }
+    };
+
+    void loadNavigationData();
+  }, []);
+
+  const groupedCycles = cycles.map((cycle) => ({
+    ...cycle,
+    levels: levels
+      .filter((level) => level.cycleId === cycle.id)
+      .sort((left, right) => (left.order || 0) - (right.order || 0)),
+  }));
 
   return (
     <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 font-sans selection:bg-zinc-900 selection:text-white">
@@ -47,7 +72,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <BookOpen className="text-white w-7 h-7" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-xl tracking-tight leading-none">MathMaroc</span>
+              <span className="font-bold text-xl tracking-tight leading-none">{settings?.siteName || 'MathMaroc'}</span>
               <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mt-1">Excellence Maths</span>
             </div>
           </Link>
@@ -56,7 +81,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           <nav className="hidden lg:flex items-center gap-6">
             <Link to="/" className="text-sm font-bold hover:text-zinc-500 transition-colors">Accueil</Link>
             
-            {CURRICULUM.map(cycle => (
+            {groupedCycles.map((cycle) => (
               <div 
                 key={cycle.id} 
                 className="relative group"
@@ -75,7 +100,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                       exit={{ opacity: 0, y: 10 }}
                       className="absolute top-full left-1/2 -translate-x-1/2 w-[400px] bg-white border border-zinc-200 rounded-3xl shadow-2xl p-6 grid grid-cols-1 gap-4"
                     >
-                      {cycle.levels.map(level => (
+                      {cycle.levels.map((level) => (
                         <Link 
                           key={level.id}
                           to={`/curriculum/${cycle.id}/${level.id}`}
@@ -84,7 +109,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                         >
                           <div>
                             <div className="font-bold text-zinc-900">{level.name}</div>
-                            <div className="text-xs text-zinc-400">{level.chapters.length} chapitres disponibles</div>
+                            <div className="text-xs text-zinc-400">Programme disponible</div>
                           </div>
                           <ChevronRight className="w-5 h-5 text-zinc-300 group-hover/item:text-zinc-900 transition-colors" />
                         </Link>
@@ -95,21 +120,12 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               </div>
             ))}
 
-            <Link to="/news" className="text-sm font-bold hover:text-zinc-500 transition-colors">Actualités</Link>
+            <Link to="/exercises" className="text-sm font-bold hover:text-zinc-500 transition-colors">Exercices</Link>
             <Link to="/resources" className="text-sm font-bold hover:text-zinc-500 transition-colors">Ressources</Link>
-            <Link to="/about" className="text-sm font-bold hover:text-zinc-500 transition-colors">À propos</Link>
-            <Link to="/contact" className="text-sm font-bold hover:text-zinc-500 transition-colors">Contact</Link>
+            <Link to="/exams" className="text-sm font-bold hover:text-zinc-500 transition-colors">Examens</Link>
           </nav>
 
           <div className="flex items-center gap-4">
-            <div className="hidden xl:flex relative group">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-              <input 
-                type="text" 
-                placeholder="Rechercher un chapitre..." 
-                className="pl-9 pr-4 py-2 bg-zinc-100 border-none rounded-full text-sm focus:ring-2 focus:ring-zinc-900 transition-all w-48 focus:w-64 outline-none"
-              />
-            </div>
             <button 
               className="lg:hidden p-3 hover:bg-zinc-100 rounded-2xl transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -148,11 +164,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <div className="flex-grow overflow-y-auto p-6 space-y-6">
                 <Link to="/" onClick={closeMenus} className="block text-lg font-bold">Accueil</Link>
                 
-                {CURRICULUM.map(cycle => (
+                {groupedCycles.map((cycle) => (
                   <div key={cycle.id} className="space-y-4">
                     <div className="text-xs font-bold uppercase tracking-widest text-zinc-400">{cycle.name}</div>
                     <div className="space-y-2 pl-2">
-                      {cycle.levels.map(level => (
+                      {cycle.levels.map((level) => (
                         <Link 
                           key={level.id} 
                           to={`/curriculum/${cycle.id}/${level.id}`}
@@ -167,10 +183,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 ))}
 
                 <div className="h-px bg-zinc-100" />
-                <Link to="/news" onClick={closeMenus} className="block text-lg font-bold">Actualités</Link>
+                <Link to="/exercises" onClick={closeMenus} className="block text-lg font-bold">Exercices</Link>
                 <Link to="/resources" onClick={closeMenus} className="block text-lg font-bold">Ressources</Link>
-                <Link to="/about" onClick={closeMenus} className="block text-lg font-bold">À propos</Link>
-                <Link to="/contact" onClick={closeMenus} className="block text-lg font-bold">Contact</Link>
+                <Link to="/exams" onClick={closeMenus} className="block text-lg font-bold">Examens</Link>
               </div>
             </motion.div>
           </>
@@ -215,52 +230,61 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <div className="w-10 h-10 bg-zinc-900 rounded-xl flex items-center justify-center">
                   <BookOpen className="text-white w-6 h-6" />
                 </div>
-                <span className="font-bold text-xl tracking-tight">MathMaroc</span>
+                <span className="font-bold text-xl tracking-tight">{settings?.siteName || 'MathMaroc'}</span>
               </div>
               <p className="text-zinc-500 max-w-sm leading-relaxed">
-                La plateforme de référence pour l'apprentissage des mathématiques au Maroc. Cours, exercices et ressources gratuites.
+                {settings?.seoDescription || "La plateforme de référence pour l'apprentissage des mathématiques au Maroc. Cours, exercices et ressources gratuites."}
               </p>
             </div>
             <div>
               <h4 className="font-bold mb-6 text-zinc-900">Collège</h4>
               <ul className="space-y-3 text-sm text-zinc-500">
-                <li><Link to="/curriculum/college/1apic" className="hover:text-zinc-900">1ère année</Link></li>
-                <li><Link to="/curriculum/college/2apic" className="hover:text-zinc-900">2ème année</Link></li>
-                <li><Link to="/curriculum/college/3apic" className="hover:text-zinc-900">3ème année</Link></li>
+                {groupedCycles
+                  .find((cycle) => cycle.id === 'college')
+                  ?.levels?.map((level) => (
+                    <li key={level.id}>
+                      <Link to={`/curriculum/college/${level.id}`} className="hover:text-zinc-900">
+                        {level.name}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             </div>
             <div>
               <h4 className="font-bold mb-6 text-zinc-900">Lycée</h4>
               <ul className="space-y-3 text-sm text-zinc-500">
-                <li><Link to="/curriculum/lycee/tc" className="hover:text-zinc-900">Tronc Commun</Link></li>
-                <li><Link to="/curriculum/lycee/1bac" className="hover:text-zinc-900">1ère année Bac</Link></li>
-                <li><Link to="/curriculum/lycee/2bac" className="hover:text-zinc-900">2ème année Bac</Link></li>
+                {groupedCycles
+                  .find((cycle) => cycle.id === 'lycee')
+                  ?.levels?.map((level) => (
+                    <li key={level.id}>
+                      <Link to={`/curriculum/lycee/${level.id}`} className="hover:text-zinc-900">
+                        {level.name}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             </div>
             <div>
               <h4 className="font-bold mb-6 text-zinc-900">Suivez-nous</h4>
               <div className="flex gap-4">
-                <a href="#" className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-400 hover:bg-zinc-900 hover:text-white transition-all shadow-sm">
-                  <Facebook className="w-5 h-5" />
-                </a>
-                <a href="#" className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-400 hover:bg-zinc-900 hover:text-white transition-all shadow-sm">
-                  <Instagram className="w-5 h-5" />
-                </a>
-                <a href="#" className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-400 hover:bg-zinc-900 hover:text-white transition-all shadow-sm">
-                  <Youtube className="w-5 h-5" />
-                </a>
-                <a href="#" className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-400 hover:bg-zinc-900 hover:text-white transition-all shadow-sm">
-                  <Twitter className="w-5 h-5" />
-                </a>
+                {settings?.youtubeUrl ? (
+                  <a href={settings.youtubeUrl} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-400 hover:bg-zinc-900 hover:text-white transition-all shadow-sm">
+                    <Youtube className="w-5 h-5" />
+                  </a>
+                ) : (
+                  <div className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-300 shadow-sm">
+                    <Youtube className="w-5 h-5" />
+                  </div>
+                )}
               </div>
               <div className="mt-8">
                 <h4 className="font-bold mb-4 text-zinc-900">Contact</h4>
                 <ul className="space-y-3 text-sm text-zinc-500">
                   <li className="flex items-center gap-2 hover:text-zinc-900 cursor-pointer">
-                    <Mail className="w-4 h-4" /> contact@mathmaroc.com
+                    <Mail className="w-4 h-4" /> {settings?.contactEmail || 'contact@mathmaroc.com'}
                   </li>
-                  <li className="flex items-center gap-2 hover:text-zinc-900 cursor-pointer">
-                    <FileText className="w-4 h-4" /> Formulaire de contact
+                  <li className="flex items-center gap-2 hover:text-zinc-900">
+                    <FileText className="w-4 h-4" /> {settings?.tagline || 'Plateforme pédagogique de mathématiques'}
                   </li>
                 </ul>
               </div>
@@ -269,8 +293,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="border-t border-zinc-100 mt-16 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-zinc-400">
             <p>© {new Date().getFullYear()} MathMaroc. Tous droits réservés.</p>
             <div className="flex gap-6">
-              <Link to="/privacy" className="hover:text-zinc-900">Confidentialité</Link>
-              <Link to="/terms" className="hover:text-zinc-900">Mentions légales</Link>
+              <Link to="/resources" className="hover:text-zinc-900">Ressources</Link>
+              <Link to="/exercises" className="hover:text-zinc-900">Exercices</Link>
             </div>
           </div>
         </div>

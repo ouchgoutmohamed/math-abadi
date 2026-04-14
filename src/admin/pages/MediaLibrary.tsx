@@ -14,7 +14,7 @@ import { motion } from 'motion/react';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../components/AdminStates';
 import { mediaService, storageService } from '../../lib/firestore';
-import { formatDate, formatFileSize } from '../lib/utils';
+import { formatDate, formatFileSize, parseFirebaseErrorMessage } from '../lib/utils';
 import type { MediaFile } from '../types';
 
 const MediaIcon = ({ type }: { type: MediaFile['type'] }) => {
@@ -100,7 +100,7 @@ const MediaLibrary = () => {
       setFiles((current) => current.filter((item) => item.id !== file.id));
     } catch (err) {
       console.error(err);
-      window.alert('La suppression du média a échoué.');
+      window.alert(parseFirebaseErrorMessage(err) || 'La suppression du média a échoué.');
     }
   };
 

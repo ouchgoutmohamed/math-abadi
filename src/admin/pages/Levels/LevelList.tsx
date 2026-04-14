@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
 import { cycleService, levelService } from '../../../lib/firestore';
-import { getCycleLabel } from '../../lib/utils';
+import { getCycleLabel, parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Cycle, Level } from '../../types';
 
 const LevelList = () => {
@@ -45,7 +45,7 @@ const LevelList = () => {
       setLevels((current) => current.filter((item) => item.id !== id));
     } catch (err) {
       console.error(err);
-      window.alert('La suppression du niveau a échoué.');
+      window.alert(parseFirebaseErrorMessage(err) || 'La suppression du niveau a échoué.');
     }
   };
 

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
 import { examService } from '../../../lib/firestore';
-import { formatDate, getStatusClasses, getStatusLabel } from '../../lib/utils';
+import { formatDate, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Exam } from '../../types';
 
 const ExamList = () => {
@@ -40,7 +40,7 @@ const ExamList = () => {
       setExams((current) => current.filter((item) => item.id !== exam.id));
     } catch (err) {
       console.error(err);
-      window.alert('La suppression a échoué.');
+      window.alert(parseFirebaseErrorMessage(err) || 'La suppression a échoué.');
     }
   };
 

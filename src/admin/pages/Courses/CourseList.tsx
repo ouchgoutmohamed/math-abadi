@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
 import { courseService, curriculumService, levelService } from '../../../lib/firestore';
-import { getLevelLabel, getStatusClasses, getStatusLabel } from '../../lib/utils';
+import { getLevelLabel, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Chapter, Course, Level } from '../../types';
 
 const CourseList = () => {
@@ -50,7 +50,7 @@ const CourseList = () => {
       setCourses((current) => current.filter((item) => item.id !== id));
     } catch (err) {
       console.error(err);
-      window.alert('La suppression du cours a échoué.');
+      window.alert(parseFirebaseErrorMessage(err) || 'La suppression du cours a échoué.');
     }
   };
 

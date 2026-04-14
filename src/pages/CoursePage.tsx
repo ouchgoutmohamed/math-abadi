@@ -20,30 +20,46 @@ import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { SEO } from '../components/SEO';
-import { db } from '../lib/firestore';
-import { doc, getDoc } from 'firebase/firestore';
+import { courseService, resourceService } from '../lib/firestore';
+import type { Course, Resource } from '../admin/types';
 
 const CoursePage = () => {
   const { cycleId, levelId, chapterId, courseId } = useParams();
-  const [course, setCourse] = useState<any>(null);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [resources, setResources] = useState<Resource[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (courseId) {
-      fetchCourse();
+      void fetchCourse();
     }
   }, [courseId]);
 
   const fetchCourse = async () => {
     setIsLoading(true);
+    setError('');
     try {
-      const docRef = doc(db, 'courses', courseId!);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        setCourse({ id: docSnap.id, ...docSnap.data() });
+      const [courseData, resourceData] = await Promise.all([
+        courseService.getCourse(courseId!),
+        resourceService.getResources({ courseId: courseId!, includeDrafts: false }),
+      ]);
+
+      if (!courseData || courseData.status !== 'published') {
+        setCourse(null);
+        setResources([]);
+        return;
       }
+
+      setCourse(courseData);
+      setResources(
+        (resourceData || []).filter(
+          (resource) => resource.status === 'published' && Boolean(resource.fileUrl || resource.externalUrl)
+        )
+      );
     } catch (error) {
       console.error('Error fetching course:', error);
+      setError('Impossible de charger ce cours pour le moment.');
     } finally {
       setIsLoading(false);
     }
@@ -61,9 +77,9 @@ const CoursePage = () => {
     return (
       <div className="container mx-auto px-4 py-20 text-center space-y-4">
         <div className="w-20 h-20 bg-zinc-100 rounded-full flex items-center justify-center mx-auto">
-          <Search className="w-8 h-8 text-zinc-300" />
+          {error ? <FileText className="w-8 h-8 text-red-300" /> : <Search className="w-8 h-8 text-zinc-300" />}
         </div>
-        <p className="text-zinc-500 font-medium">Cours non trouvé.</p>
+        <p className="text-zinc-500 font-medium">{error || 'Cours non trouvé.'}</p>
         <Link to={`/curriculum/${cycleId}/${levelId}/${chapterId}`} className="text-zinc-900 font-bold underline">
           Retour au chapitre
         </Link>
@@ -77,7 +93,6 @@ const CoursePage = () => {
         title={`${course.title} | MathMaroc`}
         description={course.description}
       />
-
       {/* Back Link */}
       <Link to={`/curriculum/${cycleId}/${levelId}/${chapterId}`} className="inline-flex items-center gap-2 text-sm font-bold text-zinc-400 hover:text-zinc-900 transition-colors group">
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -171,6 +186,29 @@ const CoursePage = () => {
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+
+            {resources.length > 0 && (
+              <div className="space-y-4">
+                <h4 className="font-bold text-zinc-900">Ressources associées</h4>
+                <div className="space-y-3">
+                  {resources.map((resource) => (
+                    <a
+                      key={resource.id}
+                      href={resource.fileUrl || resource.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between gap-3 p-3 bg-zinc-50 rounded-2xl hover:bg-zinc-100 transition-all"
+                    >
+                      <div>
+                        <div className="text-sm font-bold text-zinc-900">{resource.title}</div>
+                        <div className="text-xs text-zinc-500 uppercase">{resource.type}</div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-zinc-400" />
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
 

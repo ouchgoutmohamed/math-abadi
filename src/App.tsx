@@ -13,6 +13,7 @@ const LevelPage = lazy(() => import('./pages/LevelPage'));
 const ChapterPage = lazy(() => import('./pages/ChapterPage'));
 const CoursePage = lazy(() => import('./pages/CoursePage'));
 const ExercisesPage = lazy(() => import('./pages/ExercisesPage'));
+const ExamsPage = lazy(() => import('./pages/ExamsPage'));
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
 
 // Admin Pages
@@ -117,6 +118,7 @@ const AppRoutes = () => {
           <Route path="/curriculum/:cycleId/:levelId/:chapterId" element={<ChapterPage />} />
           <Route path="/curriculum/:cycleId/:levelId/:chapterId/:courseId" element={<CoursePage />} />
           <Route path="/exercises" element={<ExercisesPage />} />
+          <Route path="/exams" element={<ExamsPage />} />
           <Route path="/resources" element={<ResourcesPage />} />
           <Route path="*" element={<Home />} />
         </Routes>

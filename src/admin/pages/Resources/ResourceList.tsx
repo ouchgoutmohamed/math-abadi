@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
 import { courseService, resourceService } from '../../../lib/firestore';
-import { formatDate, getStatusClasses, getStatusLabel } from '../../lib/utils';
+import { formatDate, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Course, Resource } from '../../types';
 
 const ResourceList = () => {
@@ -48,7 +48,7 @@ const ResourceList = () => {
       setResources((current) => current.filter((item) => item.id !== resource.id));
     } catch (err) {
       console.error(err);
-      window.alert('La suppression a échoué.');
+      window.alert(parseFirebaseErrorMessage(err) || 'La suppression a échoué.');
     }
   };
 

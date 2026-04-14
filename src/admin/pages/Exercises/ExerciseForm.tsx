@@ -37,6 +37,7 @@ const ExerciseForm = () => {
     fileUrl: '',
     correctionUrl: '',
     filePath: '',
+    correctionPath: '',
   });
 
   React.useEffect(() => {
@@ -70,6 +71,7 @@ const ExerciseForm = () => {
             fileUrl: exercise.fileUrl || '',
             correctionUrl: exercise.correctionUrl || '',
             filePath: exercise.filePath || '',
+            correctionPath: exercise.correctionPath || '',
             createdAt: exercise.createdAt,
             updatedAt: exercise.updatedAt,
           });
@@ -109,6 +111,7 @@ const ExerciseForm = () => {
       let fileUrl = formData.fileUrl;
       let filePath = formData.filePath;
       let correctionUrl = formData.correctionUrl;
+      let correctionPath = formData.correctionPath;
 
       if (exerciseFile) {
         const upload = await storageService.uploadMediaFile(exerciseFile, 'exercises');
@@ -119,6 +122,7 @@ const ExerciseForm = () => {
       if (correctionFile) {
         const upload = await storageService.uploadMediaFile(correctionFile, 'exercises/corrections');
         correctionUrl = upload.url;
+        correctionPath = upload.storagePath;
       }
 
       const levelLabel = levels.find((level) => level.id === formData.levelId)?.name || formData.level;
@@ -129,6 +133,7 @@ const ExerciseForm = () => {
         fileUrl,
         filePath,
         correctionUrl,
+        correctionPath,
       });
       navigate('/admin/exercises');
     } catch (err) {

@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Download, FileText, ExternalLink, Search, Database, Calculator, Book, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Download, FileText, ExternalLink, Search, Database, Calculator, Book, Loader2, AlertCircle } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { resourceService } from '../lib/firestore';
+import type { Resource } from '../admin/types';
 
 const ResourcesPage = () => {
-  const [resources, setResources] = useState<any[]>([]);
+  const [resources, setResources] = useState<Resource[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetchResources();
@@ -15,17 +18,19 @@ const ResourcesPage = () => {
 
   const fetchResources = async () => {
     setIsLoading(true);
+    setError('');
     try {
       const data = await resourceService.getResources();
       setResources(data || []);
     } catch (error) {
       console.error('Error fetching resources:', error);
+      setError('Impossible de charger les ressources publiées.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const filteredResources = resources.filter(res => 
+  const filteredResources = resources.filter((res) => 
     res.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -46,9 +51,9 @@ const ResourcesPage = () => {
       {/* Featured Resources Categories */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {[
-          { title: 'Examens Nationaux', desc: 'Archives complètes du Baccalauréat marocain depuis 2010.', icon: Database, color: 'text-blue-500', bg: 'bg-blue-50' },
-          { title: 'Outils de Calcul', desc: 'Calculatrices graphiques et solveurs d\'équations en ligne.', icon: Calculator, color: 'text-purple-500', bg: 'bg-purple-50' },
-          { title: 'Fiches de Révision', desc: 'Résumés de cours condensés pour une révision rapide.', icon: Book, color: 'text-orange-500', bg: 'bg-orange-50' },
+          { title: 'Examens Nationaux', desc: 'Archives complètes du Baccalauréat marocain depuis 2010.', icon: Database, color: 'text-blue-500', bg: 'bg-blue-50', to: '/exams' },
+          { title: 'Outils de Calcul', desc: 'Ressources et documents de travail publiés.', icon: Calculator, color: 'text-purple-500', bg: 'bg-purple-50', to: '#resources-list' },
+          { title: 'Fiches de Révision', desc: 'Résumés de cours condensés pour une révision rapide.', icon: Book, color: 'text-orange-500', bg: 'bg-orange-50', to: '#resources-list' },
         ].map((res, i) => (
           <motion.div
             key={res.title}
@@ -62,15 +67,21 @@ const ResourcesPage = () => {
             </div>
             <h3 className="text-2xl font-bold text-zinc-900 mb-4">{res.title}</h3>
             <p className="text-zinc-500 mb-8 leading-relaxed">{res.desc}</p>
-            <button className="flex items-center gap-2 text-sm font-bold text-zinc-900 group-hover:gap-3 transition-all">
-              Explorer <ExternalLink className="w-4 h-4" />
-            </button>
+            {res.to.startsWith('/') ? (
+              <Link to={res.to} className="flex items-center gap-2 text-sm font-bold text-zinc-900 group-hover:gap-3 transition-all">
+                Explorer <ExternalLink className="w-4 h-4" />
+              </Link>
+            ) : (
+              <a href={res.to} className="flex items-center gap-2 text-sm font-bold text-zinc-900 group-hover:gap-3 transition-all">
+                Explorer <ExternalLink className="w-4 h-4" />
+              </a>
+            )}
           </motion.div>
         ))}
       </div>
 
       {/* Resource List Section */}
-      <div className="bg-white rounded-[48px] border border-zinc-200 shadow-sm overflow-hidden">
+      <div id="resources-list" className="bg-white rounded-[48px] border border-zinc-200 shadow-sm overflow-hidden">
         <div className="p-8 md:p-12 border-b border-zinc-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <h2 className="text-3xl font-bold text-zinc-900">Derniers Documents</h2>
           <div className="relative w-full md:w-96">
@@ -90,8 +101,18 @@ const ResourcesPage = () => {
             <div className="p-20 flex justify-center">
               <Loader2 className="w-8 h-8 text-zinc-900 animate-spin" />
             </div>
+          ) : error ? (
+            <div className="p-12 text-center space-y-4">
+              <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto">
+                <AlertCircle className="w-6 h-6 text-red-400" />
+              </div>
+              <p className="text-zinc-500">{error}</p>
+              <button onClick={() => void fetchResources()} className="font-bold underline text-zinc-900">
+                Réessayer
+              </button>
+            </div>
           ) : filteredResources.length > 0 ? (
-            filteredResources.map((doc, i) => (
+            filteredResources.map((doc) => (
               <div key={doc.id} className="p-6 flex items-center justify-between hover:bg-zinc-50 transition-all group">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 bg-zinc-100 rounded-xl flex items-center justify-center text-zinc-400 group-hover:bg-zinc-900 group-hover:text-white transition-all">
@@ -104,9 +125,9 @@ const ResourcesPage = () => {
                     </div>
                   </div>
                 </div>
-                {doc.fileUrl && (
+                {(doc.fileUrl || doc.externalUrl) && (
                   <a 
-                    href={doc.fileUrl}
+                    href={doc.fileUrl || doc.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-3 hover:bg-zinc-200 rounded-xl transition-colors"
