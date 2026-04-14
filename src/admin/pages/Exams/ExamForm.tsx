@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
+import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { EXAM_SESSION_OPTIONS } from '../../types';
@@ -9,7 +9,6 @@ import {
   examService,
   filiereService,
   levelService,
-  storageService,
 } from '../../../lib/firestore';
 import type { Cycle, Exam, Filiere, Level } from '../../types';
 
@@ -19,8 +18,6 @@ const ExamForm = () => {
   const [cycles, setCycles] = React.useState<Cycle[]>([]);
   const [levels, setLevels] = React.useState<Level[]>([]);
   const [filieres, setFilieres] = React.useState<Filiere[]>([]);
-  const [subjectFile, setSubjectFile] = React.useState<File | null>(null);
-  const [correctionFile, setCorrectionFile] = React.useState<File | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -109,43 +106,15 @@ const ExamForm = () => {
     setError('');
 
     try {
-      let fileUrl = formData.fileUrl;
-      let filePath = formData.filePath;
-      let correctionUrl = formData.correctionUrl;
-      let correctionPath = formData.correctionPath;
-
-      if (!subjectFile) {
-        fileUrl = normalizeExternalFileUrl(formData.fileUrl || '');
-        if (fileUrl !== formData.fileUrl) {
-          filePath = '';
-        }
-      }
-
-      if (!correctionFile) {
-        correctionUrl = normalizeExternalFileUrl(formData.correctionUrl || '');
-        if (correctionUrl !== formData.correctionUrl) {
-          correctionPath = '';
-        }
-      }
-
-      if (subjectFile) {
-        const upload = await storageService.uploadMediaFile(subjectFile, 'exams');
-        fileUrl = upload.url;
-        filePath = upload.storagePath;
-      }
-
-      if (correctionFile) {
-        const upload = await storageService.uploadMediaFile(correctionFile, 'exams/corrections');
-        correctionUrl = upload.url;
-        correctionPath = upload.storagePath;
-      }
+      const fileUrl = normalizeExternalFileUrl(formData.fileUrl || '');
+      const correctionUrl = normalizeExternalFileUrl(formData.correctionUrl || '');
 
       await examService.saveExam(id || null, {
         ...formData,
         fileUrl,
-        filePath,
+        filePath: '',
         correctionUrl,
-        correctionPath,
+        correctionPath: '',
       });
       navigate('/admin/exams');
     } catch (err) {
@@ -304,12 +273,6 @@ const ExamForm = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-3">
             <label className="text-sm font-bold text-zinc-900">Sujet</label>
-            <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
-              <Upload className="w-4 h-4" />
-              Choisir le PDF
-              <input type="file" accept=".pdf" onChange={(event) => setSubjectFile(event.target.files?.[0] || null)} className="hidden" />
-            </label>
-            <p className="text-sm text-zinc-500">{subjectFile?.name || formData.fileUrl || 'Aucun sujet sélectionné'}</p>
             <input
               type="url"
               value={formData.fileUrl}
@@ -336,12 +299,6 @@ const ExamForm = () => {
           </div>
           <div className="space-y-3">
             <label className="text-sm font-bold text-zinc-900">Corrigé</label>
-            <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
-              <Upload className="w-4 h-4" />
-              Choisir le corrigé
-              <input type="file" accept=".pdf" onChange={(event) => setCorrectionFile(event.target.files?.[0] || null)} className="hidden" />
-            </label>
-            <p className="text-sm text-zinc-500">{correctionFile?.name || formData.correctionUrl || 'Aucun corrigé sélectionné'}</p>
             <input
               type="url"
               value={formData.correctionUrl}

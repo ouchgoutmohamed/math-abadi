@@ -6,15 +6,13 @@ import {
   Image as ImageIcon,
   List,
   Search,
-  Trash2,
-  Upload,
   Video,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../components/AdminStates';
-import { mediaService, storageService } from '../../lib/firestore';
-import { formatDate, formatFileSize, parseFirebaseErrorMessage } from '../lib/utils';
+import { mediaService } from '../../lib/firestore';
+import { formatDate, formatFileSize } from '../lib/utils';
 import type { MediaFile } from '../types';
 
 const MediaIcon = ({ type }: { type: MediaFile['type'] }) => {
@@ -35,7 +33,6 @@ const MediaLibrary = () => {
   const [searchQuery, setSearchQuery] = React.useState('');
   const [typeFilter, setTypeFilter] = React.useState('all');
   const [isLoading, setIsLoading] = React.useState(true);
-  const [isUploading, setIsUploading] = React.useState(false);
   const [error, setError] = React.useState('');
 
   const fetchFiles = React.useCallback(async () => {
@@ -56,54 +53,6 @@ const MediaLibrary = () => {
     void fetchFiles();
   }, [fetchFiles]);
 
-  const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = Array.from(event.target.files || []);
-    if (selectedFiles.length === 0) {
-      return;
-    }
-
-    setIsUploading(true);
-    setError('');
-
-    try {
-      const uploads = await Promise.all(selectedFiles.map((file) => storageService.uploadMediaFile(file, 'media')));
-      await Promise.all(
-        uploads.map((upload) =>
-          mediaService.saveMediaFile(null, {
-            name: upload.name,
-            url: upload.url,
-            storagePath: upload.storagePath,
-            size: upload.size,
-            contentType: upload.contentType,
-            type: upload.type,
-          })
-        )
-      );
-      await fetchFiles();
-    } catch (err) {
-      console.error(err);
-      setError('Le téléversement a échoué.');
-    } finally {
-      setIsUploading(false);
-      event.target.value = '';
-    }
-  };
-
-  const handleDelete = async (file: MediaFile) => {
-    if (!window.confirm(`Supprimer "${file.name}" ?`)) {
-      return;
-    }
-
-    try {
-      await storageService.deleteFile(file.storagePath);
-      await mediaService.deleteMediaFile(file.id);
-      setFiles((current) => current.filter((item) => item.id !== file.id));
-    } catch (err) {
-      console.error(err);
-      window.alert(parseFirebaseErrorMessage(err) || 'La suppression du média a échoué.');
-    }
-  };
-
   const filteredFiles = files.filter((file) => {
     const matchesSearch = file.name.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'all' || file.type === typeFilter;
@@ -114,14 +63,7 @@ const MediaLibrary = () => {
     <div className="space-y-8">
       <AdminPageHeader
         title="Médiathèque"
-        description="Gérez vos images, documents et vidéos en un seul endroit."
-        actions={
-          <label className="px-6 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-800 cursor-pointer">
-            {isUploading ? <Upload className="w-4 h-4 animate-pulse" /> : <Upload className="w-4 h-4" />}
-            Téléverser des fichiers
-            <input type="file" multiple accept=".pdf,image/*,video/*" onChange={handleUpload} className="hidden" />
-          </label>
-        }
+        description="Consultation uniquement: les uploads Storage sont désactivés."
       />
 
       <div className="bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
@@ -194,9 +136,6 @@ const MediaLibrary = () => {
                   <a href={file.url} target="_blank" rel="noopener noreferrer" className="p-2 bg-white rounded-lg text-zinc-900 hover:bg-zinc-100 transition-all">
                     <Download className="w-4 h-4" />
                   </a>
-                  <button type="button" onClick={() => void handleDelete(file)} className="p-2 bg-red-500 rounded-lg text-white hover:bg-red-600 transition-all">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
                 </div>
               </div>
               <div className="p-3">
@@ -243,9 +182,6 @@ const MediaLibrary = () => {
                       <a href={file.url} target="_blank" rel="noopener noreferrer" className="p-2 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded-lg transition-all">
                         <Download className="w-4 h-4" />
                       </a>
-                      <button type="button" onClick={() => void handleDelete(file)} className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
                     </div>
                   </td>
                 </tr>

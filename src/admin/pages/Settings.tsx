@@ -1,14 +1,13 @@
 import React from 'react';
-import { Globe, Mail, Palette, Save, Share2, Upload } from 'lucide-react';
+import { Globe, Mail, Palette, Save, Share2 } from 'lucide-react';
 import { AdminErrorState, AdminLoadingState } from '../components/AdminStates';
-import { settingsService, storageService } from '../../lib/firestore';
+import { settingsService } from '../../lib/firestore';
 import { DEFAULT_SITE_SETTINGS } from '../types';
 import type { SiteSettings } from '../types';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../lib/utils';
 
 const Settings = () => {
   const [formData, setFormData] = React.useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
-  const [logoFile, setLogoFile] = React.useState<File | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isSaving, setIsSaving] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -39,30 +38,14 @@ const Settings = () => {
 
     try {
       let logoUrl = normalizeExternalFileUrl(formData.logoUrl);
-      let logoPath = formData.logoPath || '';
-      const previousLogoPath = formData.logoPath || '';
-
-      if (logoFile) {
-        const upload = await storageService.uploadMediaFile(logoFile, 'settings');
-        logoUrl = upload.url;
-        logoPath = upload.storagePath;
-      }
 
       await settingsService.saveSiteSettings({
         ...formData,
         logoUrl,
-        logoPath,
+        logoPath: '',
       });
 
-      if (logoFile && previousLogoPath && previousLogoPath !== logoPath) {
-        try {
-          await storageService.deleteFile(previousLogoPath);
-        } catch (cleanupError) {
-          console.warn('Previous logo cleanup failed', cleanupError);
-        }
-      }
-
-      setFormData((current) => ({ ...current, logoUrl, logoPath }));
+      setFormData((current) => ({ ...current, logoUrl, logoPath: '' }));
       setSuccessMessage('Paramètres enregistrés avec succès.');
     } catch (err) {
       console.error(err);
@@ -149,11 +132,7 @@ const Settings = () => {
                   {formData.logoUrl ? <img src={formData.logoUrl} alt="Logo" className="w-full h-full object-cover" /> : <span className="text-zinc-400 text-xs">Aucun logo</span>}
                 </div>
                 <div className="space-y-3">
-                  <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
-                    <Upload className="w-4 h-4" />
-                    Choisir un logo
-                    <input type="file" accept="image/*" onChange={(event) => setLogoFile(event.target.files?.[0] || null)} className="hidden" />
-                  </label>
+                  <p className="text-xs text-zinc-500">Mode liens uniquement: ajoute un logo via URL publique.</p>
                   <input
                     type="url"
                     value={formData.logoUrl}

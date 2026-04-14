@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
+import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import {
@@ -7,7 +7,6 @@ import {
   curriculumService,
   levelService,
   resourceService,
-  storageService,
   cycleService,
 } from '../../../lib/firestore';
 import { RESOURCE_TYPE_OPTIONS } from '../../types';
@@ -21,7 +20,6 @@ const ResourceForm = () => {
   const [levels, setLevels] = React.useState<Level[]>([]);
   const [chapters, setChapters] = React.useState<Chapter[]>([]);
   const [courses, setCourses] = React.useState<Course[]>([]);
-  const [file, setFile] = React.useState<File | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -115,26 +113,14 @@ const ResourceForm = () => {
 
     try {
       const normalizedExternalUrl = normalizeExternalFileUrl(formData.externalUrl || '');
-      let uploadedData: Partial<Resource> = {};
-
-      if (file) {
-        const upload = await storageService.uploadMediaFile(file, 'resources');
-        uploadedData = {
-          fileUrl: upload.url,
-          filePath: upload.storagePath,
-          size: `${Math.round(upload.size / 1024)} KB`,
-          type: formData.type === 'image' ? 'image' : formData.type,
-        };
-      }
 
       await resourceService.saveResource(id || null, {
         ...formData,
         externalUrl: normalizedExternalUrl,
-        fileUrl: file ? uploadedData.fileUrl || '' : normalizedExternalUrl ? '' : formData.fileUrl,
-        imageUrl: file ? uploadedData.imageUrl || '' : normalizedExternalUrl ? '' : formData.imageUrl,
-        filePath: file ? uploadedData.filePath || '' : normalizedExternalUrl ? '' : formData.filePath,
-        size: file ? uploadedData.size || '' : normalizedExternalUrl ? '' : formData.size,
-        ...uploadedData,
+        fileUrl: normalizedExternalUrl ? '' : formData.fileUrl,
+        imageUrl: normalizedExternalUrl ? '' : formData.imageUrl,
+        filePath: normalizedExternalUrl ? '' : formData.filePath,
+        size: normalizedExternalUrl ? '' : formData.size,
       });
       navigate('/admin/resources');
     } catch (err) {
@@ -314,7 +300,7 @@ const ResourceForm = () => {
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             />
             <p className="text-xs text-zinc-400">
-              Recommande: colle un lien public web si tu ne veux pas uploader de fichier.
+              Recommandé: colle un lien public web. Les uploads sont désactivés.
             </p>
           </div>
 
@@ -331,22 +317,7 @@ const ResourceForm = () => {
           </div>
         </div>
 
-        <div className="space-y-3">
-          <label className="text-sm font-bold text-zinc-900">Fichier</label>
-          <div className="flex items-center gap-4">
-            <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer">
-              <Upload className="w-4 h-4" />
-              Choisir un fichier
-              <input
-                type="file"
-                accept=".pdf,image/*,video/*"
-                onChange={(event) => setFile(event.target.files?.[0] || null)}
-                className="hidden"
-              />
-            </label>
-            <span className="text-sm text-zinc-500">{file?.name || formData.fileUrl || 'Aucun fichier sélectionné'}</span>
-          </div>
-        </div>
+        <p className="text-xs text-zinc-500">Mode liens uniquement actif pour les ressources.</p>
       </div>
     </form>
   );

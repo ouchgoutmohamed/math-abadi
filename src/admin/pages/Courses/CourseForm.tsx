@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
+import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import {
@@ -8,7 +8,6 @@ import {
   cycleService,
   filiereService,
   levelService,
-  storageService,
 } from '../../../lib/firestore';
 import { DIFFICULTY_OPTIONS } from '../../types';
 import {
@@ -30,8 +29,6 @@ const CourseForm = () => {
   const [levels, setLevels] = React.useState<Level[]>([]);
   const [chapters, setChapters] = React.useState<Chapter[]>([]);
   const [filieres, setFilieres] = React.useState<Filiere[]>([]);
-  const [pdfFile, setPdfFile] = React.useState<File | null>(null);
-  const [coverFile, setCoverFile] = React.useState<File | null>(null);
   const [objectivesInput, setObjectivesInput] = React.useState('');
   const [tagsInput, setTagsInput] = React.useState('');
   const [isSaving, setIsSaving] = React.useState(false);
@@ -201,37 +198,17 @@ const CourseForm = () => {
     }
 
     try {
-      let pdfUrl = normalizeExternalFileUrl(formData.pdfUrl);
-      let pdfPath = formData.pdfPath;
-      let coverImageUrl = formData.coverImageUrl;
-      let coverImagePath = formData.coverImagePath;
-
-      if (pdfFile) {
-        const upload = await storageService.uploadMediaFile(pdfFile, 'courses');
-        pdfUrl = upload.url;
-        pdfPath = upload.storagePath;
-      }
-
-      if (coverFile) {
-        const upload = await storageService.uploadMediaFile(coverFile, 'courses/covers');
-        coverImageUrl = upload.url;
-        coverImagePath = upload.storagePath;
-      } else {
-        const normalizedCoverImageUrl = normalizeExternalFileUrl(formData.coverImageUrl || '');
-        if (normalizedCoverImageUrl !== formData.coverImageUrl) {
-          coverImageUrl = normalizedCoverImageUrl;
-          coverImagePath = '';
-        }
-      }
+      const pdfUrl = normalizeExternalFileUrl(formData.pdfUrl || '');
+      const coverImageUrl = normalizeExternalFileUrl(formData.coverImageUrl || '');
 
       await courseService.saveCourse(id || null, {
         ...formData,
         objectives: normalizeStringList(objectivesInput),
         tags: normalizeTagList(tagsInput),
         pdfUrl,
-        pdfPath,
+        pdfPath: '',
         coverImageUrl,
-        coverImagePath,
+        coverImagePath: '',
         authorId: user?.uid || formData.authorId || '',
         authorName: user?.displayName || user?.email || formData.authorName || '',
       });
@@ -325,16 +302,11 @@ const CourseForm = () => {
 
           <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
             <h3 className="font-bold text-zinc-900">Ressources et médias</h3>
+            <p className="text-xs text-zinc-500">Mode liens uniquement: les uploads de fichiers sont désactivés.</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-3">
                 <label className="text-sm font-bold text-zinc-900">PDF du cours</label>
-                <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
-                  <Upload className="w-4 h-4" />
-                  Choisir un PDF
-                  <input type="file" accept=".pdf" onChange={(event) => setPdfFile(event.target.files?.[0] || null)} className="hidden" />
-                </label>
-                <p className="text-sm text-zinc-500">{pdfFile?.name || formData.pdfUrl || 'Aucun PDF sélectionné'}</p>
                 <input
                   type="url"
                   value={formData.pdfUrl}
@@ -365,12 +337,6 @@ const CourseForm = () => {
 
               <div className="space-y-3">
                 <label className="text-sm font-bold text-zinc-900">Image de couverture</label>
-                <label className="px-4 py-3 bg-zinc-100 text-zinc-900 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-200 cursor-pointer w-fit">
-                  <Upload className="w-4 h-4" />
-                  Choisir une image
-                  <input type="file" accept="image/*" onChange={(event) => setCoverFile(event.target.files?.[0] || null)} className="hidden" />
-                </label>
-                <p className="text-sm text-zinc-500">{coverFile?.name || formData.coverImageUrl || 'Aucune image sélectionnée'}</p>
                 <input
                   type="url"
                   value={formData.coverImageUrl}
