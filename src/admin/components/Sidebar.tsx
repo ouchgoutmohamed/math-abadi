@@ -6,8 +6,6 @@ import {
   BookOpen, 
   FileEdit, 
   Layers, 
-  GraduationCap,
-  FolderKanban,
   BookText,
   Settings, 
   Image as ImageIcon,
@@ -20,9 +18,6 @@ import { useAuth } from '../context/AuthContext';
 
 const MENU_ITEMS = [
   { label: 'Tableau de bord', icon: LayoutDashboard, path: '/admin' },
-  { label: 'Cycles', icon: FolderKanban, path: '/admin/cycles' },
-  { label: 'Niveaux', icon: GraduationCap, path: '/admin/levels' },
-  { label: 'Filières', icon: Layers, path: '/admin/filieres' },
   { label: 'Matières', icon: BookText, path: '/admin/subjects' },
   { label: 'Chapitres', icon: BookOpen, path: '/admin/chapters' },
   { label: 'Cours', icon: BookOpen, path: '/admin/courses' },

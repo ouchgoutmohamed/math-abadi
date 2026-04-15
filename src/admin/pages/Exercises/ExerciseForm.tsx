@@ -2,24 +2,31 @@ import React from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
-import {
-  curriculumService,
-  exerciseService,
-  filiereService,
-  levelService,
-  cycleService,
-} from '../../../lib/firestore';
+import { curriculumService, exerciseService } from '../../../lib/firestore';
 import { DIFFICULTY_OPTIONS } from '../../types';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
-import type { Chapter, Cycle, Exercise, Filiere, Level } from '../../types';
+import {
+  getAcademicCycles,
+  getAcademicFilieres,
+  getAcademicLevels,
+  getFiliereRequirement,
+  getLevelLabel,
+  sanitizeAcademicSelection,
+  shouldShowFiliereField,
+} from '../../../data/academicConfig';
+import type { Chapter, Exercise } from '../../types';
+
+const cycles = getAcademicCycles();
+const defaultSelection = sanitizeAcademicSelection({
+  cycleId: cycles[0]?.id || '',
+  levelId: getAcademicLevels(cycles[0]?.id)[0]?.id || '',
+  filiereId: '',
+});
 
 const ExerciseForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [cycles, setCycles] = React.useState<Cycle[]>([]);
-  const [levels, setLevels] = React.useState<Level[]>([]);
   const [chapters, setChapters] = React.useState<Chapter[]>([]);
-  const [filieres, setFilieres] = React.useState<Filiere[]>([]);
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -29,13 +36,13 @@ const ExerciseForm = () => {
     title: '',
     description: '',
     status: 'draft',
-    cycleId: '',
-    levelId: '',
+    cycleId: defaultSelection.cycleId || '',
+    levelId: defaultSelection.levelId || '',
     filiereId: '',
     chapterId: '',
     difficulty: 'Intermédiaire',
     count: 1,
-    level: '',
+    level: getLevelLabel(defaultSelection.levelId),
     fileUrl: '',
     correctionUrl: '',
     filePath: '',
@@ -45,46 +52,43 @@ const ExerciseForm = () => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const [cycleData, levelData, chapterData, filiereData] = await Promise.all([
-          cycleService.getCycles(),
-          levelService.getLevels(),
-          curriculumService.getChapters(),
-          filiereService.getFilieres(),
-        ]);
-        setCycles(cycleData);
-        setLevels(levelData);
+        const chapterData = await curriculumService.getChapters();
         setChapters(chapterData);
-        setFilieres(filiereData);
 
-        if (id) {
-          const exercise = await exerciseService.getExercise(id);
-          if (!exercise) {
-            setError('Exercice introuvable.');
-            return;
-          }
-          setFormData({
-            title: exercise.title || '',
-            description: exercise.description || '',
-            status: exercise.status || 'draft',
-            cycleId: exercise.cycleId || '',
-            levelId: exercise.levelId || '',
-            filiereId: exercise.filiereId || '',
-            chapterId: exercise.chapterId || '',
-            difficulty: exercise.difficulty || 'Intermédiaire',
-            count: exercise.count || 1,
-            level: exercise.level || '',
-            fileUrl: exercise.fileUrl || '',
-            correctionUrl: exercise.correctionUrl || '',
-            filePath: exercise.filePath || '',
-            correctionPath: exercise.correctionPath || '',
-            createdAt: exercise.createdAt,
-            updatedAt: exercise.updatedAt,
-          });
-        } else {
-          const initialCycleId = cycleData[0]?.id || '';
-          const initialLevelId = levelData.find((level) => level.cycleId === initialCycleId)?.id || '';
-          setFormData((current) => ({ ...current, cycleId: initialCycleId, levelId: initialLevelId }));
+        if (!id) {
+          return;
         }
+
+        const exercise = await exerciseService.getExercise(id);
+        if (!exercise) {
+          setError('Exercice introuvable.');
+          return;
+        }
+
+        const selection = sanitizeAcademicSelection({
+          cycleId: exercise.cycleId,
+          levelId: exercise.levelId,
+          filiereId: exercise.filiereId || '',
+        });
+
+        setFormData({
+          title: exercise.title || '',
+          description: exercise.description || '',
+          status: exercise.status || 'draft',
+          cycleId: selection.cycleId || defaultSelection.cycleId || '',
+          levelId: selection.levelId || defaultSelection.levelId || '',
+          filiereId: selection.filiereId || '',
+          chapterId: exercise.chapterId || '',
+          difficulty: exercise.difficulty || 'Intermédiaire',
+          count: exercise.count || 1,
+          level: getLevelLabel(selection.levelId || exercise.levelId || '') || exercise.level || '',
+          fileUrl: exercise.fileUrl || '',
+          correctionUrl: exercise.correctionUrl || '',
+          filePath: exercise.filePath || '',
+          correctionPath: exercise.correctionPath || '',
+          createdAt: exercise.createdAt,
+          updatedAt: exercise.updatedAt,
+        });
       } catch (err) {
         console.error(err);
         setError('Impossible de charger le formulaire exercice.');
@@ -96,43 +100,55 @@ const ExerciseForm = () => {
     void fetchData();
   }, [id]);
 
-  const filteredLevels = levels.filter((level) => !formData.cycleId || level.cycleId === formData.cycleId);
-  const filteredChapters = chapters.filter((chapter) => !formData.levelId || chapter.levelId === formData.levelId);
-  const filteredFilieres = filieres.filter((filiere) => !formData.levelId || filiere.levelIds.includes(formData.levelId));
+  const filteredLevels = React.useMemo(() => getAcademicLevels(formData.cycleId), [formData.cycleId]);
+  const filteredChapters = React.useMemo(
+    () => chapters.filter((chapter) => !formData.levelId || chapter.levelId === formData.levelId),
+    [chapters, formData.levelId]
+  );
+  const filteredFilieres = React.useMemo(() => getAcademicFilieres(formData.levelId), [formData.levelId]);
+  const filiereRequirement = getFiliereRequirement(formData);
+  const showFiliereField = shouldShowFiliereField(formData);
 
   React.useEffect(() => {
-    if (!formData.cycleId && cycles[0]) {
-      setFormData((current) => ({ ...current, cycleId: cycles[0].id }));
-    }
-  }, [cycles, formData.cycleId]);
-
-  React.useEffect(() => {
-    if (filteredLevels.length === 0) {
-      setFormData((current) => ({ ...current, levelId: '', chapterId: '', filiereId: '' }));
+    if (isFetching) {
       return;
     }
 
-    if (!filteredLevels.some((level) => level.id === formData.levelId)) {
+    const selection = sanitizeAcademicSelection({
+      cycleId: formData.cycleId,
+      levelId: formData.levelId,
+      filiereId: formData.filiereId || '',
+    });
+    const nextChapterId = filteredChapters.some((chapter) => chapter.id === formData.chapterId)
+      ? formData.chapterId
+      : '';
+    const nextLevelLabel = getLevelLabel(selection.levelId);
+
+    if (
+      selection.cycleId !== formData.cycleId ||
+      selection.levelId !== formData.levelId ||
+      selection.filiereId !== (formData.filiereId || '') ||
+      nextChapterId !== formData.chapterId ||
+      nextLevelLabel !== formData.level
+    ) {
       setFormData((current) => ({
         ...current,
-        levelId: filteredLevels[0].id,
-        chapterId: '',
-        filiereId: '',
+        cycleId: selection.cycleId || '',
+        levelId: selection.levelId || '',
+        filiereId: selection.filiereId || '',
+        chapterId: nextChapterId,
+        level: nextLevelLabel,
       }));
     }
-  }, [filteredLevels, formData.levelId]);
-
-  React.useEffect(() => {
-    if (!filteredChapters.some((chapter) => chapter.id === formData.chapterId)) {
-      setFormData((current) => ({ ...current, chapterId: '' }));
-    }
-  }, [filteredChapters, formData.chapterId]);
-
-  React.useEffect(() => {
-    if (!filteredFilieres.some((filiere) => filiere.id === formData.filiereId)) {
-      setFormData((current) => ({ ...current, filiereId: '' }));
-    }
-  }, [filteredFilieres, formData.filiereId]);
+  }, [
+    filteredChapters,
+    formData.chapterId,
+    formData.cycleId,
+    formData.filiereId,
+    formData.level,
+    formData.levelId,
+    isFetching,
+  ]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -160,15 +176,21 @@ const ExerciseForm = () => {
       return;
     }
 
+    if (filiereRequirement === 'required' && !formData.filiereId) {
+      setValidationError('Sélectionne une filière pour ce niveau avant d’enregistrer l’exercice.');
+      setIsSaving(false);
+      submitLockRef.current = false;
+      return;
+    }
+
     try {
       const fileUrl = normalizeExternalFileUrl(formData.fileUrl || '');
       const correctionUrl = normalizeExternalFileUrl(formData.correctionUrl || '');
 
-      const levelLabel = levels.find((level) => level.id === formData.levelId)?.name || formData.level;
-
       await exerciseService.saveExercise(id || null, {
         ...formData,
-        level: levelLabel,
+        filiereId: showFiliereField ? formData.filiereId || '' : '',
+        level: getLevelLabel(formData.levelId),
         fileUrl,
         filePath: '',
         correctionUrl,
@@ -209,7 +231,7 @@ const ExerciseForm = () => {
           </button>
           <div>
             <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier un exercice' : 'Ajouter un exercice'}</h1>
-            <p className="text-zinc-500 mt-1">Ajoutez la série et son corrigé de façon réellement exploitable.</p>
+            <p className="text-zinc-500 mt-1">Ajoutez la série et son corrigé avec la nouvelle structure académique fixe.</p>
           </div>
         </div>
         <button
@@ -222,8 +244,8 @@ const ExerciseForm = () => {
         </button>
       </div>
 
-        {error ? <AdminErrorState message={error} /> : null}
-        {validationError ? <AdminErrorState message={validationError} /> : null}
+      {error ? <AdminErrorState message={error} /> : null}
+      {validationError ? <AdminErrorState message={validationError} /> : null}
 
       <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -310,13 +332,18 @@ const ExerciseForm = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-900">Filière</label>
+            <label className="text-sm font-bold text-zinc-900">
+              Filière {showFiliereField ? (filiereRequirement === 'required' ? '(requise)' : '(optionnelle)') : ''}
+            </label>
             <select
               value={formData.filiereId}
+              disabled={!showFiliereField}
               onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value }))}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900 disabled:opacity-60"
             >
-              <option value="">Toutes</option>
+              <option value="">
+                {!showFiliereField ? 'Non applicable' : filiereRequirement === 'required' ? 'Sélectionner une filière' : 'Aucune filière'}
+              </option>
               {filteredFilieres.map((filiere) => (
                 <option key={filiere.id} value={filiere.id}>
                   {filiere.name}
@@ -400,7 +427,7 @@ const ExerciseForm = () => {
                   }));
                 }
               }}
-              placeholder="Lien public web du corrige ou partage Google Drive"
+              placeholder="Lien public web du corrigé ou partage Google Drive"
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             />
           </div>

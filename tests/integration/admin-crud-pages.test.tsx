@@ -9,28 +9,14 @@ import {
   makeCourse,
   makeExercise,
   makeExam,
-  makeFiliere,
-  makeLevel,
   makeResource,
   makeSiteSettings,
 } from '@/src/test/fixtures';
 
 const services = vi.hoisted(() => ({
-  levelService: {
-    getLevels: vi.fn(),
-    deleteLevel: vi.fn(),
-  },
-  cycleService: {
-    getCycles: vi.fn(),
-  },
   curriculumService: {
     getChapters: vi.fn(),
     deleteChapter: vi.fn(),
-  },
-  filiereService: {
-    getFilieres: vi.fn(),
-    deleteFiliere: vi.fn(),
-    saveFiliere: vi.fn(),
   },
   resourceService: {
     getResources: vi.fn(),
@@ -57,10 +43,7 @@ const services = vi.hoisted(() => ({
 }));
 
 vi.mock('@/src/lib/firestore', () => ({
-  levelService: services.levelService,
-  cycleService: services.cycleService,
   curriculumService: services.curriculumService,
-  filiereService: services.filiereService,
   resourceService: services.resourceService,
   courseService: services.courseService,
   exerciseService: services.exerciseService,
@@ -75,9 +58,7 @@ vi.mock('@/src/lib/firebase', () => ({
   },
 }));
 
-import LevelList from '@/src/admin/pages/Levels/LevelList';
 import ChapterList from '@/src/admin/pages/Chapters/ChapterList';
-import FiliereList from '@/src/admin/pages/Filieres/FiliereList';
 import ResourceList from '@/src/admin/pages/Resources/ResourceList';
 import ExerciseList from '@/src/admin/pages/Exercises/ExerciseList';
 import ExamList from '@/src/admin/pages/Exams/ExamList';
@@ -90,14 +71,8 @@ describe('Admin CRUD pages integration', () => {
     vi.stubGlobal('confirm', vi.fn(() => true));
     vi.stubGlobal('alert', vi.fn());
 
-    services.levelService.getLevels.mockResolvedValue([]);
-    services.levelService.deleteLevel.mockResolvedValue(undefined);
-    services.cycleService.getCycles.mockResolvedValue([]);
     services.curriculumService.getChapters.mockResolvedValue([]);
     services.curriculumService.deleteChapter.mockResolvedValue(undefined);
-    services.filiereService.getFilieres.mockResolvedValue([]);
-    services.filiereService.deleteFiliere.mockResolvedValue(undefined);
-    services.filiereService.saveFiliere.mockResolvedValue(undefined);
     services.resourceService.getResources.mockResolvedValue([]);
     services.resourceService.deleteResource.mockResolvedValue(undefined);
     services.courseService.getCourses.mockResolvedValue([]);
@@ -110,29 +85,8 @@ describe('Admin CRUD pages integration', () => {
     services.mediaService.getMediaFiles.mockResolvedValue([]);
   });
 
-  it('loads and deletes a level item', async () => {
-    services.levelService.getLevels.mockResolvedValue([makeLevel({ id: 'level-1', name: '3ème année Collège' })]);
-    services.cycleService.getCycles.mockResolvedValue([{ id: 'college', name: 'Collège', isActive: true, order: 1 }]);
-
-    render(
-      <MemoryRouter>
-        <LevelList />
-      </MemoryRouter>
-    );
-
-    await waitFor(() => expect(screen.getByText('3ème année Collège')).toBeInTheDocument());
-
-    const buttons = screen.getAllByRole('button');
-    await userEvent.click(buttons[buttons.length - 1]);
-
-    await waitFor(() => {
-      expect(services.levelService.deleteLevel).toHaveBeenCalledWith('level-1');
-    });
-  });
-
   it('shows firebase-friendly alert when chapter deletion fails', async () => {
     services.curriculumService.getChapters.mockResolvedValue([makeChapter({ id: 'chapter-1', title: 'Fonctions' })]);
-    services.levelService.getLevels.mockResolvedValue([makeLevel({ id: 'level-1', name: '3ème année Collège' })]);
     services.curriculumService.deleteChapter.mockRejectedValue(
       new Error(
         JSON.stringify({
@@ -156,29 +110,6 @@ describe('Admin CRUD pages integration', () => {
 
     await waitFor(() => {
       expect(globalThis.alert).toHaveBeenCalledWith(expect.stringContaining('Permissions insuffisantes dans Firebase'));
-    });
-  });
-
-  it('toggles filiere active status', async () => {
-    services.filiereService.getFilieres.mockResolvedValue([
-      makeFiliere({ id: 'filiere-1', name: 'Sciences Maths', isActive: true, levelIds: ['1apic'] }),
-    ]);
-
-    render(
-      <MemoryRouter>
-        <FiliereList />
-      </MemoryRouter>
-    );
-
-    await waitFor(() => expect(screen.getByText('Sciences Maths')).toBeInTheDocument());
-
-    await userEvent.click(screen.getByRole('button', { name: /active/i }));
-
-    await waitFor(() => {
-      expect(services.filiereService.saveFiliere).toHaveBeenCalledWith(
-        'filiere-1',
-        expect.objectContaining({ isActive: false })
-      );
     });
   });
 

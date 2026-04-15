@@ -4,21 +4,27 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { EXAM_SESSION_OPTIONS } from '../../types';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
+import { examService, subjectService } from '../../../lib/firestore';
 import {
-  cycleService,
-  examService,
-  filiereService,
-  levelService,
-  subjectService,
-} from '../../../lib/firestore';
-import type { Cycle, Exam, Filiere, Level, Subject } from '../../types';
+  getAcademicCycles,
+  getAcademicFilieres,
+  getAcademicLevels,
+  getFiliereRequirement,
+  sanitizeAcademicSelection,
+  shouldShowFiliereField,
+} from '../../../data/academicConfig';
+import type { Exam, Subject } from '../../types';
+
+const cycles = getAcademicCycles();
+const defaultSelection = sanitizeAcademicSelection({
+  cycleId: cycles[0]?.id || '',
+  levelId: getAcademicLevels(cycles[0]?.id)[0]?.id || '',
+  filiereId: '',
+});
 
 const ExamForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [cycles, setCycles] = React.useState<Cycle[]>([]);
-  const [levels, setLevels] = React.useState<Level[]>([]);
-  const [filieres, setFilieres] = React.useState<Filiere[]>([]);
   const [subjects, setSubjects] = React.useState<Subject[]>([]);
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
@@ -29,8 +35,8 @@ const ExamForm = () => {
     title: '',
     description: '',
     status: 'draft',
-    cycleId: '',
-    levelId: '',
+    cycleId: defaultSelection.cycleId || '',
+    levelId: defaultSelection.levelId || '',
     filiereId: '',
     year: new Date().getFullYear(),
     session: 'normale',
@@ -45,46 +51,43 @@ const ExamForm = () => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const [cycleData, levelData, filiereData, subjectData] = await Promise.all([
-          cycleService.getCycles(),
-          levelService.getLevels(),
-          filiereService.getFilieres(),
-          subjectService.getSubjects(),
-        ]);
-        setCycles(cycleData);
-        setLevels(levelData);
-        setFilieres(filiereData);
+        const subjectData = await subjectService.getSubjects();
         setSubjects(subjectData);
 
-        if (id) {
-          const exam = await examService.getExam(id);
-          if (!exam) {
-            setError('Examen introuvable.');
-            return;
-          }
-          setFormData({
-            title: exam.title || '',
-            description: exam.description || '',
-            status: exam.status || 'draft',
-            cycleId: exam.cycleId || '',
-            levelId: exam.levelId || '',
-            filiereId: exam.filiereId || '',
-            subjectId: exam.subjectId || '',
-            year: exam.year || new Date().getFullYear(),
-            session: exam.session || 'normale',
-            subject: exam.subject || 'Mathématiques',
-            fileUrl: exam.fileUrl || '',
-            correctionUrl: exam.correctionUrl || '',
-            filePath: exam.filePath || '',
-            correctionPath: exam.correctionPath || '',
-            createdAt: exam.createdAt,
-            updatedAt: exam.updatedAt,
-          });
-        } else {
-          const initialCycleId = cycleData[0]?.id || '';
-          const initialLevelId = levelData.find((level) => level.cycleId === initialCycleId)?.id || '';
-          setFormData((current) => ({ ...current, cycleId: initialCycleId, levelId: initialLevelId }));
+        if (!id) {
+          return;
         }
+
+        const exam = await examService.getExam(id);
+        if (!exam) {
+          setError('Examen introuvable.');
+          return;
+        }
+
+        const selection = sanitizeAcademicSelection({
+          cycleId: exam.cycleId,
+          levelId: exam.levelId,
+          filiereId: exam.filiereId || '',
+        });
+
+        setFormData({
+          title: exam.title || '',
+          description: exam.description || '',
+          status: exam.status || 'draft',
+          cycleId: selection.cycleId || defaultSelection.cycleId || '',
+          levelId: selection.levelId || defaultSelection.levelId || '',
+          filiereId: selection.filiereId || '',
+          subjectId: exam.subjectId || '',
+          year: exam.year || new Date().getFullYear(),
+          session: exam.session || 'normale',
+          subject: exam.subject || 'Mathématiques',
+          fileUrl: exam.fileUrl || '',
+          correctionUrl: exam.correctionUrl || '',
+          filePath: exam.filePath || '',
+          correctionPath: exam.correctionPath || '',
+          createdAt: exam.createdAt,
+          updatedAt: exam.updatedAt,
+        });
       } catch (err) {
         console.error(err);
         setError('Impossible de charger le formulaire examen.');
@@ -96,14 +99,35 @@ const ExamForm = () => {
     void fetchData();
   }, [id]);
 
-  const filteredLevels = levels.filter((level) => !formData.cycleId || level.cycleId === formData.cycleId);
-  const filteredFilieres = filieres.filter((filiere) => !formData.levelId || filiere.levelIds.includes(formData.levelId));
+  const filteredLevels = React.useMemo(() => getAcademicLevels(formData.cycleId), [formData.cycleId]);
+  const filteredFilieres = React.useMemo(() => getAcademicFilieres(formData.levelId), [formData.levelId]);
+  const filiereRequirement = getFiliereRequirement(formData);
+  const showFiliereField = shouldShowFiliereField(formData);
 
   React.useEffect(() => {
-    if (!filteredFilieres.some((filiere) => filiere.id === formData.filiereId)) {
-      setFormData((current) => ({ ...current, filiereId: '' }));
+    if (isFetching) {
+      return;
     }
-  }, [filteredFilieres, formData.filiereId]);
+
+    const selection = sanitizeAcademicSelection({
+      cycleId: formData.cycleId,
+      levelId: formData.levelId,
+      filiereId: formData.filiereId || '',
+    });
+
+    if (
+      selection.cycleId !== formData.cycleId ||
+      selection.levelId !== formData.levelId ||
+      selection.filiereId !== (formData.filiereId || '')
+    ) {
+      setFormData((current) => ({
+        ...current,
+        cycleId: selection.cycleId || '',
+        levelId: selection.levelId || '',
+        filiereId: selection.filiereId || '',
+      }));
+    }
+  }, [formData.cycleId, formData.filiereId, formData.levelId, isFetching]);
 
   React.useEffect(() => {
     if (!formData.subjectId && subjects.length > 0) {
@@ -113,29 +137,6 @@ const ExamForm = () => {
       }
     }
   }, [subjects, formData.subject, formData.subjectId]);
-
-  React.useEffect(() => {
-    if (!formData.cycleId && cycles[0]) {
-      setFormData((current) => ({ ...current, cycleId: cycles[0].id }));
-    }
-  }, [cycles, formData.cycleId]);
-
-  React.useEffect(() => {
-    if (filteredLevels.length === 0) {
-      setFormData((current) => ({ ...current, levelId: '', filiereId: '' }));
-      return;
-    }
-
-    if (!filteredLevels.some((level) => level.id === formData.levelId)) {
-      setFormData((current) => ({ ...current, levelId: filteredLevels[0].id, filiereId: '' }));
-    }
-  }, [filteredLevels, formData.levelId]);
-
-  React.useEffect(() => {
-    if (!filteredFilieres.some((filiere) => filiere.id === formData.filiereId)) {
-      setFormData((current) => ({ ...current, filiereId: '' }));
-    }
-  }, [filteredFilieres, formData.filiereId]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -163,6 +164,13 @@ const ExamForm = () => {
       return;
     }
 
+    if (filiereRequirement === 'required' && !formData.filiereId) {
+      setValidationError('Sélectionne une filière pour ce niveau avant d’enregistrer l’examen.');
+      setIsSaving(false);
+      submitLockRef.current = false;
+      return;
+    }
+
     if (!formData.subjectId && subjects.length > 0) {
       setValidationError('Sélectionne une matière avant d’enregistrer l’examen.');
       setIsSaving(false);
@@ -177,6 +185,7 @@ const ExamForm = () => {
 
       await examService.saveExam(id || null, {
         ...formData,
+        filiereId: showFiliereField ? formData.filiereId || '' : '',
         subject: selectedSubject?.name || formData.subject,
         fileUrl,
         filePath: '',
@@ -218,7 +227,7 @@ const ExamForm = () => {
           </button>
           <div>
             <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier un examen' : 'Ajouter un examen'}</h1>
-            <p className="text-zinc-500 mt-1">Publiez sujets et corrections avec les bons rattachements.</p>
+            <p className="text-zinc-500 mt-1">Publiez sujets et corrections avec les bons rattachements académiques.</p>
           </div>
         </div>
         <button
@@ -231,8 +240,8 @@ const ExamForm = () => {
         </button>
       </div>
 
-        {error ? <AdminErrorState message={error} /> : null}
-        {validationError ? <AdminErrorState message={validationError} /> : null}
+      {error ? <AdminErrorState message={error} /> : null}
+      {validationError ? <AdminErrorState message={validationError} /> : null}
 
       <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -326,13 +335,18 @@ const ExamForm = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-900">Filière</label>
+            <label className="text-sm font-bold text-zinc-900">
+              Filière {showFiliereField ? (filiereRequirement === 'required' ? '(requise)' : '(optionnelle)') : ''}
+            </label>
             <select
               value={formData.filiereId}
+              disabled={!showFiliereField}
               onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value }))}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900 disabled:opacity-60"
             >
-              <option value="">Toutes</option>
+              <option value="">
+                {!showFiliereField ? 'Non applicable' : filiereRequirement === 'required' ? 'Sélectionner une filière' : 'Aucune filière'}
+              </option>
               {filteredFilieres.map((filiere) => (
                 <option key={filiere.id} value={filiere.id}>
                   {filiere.name}
@@ -414,7 +428,7 @@ const ExamForm = () => {
                   }));
                 }
               }}
-              placeholder="Lien public web du corrige ou partage Google Drive"
+              placeholder="Lien public web du corrigé ou partage Google Drive"
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             />
           </div>

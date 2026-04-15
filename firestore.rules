@@ -25,16 +25,6 @@ service cloud.firestore {
          hasFirestoreAdminRole());
     }
 
-    match /cycles/{cycleId} {
-      allow read: if resource.data.isActive == true || isAdmin();
-      allow write: if isAdmin();
-    }
-
-    match /levels/{levelId} {
-      allow read: if resource.data.isActive == true || isAdmin();
-      allow write: if isAdmin();
-    }
-
     match /chapters/{chapterId} {
       allow read: if resource.data.isActive == true || isAdmin();
       allow write: if isAdmin();
@@ -52,11 +42,6 @@ service cloud.firestore {
 
     match /exercises/{exerciseId} {
       allow read: if resource.data.status == 'published' || isAdmin();
-      allow write: if isAdmin();
-    }
-
-    match /filieres/{filiereId} {
-      allow read: if resource.data.isActive == true || isAdmin();
       allow write: if isAdmin();
     }
 

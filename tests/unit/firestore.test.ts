@@ -4,8 +4,6 @@ import {
   makeChapter,
   makeCourse,
   makeExercise,
-  makeFiliere,
-  makeLevel,
   makeResource,
   makeSiteSettings,
 } from '@/src/test/fixtures';
@@ -138,36 +136,29 @@ describe('firestore services', () => {
     await expect(exerciseService.getExercises({ includeDrafts: true })).resolves.toHaveLength(2);
   });
 
-  it('blocks level deletion when linked chapters exist', async () => {
+  it('returns fixed academic taxonomy without reading Firestore collections', async () => {
+    store.cycles = {
+      legacy: { id: 'legacy', name: 'Legacy cycle' },
+    };
     store.levels = {
-      'level-1': makeLevel({ id: 'level-1' }),
+      legacy: { id: 'legacy', name: 'Legacy level', cycleId: 'legacy' },
     };
-    store.chapters = {
-      'chapter-1': makeChapter({ id: 'chapter-1', levelId: 'level-1' }),
-    };
-
-    const { levelService } = await import('@/src/lib/firestore');
-
-    await expect(levelService.deleteLevel('level-1')).rejects.toThrow(
-      'Impossible de supprimer ce niveau tant que des chapitres lui sont rattachés.'
-    );
-    expect(deleteDocMock).not.toHaveBeenCalled();
-  });
-
-  it('blocks filiere deletion when linked courses exist', async () => {
     store.filieres = {
-      'filiere-1': makeFiliere({ id: 'filiere-1' }),
-    };
-    store.courses = {
-      'course-1': makeCourse({ id: 'course-1', filiereId: 'filiere-1' }),
+      legacy: { id: 'legacy', name: 'Legacy filiere', levelIds: ['legacy'] },
     };
 
-    const { filiereService } = await import('@/src/lib/firestore');
+    const { cycleService, levelService, filiereService } = await import('@/src/lib/firestore');
 
-    await expect(filiereService.deleteFiliere('filiere-1')).rejects.toThrow(
-      'Impossible de supprimer cette filière tant que des cours lui sont rattachés.'
+    await expect(cycleService.getCycles()).resolves.toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'college' }), expect.objectContaining({ id: 'lycee' })])
     );
-    expect(deleteDocMock).not.toHaveBeenCalled();
+    await expect(levelService.getLevels('college')).resolves.toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: '1apic', cycleId: 'college' })])
+    );
+    await expect(filiereService.getFilieres()).resolves.toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'sm' })])
+    );
+    expect(getDocsMock).not.toHaveBeenCalledWith({ __collection: true, name: 'cycles' });
   });
 
   it('blocks course deletion when linked resources still exist', async () => {

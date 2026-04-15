@@ -3,14 +3,13 @@ import { Download, Edit2, Eye, Plus, Search, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
-import { courseService, curriculumService, levelService } from '../../../lib/firestore';
+import { courseService, curriculumService } from '../../../lib/firestore';
 import { getLevelLabel, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
-import type { Chapter, Course, Level } from '../../types';
+import type { Chapter, Course } from '../../types';
 
 const CourseList = () => {
   const [courses, setCourses] = React.useState<Course[]>([]);
   const [chapters, setChapters] = React.useState<Chapter[]>([]);
-  const [levels, setLevels] = React.useState<Level[]>([]);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState('all');
   const [isLoading, setIsLoading] = React.useState(true);
@@ -20,14 +19,12 @@ const CourseList = () => {
     setIsLoading(true);
     setError('');
     try {
-      const [courseData, chapterData, levelData] = await Promise.all([
+      const [courseData, chapterData] = await Promise.all([
         courseService.getCourses({ includeDrafts: true }),
         curriculumService.getChapters(),
-        levelService.getLevels(),
       ]);
       setCourses(courseData);
       setChapters(chapterData);
-      setLevels(levelData);
     } catch (err) {
       console.error(err);
       setError('Impossible de charger les cours.');

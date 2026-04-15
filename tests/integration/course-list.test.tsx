@@ -4,9 +4,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
-import { makeChapter, makeCourse, makeLevel } from '@/src/test/fixtures';
+import { makeChapter, makeCourse } from '@/src/test/fixtures';
 
-const { courseServiceMock, curriculumServiceMock, levelServiceMock } = vi.hoisted(() => ({
+const { courseServiceMock, curriculumServiceMock } = vi.hoisted(() => ({
   courseServiceMock: {
     getCourses: vi.fn(),
     deleteCourse: vi.fn(),
@@ -14,15 +14,11 @@ const { courseServiceMock, curriculumServiceMock, levelServiceMock } = vi.hoiste
   curriculumServiceMock: {
     getChapters: vi.fn(),
   },
-  levelServiceMock: {
-    getLevels: vi.fn(),
-  },
 }));
 
 vi.mock('@/src/lib/firestore', () => ({
   courseService: courseServiceMock,
   curriculumService: curriculumServiceMock,
-  levelService: levelServiceMock,
 }));
 
 vi.mock('@/src/lib/firebase', () => ({
@@ -38,7 +34,6 @@ describe('CourseList integration', () => {
     courseServiceMock.getCourses.mockReset();
     courseServiceMock.deleteCourse.mockReset();
     curriculumServiceMock.getChapters.mockReset();
-    levelServiceMock.getLevels.mockReset();
     vi.stubGlobal('confirm', vi.fn(() => true));
     vi.stubGlobal('alert', vi.fn());
   });
@@ -51,10 +46,6 @@ describe('CourseList integration', () => {
     curriculumServiceMock.getChapters.mockResolvedValue([
       makeChapter({ id: 'chapter-1', title: 'Nombres' }),
       makeChapter({ id: 'chapter-2', title: 'Triangles' }),
-    ]);
-    levelServiceMock.getLevels.mockResolvedValue([
-      makeLevel({ id: '1apic', name: '1ère année Collège' }),
-      makeLevel({ id: '2apic', name: '2ème année Collège' }),
     ]);
     courseServiceMock.deleteCourse.mockResolvedValue(undefined);
 
@@ -84,7 +75,6 @@ describe('CourseList integration', () => {
   it('shows an admin error state when the initial load fails', async () => {
     courseServiceMock.getCourses.mockRejectedValue(new Error('boom'));
     curriculumServiceMock.getChapters.mockResolvedValue([]);
-    levelServiceMock.getLevels.mockResolvedValue([]);
 
     render(
       <MemoryRouter>
@@ -102,7 +92,6 @@ describe('CourseList integration', () => {
       makeCourse({ id: 'course-1', title: 'Algèbre', chapterId: 'chapter-1', levelId: '1apic' }),
     ]);
     curriculumServiceMock.getChapters.mockResolvedValue([makeChapter({ id: 'chapter-1', title: 'Nombres' })]);
-    levelServiceMock.getLevels.mockResolvedValue([makeLevel({ id: '1apic', name: '1ère année Collège' })]);
     courseServiceMock.deleteCourse.mockRejectedValue(
       new Error(
         JSON.stringify({

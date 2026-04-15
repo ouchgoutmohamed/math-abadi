@@ -29,6 +29,14 @@ import {
   supabaseStorageRuntimeInfo,
   supabaseStorageService,
 } from './supabase';
+import {
+  getAcademicCycle,
+  getAcademicCycles,
+  getAcademicFiliere,
+  getAcademicFilieres,
+  getAcademicLevel,
+  getAcademicLevels,
+} from '../data/academicConfig';
 
 export { db, storage };
 export { supabaseStorageRuntimeInfo };
@@ -261,79 +269,31 @@ function sortByTimestampDesc<T>(key: keyof T) {
 
 export const cycleService = {
   async getCycles() {
-    return (await listCollection<Cycle>('cycles', sortByNumber<Cycle>('order'))) || [];
+    return getAcademicCycles();
   },
   async getCycle(id: string) {
-    return getCollectionDocument<Cycle>('cycles', id);
+    return getAcademicCycle(id);
   },
-  async saveCycle(id: string | null, data: Omit<Cycle, 'id'>) {
-    return saveCollectionDocument('cycles', id, data);
+  async saveCycle() {
+    throw new Error('Les cycles sont fixes dans le code et ne peuvent plus être modifiés depuis l’admin.');
   },
-  async deleteCycle(id: string) {
-    const levels = (await levelService.getLevels()) || [];
-    assertNoLinkedDocuments(
-      levels,
-      (level) => level.cycleId === id,
-      'Impossible de supprimer ce cycle tant que des niveaux lui sont rattachés.'
-    );
-
-    return deleteCollectionDocument('cycles', id);
+  async deleteCycle() {
+    throw new Error('Les cycles sont fixes dans le code et ne peuvent plus être supprimés depuis l’admin.');
   },
 };
 
 export const levelService = {
   async getLevels(cycleId?: string) {
-    const levels = (await listCollection<Level>('levels', sortByNumber<Level>('order'))) || [];
-    return cycleId ? levels.filter((item) => item.cycleId === cycleId) : levels;
+    return getAcademicLevels(cycleId);
   },
   async getLevel(id: string) {
-    return getCollectionDocument<Level>('levels', id);
+    return getAcademicLevel(id);
   },
-  async saveLevel(id: string | null, data: Omit<Level, 'id'>) {
-    return saveCollectionDocument('levels', id, data);
+  async saveLevel() {
+    throw new Error('Les niveaux sont fixes dans le code et ne peuvent plus être modifiés depuis l’admin.');
   },
-  async deleteLevel(id: string) {
-    const [chapters, courses, resources, exercises, exams, filieres] = await Promise.all([
-      curriculumService.getChapters(),
-      courseService.getCourses({ includeDrafts: true }),
-      resourceService.getResources({ includeDrafts: true }),
-      exerciseService.getExercises({ includeDrafts: true }),
-      examService.getExams({ includeDrafts: true }),
-      filiereService.getFilieres(),
-    ]);
-
-    assertNoLinkedDocuments(
-      chapters,
-      (chapter) => chapter.levelId === id,
-      'Impossible de supprimer ce niveau tant que des chapitres lui sont rattachés.'
-    );
-    assertNoLinkedDocuments(
-      courses,
-      (course) => course.levelId === id,
-      'Impossible de supprimer ce niveau tant que des cours lui sont rattachés.'
-    );
-    assertNoLinkedDocuments(
-      resources,
-      (resource) => resource.levelId === id,
-      'Impossible de supprimer ce niveau tant que des ressources lui sont rattachées.'
-    );
-    assertNoLinkedDocuments(
-      exercises,
-      (exercise) => exercise.levelId === id,
-      'Impossible de supprimer ce niveau tant que des exercices lui sont rattachés.'
-    );
-    assertNoLinkedDocuments(
-      exams,
-      (exam) => exam.levelId === id,
-      'Impossible de supprimer ce niveau tant que des examens lui sont rattachés.'
-    );
-    assertNoLinkedDocuments(
-      filieres,
-      (filiere) => filiere.levelIds.includes(id),
-      'Impossible de supprimer ce niveau tant que des filières lui sont rattachées.'
-    );
-
-    return deleteCollectionDocument('levels', id);
+  async deleteLevel() {
+    throw new Error('Les niveaux sont fixes dans le code et ne peuvent plus être supprimés depuis l’admin.');
   },
 };
 
@@ -490,40 +450,23 @@ export const resourceService = {
 
 export const filiereService = {
   async getFilieres() {
-    return (await listCollection<Filiere>('filieres', sortByNumber<Filiere>('order'))) || [];
+    return getAcademicFilieres();
   },
 
   async getFilieresByLevel(levelId: string) {
-    const filieres = (await this.getFilieres()) || [];
-    return filieres.filter((item) => item.levelIds.includes(levelId) && item.isActive);
+    return getAcademicFilieres(levelId).filter((item) => item.isActive);
   },
 
   async getFiliere(id: string) {
-    return getCollectionDocument<Filiere>('filieres', id);
+    return getAcademicFiliere(id);
   },
 
-  async saveFiliere(id: string | null, data: Omit<Filiere, 'id'> | Partial<Filiere>) {
-    return saveCollectionDocument('filieres', id, data);
+  async saveFiliere() {
+    throw new Error('Les filières sont fixes dans le code et ne peuvent plus être modifiées depuis l’admin.');
   },
 
-  async deleteFiliere(id: string) {
-    const [courses, exams] = await Promise.all([
-      courseService.getCourses({ includeDrafts: true }),
-      examService.getExams({ includeDrafts: true }),
-    ]);
-
-    assertNoLinkedDocuments(
-      courses,
-      (course) => course.filiereId === id,
-      'Impossible de supprimer cette filière tant que des cours lui sont rattachés.'
-    );
-    assertNoLinkedDocuments(
-      exams,
-      (exam) => exam.filiereId === id,
-      'Impossible de supprimer cette filière tant que des examens lui sont rattachés.'
-    );
-
-    return deleteCollectionDocument('filieres', id);
+  async deleteFiliere() {
+    throw new Error('Les filières sont fixes dans le code et ne peuvent plus être supprimées depuis l’admin.');
   },
 };
 

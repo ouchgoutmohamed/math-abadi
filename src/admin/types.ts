@@ -81,6 +81,7 @@ export interface Resource extends BaseEntity {
   status: PublishStatus;
   cycleId?: string;
   levelId?: string;
+  filiereId?: string;
   chapterId?: string;
   courseId?: string;
   fileUrl?: string;
@@ -189,16 +190,3 @@ export const EXAM_SESSION_OPTIONS: Array<{ value: ExamSession; label: string }> 
   { value: 'rattrapage', label: 'Session rattrapage' },
   { value: 'blanc', label: 'Examen blanc' },
 ];
-
-export const MOROCCO_LEVEL_OPTIONS: Record<string, Array<{ value: string; label: string }>> = {
-  college: [
-    { value: '1apic', label: '1ère année Collège' },
-    { value: '2apic', label: '2ème année Collège' },
-    { value: '3apic', label: '3ème année Collège' },
-  ],
-  lycee: [
-    { value: 'tc', label: 'Tronc Commun' },
-    { value: '1bac', label: '1ère année Bac' },
-    { value: '2bac', label: '2ème année Bac' },
-  ],
-};

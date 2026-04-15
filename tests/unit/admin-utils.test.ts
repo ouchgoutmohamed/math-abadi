@@ -10,6 +10,7 @@ import {
   formatDate,
   formatFileSize,
   getCycleLabel,
+  getFiliereLabel,
   getInitials,
   getLevelLabel,
   getMediaKindFromMimeType,
@@ -50,7 +51,8 @@ describe('admin utils', () => {
     expect(formatFileSize(1536)).toBe('1.5 KB');
     expect(getCycleLabel('college')).toBe('Collège');
     expect(getCycleLabel('unknown-cycle')).toBe('unknown-cycle');
-    expect(getLevelLabel('1apic')).toContain('Collège');
+    expect(getLevelLabel('1apic')).toContain('collège');
+    expect(getFiliereLabel('sm')).toBe('Sciences Mathématiques');
     expect(getStatusLabel('published')).toBe('Publié');
     expect(getStatusLabel('draft')).toBe('Brouillon');
     expect(getStatusClasses('published')).toContain('text-green-700');

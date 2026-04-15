@@ -12,7 +12,7 @@ import type {
 
 export function makeCycle(overrides: Partial<Cycle> = {}): Cycle {
   return {
-    id: 'cycle-1',
+    id: 'college',
     name: 'Collège',
     description: 'Cycle collège',
     order: 1,
@@ -23,8 +23,8 @@ export function makeCycle(overrides: Partial<Cycle> = {}): Cycle {
 
 export function makeLevel(overrides: Partial<Level> = {}): Level {
   return {
-    id: 'level-1',
-    cycleId: 'cycle-1',
+    id: '1apic',
+    cycleId: 'college',
     name: '3ème année collège',
     description: 'Niveau collège',
     order: 1,
@@ -38,8 +38,8 @@ export function makeChapter(overrides: Partial<Chapter> = {}): Chapter {
     id: 'chapter-1',
     title: 'Fonctions',
     description: 'Chapitre fonctions',
-    cycleId: 'cycle-1',
-    levelId: 'level-1',
+    cycleId: 'college',
+    levelId: '1apic',
     order: 1,
     isActive: true,
     ...overrides,
@@ -52,8 +52,8 @@ export function makeCourse(overrides: Partial<Course> = {}): Course {
     title: 'Cours test',
     description: 'Description du cours',
     content: 'Contenu complet',
-    cycleId: 'cycle-1',
-    levelId: 'level-1',
+    cycleId: 'college',
+    levelId: '1apic',
     chapterId: 'chapter-1',
     status: 'published',
     difficulty: 'Intermédiaire',
@@ -87,12 +87,12 @@ export function makeExercise(overrides: Partial<Exercise> = {}): Exercise {
     title: 'Exercice test',
     description: 'Description exercice',
     status: 'published',
-    cycleId: 'cycle-1',
-    levelId: 'level-1',
+    cycleId: 'college',
+    levelId: '1apic',
     chapterId: 'chapter-1',
     difficulty: 'Intermédiaire',
     count: 10,
-    level: '3apic',
+    level: '1ère année collège',
     fileUrl: 'https://example.com/exercise.pdf',
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-02T00:00:00.000Z',
@@ -106,8 +106,8 @@ export function makeExam(overrides: Partial<Exam> = {}): Exam {
     title: 'Examen test',
     description: 'Description examen',
     status: 'published',
-    cycleId: 'cycle-1',
-    levelId: 'level-1',
+    cycleId: 'college',
+    levelId: '1apic',
     year: 2025,
     session: 'normale',
     subject: 'Math',
@@ -120,10 +120,10 @@ export function makeExam(overrides: Partial<Exam> = {}): Exam {
 
 export function makeFiliere(overrides: Partial<Filiere> = {}): Filiere {
   return {
-    id: 'filiere-1',
+    id: 'sm',
     name: 'Sciences Maths',
     description: 'Filière scientifique',
-    levelIds: ['level-1'],
+    levelIds: ['tc', '1bac', '2bac'],
     isActive: true,
     order: 1,
     ...overrides,

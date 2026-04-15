@@ -1,19 +1,10 @@
 import { firebaseRuntimeInfo } from '../../lib/firebase';
 import type { FirestoreDate, MediaKind } from '../types';
-
-const cycleLabels: Record<string, string> = {
-  college: 'Collège',
-  lycee: 'Lycée',
-};
-
-const levelLabels: Record<string, string> = {
-  '1apic': '1ère année Collège',
-  '2apic': '2ème année Collège',
-  '3apic': '3ème année Collège',
-  tc: 'Tronc Commun',
-  '1bac': '1ère année Bac',
-  '2bac': '2ème année Bac',
-};
+import {
+  getCycleLabel as getAcademicCycleLabel,
+  getFiliereLabel as getAcademicFiliereLabel,
+  getLevelLabel as getAcademicLevelLabel,
+} from '../../data/academicConfig';
 
 export function formatDate(value: FirestoreDate, fallback = 'N/A') {
   if (!value) {
@@ -54,19 +45,15 @@ export function formatFileSize(bytes?: number) {
 }
 
 export function getCycleLabel(value?: string) {
-  if (!value) {
-    return 'Non défini';
-  }
-
-  return cycleLabels[value] || value;
+  return getAcademicCycleLabel(value);
 }
 
 export function getLevelLabel(value?: string) {
-  if (!value) {
-    return 'Non défini';
-  }
+  return getAcademicLevelLabel(value);
+}
 
-  return levelLabels[value] || value;
+export function getFiliereLabel(value?: string) {
+  return getAcademicFiliereLabel(value);
 }
 
 export function getStatusLabel(status?: string) {

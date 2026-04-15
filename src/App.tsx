@@ -19,16 +19,10 @@ const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
 // Admin Pages
 const AdminLogin = lazy(() => import('./admin/pages/Login'));
 const AdminDashboard = lazy(() => import('./admin/pages/Dashboard'));
-const AdminCycleList = lazy(() => import('./admin/pages/Cycles/CycleList'));
-const AdminCycleForm = lazy(() => import('./admin/pages/Cycles/CycleForm'));
-const AdminLevelList = lazy(() => import('./admin/pages/Levels/LevelList'));
-const AdminLevelForm = lazy(() => import('./admin/pages/Levels/LevelForm'));
 const AdminCourseList = lazy(() => import('./admin/pages/Courses/CourseList'));
 const AdminCourseForm = lazy(() => import('./admin/pages/Courses/CourseForm'));
 const AdminChapterList = lazy(() => import('./admin/pages/Chapters/ChapterList'));
 const AdminChapterForm = lazy(() => import('./admin/pages/Chapters/ChapterForm'));
-const AdminFiliereList = lazy(() => import('./admin/pages/Filieres/FiliereList'));
-const AdminFiliereForm = lazy(() => import('./admin/pages/Filieres/FiliereForm'));
 const AdminSubjectList = lazy(() => import('./admin/pages/Subjects/SubjectList'));
 const AdminSubjectForm = lazy(() => import('./admin/pages/Subjects/SubjectForm'));
 const AdminResourceList = lazy(() => import('./admin/pages/Resources/ResourceList'));
@@ -77,21 +71,12 @@ const AppRoutes = () => {
           <Suspense fallback={<LoadingPage />}>
             <Routes>
               <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/admin/cycles" element={<AdminCycleList />} />
-              <Route path="/admin/cycles/new" element={<AdminCycleForm />} />
-              <Route path="/admin/cycles/edit/:id" element={<AdminCycleForm />} />
-              <Route path="/admin/levels" element={<AdminLevelList />} />
-              <Route path="/admin/levels/new" element={<AdminLevelForm />} />
-              <Route path="/admin/levels/edit/:id" element={<AdminLevelForm />} />
               <Route path="/admin/courses" element={<AdminCourseList />} />
               <Route path="/admin/courses/new" element={<AdminCourseForm />} />
               <Route path="/admin/courses/edit/:id" element={<AdminCourseForm />} />
               <Route path="/admin/chapters" element={<AdminChapterList />} />
               <Route path="/admin/chapters/new" element={<AdminChapterForm />} />
               <Route path="/admin/chapters/edit/:id" element={<AdminChapterForm />} />
-              <Route path="/admin/filieres" element={<AdminFiliereList />} />
-              <Route path="/admin/filieres/new" element={<AdminFiliereForm />} />
-              <Route path="/admin/filieres/edit/:id" element={<AdminFiliereForm />} />
               <Route path="/admin/subjects" element={<AdminSubjectList />} />
               <Route path="/admin/subjects/new" element={<AdminSubjectForm />} />
               <Route path="/admin/subjects/edit/:id" element={<AdminSubjectForm />} />

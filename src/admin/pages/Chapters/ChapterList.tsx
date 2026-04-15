@@ -3,13 +3,12 @@ import { Edit2, Plus, Search, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
-import { curriculumService, levelService } from '../../../lib/firestore';
+import { curriculumService } from '../../../lib/firestore';
 import { getLevelLabel, parseFirebaseErrorMessage } from '../../lib/utils';
-import type { Chapter, Level } from '../../types';
+import type { Chapter } from '../../types';
 
 const ChapterList = () => {
   const [chapters, setChapters] = React.useState<Chapter[]>([]);
-  const [levels, setLevels] = React.useState<Level[]>([]);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -18,9 +17,8 @@ const ChapterList = () => {
     setIsLoading(true);
     setError('');
     try {
-      const [chapterData, levelData] = await Promise.all([curriculumService.getChapters(), levelService.getLevels()]);
+      const chapterData = await curriculumService.getChapters();
       setChapters(chapterData);
-      setLevels(levelData);
     } catch (err) {
       console.error(err);
       setError('Impossible de charger les chapitres.');

@@ -12,9 +12,6 @@ test.describe('admin journeys', () => {
 
   test('all critical admin routes are protected for anonymous users', async ({ page }) => {
     const adminRoutes = [
-      '/admin/cycles',
-      '/admin/levels',
-      '/admin/filieres',
       '/admin/chapters',
       '/admin/courses',
       '/admin/resources',

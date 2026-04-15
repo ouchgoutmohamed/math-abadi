@@ -2,57 +2,55 @@ import React from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
-import { curriculumService, cycleService, levelService } from '../../../lib/firestore';
+import { curriculumService } from '../../../lib/firestore';
 import { parseFirebaseErrorMessage } from '../../lib/utils';
-import type { Chapter, Cycle, Level } from '../../types';
+import { getAcademicCycles, getAcademicLevels } from '../../../data/academicConfig';
+import type { Chapter } from '../../types';
+
+const cycles = getAcademicCycles();
 
 const ChapterForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [cycles, setCycles] = React.useState<Cycle[]>([]);
-  const [levels, setLevels] = React.useState<Level[]>([]);
   const [formData, setFormData] = React.useState<Omit<Chapter, 'id'>>({
     title: '',
     description: '',
-    cycleId: '',
-    levelId: '',
+    cycleId: cycles[0]?.id || '',
+    levelId: getAcademicLevels(cycles[0]?.id)[0]?.id || '',
     order: 0,
     isActive: true,
   });
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
+  const [validationError, setValidationError] = React.useState('');
 
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const [cycleData, levelData] = await Promise.all([cycleService.getCycles(), levelService.getLevels()]);
-        setCycles(cycleData);
-        setLevels(levelData);
-
-        if (id) {
-          const chapter = await curriculumService.getChapter(id);
-          if (!chapter) {
-            setError('Chapitre introuvable.');
-            return;
-          }
-          setFormData({
-            title: chapter.title || '',
-            description: chapter.description || '',
-            cycleId: chapter.cycleId || '',
-            levelId: chapter.levelId || '',
-            order: chapter.order || 0,
-            isActive: chapter.isActive ?? true,
-            createdAt: chapter.createdAt,
-            updatedAt: chapter.updatedAt,
-          });
-        } else {
-          setFormData((current) => ({
-            ...current,
-            cycleId: cycleData[0]?.id || '',
-            levelId: levelData[0]?.id || '',
-          }));
+        if (!id) {
+          return;
         }
+
+        const chapter = await curriculumService.getChapter(id);
+        if (!chapter) {
+          setError('Chapitre introuvable.');
+          return;
+        }
+
+        const allowedLevels = getAcademicLevels(chapter.cycleId);
+        const fallbackLevelId = allowedLevels[0]?.id || '';
+
+        setFormData({
+          title: chapter.title || '',
+          description: chapter.description || '',
+          cycleId: chapter.cycleId || cycles[0]?.id || '',
+          levelId: allowedLevels.some((level) => level.id === chapter.levelId) ? chapter.levelId : fallbackLevelId,
+          order: chapter.order || 0,
+          isActive: chapter.isActive ?? true,
+          createdAt: chapter.createdAt,
+          updatedAt: chapter.updatedAt,
+        });
       } catch (err) {
         console.error(err);
         setError('Impossible de charger le formulaire chapitre.');
@@ -64,12 +62,43 @@ const ChapterForm = () => {
     void fetchData();
   }, [id]);
 
-  const filteredLevels = levels.filter((level) => !formData.cycleId || level.cycleId === formData.cycleId);
+  const filteredLevels = React.useMemo(() => getAcademicLevels(formData.cycleId), [formData.cycleId]);
+
+  React.useEffect(() => {
+    if (isFetching) {
+      return;
+    }
+
+    if (!formData.cycleId && cycles[0]) {
+      setFormData((current) => ({ ...current, cycleId: cycles[0].id }));
+      return;
+    }
+
+    if (!filteredLevels.some((level) => level.id === formData.levelId)) {
+      setFormData((current) => ({
+        ...current,
+        levelId: filteredLevels[0]?.id || '',
+      }));
+    }
+  }, [filteredLevels, formData.cycleId, formData.levelId, isFetching]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setIsSaving(true);
     setError('');
+    setValidationError('');
+
+    if (!formData.cycleId) {
+      setValidationError('Sélectionne un cycle avant d’enregistrer le chapitre.');
+      setIsSaving(false);
+      return;
+    }
+
+    if (!formData.levelId) {
+      setValidationError('Sélectionne un niveau avant d’enregistrer le chapitre.');
+      setIsSaving(false);
+      return;
+    }
 
     try {
       await curriculumService.saveChapter(id || null, formData);
@@ -107,7 +136,7 @@ const ChapterForm = () => {
           </button>
           <div>
             <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier le chapitre' : 'Nouveau chapitre'}</h1>
-            <p className="text-zinc-500 mt-1">Reliez le chapitre à son cycle et son niveau.</p>
+            <p className="text-zinc-500 mt-1">Reliez le chapitre à son cycle et son niveau via la structure académique fixe.</p>
           </div>
         </div>
         <button
@@ -121,6 +150,7 @@ const ChapterForm = () => {
       </div>
 
       {error ? <AdminErrorState message={error} /> : null}
+      {validationError ? <AdminErrorState message={validationError} /> : null}
 
       <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
         <div className="space-y-2">
@@ -149,7 +179,13 @@ const ChapterForm = () => {
             <label className="text-sm font-bold text-zinc-900">Cycle</label>
             <select
               value={formData.cycleId}
-              onChange={(event) => setFormData((current) => ({ ...current, cycleId: event.target.value }))}
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  cycleId: event.target.value,
+                  levelId: '',
+                }))
+              }
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             >
               {cycles.map((cycle) => (

@@ -2,27 +2,30 @@ import React from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
-import {
-  courseService,
-  curriculumService,
-  levelService,
-  resourceService,
-  cycleService,
-} from '../../../lib/firestore';
+import { courseService, curriculumService, resourceService } from '../../../lib/firestore';
 import { RESOURCE_TYPE_OPTIONS } from '../../types';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
-import type { Chapter, Course, Cycle, Level, Resource } from '../../types';
+import {
+  getAcademicCycles,
+  getAcademicFilieres,
+  getAcademicLevel,
+  getAcademicLevels,
+  getFiliereRequirement,
+  shouldShowFiliereField,
+} from '../../../data/academicConfig';
+import type { Chapter, Course, Resource } from '../../types';
+
+const cycles = getAcademicCycles();
 
 const ResourceForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [cycles, setCycles] = React.useState<Cycle[]>([]);
-  const [levels, setLevels] = React.useState<Level[]>([]);
   const [chapters, setChapters] = React.useState<Chapter[]>([]);
   const [courses, setCourses] = React.useState<Course[]>([]);
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
+  const [validationError, setValidationError] = React.useState('');
   const submitLockRef = React.useRef(false);
   const [formData, setFormData] = React.useState<Omit<Resource, 'id'>>({
     title: '',
@@ -31,6 +34,7 @@ const ResourceForm = () => {
     status: 'draft',
     cycleId: '',
     levelId: '',
+    filiereId: '',
     chapterId: '',
     courseId: '',
     fileUrl: '',
@@ -43,48 +47,47 @@ const ResourceForm = () => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const [cycleData, levelData, chapterData, courseData] = await Promise.all([
-          cycleService.getCycles(),
-          levelService.getLevels(),
+        const [chapterData, courseData] = await Promise.all([
           curriculumService.getChapters(),
           courseService.getCourses({ includeDrafts: true }),
         ]);
 
-        setCycles(cycleData);
-        setLevels(levelData);
         setChapters(chapterData);
         setCourses(courseData);
 
-        if (id) {
-          const resource = await resourceService.getResource(id);
-          if (!resource) {
-            setError('Ressource introuvable.');
-            return;
-          }
-          setFormData({
-            title: resource.title || '',
-            description: resource.description || '',
-            type: resource.type || 'pdf',
-            status: resource.status || 'draft',
-            cycleId: resource.cycleId || '',
-            levelId: resource.levelId || '',
-            chapterId: resource.chapterId || '',
-            courseId: resource.courseId || '',
-            fileUrl: resource.fileUrl || '',
-            imageUrl: resource.imageUrl || '',
-            externalUrl: resource.externalUrl || '',
-            filePath: resource.filePath || '',
-            size: resource.size || '',
-            createdAt: resource.createdAt,
-            updatedAt: resource.updatedAt,
-          });
-        } else {
-          setFormData((current) => ({
-            ...current,
-            cycleId: cycleData[0]?.id || '',
-            levelId: levelData[0]?.id || '',
-          }));
+        if (!id) {
+          return;
         }
+
+        const resource = await resourceService.getResource(id);
+        if (!resource) {
+          setError('Ressource introuvable.');
+          return;
+        }
+
+        const inferredCycleId =
+          resource.cycleId ||
+          getAcademicLevel(resource.levelId)?.cycleId ||
+          '';
+
+        setFormData({
+          title: resource.title || '',
+          description: resource.description || '',
+          type: resource.type || 'pdf',
+          status: resource.status || 'draft',
+          cycleId: inferredCycleId,
+          levelId: resource.levelId || '',
+          filiereId: resource.filiereId || '',
+          chapterId: resource.chapterId || '',
+          courseId: resource.courseId || '',
+          fileUrl: resource.fileUrl || '',
+          imageUrl: resource.imageUrl || '',
+          externalUrl: resource.externalUrl || '',
+          filePath: resource.filePath || '',
+          size: resource.size || '',
+          createdAt: resource.createdAt,
+          updatedAt: resource.updatedAt,
+        });
       } catch (err) {
         console.error(err);
         setError('Impossible de charger le formulaire ressource.');
@@ -96,9 +99,66 @@ const ResourceForm = () => {
     void fetchData();
   }, [id]);
 
-  const filteredLevels = levels.filter((level) => !formData.cycleId || level.cycleId === formData.cycleId);
-  const filteredChapters = chapters.filter((chapter) => !formData.levelId || chapter.levelId === formData.levelId);
-  const filteredCourses = courses.filter((course) => !formData.chapterId || course.chapterId === formData.chapterId);
+  const filteredLevels = React.useMemo(
+    () => (formData.cycleId ? getAcademicLevels(formData.cycleId) : []),
+    [formData.cycleId]
+  );
+  const filteredFilieres = React.useMemo(
+    () => (formData.levelId ? getAcademicFilieres(formData.levelId) : []),
+    [formData.levelId]
+  );
+  const filteredChapters = React.useMemo(
+    () => (formData.levelId ? chapters.filter((chapter) => chapter.levelId === formData.levelId) : []),
+    [chapters, formData.levelId]
+  );
+  const filteredCourses = React.useMemo(
+    () => (formData.chapterId ? courses.filter((course) => course.chapterId === formData.chapterId) : []),
+    [courses, formData.chapterId]
+  );
+  const filiereRequirement = getFiliereRequirement(formData);
+  const showFiliereField = shouldShowFiliereField(formData);
+
+  React.useEffect(() => {
+    if (isFetching) {
+      return;
+    }
+
+    const nextLevelId =
+      formData.cycleId && filteredLevels.some((level) => level.id === formData.levelId) ? formData.levelId : '';
+    const nextFiliereId =
+      showFiliereField && filteredFilieres.some((filiere) => filiere.id === formData.filiereId) ? formData.filiereId : '';
+    const nextChapterId =
+      nextLevelId && filteredChapters.some((chapter) => chapter.id === formData.chapterId) ? formData.chapterId : '';
+    const nextCourseId =
+      nextChapterId && filteredCourses.some((course) => course.id === formData.courseId) ? formData.courseId : '';
+
+    if (
+      nextLevelId !== formData.levelId ||
+      nextFiliereId !== formData.filiereId ||
+      nextChapterId !== formData.chapterId ||
+      nextCourseId !== formData.courseId
+    ) {
+      setFormData((current) => ({
+        ...current,
+        levelId: nextLevelId,
+        filiereId: nextFiliereId,
+        chapterId: nextChapterId,
+        courseId: nextCourseId,
+      }));
+    }
+  }, [
+    filteredChapters,
+    filteredCourses,
+    filteredFilieres,
+    filteredLevels,
+    formData.chapterId,
+    formData.courseId,
+    formData.cycleId,
+    formData.filiereId,
+    formData.levelId,
+    isFetching,
+    showFiliereField,
+  ]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -110,12 +170,21 @@ const ResourceForm = () => {
     submitLockRef.current = true;
     setIsSaving(true);
     setError('');
+    setValidationError('');
+
+    if (filiereRequirement === 'required' && !formData.filiereId) {
+      setValidationError('Sélectionne une filière pour ce niveau avant d’enregistrer la ressource.');
+      setIsSaving(false);
+      submitLockRef.current = false;
+      return;
+    }
 
     try {
       const normalizedExternalUrl = normalizeExternalFileUrl(formData.externalUrl || '');
 
       await resourceService.saveResource(id || null, {
         ...formData,
+        filiereId: showFiliereField ? formData.filiereId || '' : '',
         externalUrl: normalizedExternalUrl,
         fileUrl: normalizedExternalUrl ? '' : formData.fileUrl,
         imageUrl: normalizedExternalUrl ? '' : formData.imageUrl,
@@ -157,7 +226,7 @@ const ResourceForm = () => {
           </button>
           <div>
             <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier la ressource' : 'Ajouter une ressource'}</h1>
-            <p className="text-zinc-500 mt-1">Chaque ressource peut être rattachée à un cours ou publiée globalement.</p>
+            <p className="text-zinc-500 mt-1">Chaque ressource peut rester globale ou être rattachée à un niveau, une filière, un chapitre ou un cours.</p>
           </div>
         </div>
         <button
@@ -171,6 +240,7 @@ const ResourceForm = () => {
       </div>
 
       {error ? <AdminErrorState message={error} /> : null}
+      {validationError ? <AdminErrorState message={validationError} /> : null}
 
       <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -210,12 +280,21 @@ const ResourceForm = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
           <div className="space-y-2">
             <label className="text-sm font-bold text-zinc-900">Cycle</label>
             <select
               value={formData.cycleId}
-              onChange={(event) => setFormData((current) => ({ ...current, cycleId: event.target.value }))}
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  cycleId: event.target.value,
+                  levelId: '',
+                  filiereId: '',
+                  chapterId: '',
+                  courseId: '',
+                }))
+              }
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             >
               <option value="">Aucun</option>
@@ -230,10 +309,19 @@ const ResourceForm = () => {
             <label className="text-sm font-bold text-zinc-900">Niveau</label>
             <select
               value={formData.levelId}
-              onChange={(event) => setFormData((current) => ({ ...current, levelId: event.target.value }))}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              disabled={!formData.cycleId}
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  levelId: event.target.value,
+                  filiereId: '',
+                  chapterId: '',
+                  courseId: '',
+                }))
+              }
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900 disabled:opacity-60"
             >
-              <option value="">Aucun</option>
+              <option value="">{formData.cycleId ? 'Aucun' : 'Choisir un cycle d’abord'}</option>
               {filteredLevels.map((level) => (
                 <option key={level.id} value={level.id}>
                   {level.name}
@@ -242,13 +330,40 @@ const ResourceForm = () => {
             </select>
           </div>
           <div className="space-y-2">
+            <label className="text-sm font-bold text-zinc-900">
+              Filière {showFiliereField ? (filiereRequirement === 'required' ? '(requise)' : '(optionnelle)') : ''}
+            </label>
+            <select
+              value={formData.filiereId}
+              disabled={!showFiliereField}
+              onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value }))}
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900 disabled:opacity-60"
+            >
+              <option value="">
+                {!showFiliereField ? 'Non applicable' : filiereRequirement === 'required' ? 'Sélectionner une filière' : 'Aucune filière'}
+              </option>
+              {filteredFilieres.map((filiere) => (
+                <option key={filiere.id} value={filiere.id}>
+                  {filiere.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
             <label className="text-sm font-bold text-zinc-900">Chapitre</label>
             <select
               value={formData.chapterId}
-              onChange={(event) => setFormData((current) => ({ ...current, chapterId: event.target.value }))}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              disabled={!formData.levelId}
+              onChange={(event) =>
+                setFormData((current) => ({
+                  ...current,
+                  chapterId: event.target.value,
+                  courseId: '',
+                }))
+              }
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900 disabled:opacity-60"
             >
-              <option value="">Aucun</option>
+              <option value="">{formData.levelId ? 'Aucun' : 'Choisir un niveau d’abord'}</option>
               {filteredChapters.map((chapter) => (
                 <option key={chapter.id} value={chapter.id}>
                   {chapter.title}
@@ -260,10 +375,11 @@ const ResourceForm = () => {
             <label className="text-sm font-bold text-zinc-900">Cours</label>
             <select
               value={formData.courseId}
+              disabled={!formData.chapterId}
               onChange={(event) => setFormData((current) => ({ ...current, courseId: event.target.value }))}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900 disabled:opacity-60"
             >
-              <option value="">Global</option>
+              <option value="">{formData.chapterId ? 'Global' : 'Choisir un chapitre d’abord'}</option>
               {filteredCourses.map((course) => (
                 <option key={course.id} value={course.id}>
                   {course.title}
@@ -299,9 +415,7 @@ const ResourceForm = () => {
               placeholder="https://... ou partage Google Drive"
               className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
             />
-            <p className="text-xs text-zinc-400">
-              Recommandé: colle un lien public web. Les uploads sont désactivés.
-            </p>
+            <p className="text-xs text-zinc-400">Recommandé: colle un lien public web. Les uploads sont désactivés.</p>
           </div>
 
           <div className="space-y-2">
