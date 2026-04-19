@@ -1,5 +1,5 @@
 import React from 'react';
-import { Globe, Mail, Palette, Save, Share2 } from 'lucide-react';
+import { Facebook, Globe, Instagram, Mail, Palette, Save, Share2, Twitter, Youtube } from 'lucide-react';
 import { AdminErrorState, AdminLoadingState } from '../components/AdminStates';
 import { settingsService } from '../../lib/firestore';
 import { DEFAULT_SITE_SETTINGS } from '../types';
@@ -186,10 +186,11 @@ const Settings = () => {
           </div>
           <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-sm font-bold text-zinc-900">Email de contact</label>
+              <label htmlFor="contactEmail" className="text-sm font-bold text-zinc-900">Email de contact</label>
               <div className="relative">
                 <Mail className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
+                  id="contactEmail"
                   type="email"
                   value={formData.contactEmail}
                   onChange={(event) => setFormData((current) => ({ ...current, contactEmail: event.target.value }))}
@@ -198,13 +199,56 @@ const Settings = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-bold text-zinc-900">Lien YouTube</label>
-              <input
-                type="url"
-                value={formData.youtubeUrl}
-                onChange={(event) => setFormData((current) => ({ ...current, youtubeUrl: event.target.value }))}
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
-              />
+              <label htmlFor="youtubeUrl" className="text-sm font-bold text-zinc-900">Lien YouTube</label>
+              <div className="relative">
+                <Youtube className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <input
+                  id="youtubeUrl"
+                  type="url"
+                  value={formData.youtubeUrl}
+                  onChange={(event) => setFormData((current) => ({ ...current, youtubeUrl: event.target.value }))}
+                  className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="instagramUrl" className="text-sm font-bold text-zinc-900">Lien Instagram</label>
+              <div className="relative">
+                <Instagram className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <input
+                  id="instagramUrl"
+                  type="url"
+                  value={formData.instagramUrl}
+                  onChange={(event) => setFormData((current) => ({ ...current, instagramUrl: event.target.value }))}
+                  className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="facebookUrl" className="text-sm font-bold text-zinc-900">Lien Facebook</label>
+              <div className="relative">
+                <Facebook className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <input
+                  id="facebookUrl"
+                  type="url"
+                  value={formData.facebookUrl}
+                  onChange={(event) => setFormData((current) => ({ ...current, facebookUrl: event.target.value }))}
+                  className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="twitterUrl" className="text-sm font-bold text-zinc-900">Lien X / Twitter</label>
+              <div className="relative">
+                <Twitter className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <input
+                  id="twitterUrl"
+                  type="url"
+                  value={formData.twitterUrl}
+                  onChange={(event) => setFormData((current) => ({ ...current, twitterUrl: event.target.value }))}
+                  className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                />
+              </div>
             </div>
           </div>
         </section>

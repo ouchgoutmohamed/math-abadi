@@ -2,12 +2,15 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
   BookOpen, 
+  Facebook,
   Home, 
   ChevronRight, 
+  Instagram,
   Menu, 
   X, 
   ChevronDown, 
   FileText,
+  Twitter,
   Youtube,
   Mail
 } from 'lucide-react';
@@ -90,6 +93,15 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const courseMap = React.useMemo(
     () => new Map(courses.map((course) => [course.id, course.title])),
     [courses]
+  );
+  const socialLinks = React.useMemo(
+    () => [
+      { label: 'YouTube', href: settings?.youtubeUrl || '', icon: Youtube },
+      { label: 'Instagram', href: settings?.instagramUrl || '', icon: Instagram },
+      { label: 'Facebook', href: settings?.facebookUrl || '', icon: Facebook },
+      { label: 'X / Twitter', href: settings?.twitterUrl || '', icon: Twitter },
+    ],
+    [settings]
   );
 
   const getBreadcrumbLabel = React.useCallback(
@@ -334,14 +346,27 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <div>
               <h4 className="font-bold mb-6 text-zinc-900">Suivez-nous</h4>
               <div className="flex gap-4">
-                {settings?.youtubeUrl ? (
-                  <a href={settings.youtubeUrl} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-400 hover:bg-zinc-900 hover:text-white transition-all shadow-sm">
-                    <Youtube className="w-5 h-5" />
-                  </a>
-                ) : (
-                  <div className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-300 shadow-sm">
-                    <Youtube className="w-5 h-5" />
-                  </div>
+                {socialLinks.map((social) =>
+                  social.href ? (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.label}
+                      className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-400 hover:bg-zinc-900 hover:text-white transition-all shadow-sm"
+                    >
+                      <social.icon className="w-5 h-5" />
+                    </a>
+                  ) : (
+                    <div
+                      key={social.label}
+                      aria-label={`${social.label} indisponible`}
+                      className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-300 shadow-sm"
+                    >
+                      <social.icon className="w-5 h-5" />
+                    </div>
+                  )
                 )}
               </div>
               <div className="mt-8">

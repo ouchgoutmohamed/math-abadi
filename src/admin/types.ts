@@ -140,6 +140,9 @@ export interface SiteSettings {
   seoDescription: string;
   contactEmail: string;
   youtubeUrl: string;
+  instagramUrl: string;
+  facebookUrl: string;
+  twitterUrl: string;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
@@ -154,6 +157,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     'Plateforme pédagogique gratuite proposant des cours, exercices et ressources de mathématiques du collège au lycée.',
   contactEmail: '',
   youtubeUrl: '',
+  instagramUrl: '',
+  facebookUrl: '',
+  twitterUrl: '',
   primaryColor: '#18181b',
   secondaryColor: '#ffffff',
   accentColor: '#22c55e',

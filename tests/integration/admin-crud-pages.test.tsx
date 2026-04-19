@@ -176,8 +176,11 @@ describe('Admin CRUD pages integration', () => {
     await waitFor(() => expect(screen.getByText('Paramètres du site')).toBeInTheDocument());
 
     const logoInput = screen.getByPlaceholderText('Lien public web du logo ou partage Google Drive');
+    const instagramInput = screen.getByLabelText('Lien Instagram');
     await userEvent.clear(logoInput);
     await userEvent.type(logoInput, 'https://drive.google.com/file/d/demo123/view?usp=sharing');
+    await userEvent.clear(instagramInput);
+    await userEvent.type(instagramInput, 'https://instagram.com/mathmaroc');
 
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
@@ -185,6 +188,7 @@ describe('Admin CRUD pages integration', () => {
       expect(services.settingsService.saveSiteSettings).toHaveBeenCalledWith(
         expect.objectContaining({
           logoUrl: 'https://drive.google.com/uc?export=download&id=demo123',
+          instagramUrl: 'https://instagram.com/mathmaroc',
           logoPath: '',
         })
       );
