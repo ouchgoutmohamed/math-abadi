@@ -82,6 +82,22 @@ export function getMediaKindFromMimeType(contentType: string): MediaKind {
   return 'other';
 }
 
+function getGoogleDriveFileId(value: string) {
+  const patterns = [
+    /drive\.google\.com\/file\/d\/([^/?]+)/i,
+    /[?&]id=([^&]+)/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = value.match(pattern);
+    if (match?.[1]) {
+      return match[1];
+    }
+  }
+
+  return null;
+}
+
 export function normalizeExternalFileUrl(value: string) {
   const trimmedValue = value.trim();
 
@@ -89,9 +105,24 @@ export function normalizeExternalFileUrl(value: string) {
     return '';
   }
 
-  const googleDriveMatch = trimmedValue.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
-  if (googleDriveMatch?.[1]) {
-    return `https://drive.google.com/uc?export=download&id=${googleDriveMatch[1]}`;
+  const googleDriveFileId = getGoogleDriveFileId(trimmedValue);
+  if (googleDriveFileId) {
+    return `https://drive.google.com/uc?export=download&id=${googleDriveFileId}`;
+  }
+
+  return trimmedValue;
+}
+
+export function normalizeExternalImageUrl(value: string) {
+  const trimmedValue = value.trim();
+
+  if (!trimmedValue) {
+    return '';
+  }
+
+  const googleDriveFileId = getGoogleDriveFileId(trimmedValue);
+  if (googleDriveFileId) {
+    return `https://drive.google.com/thumbnail?id=${googleDriveFileId}&sz=w1600`;
   }
 
   return trimmedValue;

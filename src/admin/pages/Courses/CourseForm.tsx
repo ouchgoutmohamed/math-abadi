@@ -6,6 +6,7 @@ import { courseService, curriculumService } from '../../../lib/firestore';
 import { DIFFICULTY_OPTIONS } from '../../types';
 import {
   normalizeExternalFileUrl,
+  normalizeExternalImageUrl,
   normalizeStringList,
   normalizeTagList,
   parseFirebaseErrorMessage,
@@ -204,7 +205,7 @@ const CourseForm = () => {
 
     try {
       const pdfUrl = normalizeExternalFileUrl(formData.pdfUrl || '');
-      const coverImageUrl = normalizeExternalFileUrl(formData.coverImageUrl || '');
+      const coverImageUrl = normalizeExternalImageUrl(formData.coverImageUrl || '');
 
       await courseService.saveCourse(id || null, {
         ...formData,
@@ -324,7 +325,7 @@ const CourseForm = () => {
                     }))
                   }
                   onBlur={(event) => {
-                    const normalizedUrl = normalizeExternalFileUrl(event.target.value);
+                    const normalizedUrl = normalizeExternalImageUrl(event.target.value);
                     if (normalizedUrl !== formData.pdfUrl) {
                       setFormData((current) => ({
                         ...current,

@@ -20,7 +20,38 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { SEO } from '../components/SEO';
 import { courseService, curriculumService, cycleService, levelService, resourceService } from '../lib/firestore';
+import { normalizeExternalImageUrl } from '../admin/lib/utils';
 import type { Course, Resource } from '../admin/types';
+
+function getYouTubeVideoId(value?: string) {
+  if (!value) {
+    return '';
+  }
+
+  try {
+    const url = new URL(value);
+    const hostname = url.hostname.toLowerCase();
+
+    if (hostname.includes('youtu.be')) {
+      return url.pathname.replace(/^\/+/, '').split('/')[0] || '';
+    }
+
+    const searchId = url.searchParams.get('v');
+    if (searchId) {
+      return searchId;
+    }
+
+    const pathParts = url.pathname.split('/').filter(Boolean);
+    const embedIndex = pathParts.findIndex((part) => part === 'embed' || part === 'shorts');
+    if (embedIndex >= 0) {
+      return pathParts[embedIndex + 1] || '';
+    }
+  } catch {
+    return '';
+  }
+
+  return '';
+}
 
 const CoursePage = () => {
   const { cycleId, levelId, chapterId, courseId } = useParams();
@@ -111,6 +142,11 @@ const CoursePage = () => {
     );
   }
 
+  const coverPreviewUrl = normalizeExternalImageUrl(course.coverImageUrl || '');
+  const youtubeVideoId = getYouTubeVideoId(course.youtubeUrl);
+  const youtubeThumbnailUrl = youtubeVideoId ? `https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg` : '';
+  const mediaPreviewUrl = coverPreviewUrl || youtubeThumbnailUrl;
+
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
       <SEO 
@@ -137,28 +173,54 @@ const CoursePage = () => {
             </div>
           </div>
 
-          {/* Video Placeholder */}
-          {course.youtubeUrl && (
-            <div className="aspect-video bg-primary rounded-[40px] relative overflow-hidden group cursor-pointer shadow-2xl">
-              <img 
-                src={`https://picsum.photos/seed/${course.id}/1280/720`} 
-                alt={course.title}
-                className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700"
-                referrerPolicy="no-referrer"
-              />
-              <a 
-                href={course.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute inset-0 flex flex-col items-center justify-center text-white gap-4"
-              >
+          {/* Media Preview */}
+          {course.youtubeUrl ? (
+            <a
+              href={course.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block aspect-video bg-primary rounded-[40px] relative overflow-hidden group shadow-2xl"
+            >
+              {mediaPreviewUrl ? (
+                <img
+                  src={mediaPreviewUrl}
+                  alt={`Couverture du cours ${course.title}`}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  referrerPolicy="no-referrer"
+                  onError={(event) => {
+                    const element = event.currentTarget;
+
+                    if (coverPreviewUrl && youtubeThumbnailUrl && !element.dataset.fallbackApplied) {
+                      element.dataset.fallbackApplied = 'true';
+                      element.src = youtubeThumbnailUrl;
+                      return;
+                    }
+
+                    element.style.display = 'none';
+                  }}
+                />
+              ) : null}
+              <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-4">
                 <div className="w-20 h-20 bg-surface/10 backdrop-blur-md rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Play className="w-8 h-8 fill-white" />
                 </div>
                 <span className="font-bold text-lg">Regarder l'explication vidéo</span>
-              </a>
+              </div>
+            </a>
+          ) : mediaPreviewUrl ? (
+            <div className="aspect-video bg-surface rounded-[40px] relative overflow-hidden border border-border shadow-2xl">
+              <img
+                src={mediaPreviewUrl}
+                alt={`Image de couverture du cours ${course.title}`}
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute left-6 bottom-6 px-4 py-2 rounded-full bg-primary/85 text-white text-xs font-bold uppercase tracking-widest">
+                Image de couverture
+              </div>
             </div>
-          )}
+          ) : null}
 
           {/* Course Content */}
           <div className="bg-surface p-8 md:p-12 rounded-[48px] border border-border shadow-sm prose max-w-none">
