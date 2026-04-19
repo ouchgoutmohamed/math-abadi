@@ -9,6 +9,12 @@ import {
 } from '@/src/test/fixtures';
 
 type DocRecord = Record<string, Record<string, Record<string, unknown>>>;
+type WhereConstraint = {
+  type: 'where';
+  field: string;
+  operator: '==';
+  value: unknown;
+};
 
 const store: DocRecord = {};
 let generatedId = 0;
@@ -17,11 +23,21 @@ const deleteDocMock = vi.fn(async (ref: { collectionName: string; id: string }) 
   delete store[ref.collectionName]?.[ref.id];
 });
 
-const getDocsMock = vi.fn(async (ref: { name: string }) => ({
-  docs: Object.entries(store[ref.name] || {}).map(([id, data]) => ({
-    id,
-    data: () => data,
-  })),
+const getDocsMock = vi.fn(async (ref: { name: string; constraints?: WhereConstraint[] }) => ({
+  docs: Object.entries(store[ref.name] || {})
+    .filter(([, data]) =>
+      (ref.constraints || []).every((constraint) => {
+        if (constraint.type === 'where' && constraint.operator === '==') {
+          return data[constraint.field] === constraint.value;
+        }
+
+        return true;
+      })
+    )
+    .map(([id, data]) => ({
+      id,
+      data: () => data,
+    })),
 }));
 
 const getDocMock = vi.fn(async (ref: { collectionName: string; id: string }) => {
@@ -58,6 +74,20 @@ vi.mock('firebase/firestore', () => {
       }),
     },
     collection: (_db: unknown, name: string) => ({ __collection: true, name }),
+    query: (
+      collectionRef: { __collection?: boolean; name: string },
+      ...constraints: WhereConstraint[]
+    ) => ({
+      __query: true,
+      name: collectionRef.name,
+      constraints,
+    }),
+    where: (field: string, operator: '==', value: unknown) => ({
+      type: 'where',
+      field,
+      operator,
+      value,
+    }),
     doc: (arg1: unknown, arg2?: string, arg3?: string) => {
       if (typeof arg2 === 'string' && typeof arg3 === 'string') {
         return { collectionName: arg2, id: arg3 };
@@ -122,6 +152,18 @@ describe('firestore services', () => {
 
     await expect(courseService.getCourses()).resolves.toHaveLength(1);
     await expect(courseService.getCourses({ includeDrafts: true })).resolves.toHaveLength(2);
+  });
+
+  it('returns active chapters only by default and can include inactive ones for admin screens', async () => {
+    store.chapters = {
+      'chapter-1': makeChapter({ id: 'chapter-1', isActive: true }),
+      'chapter-2': makeChapter({ id: 'chapter-2', isActive: false }),
+    };
+
+    const { curriculumService } = await import('@/src/lib/firestore');
+
+    await expect(curriculumService.getChapters()).resolves.toHaveLength(1);
+    await expect(curriculumService.getChapters({ includeInactive: true })).resolves.toHaveLength(2);
   });
 
   it('returns published exercises only by default and can include drafts', async () => {

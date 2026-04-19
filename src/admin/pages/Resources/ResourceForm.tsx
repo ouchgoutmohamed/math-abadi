@@ -48,7 +48,7 @@ const ResourceForm = () => {
     const fetchData = async () => {
       try {
         const [chapterData, courseData] = await Promise.all([
-          curriculumService.getChapters(),
+          curriculumService.getChapters({ includeInactive: true }),
           courseService.getCourses({ includeDrafts: true }),
         ]);
 

@@ -17,7 +17,7 @@ const ChapterList = () => {
     setIsLoading(true);
     setError('');
     try {
-      const chapterData = await curriculumService.getChapters();
+      const chapterData = await curriculumService.getChapters({ includeInactive: true });
       setChapters(chapterData);
     } catch (err) {
       console.error(err);

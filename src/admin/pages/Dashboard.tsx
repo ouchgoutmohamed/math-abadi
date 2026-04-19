@@ -70,7 +70,7 @@ const Dashboard = () => {
     try {
       const [courses, chapters, exercises, exams, resources] = await Promise.all([
         courseService.getCourses({ includeDrafts: true }),
-        curriculumService.getChapters(),
+        curriculumService.getChapters({ includeInactive: true }),
         exerciseService.getExercises({ includeDrafts: true }),
         examService.getExams({ includeDrafts: true }),
         resourceService.getResources({ includeDrafts: true }),

@@ -52,7 +52,7 @@ const ExerciseForm = () => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const chapterData = await curriculumService.getChapters();
+        const chapterData = await curriculumService.getChapters({ includeInactive: true });
         setChapters(chapterData);
 
         if (!id) {

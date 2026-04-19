@@ -21,7 +21,7 @@ const CourseList = () => {
     try {
       const [courseData, chapterData] = await Promise.all([
         courseService.getCourses({ includeDrafts: true }),
-        curriculumService.getChapters(),
+        curriculumService.getChapters({ includeInactive: true }),
       ]);
       setCourses(courseData);
       setChapters(chapterData);

@@ -1,11 +1,14 @@
 import {
+  type QueryConstraint,
   Timestamp,
   collection,
   deleteDoc,
   doc,
   getDoc,
   getDocs,
+  query,
   setDoc,
+  where,
 } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import type {
@@ -66,10 +69,12 @@ function toEntity<T>(id: string, data: Record<string, unknown>) {
 
 async function listCollection<T extends { id: string }>(
   collectionName: string,
-  sorter?: (a: T, b: T) => number
+  sorter?: (a: T, b: T) => number,
+  constraints: QueryConstraint[] = []
 ) {
   try {
-    const snapshot = await getDocs(collection(db, collectionName));
+    const collectionRef = collection(db, collectionName);
+    const snapshot = await getDocs(constraints.length > 0 ? query(collectionRef, ...constraints) : collectionRef);
     const items = snapshot.docs.map((item) => toEntity<T>(item.id, item.data() as Record<string, unknown>));
     return sorter ? items.sort(sorter) : items;
   } catch (error) {
@@ -298,8 +303,15 @@ export const curriculumService = {
     return levelService.getLevels(cycleId);
   },
 
-  async getChapters(levelId?: string) {
-    const chapters = (await listCollection<Chapter>('chapters', sortByNumber<Chapter>('order'))) || [];
+  async getChapters(options?: string | { levelId?: string; includeInactive?: boolean }) {
+    const levelId = typeof options === 'string' ? options : options?.levelId;
+    const includeInactive = typeof options === 'string' ? false : Boolean(options?.includeInactive);
+    const chapters =
+      (await listCollection<Chapter>(
+        'chapters',
+        sortByNumber<Chapter>('order'),
+        includeInactive ? [] : [where('isActive', '==', true)]
+      )) || [];
     return levelId ? chapters.filter((item) => item.levelId === levelId) : chapters;
   },
 
@@ -308,10 +320,8 @@ export const curriculumService = {
   },
 
   async getCourses(chapterId: string, includeDrafts = false) {
-    const courses = (await listCollection<Course>('courses', sortByString<Course>('title'))) || [];
-    return courses.filter(
-      (item) => item.chapterId === chapterId && (includeDrafts || item.status === 'published')
-    );
+    const courses = await courseService.getCourses({ chapterId, includeDrafts });
+    return courses || [];
   },
 
   async getCourse(courseId: string) {
@@ -351,7 +361,12 @@ export const curriculumService = {
 
 export const courseService = {
   async getCourses(filters?: { includeDrafts?: boolean; chapterId?: string; levelId?: string }) {
-    const courses = (await listCollection<Course>('courses', sortByString<Course>('title'))) || [];
+    const courses =
+      (await listCollection<Course>(
+        'courses',
+        sortByString<Course>('title'),
+        filters?.includeDrafts ? [] : [where('status', '==', 'published')]
+      )) || [];
 
     return courses.filter((course) => {
       if (!filters?.includeDrafts && course.status !== 'published') {
@@ -403,7 +418,12 @@ export const courseService = {
 
 export const resourceService = {
   async getResources(filters?: { courseId?: string; includeDrafts?: boolean }) {
-    const resources = (await listCollection<Resource>('resources', sortByTimestampDesc<Resource>('createdAt'))) || [];
+    const resources =
+      (await listCollection<Resource>(
+        'resources',
+        sortByTimestampDesc<Resource>('createdAt'),
+        filters?.includeDrafts ? [] : [where('status', '==', 'published')]
+      )) || [];
 
     return resources.filter((item) => {
       if (!filters?.includeDrafts && item.status !== 'published') {
@@ -483,7 +503,11 @@ export const subjectService = {
 export const exerciseService = {
   async getExercises(filters?: { includeDrafts?: boolean }) {
     const exercises =
-      (await listCollection<Exercise>('exercises', sortByTimestampDesc<Exercise>('createdAt'))) || [];
+      (await listCollection<Exercise>(
+        'exercises',
+        sortByTimestampDesc<Exercise>('createdAt'),
+        filters?.includeDrafts ? [] : [where('status', '==', 'published')]
+      )) || [];
     return exercises.filter((item) => filters?.includeDrafts || item.status === 'published');
   },
 
@@ -513,7 +537,12 @@ export const exerciseService = {
 
 export const examService = {
   async getExams(filters?: { includeDrafts?: boolean }) {
-    const exams = (await listCollection<Exam>('exams', sortByTimestampDesc<Exam>('createdAt'))) || [];
+    const exams =
+      (await listCollection<Exam>(
+        'exams',
+        sortByTimestampDesc<Exam>('createdAt'),
+        filters?.includeDrafts ? [] : [where('status', '==', 'published')]
+      )) || [];
     return exams.filter((item) => filters?.includeDrafts || item.status === 'published');
   },
 
