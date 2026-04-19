@@ -79,7 +79,7 @@ const LevelPage = () => {
           <h1 className="text-4xl md:text-5xl font-bold text-zinc-900">{levelName}</h1>
           <p className="text-zinc-500 mt-4 max-w-xl leading-relaxed">
             Retrouvez tous les chapitres du programme officiel de mathématiques pour la {levelName}. 
-            Chaque chapitre comprend des cours détaillés, des PDF, des vidéos et des exercices.
+            Chaque chapitre comprend des cours détaillés, des PDF, des vidéos et des devoirs.
           </p>
         </div>
         

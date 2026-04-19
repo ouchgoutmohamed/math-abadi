@@ -11,11 +11,8 @@ import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage
 import type {
   Chapter,
   Course,
-  Cycle,
   Exam,
   Exercise,
-  Filiere,
-  Level,
   MediaFile,
   Resource,
   Subject,
@@ -38,12 +35,7 @@ import {
   getAcademicLevels,
 } from '../data/academicConfig';
 
-export { db, storage };
-export { supabaseStorageRuntimeInfo };
-
 export enum OperationType {
-  CREATE = 'create',
-  UPDATE = 'update',
   DELETE = 'delete',
   LIST = 'list',
   GET = 'get',

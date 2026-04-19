@@ -178,13 +178,6 @@ export const RESOURCE_TYPE_OPTIONS: Array<{ value: ResourceKind; label: string }
   { value: 'exam', label: 'Sujet / examen' },
 ];
 
-export const MEDIA_TYPE_OPTIONS: Array<{ value: MediaKind; label: string }> = [
-  { value: 'image', label: 'Images' },
-  { value: 'pdf', label: 'PDF' },
-  { value: 'video', label: 'Vidéos' },
-  { value: 'other', label: 'Autres' },
-];
-
 export const EXAM_SESSION_OPTIONS: Array<{ value: ExamSession; label: string }> = [
   { value: 'normale', label: 'Session normale' },
   { value: 'rattrapage', label: 'Session rattrapage' },

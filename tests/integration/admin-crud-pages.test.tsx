@@ -148,7 +148,7 @@ describe('Admin CRUD pages integration', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Impossible de charger les exercices.')).toBeInTheDocument();
+      expect(screen.getByText('Impossible de charger les devoirs.')).toBeInTheDocument();
     });
 
     rerender(

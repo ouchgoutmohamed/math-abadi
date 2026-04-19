@@ -21,7 +21,7 @@ const MENU_ITEMS = [
   { label: 'Matières', icon: BookText, path: '/admin/subjects' },
   { label: 'Chapitres', icon: BookOpen, path: '/admin/chapters' },
   { label: 'Cours', icon: BookOpen, path: '/admin/courses' },
-  { label: 'Exercices', icon: FileEdit, path: '/admin/exercises' },
+  { label: 'Devoirs', icon: FileEdit, path: '/admin/exercises' },
   { label: 'Examens', icon: BookCopy, path: '/admin/exams' },
   { label: 'Ressources', icon: Layers, path: '/admin/resources' },
   { label: 'Médiathèque', icon: ImageIcon, path: '/admin/media' },

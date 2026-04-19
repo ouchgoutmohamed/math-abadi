@@ -53,7 +53,7 @@ const ChapterList = () => {
     <div className="space-y-8">
       <AdminPageHeader
         title="Gestion des chapitres"
-        description="Organisez les cours dans les chapitres du programme."
+        description="Organisez les cours et devoirs dans les chapitres du programme."
         actions={
           <Link
             to="/admin/chapters/new"

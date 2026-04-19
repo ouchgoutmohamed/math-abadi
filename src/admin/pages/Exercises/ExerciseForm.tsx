@@ -61,7 +61,7 @@ const ExerciseForm = () => {
 
         const exercise = await exerciseService.getExercise(id);
         if (!exercise) {
-          setError('Exercice introuvable.');
+          setError('Devoir introuvable.');
           return;
         }
 
@@ -91,7 +91,7 @@ const ExerciseForm = () => {
         });
       } catch (err) {
         console.error(err);
-        setError('Impossible de charger le formulaire exercice.');
+        setError('Impossible de charger le formulaire devoir.');
       } finally {
         setIsFetching(false);
       }
@@ -163,21 +163,21 @@ const ExerciseForm = () => {
     setValidationError('');
 
     if (!formData.cycleId) {
-      setValidationError('Sélectionne un cycle avant d’enregistrer l’exercice.');
+      setValidationError('Sélectionne un cycle avant d’enregistrer le devoir.');
       setIsSaving(false);
       submitLockRef.current = false;
       return;
     }
 
     if (!formData.levelId) {
-      setValidationError('Sélectionne un niveau avant d’enregistrer l’exercice.');
+      setValidationError('Sélectionne un niveau avant d’enregistrer le devoir.');
       setIsSaving(false);
       submitLockRef.current = false;
       return;
     }
 
     if (filiereRequirement === 'required' && !formData.filiereId) {
-      setValidationError('Sélectionne une filière pour ce niveau avant d’enregistrer l’exercice.');
+      setValidationError('Sélectionne une filière pour ce niveau avant d’enregistrer le devoir.');
       setIsSaving(false);
       submitLockRef.current = false;
       return;
@@ -199,7 +199,7 @@ const ExerciseForm = () => {
       navigate('/admin/exercises');
     } catch (err) {
       console.error(err);
-      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde de l’exercice a échoué.');
+      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde du devoir a échoué.');
     } finally {
       setIsSaving(false);
       submitLockRef.current = false;
@@ -230,8 +230,8 @@ const ExerciseForm = () => {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier un exercice' : 'Ajouter un exercice'}</h1>
-            <p className="text-zinc-500 mt-1">Ajoutez la série et son corrigé avec la nouvelle structure académique fixe.</p>
+            <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier le devoir' : 'Ajouter un devoir'}</h1>
+            <p className="text-zinc-500 mt-1">Ajoutez le devoir, son sujet et son corrigé avec la structure académique fixe.</p>
           </div>
         </div>
         <button

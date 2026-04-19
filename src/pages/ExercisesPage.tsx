@@ -46,7 +46,7 @@ const ExercisesPage = () => {
       setFilieres((filiereData || []).filter((filiere) => filiere.isActive));
     } catch (error) {
       console.error('Error fetching exercises:', error);
-      setError('Impossible de charger les exercices publiés.');
+      setError('Impossible de charger les devoirs publiés.');
     } finally {
       setIsLoading(false);
     }
@@ -98,16 +98,16 @@ const ExercisesPage = () => {
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
       <SEO 
-        title="Exercices de Mathématiques | MathMaroc"
-        description="Banque d'exercices de mathématiques corrigés pour tous les niveaux du collège et du lycée au Maroc."
+        title="Devoirs de Mathématiques | MathMaroc"
+        description="Banque de devoirs de mathématiques corrigés pour tous les niveaux du collège et du lycée au Maroc."
       />
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <h1 className="text-4xl md:text-5xl font-bold text-zinc-900">Exercices Corrigés</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-zinc-900">Devoirs Corrigés</h1>
           <p className="text-zinc-500 mt-4 max-w-xl leading-relaxed">
-            Pratiquez avec des milliers d'exercices classés par chapitre et par niveau de difficulté. 
-            Chaque série d'exercices est accompagnée de sa solution détaillée.
+            Retrouvez des devoirs classés par chapitre et par niveau de difficulté.
+            Chaque devoir est accompagné de son sujet et de son corrigé détaillé.
           </p>
         </div>
         
@@ -116,7 +116,7 @@ const ExercisesPage = () => {
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
             <input 
               type="text" 
-              placeholder="Rechercher un exercice..." 
+              placeholder="Rechercher un devoir..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 pr-4 py-3 bg-white border border-zinc-200 rounded-2xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all w-full sm:w-64 outline-none shadow-sm"
@@ -242,7 +242,7 @@ const ExercisesPage = () => {
         </div>
       ) : (
         <div className="py-20 text-center">
-          <p className="text-zinc-500 italic">Aucun exercice trouvé pour votre recherche.</p>
+          <p className="text-zinc-500 italic">Aucun devoir trouvé pour votre recherche.</p>
         </div>
       )}
     </div>

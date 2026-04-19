@@ -36,7 +36,7 @@ const Dashboard = () => {
   const [stats, setStats] = React.useState([
     { label: 'Cours', value: '0', icon: BookOpen, color: 'bg-blue-500' },
     { label: 'Chapitres', value: '0', icon: Presentation, color: 'bg-purple-500' },
-    { label: 'Exercices', value: '0', icon: FileEdit, color: 'bg-orange-500' },
+    { label: 'Devoirs', value: '0', icon: FileEdit, color: 'bg-orange-500' },
     { label: 'Examens', value: '0', icon: BookCopy, color: 'bg-emerald-500' },
     { label: 'Ressources', value: '0', icon: Layers, color: 'bg-rose-500' },
     { label: 'Publiés', value: '0', icon: TrendingUp, color: 'bg-zinc-900' },
@@ -67,7 +67,7 @@ const Dashboard = () => {
       setStats([
         { label: 'Cours', value: String(courses.length), icon: BookOpen, color: 'bg-blue-500' },
         { label: 'Chapitres', value: String(chapters.length), icon: Presentation, color: 'bg-purple-500' },
-        { label: 'Exercices', value: String(exercises.length), icon: FileEdit, color: 'bg-orange-500' },
+        { label: 'Devoirs', value: String(exercises.length), icon: FileEdit, color: 'bg-orange-500' },
         { label: 'Examens', value: String(exams.length), icon: BookCopy, color: 'bg-emerald-500' },
         { label: 'Ressources', value: String(resources.length), icon: Layers, color: 'bg-rose-500' },
         { label: 'Publiés', value: String(publishedCount), icon: TrendingUp, color: 'bg-zinc-900' },

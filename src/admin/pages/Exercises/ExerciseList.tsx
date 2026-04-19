@@ -21,7 +21,7 @@ const ExerciseList = () => {
       setExercises(await exerciseService.getExercises({ includeDrafts: true }));
     } catch (err) {
       console.error(err);
-      setError('Impossible de charger les exercices.');
+      setError('Impossible de charger les devoirs.');
     } finally {
       setIsLoading(false);
     }
@@ -52,14 +52,14 @@ const ExerciseList = () => {
   return (
     <div className="space-y-8">
       <AdminPageHeader
-        title="Gestion des exercices"
-        description="Publiez les séries d'exercices et leurs corrigés."
+        title="Gestion des devoirs"
+        description="Publiez les devoirs et leurs corrigés."
         actions={
           <Link
             to="/admin/exercises/new"
             className="px-4 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-800"
           >
-            <Plus className="w-4 h-4" /> Ajouter un exercice
+            <Plus className="w-4 h-4" /> Ajouter un devoir
           </Link>
         }
       />
@@ -69,7 +69,7 @@ const ExerciseList = () => {
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
           <input
             type="text"
-            placeholder="Rechercher un exercice..."
+            placeholder="Rechercher un devoir..."
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
             className="w-full pl-10 pr-4 py-2 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
@@ -78,17 +78,17 @@ const ExerciseList = () => {
       </div>
 
       <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
-        {isLoading ? <AdminLoadingState message="Chargement des exercices..." /> : null}
+        {isLoading ? <AdminLoadingState message="Chargement des devoirs..." /> : null}
         {!isLoading && error ? <AdminErrorState message={error} onRetry={() => void fetchData()} /> : null}
         {!isLoading && !error && filteredExercises.length === 0 ? (
-          <AdminEmptyState message="Aucun exercice trouvé." />
+          <AdminEmptyState message="Aucun devoir trouvé." />
         ) : null}
 
         {!isLoading && !error && filteredExercises.length > 0 ? (
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-zinc-50 border-b border-zinc-100">
-                <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-zinc-400">Exercice</th>
+                <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-zinc-400">Devoir</th>
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-zinc-400">Niveau</th>
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-zinc-400">Difficulté</th>
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-zinc-400">Statut</th>

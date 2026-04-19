@@ -99,7 +99,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       if (index === 0) {
         const rootLabelMap: Record<string, string> = {
           curriculum: 'Programme',
-          exercises: 'Exercices',
+          exercises: 'Devoirs',
           exams: 'Examens',
           resources: 'Ressources',
         };
@@ -191,7 +191,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               </div>
             ))}
 
-            <Link to="/exercises" className="text-sm font-bold hover:text-zinc-500 transition-colors">Exercices</Link>
+            <Link to="/exercises" className="text-sm font-bold hover:text-zinc-500 transition-colors">Devoirs</Link>
             <Link to="/resources" className="text-sm font-bold hover:text-zinc-500 transition-colors">Ressources</Link>
             <Link to="/exams" className="text-sm font-bold hover:text-zinc-500 transition-colors">Examens</Link>
           </nav>
@@ -254,7 +254,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 ))}
 
                 <div className="h-px bg-zinc-100" />
-                <Link to="/exercises" onClick={closeMenus} className="block text-lg font-bold">Exercices</Link>
+                <Link to="/exercises" onClick={closeMenus} className="block text-lg font-bold">Devoirs</Link>
                 <Link to="/resources" onClick={closeMenus} className="block text-lg font-bold">Ressources</Link>
                 <Link to="/exams" onClick={closeMenus} className="block text-lg font-bold">Examens</Link>
               </div>
@@ -361,7 +361,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <p>© {new Date().getFullYear()} MathMaroc. Tous droits réservés.</p>
             <div className="flex gap-6">
               <Link to="/resources" className="hover:text-zinc-900">Ressources</Link>
-              <Link to="/exercises" className="hover:text-zinc-900">Exercices</Link>
+              <Link to="/exercises" className="hover:text-zinc-900">Devoirs</Link>
             </div>
           </div>
         </div>

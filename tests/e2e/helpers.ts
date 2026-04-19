@@ -6,6 +6,6 @@ export async function expectPublicNavigation(page: Page) {
 
   await expect(nav.getByRole('link', { name: /accueil/i })).toBeVisible();
   await expect(nav.getByRole('link', { name: /ressources/i })).toBeVisible();
-  await expect(nav.getByRole('link', { name: /exercices/i })).toBeVisible();
+  await expect(nav.getByRole('link', { name: /devoirs/i })).toBeVisible();
   await expect(nav.getByRole('link', { name: /examens/i })).toBeVisible();
 }

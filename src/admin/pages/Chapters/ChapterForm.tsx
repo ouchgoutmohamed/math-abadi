@@ -136,7 +136,7 @@ const ChapterForm = () => {
           </button>
           <div>
             <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier le chapitre' : 'Nouveau chapitre'}</h1>
-            <p className="text-zinc-500 mt-1">Reliez le chapitre à son cycle et son niveau via la structure académique fixe.</p>
+            <p className="text-zinc-500 mt-1">Reliez le chapitre à son cycle et son niveau. Chaque chapitre regroupe ensuite des cours et des devoirs.</p>
           </div>
         </div>
         <button

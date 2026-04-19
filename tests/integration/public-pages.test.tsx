@@ -69,7 +69,7 @@ describe('Public pages integration', () => {
     renderPublic(<ExercisesPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Impossible de charger les exercices publiés.')).toBeInTheDocument();
+      expect(screen.getByText('Impossible de charger les devoirs publiés.')).toBeInTheDocument();
     });
 
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));

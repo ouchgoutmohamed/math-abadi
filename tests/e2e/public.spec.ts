@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { expectPublicNavigation } from './helpers';
 
 test.describe('public journeys', () => {
-  test('home, resources, exercises and exams pages are reachable', async ({ page }) => {
+  test('home, resources, devoirs and exams pages are reachable', async ({ page }) => {
     await expectPublicNavigation(page);
 
     const nav = page.getByRole('navigation');
@@ -10,9 +10,9 @@ test.describe('public journeys', () => {
     await nav.getByRole('link', { name: /ressources/i }).click();
     await expect(page).toHaveURL(/\/resources$/);
 
-    await nav.getByRole('link', { name: /exercices/i }).click();
+    await nav.getByRole('link', { name: /devoirs/i }).click();
     await expect(page).toHaveURL(/\/exercises$/);
-    await expect(page.getByRole('heading', { name: /exercices corrigés/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /devoirs corrigés/i })).toBeVisible();
 
     await nav.getByRole('link', { name: /examens/i }).click();
     await expect(page).toHaveURL(/\/exams$/);

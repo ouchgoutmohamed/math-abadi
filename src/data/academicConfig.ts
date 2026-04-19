@@ -143,13 +143,13 @@ export const ACADEMIC_FILIERES = [
   },
 ] satisfies Filiere[];
 
-export type AcademicSelection = {
+type AcademicSelection = {
   cycleId?: string;
   levelId?: string;
   filiereId?: string;
 };
 
-export type FiliereRequirement = 'hidden' | 'optional' | 'required';
+type FiliereRequirement = 'hidden' | 'optional' | 'required';
 
 export function getAcademicCycles() {
   return [...ACADEMIC_CYCLES];
@@ -177,11 +177,7 @@ export function getAcademicFiliere(filiereId?: string | null) {
   return ACADEMIC_FILIERES.find((filiere) => filiere.id === filiereId) || null;
 }
 
-export function isCollegeCycle(cycleId?: string | null) {
-  return cycleId === 'college';
-}
-
-export function isLyceeCycle(cycleId?: string | null) {
+function isLyceeCycle(cycleId?: string | null) {
   return cycleId === 'lycee';
 }
 
@@ -242,4 +238,3 @@ export function sanitizeAcademicSelection<T extends AcademicSelection>(selection
     filiereId: resolvedFiliereId,
   };
 }
-
