@@ -232,7 +232,7 @@ const CourseForm = () => {
   if (isFetching) {
     return (
       <div className="min-h-[320px] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-zinc-900 animate-spin" />
+        <Loader2 className="w-8 h-8 text-text-primary animate-spin" />
       </div>
     );
   }
@@ -248,19 +248,19 @@ const CourseForm = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="p-2 hover:bg-zinc-100 rounded-xl transition-all text-zinc-500 hover:text-zinc-900"
+            className="p-2 hover:bg-surface-strong rounded-xl transition-all text-text-secondary hover:text-primary"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier le cours' : 'Ajouter un cours'}</h1>
-            <p className="text-zinc-500 mt-1">Flux recommande: colle un lien public web, Google Drive ou un lien direct dans Firestore.</p>
+            <h1 className="text-3xl font-bold text-text-primary">{id ? 'Modifier le cours' : 'Ajouter un cours'}</h1>
+            <p className="text-text-secondary mt-1">Flux recommande: colle un lien public web, Google Drive ou un lien direct dans Firestore.</p>
           </div>
         </div>
         <button
           type="submit"
           disabled={isSaving}
-          className="px-6 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-800 disabled:opacity-50"
+          className="px-6 py-2 bg-primary text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-primary-hover disabled:opacity-50"
         >
           {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Enregistrer
@@ -272,47 +272,47 @@ const CourseForm = () => {
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div className="xl:col-span-2 space-y-6">
-          <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
+          <div className="bg-surface p-8 rounded-3xl border border-border shadow-sm space-y-6">
             <div className="space-y-2">
-              <label className="text-sm font-bold text-zinc-900">Titre du cours</label>
+              <label className="text-sm font-bold text-text-primary">Titre du cours</label>
               <input
                 type="text"
                 required
                 value={formData.title}
                 onChange={(event) => setFormData((current) => ({ ...current, title: event.target.value }))}
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-bold text-zinc-900">Description</label>
+              <label className="text-sm font-bold text-text-primary">Description</label>
               <textarea
                 rows={4}
                 value={formData.description}
                 onChange={(event) => setFormData((current) => ({ ...current, description: event.target.value }))}
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-bold text-zinc-900">Contenu</label>
+              <label className="text-sm font-bold text-text-primary">Contenu</label>
               <textarea
                 rows={16}
                 required
                 value={formData.content}
                 onChange={(event) => setFormData((current) => ({ ...current, content: event.target.value }))}
-                className="w-full px-4 py-4 bg-white border border-zinc-100 rounded-xl text-sm outline-none resize-none font-mono focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-4 bg-surface border border-border-light rounded-xl text-sm outline-none resize-none font-mono focus:ring-2 focus:ring-primary"
               />
             </div>
           </div>
 
-          <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
-            <h3 className="font-bold text-zinc-900">Ressources et médias</h3>
-            <p className="text-xs text-zinc-500">Mode liens uniquement: les uploads de fichiers sont désactivés.</p>
+          <div className="bg-surface p-8 rounded-3xl border border-border shadow-sm space-y-6">
+            <h3 className="font-bold text-text-primary">Ressources et médias</h3>
+            <p className="text-xs text-text-secondary">Mode liens uniquement: les uploads de fichiers sont désactivés.</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <label className="text-sm font-bold text-zinc-900">PDF du cours</label>
+                <label className="text-sm font-bold text-text-primary">PDF du cours</label>
                 <input
                   type="url"
                   value={formData.pdfUrl}
@@ -334,15 +334,15 @@ const CourseForm = () => {
                     }
                   }}
                   placeholder="https://... lien web public ou partage Google Drive"
-                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                  className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
                 />
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-text-tertiary">
                   Option recommandée: colle ici un lien public web. Les liens Google Drive partagés seront normalisés automatiquement.
                 </p>
               </div>
 
               <div className="space-y-3">
-                <label className="text-sm font-bold text-zinc-900">Image de couverture</label>
+                <label className="text-sm font-bold text-text-primary">Image de couverture</label>
                 <input
                   type="url"
                   value={formData.coverImageUrl}
@@ -364,43 +364,43 @@ const CourseForm = () => {
                     }
                   }}
                   placeholder="Lien public web de l'image ou partage Google Drive"
-                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                  className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-bold text-zinc-900">URL YouTube</label>
+              <label className="text-sm font-bold text-text-primary">URL YouTube</label>
               <input
                 type="url"
                 value={formData.youtubeUrl}
                 onChange={(event) => setFormData((current) => ({ ...current, youtubeUrl: event.target.value }))}
                 placeholder="https://youtube.com/watch?v=..."
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
           </div>
         </div>
 
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-3xl border border-zinc-200 shadow-sm space-y-4">
-            <h3 className="font-bold text-zinc-900">Publication</h3>
+          <div className="bg-surface p-6 rounded-3xl border border-border shadow-sm space-y-4">
+            <h3 className="font-bold text-text-primary">Publication</h3>
 
             <select
               value={formData.status}
               onChange={(event) => setFormData((current) => ({ ...current, status: event.target.value as Course['status'] }))}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="draft">Brouillon</option>
               <option value="published">Publié</option>
             </select>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-zinc-200 shadow-sm space-y-4">
-            <h3 className="font-bold text-zinc-900">Catégorisation</h3>
+          <div className="bg-surface p-6 rounded-3xl border border-border shadow-sm space-y-4">
+            <h3 className="font-bold text-text-primary">Catégorisation</h3>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Cycle</label>
+              <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Cycle</label>
               <select
                 value={formData.cycleId}
                 onChange={(event) =>
@@ -412,7 +412,7 @@ const CourseForm = () => {
                     filiereId: '',
                   }))
                 }
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
               >
                 {cycles.map((cycle) => (
                   <option key={cycle.id} value={cycle.id}>
@@ -423,7 +423,7 @@ const CourseForm = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Niveau</label>
+              <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Niveau</label>
               <select
                 value={formData.levelId}
                 onChange={(event) =>
@@ -434,7 +434,7 @@ const CourseForm = () => {
                     filiereId: '',
                   }))
                 }
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
               >
                 {filteredLevels.map((level) => (
                   <option key={level.id} value={level.id}>
@@ -445,12 +445,12 @@ const CourseForm = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Chapitre</label>
+              <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Chapitre</label>
               <select
                 required
                 value={formData.chapterId}
                 onChange={(event) => setFormData((current) => ({ ...current, chapterId: event.target.value }))}
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="">{filteredChapters.length === 0 ? 'Aucun chapitre disponible' : 'Sélectionner un chapitre'}</option>
                 {filteredChapters.map((chapter) => (
@@ -460,7 +460,7 @@ const CourseForm = () => {
                 ))}
               </select>
               {filteredChapters.length === 0 ? (
-                <p className="text-xs text-amber-700">
+                <p className="text-xs text-warning">
                   Aucun chapitre trouvé pour ce niveau. Va d’abord dans l’admin chapitres pour en créer un.
                 </p>
               ) : null}
@@ -468,13 +468,13 @@ const CourseForm = () => {
 
             {showFiliereField ? (
               <div className="space-y-2">
-                <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+                <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">
                   Filière {filiereRequirement === 'required' ? '(requise)' : '(optionnelle)'}
                 </label>
                 <select
                   value={formData.filiereId}
                   onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value }))}
-                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                  className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="">{filiereRequirement === 'required' ? 'Sélectionner une filière' : 'Aucune filière'}</option>
                   {filteredFilieres.map((filiere) => (
@@ -485,21 +485,21 @@ const CourseForm = () => {
                 </select>
               </div>
             ) : (
-              <p className="text-xs text-zinc-500">Au collège, les cours ne sont pas rattachés à une filière.</p>
+              <p className="text-xs text-text-secondary">Au collège, les cours ne sont pas rattachés à une filière.</p>
             )}
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-zinc-200 shadow-sm space-y-4">
-            <h3 className="font-bold text-zinc-900">Métadonnées</h3>
+          <div className="bg-surface p-6 rounded-3xl border border-border shadow-sm space-y-4">
+            <h3 className="font-bold text-text-primary">Métadonnées</h3>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Difficulté</label>
+              <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Difficulté</label>
               <select
                 value={formData.difficulty}
                 onChange={(event) =>
                   setFormData((current) => ({ ...current, difficulty: event.target.value as Course['difficulty'] }))
                 }
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
               >
                 {DIFFICULTY_OPTIONS.map((option) => (
                   <option key={option} value={option}>
@@ -510,34 +510,34 @@ const CourseForm = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Durée</label>
+              <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Durée</label>
               <input
                 type="text"
                 value={formData.duration}
                 onChange={(event) => setFormData((current) => ({ ...current, duration: event.target.value }))}
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Objectifs pédagogiques</label>
+              <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Objectifs pédagogiques</label>
               <textarea
                 rows={5}
                 value={objectivesInput}
                 onChange={(event) => setObjectivesInput(event.target.value)}
                 placeholder="Un objectif par ligne"
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Tags</label>
+              <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Tags</label>
               <input
                 type="text"
                 value={tagsInput}
                 onChange={(event) => setTagsInput(event.target.value)}
                 placeholder="algèbre, suites, bac"
-                className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
           </div>

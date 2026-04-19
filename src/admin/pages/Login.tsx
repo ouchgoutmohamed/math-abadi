@@ -72,42 +72,42 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-zinc-900 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-zinc-900/20">
+          <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-primary/20">
             <BookOpen className="text-white w-8 h-8" />
           </div>
-          <h1 className="text-3xl font-bold text-zinc-900">EduAdmin</h1>
-          <p className="text-zinc-500 mt-2">Connectez-vous pour gérer votre plateforme.</p>
+          <h1 className="text-3xl font-bold text-text-primary">EduAdmin</h1>
+          <p className="text-text-secondary mt-2">Connectez-vous pour gérer votre plateforme.</p>
         </div>
 
-        <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-xl shadow-zinc-200/50">
+        <div className="bg-surface p-8 rounded-3xl border border-border shadow-xl shadow-border/50">
           <div className="space-y-6">
-            <p className="text-sm text-zinc-500 text-center">
+            <p className="text-sm text-text-secondary text-center">
               L'accès est réservé aux administrateurs autorisés via Google.
             </p>
 
             {error && (
-              <div className="p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-3 text-red-600 text-xs font-bold">
+              <div className="p-3 bg-error-soft border border-error-soft rounded-xl flex items-center gap-3 text-error text-xs font-bold">
                 <AlertCircle className="w-4 h-4" />
                 {error}
               </div>
             )}
 
             {accessDenied && (
-              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-sm space-y-3">
+              <div className="p-4 bg-warning-soft border border-warning-soft rounded-xl text-warning text-sm space-y-3">
                 <p>
                   Connecté en tant que <strong>{user?.email}</strong>, mais sans accès admin.
                 </p>
                 <button
                   type="button"
                   onClick={logout}
-                  className="px-4 py-2 bg-white border border-amber-200 rounded-lg text-xs font-bold hover:bg-amber-100"
+                  className="px-4 py-2 bg-surface border border-warning-soft rounded-lg text-xs font-bold hover:bg-warning-soft"
                 >
                   Se déconnecter
                 </button>
@@ -117,7 +117,7 @@ const Login = () => {
             <button 
               onClick={handleLogin}
               disabled={isSubmitting || isLoading || accessDenied}
-              className="w-full py-4 bg-zinc-900 text-white rounded-xl font-bold flex items-center justify-center gap-3 hover:bg-zinc-800 transition-all shadow-lg shadow-zinc-900/10 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-4 bg-primary text-white rounded-xl font-bold flex items-center justify-center gap-3 hover:bg-primary-hover transition-all shadow-lg shadow-primary/10 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting || isLoading ? (
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -136,7 +136,7 @@ const Login = () => {
           </div>
         </div>
 
-        <p className="text-center text-xs text-zinc-400 mt-8">
+        <p className="text-center text-xs text-text-tertiary mt-8">
           &copy; {new Date().getFullYear()} MathMaroc. Accès restreint aux administrateurs.
         </p>
       </motion.div>

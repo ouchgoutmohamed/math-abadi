@@ -67,35 +67,35 @@ const ExamsPage = () => {
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <h1 className="text-4xl md:text-5xl font-bold text-zinc-900">Examens publiés</h1>
-          <p className="text-zinc-500 mt-4 max-w-xl leading-relaxed">
+          <h1 className="text-4xl md:text-5xl font-bold text-text-primary">Examens publiés</h1>
+          <p className="text-text-secondary mt-4 max-w-xl leading-relaxed">
             Retrouvez les sujets et corrections publiés pour préparer vos évaluations et examens.
           </p>
         </div>
 
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
           <input
             type="text"
             placeholder="Rechercher un examen..."
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            className="pl-10 pr-4 py-3 bg-white border border-zinc-200 rounded-2xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all w-full sm:w-72 outline-none shadow-sm"
+            className="pl-10 pr-4 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-72 outline-none shadow-sm"
           />
         </div>
       </div>
 
       {isLoading ? (
         <div className="py-20 flex justify-center">
-          <Loader2 className="w-10 h-10 text-zinc-900 animate-spin" />
+          <Loader2 className="w-10 h-10 text-text-primary animate-spin" />
         </div>
       ) : error ? (
         <div className="py-20 text-center space-y-4">
-          <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto">
-            <AlertCircle className="w-8 h-8 text-red-400" />
+          <div className="w-20 h-20 bg-error-soft rounded-full flex items-center justify-center mx-auto">
+            <AlertCircle className="w-8 h-8 text-error" />
           </div>
-          <p className="text-zinc-500">{error}</p>
-          <button onClick={() => void fetchExams()} className="text-zinc-900 font-bold underline">
+          <p className="text-text-secondary">{error}</p>
+          <button onClick={() => void fetchExams()} className="text-text-primary font-bold underline">
             Réessayer
           </button>
         </div>
@@ -107,24 +107,24 @@ const ExamsPage = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
-              className="bg-white p-6 rounded-[32px] border border-zinc-200 hover:border-zinc-900 transition-all group"
+              className="bg-surface p-6 rounded-[32px] border border-border hover:border-primary transition-all group"
             >
               <div className="flex items-start justify-between mb-6">
-                <div className="w-12 h-12 bg-zinc-50 rounded-2xl flex items-center justify-center text-zinc-400 group-hover:bg-zinc-900 group-hover:text-white transition-all">
+                <div className="w-12 h-12 bg-surface-muted rounded-2xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
                   <FileText className="w-6 h-6" />
                 </div>
-                <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-zinc-100 text-zinc-600">
+                <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-surface-strong text-text-secondary">
                   {exam.session}
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-zinc-900 mb-2">{exam.title}</h3>
-              <div className="flex items-center gap-2 text-xs font-bold text-zinc-400 mb-2">
+              <h3 className="text-xl font-bold text-text-primary mb-2">{exam.title}</h3>
+              <div className="flex items-center gap-2 text-xs font-bold text-text-tertiary mb-2">
                 <GraduationCap className="w-3.5 h-3.5" /> {exam.subject}
               </div>
-              <div className="text-sm text-zinc-500 mb-6">{exam.year}</div>
+              <div className="text-sm text-text-secondary mb-6">{exam.year}</div>
 
-              <div className="flex items-center justify-between pt-6 border-t border-zinc-50">
-                <span className="text-xs font-bold text-zinc-400">
+              <div className="flex items-center justify-between pt-6 border-t border-border-light">
+                <span className="text-xs font-bold text-text-tertiary">
                   {(() => {
                     const level = levelMap.get(exam.levelId);
                     const cycleLabel = cycleMap.get(exam.cycleId) || (level ? cycleMap.get(level.cycleId) : '') || '';
@@ -140,7 +140,7 @@ const ExamsPage = () => {
                         href={exam.fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-sm font-bold text-zinc-900"
+                        className="flex items-center gap-2 text-sm font-bold text-text-primary"
                       >
                         Sujet <Download className="w-4 h-4" />
                       </a>
@@ -150,14 +150,14 @@ const ExamsPage = () => {
                         href={exam.correctionUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-sm font-bold text-zinc-500 hover:text-zinc-900"
+                        className="flex items-center gap-2 text-sm font-bold text-text-secondary hover:text-primary"
                       >
                         Corrigé <Download className="w-4 h-4" />
                       </a>
                     ) : null}
                   </div>
                 ) : (
-                  <span className="text-xs text-zinc-400">Aucun PDF</span>
+                  <span className="text-xs text-text-tertiary">Aucun PDF</span>
                 )}
               </div>
             </motion.div>
@@ -165,7 +165,7 @@ const ExamsPage = () => {
         </div>
       ) : (
         <div className="py-20 text-center">
-          <p className="text-zinc-500 italic">Aucun examen trouvé pour votre recherche.</p>
+          <p className="text-text-secondary italic">Aucun examen trouvé pour votre recherche.</p>
         </div>
       )}
     </div>

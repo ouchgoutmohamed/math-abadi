@@ -62,8 +62,8 @@ export function getStatusLabel(status?: string) {
 
 export function getStatusClasses(status?: string) {
   return status === 'published'
-    ? 'bg-green-50 text-green-700'
-    : 'bg-orange-50 text-orange-700';
+    ? 'bg-success-soft text-success'
+    : 'bg-accent-soft text-accent';
 }
 
 export function getMediaKindFromMimeType(contentType: string): MediaKind {

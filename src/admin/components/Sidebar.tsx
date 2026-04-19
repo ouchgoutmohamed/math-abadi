@@ -49,19 +49,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       {isOpen && <button type="button" className="fixed inset-0 bg-black/40 z-40 lg:hidden" onClick={onClose} />}
       <aside
         className={cn(
-          'fixed left-0 top-0 h-screen w-64 bg-zinc-900 text-white flex flex-col z-50 transition-transform',
+          'fixed left-0 top-0 h-screen w-64 bg-primary text-white flex flex-col z-50 transition-transform',
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
-      <div className="p-6 flex items-center gap-3 border-b border-zinc-800">
-        <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
-          <BookOpen className="text-zinc-900 w-5 h-5" />
+      <div className="p-6 flex items-center gap-3 border-b border-primary-hover">
+        <div className="w-8 h-8 bg-surface rounded-lg flex items-center justify-center">
+          <BookOpen className="text-text-primary w-5 h-5" />
         </div>
         <span className="font-bold text-lg tracking-tight">EduAdmin</span>
         <button
           type="button"
           onClick={onClose}
-          className="ml-auto lg:hidden p-1 text-zinc-400 hover:text-white"
+          className="ml-auto lg:hidden p-1 text-primary-soft hover:text-white"
         >
           <X className="w-4 h-4" />
         </button>
@@ -80,13 +80,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               onClick={onClose}
               className={cn(
                 "flex items-center justify-between px-4 py-3 rounded-xl transition-all group",
-                isActive 
-                  ? "bg-white text-zinc-900 font-bold" 
-                  : "text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                isActive
+                  ? "bg-surface text-text-primary font-bold"
+                  : "text-primary-soft hover:bg-primary-active hover:text-white"
               )}
             >
               <div className="flex items-center gap-3">
-                <item.icon className={cn("w-5 h-5", isActive ? "text-zinc-900" : "text-zinc-500 group-hover:text-white")} />
+                <item.icon className={cn("w-5 h-5", isActive ? "text-text-primary" : "text-primary-soft group-hover:text-white")} />
                 <span className="text-sm">{item.label}</span>
               </div>
               {isActive && <ChevronRight className="w-4 h-4" />}
@@ -95,10 +95,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         })}
       </nav>
 
-      <div className="p-4 border-t border-zinc-800">
+      <div className="p-4 border-t border-primary-hover">
         <button 
           onClick={handleLogout}
-          className="flex items-center gap-3 px-4 py-3 w-full text-zinc-400 hover:text-red-400 hover:bg-red-400/10 rounded-xl transition-all"
+          className="flex items-center gap-3 px-4 py-3 w-full text-primary-soft hover:text-error hover:bg-error/10 rounded-xl transition-all"
         >
           <LogOut className="w-5 h-5" />
           <span className="text-sm font-medium">Déconnexion</span>

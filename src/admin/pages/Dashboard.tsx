@@ -10,6 +10,7 @@ import {
   Presentation,
   TrendingUp,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
@@ -31,15 +32,32 @@ const quickLinks = [
   { label: 'Nouvel examen', to: '/admin/exams/new' },
 ];
 
+const statToneClasses = {
+  info: 'bg-info-soft text-info',
+  secondary: 'bg-secondary-soft text-secondary',
+  accent: 'bg-accent-soft text-accent',
+  success: 'bg-success-soft text-success',
+  primary: 'bg-primary-soft text-primary',
+} as const;
+
+type StatTone = keyof typeof statToneClasses;
+
+interface DashboardStat {
+  label: string;
+  value: string;
+  icon: LucideIcon;
+  tone: StatTone;
+}
+
 const Dashboard = () => {
   const { user } = useAuth();
-  const [stats, setStats] = React.useState([
-    { label: 'Cours', value: '0', icon: BookOpen, color: 'bg-blue-500' },
-    { label: 'Chapitres', value: '0', icon: Presentation, color: 'bg-purple-500' },
-    { label: 'Devoirs', value: '0', icon: FileEdit, color: 'bg-orange-500' },
-    { label: 'Examens', value: '0', icon: BookCopy, color: 'bg-emerald-500' },
-    { label: 'Ressources', value: '0', icon: Layers, color: 'bg-rose-500' },
-    { label: 'Publiés', value: '0', icon: TrendingUp, color: 'bg-zinc-900' },
+  const [stats, setStats] = React.useState<DashboardStat[]>([
+    { label: 'Cours', value: '0', icon: BookOpen, tone: 'info' },
+    { label: 'Chapitres', value: '0', icon: Presentation, tone: 'secondary' },
+    { label: 'Devoirs', value: '0', icon: FileEdit, tone: 'accent' },
+    { label: 'Examens', value: '0', icon: BookCopy, tone: 'success' },
+    { label: 'Ressources', value: '0', icon: Layers, tone: 'accent' },
+    { label: 'Publiés', value: '0', icon: TrendingUp, tone: 'primary' },
   ]);
   const [recentCourses, setRecentCourses] = React.useState<Course[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
@@ -65,12 +83,12 @@ const Dashboard = () => {
         resources.filter((item) => item.status === 'published').length;
 
       setStats([
-        { label: 'Cours', value: String(courses.length), icon: BookOpen, color: 'bg-blue-500' },
-        { label: 'Chapitres', value: String(chapters.length), icon: Presentation, color: 'bg-purple-500' },
-        { label: 'Devoirs', value: String(exercises.length), icon: FileEdit, color: 'bg-orange-500' },
-        { label: 'Examens', value: String(exams.length), icon: BookCopy, color: 'bg-emerald-500' },
-        { label: 'Ressources', value: String(resources.length), icon: Layers, color: 'bg-rose-500' },
-        { label: 'Publiés', value: String(publishedCount), icon: TrendingUp, color: 'bg-zinc-900' },
+        { label: 'Cours', value: String(courses.length), icon: BookOpen, tone: 'info' },
+        { label: 'Chapitres', value: String(chapters.length), icon: Presentation, tone: 'secondary' },
+        { label: 'Devoirs', value: String(exercises.length), icon: FileEdit, tone: 'accent' },
+        { label: 'Examens', value: String(exams.length), icon: BookCopy, tone: 'success' },
+        { label: 'Ressources', value: String(resources.length), icon: Layers, tone: 'accent' },
+        { label: 'Publiés', value: String(publishedCount), icon: TrendingUp, tone: 'primary' },
       ]);
 
       setRecentCourses(
@@ -113,14 +131,14 @@ const Dashboard = () => {
     <div className="space-y-8">
       <div className="flex items-end justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-zinc-900">Tableau de bord</h1>
-          <p className="text-zinc-500 mt-1">
+          <h1 className="text-3xl font-bold text-text-primary">Tableau de bord</h1>
+          <p className="text-text-secondary mt-1">
             Bienvenue dans votre espace d'administration, {user?.displayName || user?.email || 'Admin'}.
           </p>
         </div>
         <Link
           to="/admin/courses/new"
-          className="px-4 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-800 transition-all"
+          className="px-4 py-2 bg-primary text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-primary-hover transition-all"
         >
           <Plus className="w-4 h-4" /> Nouveau cours
         </Link>
@@ -130,7 +148,7 @@ const Dashboard = () => {
 
       {isLoading ? (
         <div className="py-24 flex justify-center">
-          <Loader2 className="w-8 h-8 text-zinc-900 animate-spin" />
+          <Loader2 className="w-8 h-8 text-text-primary animate-spin" />
         </div>
       ) : (
         <>
@@ -141,15 +159,15 @@ const Dashboard = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm"
+                className="bg-surface p-6 rounded-2xl border border-border shadow-sm"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <div className={`p-3 rounded-xl ${stat.color} bg-opacity-10`}>
-                    <stat.icon className={`w-6 h-6 ${stat.color.replace('bg-', 'text-')}`} />
+                  <div className={`p-3 rounded-xl ${statToneClasses[stat.tone]}`}>
+                    <stat.icon className="w-6 h-6" />
                   </div>
                 </div>
-                <div className="text-3xl font-bold text-zinc-900">{stat.value}</div>
-                <div className="text-sm text-zinc-500 font-medium">{stat.label}</div>
+                <div className="text-3xl font-bold text-text-primary">{stat.value}</div>
+                <div className="text-sm text-text-secondary font-medium">{stat.label}</div>
               </motion.div>
             ))}
           </div>
@@ -157,50 +175,50 @@ const Dashboard = () => {
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
             <div className="xl:col-span-2 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold text-zinc-900">Derniers cours modifiés</h2>
-                <Link to="/admin/courses" className="text-sm font-bold text-zinc-500 hover:text-zinc-900 transition-all">
+                <h2 className="text-xl font-bold text-text-primary">Derniers cours modifiés</h2>
+                <Link to="/admin/courses" className="text-sm font-bold text-text-secondary hover:text-primary transition-all">
                   Voir tout
                 </Link>
               </div>
-              <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm">
+              <div className="bg-surface rounded-2xl border border-border overflow-hidden shadow-sm">
                 {recentCourses.length > 0 ? (
                   recentCourses.map((course, index) => (
                     <Link
                       key={course.id}
                       to={`/admin/courses/edit/${course.id}`}
-                      className={`p-4 flex items-center justify-between hover:bg-zinc-50 transition-all ${index !== recentCourses.length - 1 ? 'border-b border-zinc-100' : ''}`}
+                      className={`p-4 flex items-center justify-between hover:bg-surface-muted transition-all ${index !== recentCourses.length - 1 ? 'border-b border-border-light' : ''}`}
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 bg-zinc-100 rounded-xl flex items-center justify-center">
-                          <BookOpen className="w-5 h-5 text-zinc-500" />
+                        <div className="w-10 h-10 bg-surface-strong rounded-xl flex items-center justify-center">
+                          <BookOpen className="w-5 h-5 text-text-secondary" />
                         </div>
                         <div>
-                          <div className="text-sm font-bold text-zinc-900">{course.title}</div>
-                          <div className="text-xs text-zinc-500">Mis à jour le {formatDate(course.updatedAt || course.createdAt)}</div>
+                          <div className="text-sm font-bold text-text-primary">{course.title}</div>
+                          <div className="text-xs text-text-secondary">Mis à jour le {formatDate(course.updatedAt || course.createdAt)}</div>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
                         <span className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ${getStatusClasses(course.status)}`}>
                           {getStatusLabel(course.status)}
                         </span>
-                        <ChevronRight className="w-4 h-4 text-zinc-300" />
+                        <ChevronRight className="w-4 h-4 text-text-faint" />
                       </div>
                     </Link>
                   ))
                 ) : (
-                  <div className="p-10 text-sm text-zinc-500 text-center">Aucun cours n’a encore été créé.</div>
+                  <div className="p-10 text-sm text-text-secondary text-center">Aucun cours n’a encore été créé.</div>
                 )}
               </div>
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-zinc-900">Actions rapides</h2>
-              <div className="bg-zinc-900 p-6 rounded-2xl text-white space-y-3">
+              <h2 className="text-xl font-bold text-text-primary">Actions rapides</h2>
+              <div className="bg-primary p-6 rounded-2xl text-white space-y-3">
                 {quickLinks.map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
-                    className="block p-3 bg-zinc-800 rounded-xl text-sm font-bold hover:bg-zinc-700 transition-all"
+                    className="block p-3 bg-primary-hover rounded-xl text-sm font-bold hover:bg-primary-active transition-all"
                   >
                     {item.label}
                   </Link>

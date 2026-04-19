@@ -146,23 +146,23 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 font-sans selection:bg-zinc-900 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-surface-muted text-text-primary font-sans selection:bg-primary selection:text-white">
       {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b border-zinc-200 bg-white/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-surface/80 backdrop-blur-md">
         <div className="container mx-auto px-4 h-20 flex items-center justify-between">
           <Link to="/" onClick={closeMenus} className="flex items-center gap-2 group">
-            <div className="w-12 h-12 bg-zinc-900 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 active:scale-95">
+            <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 active:scale-95">
               <BookOpen className="text-white w-7 h-7" />
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-xl tracking-tight leading-none">{settings?.siteName || 'MathMaroc'}</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mt-1">Excellence Maths</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary mt-1">Excellence Maths</span>
             </div>
           </Link>
 
           {/* Desktop Nav */}
           <nav className="hidden lg:flex items-center gap-6">
-            <Link to="/" className="text-sm font-bold hover:text-zinc-500 transition-colors">Accueil</Link>
+            <Link to="/" className="text-sm font-bold hover:text-primary transition-colors">Accueil</Link>
             
             {groupedCycles.map((cycle) => (
               <div 
@@ -171,7 +171,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 onMouseEnter={() => setActiveMegaMenu(cycle.id)}
                 onMouseLeave={() => setActiveMegaMenu(null)}
               >
-                <button className="flex items-center gap-1 text-sm font-bold hover:text-zinc-500 transition-colors py-8">
+                <button className="flex items-center gap-1 text-sm font-bold hover:text-primary transition-colors py-8">
                   {cycle.name} <ChevronDown className="w-4 h-4" />
                 </button>
                 
@@ -181,20 +181,20 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      className="absolute top-full left-1/2 -translate-x-1/2 w-[400px] bg-white border border-zinc-200 rounded-3xl shadow-2xl p-6 grid grid-cols-1 gap-4"
+                      className="absolute top-full left-1/2 -translate-x-1/2 w-[400px] bg-surface border border-border rounded-3xl shadow-2xl p-6 grid grid-cols-1 gap-4"
                     >
                       {cycle.levels.map((level) => (
                         <Link 
                           key={level.id}
                           to={`/curriculum/${cycle.id}/${level.id}`}
                           onClick={closeMenus}
-                          className="flex items-center justify-between p-4 hover:bg-zinc-50 rounded-2xl transition-all group/item"
+                          className="flex items-center justify-between p-4 hover:bg-surface-muted rounded-2xl transition-all group/item"
                         >
                           <div>
-                            <div className="font-bold text-zinc-900">{level.name}</div>
-                            <div className="text-xs text-zinc-400">Programme disponible</div>
+                            <div className="font-bold text-text-primary">{level.name}</div>
+                            <div className="text-xs text-text-tertiary">Programme disponible</div>
                           </div>
-                          <ChevronRight className="w-5 h-5 text-zinc-300 group-hover/item:text-zinc-900 transition-colors" />
+                          <ChevronRight className="w-5 h-5 text-text-faint group-hover/item:text-primary transition-colors" />
                         </Link>
                       ))}
                     </motion.div>
@@ -203,14 +203,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               </div>
             ))}
 
-            <Link to="/exercises" className="text-sm font-bold hover:text-zinc-500 transition-colors">Devoirs</Link>
-            <Link to="/resources" className="text-sm font-bold hover:text-zinc-500 transition-colors">Ressources</Link>
-            <Link to="/exams" className="text-sm font-bold hover:text-zinc-500 transition-colors">Examens</Link>
+            <Link to="/exercises" className="text-sm font-bold hover:text-primary transition-colors">Devoirs</Link>
+            <Link to="/resources" className="text-sm font-bold hover:text-primary transition-colors">Ressources</Link>
+            <Link to="/exams" className="text-sm font-bold hover:text-primary transition-colors">Examens</Link>
           </nav>
 
           <div className="flex items-center gap-4">
             <button 
-              className="lg:hidden p-3 hover:bg-zinc-100 rounded-2xl transition-colors"
+              className="lg:hidden p-3 hover:bg-surface-strong rounded-2xl transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Toggle menu"
             >
@@ -236,11 +236,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-[70] lg:hidden flex flex-col"
+              className="fixed top-0 right-0 h-full w-80 bg-surface shadow-2xl z-[70] lg:hidden flex flex-col"
             >
-              <div className="p-6 border-b border-zinc-100 flex items-center justify-between">
+              <div className="p-6 border-b border-border-light flex items-center justify-between">
                 <span className="font-bold text-lg">Menu</span>
-                <button onClick={closeMenus} className="p-2 hover:bg-zinc-100 rounded-xl transition-colors">
+                <button onClick={closeMenus} className="p-2 hover:bg-surface-strong rounded-xl transition-colors">
                   <X className="w-6 h-6" />
                 </button>
               </div>
@@ -249,14 +249,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 
                 {groupedCycles.map((cycle) => (
                   <div key={cycle.id} className="space-y-4">
-                    <div className="text-xs font-bold uppercase tracking-widest text-zinc-400">{cycle.name}</div>
+                    <div className="text-xs font-bold uppercase tracking-widest text-text-tertiary">{cycle.name}</div>
                     <div className="space-y-2 pl-2">
                       {cycle.levels.map((level) => (
                         <Link 
                           key={level.id} 
                           to={`/curriculum/${cycle.id}/${level.id}`}
                           onClick={closeMenus}
-                          className="block text-base font-medium hover:text-zinc-600"
+                          className="block text-base font-medium hover:text-primary"
                         >
                           {level.name}
                         </Link>
@@ -265,7 +265,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                   </div>
                 ))}
 
-                <div className="h-px bg-zinc-100" />
+                <div className="h-px bg-surface-strong" />
                 <Link to="/exercises" onClick={closeMenus} className="block text-lg font-bold">Devoirs</Link>
                 <Link to="/resources" onClick={closeMenus} className="block text-lg font-bold">Ressources</Link>
                 <Link to="/exams" onClick={closeMenus} className="block text-lg font-bold">Examens</Link>
@@ -277,8 +277,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Breadcrumbs */}
       {breadcrumbs.length > 0 && (
-        <div className="container mx-auto px-4 py-6 flex items-center gap-2 text-sm text-zinc-500 overflow-x-auto whitespace-nowrap scrollbar-hide">
-          <Link to="/" className="hover:text-zinc-900 flex items-center gap-1 shrink-0">
+        <div className="container mx-auto px-4 py-6 flex items-center gap-2 text-sm text-text-secondary overflow-x-auto whitespace-nowrap scrollbar-hide">
+          <Link to="/" className="hover:text-primary flex items-center gap-1 shrink-0">
             <Home className="w-3.5 h-3.5" />
             <span>Accueil</span>
           </Link>
@@ -288,8 +288,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <Link 
                 to={`/${breadcrumbs.slice(0, i + 1).join('/')}`}
                 className={cn(
-                  'capitalize hover:text-zinc-900 shrink-0',
-                  i === breadcrumbs.length - 1 && "text-zinc-900 font-bold pointer-events-none"
+                  'capitalize hover:text-primary shrink-0',
+                  i === breadcrumbs.length - 1 && "text-text-primary font-bold pointer-events-none"
                 )}
               >
                 {getBreadcrumbLabel(crumb, i)}
@@ -305,26 +305,26 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-zinc-200 py-16 mt-20">
+      <footer className="bg-surface border-t border-border py-16 mt-20">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
             <div className="col-span-1 lg:col-span-1">
               <div className="flex items-center gap-2 mb-6">
-                <div className="w-10 h-10 bg-zinc-900 rounded-xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
                   <BookOpen className="text-white w-6 h-6" />
                 </div>
                 <span className="font-bold text-xl tracking-tight">{settings?.siteName || 'MathMaroc'}</span>
               </div>
-              <p className="text-zinc-500 max-w-sm leading-relaxed">
+              <p className="text-text-secondary max-w-sm leading-relaxed">
                 {settings?.seoDescription || "La plateforme de référence pour l'apprentissage des mathématiques au Maroc. Cours, exercices et ressources gratuites."}
               </p>
             </div>
             <div>
-              <h4 className="font-bold mb-6 text-zinc-900">Collège</h4>
-              <ul className="space-y-3 text-sm text-zinc-500">
+              <h4 className="font-bold mb-6 text-text-primary">Collège</h4>
+              <ul className="space-y-3 text-sm text-text-secondary">
                 {collegeCycle?.levels?.map((level) => (
                     <li key={level.id}>
-                      <Link to={`/curriculum/${collegeCycle.id}/${level.id}`} className="hover:text-zinc-900">
+                      <Link to={`/curriculum/${collegeCycle.id}/${level.id}`} className="hover:text-primary">
                         {level.name}
                       </Link>
                     </li>
@@ -332,11 +332,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               </ul>
             </div>
             <div>
-              <h4 className="font-bold mb-6 text-zinc-900">Lycée</h4>
-              <ul className="space-y-3 text-sm text-zinc-500">
+              <h4 className="font-bold mb-6 text-text-primary">Lycée</h4>
+              <ul className="space-y-3 text-sm text-text-secondary">
                 {lyceeCycle?.levels?.map((level) => (
                     <li key={level.id}>
-                      <Link to={`/curriculum/${lyceeCycle.id}/${level.id}`} className="hover:text-zinc-900">
+                      <Link to={`/curriculum/${lyceeCycle.id}/${level.id}`} className="hover:text-primary">
                         {level.name}
                       </Link>
                     </li>
@@ -344,7 +344,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               </ul>
             </div>
             <div>
-              <h4 className="font-bold mb-6 text-zinc-900">Suivez-nous</h4>
+              <h4 className="font-bold mb-6 text-text-primary">Suivez-nous</h4>
               <div className="flex gap-4">
                 {socialLinks.map((social) =>
                   social.href ? (
@@ -354,7 +354,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.label}
-                      className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-400 hover:bg-zinc-900 hover:text-white transition-all shadow-sm"
+                      className="w-10 h-10 bg-surface-muted rounded-xl flex items-center justify-center text-text-tertiary hover:bg-primary hover:text-white transition-all shadow-sm"
                     >
                       <social.icon className="w-5 h-5" />
                     </a>
@@ -362,7 +362,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                     <div
                       key={social.label}
                       aria-label={`${social.label} indisponible`}
-                      className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-300 shadow-sm"
+                      className="w-10 h-10 bg-surface-muted rounded-xl flex items-center justify-center text-text-faint shadow-sm"
                     >
                       <social.icon className="w-5 h-5" />
                     </div>
@@ -370,23 +370,23 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 )}
               </div>
               <div className="mt-8">
-                <h4 className="font-bold mb-4 text-zinc-900">Contact</h4>
-                <ul className="space-y-3 text-sm text-zinc-500">
-                  <li className="flex items-center gap-2 hover:text-zinc-900 cursor-pointer">
+                <h4 className="font-bold mb-4 text-text-primary">Contact</h4>
+                <ul className="space-y-3 text-sm text-text-secondary">
+                  <li className="flex items-center gap-2 hover:text-primary cursor-pointer">
                     <Mail className="w-4 h-4" /> {settings?.contactEmail || 'contact@mathmaroc.com'}
                   </li>
-                  <li className="flex items-center gap-2 hover:text-zinc-900">
+                  <li className="flex items-center gap-2 hover:text-primary">
                     <FileText className="w-4 h-4" /> {settings?.tagline || 'Plateforme pédagogique de mathématiques'}
                   </li>
                 </ul>
               </div>
             </div>
           </div>
-          <div className="border-t border-zinc-100 mt-16 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-zinc-400">
+          <div className="border-t border-border-light mt-16 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-text-tertiary">
             <p>© {new Date().getFullYear()} MathMaroc. Tous droits réservés.</p>
             <div className="flex gap-6">
-              <Link to="/resources" className="hover:text-zinc-900">Ressources</Link>
-              <Link to="/exercises" className="hover:text-zinc-900">Devoirs</Link>
+              <Link to="/resources" className="hover:text-primary">Ressources</Link>
+              <Link to="/exercises" className="hover:text-primary">Devoirs</Link>
             </div>
           </div>
         </div>

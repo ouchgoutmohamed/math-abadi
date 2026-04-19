@@ -11,7 +11,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
 
   return (
-    <div className="min-h-screen bg-zinc-50 flex">
+    <div className="min-h-screen bg-surface-muted flex">
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
       <div className="flex-grow lg:ml-64 flex flex-col min-h-screen">
         <Topbar onToggleSidebar={() => setIsSidebarOpen((value) => !value)} />

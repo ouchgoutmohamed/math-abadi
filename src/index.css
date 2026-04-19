@@ -2,19 +2,99 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
-@theme {
+:root {
+  color-scheme: light;
+  --brand-primary: #1d4ed8;
+  --brand-primary-hover: #1e40af;
+  --brand-primary-active: #1e3a8a;
+  --brand-primary-soft: #dbeafe;
+  --brand-secondary: #0f766e;
+  --brand-secondary-hover: #115e59;
+  --brand-secondary-soft: #ccfbf1;
+  --brand-accent: #d97706;
+  --brand-accent-hover: #b45309;
+  --brand-accent-soft: #ffedd5;
+  --brand-background: #f4f7fb;
+  --brand-surface: #ffffff;
+  --brand-surface-muted: #f8fafc;
+  --brand-surface-strong: #eef4ff;
+  --brand-text-primary: #0f172a;
+  --brand-text-secondary: #475569;
+  --brand-text-tertiary: #64748b;
+  --brand-text-faint: #94a3b8;
+  --brand-border: #d7e1ee;
+  --brand-border-light: #e8eef6;
+  --brand-border-strong: #cbd5e1;
+  --brand-success: #15803d;
+  --brand-success-soft: #dcfce7;
+  --brand-warning: #b45309;
+  --brand-warning-soft: #fef3c7;
+  --brand-error: #b91c1c;
+  --brand-error-soft: #fee2e2;
+  --brand-info: #1e40af;
+  --brand-info-soft: #dbeafe;
+}
+
+@theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Outfit", sans-serif;
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-primary-active: var(--brand-primary-active);
+  --color-primary-soft: var(--brand-primary-soft);
+  --color-secondary: var(--brand-secondary);
+  --color-secondary-hover: var(--brand-secondary-hover);
+  --color-secondary-soft: var(--brand-secondary-soft);
+  --color-accent: var(--brand-accent);
+  --color-accent-hover: var(--brand-accent-hover);
+  --color-accent-soft: var(--brand-accent-soft);
+  --color-background: var(--brand-background);
+  --color-surface: var(--brand-surface);
+  --color-surface-muted: var(--brand-surface-muted);
+  --color-surface-strong: var(--brand-surface-strong);
+  --color-text-primary: var(--brand-text-primary);
+  --color-text-secondary: var(--brand-text-secondary);
+  --color-text-tertiary: var(--brand-text-tertiary);
+  --color-text-faint: var(--brand-text-faint);
+  --color-border: var(--brand-border);
+  --color-border-light: var(--brand-border-light);
+  --color-border-strong: var(--brand-border-strong);
+  --color-success: var(--brand-success);
+  --color-success-soft: var(--brand-success-soft);
+  --color-warning: var(--brand-warning);
+  --color-warning-soft: var(--brand-warning-soft);
+  --color-error: var(--brand-error);
+  --color-error-soft: var(--brand-error-soft);
+  --color-info: var(--brand-info);
+  --color-info-soft: var(--brand-info-soft);
 }
 
 @layer base {
+  body {
+    @apply bg-background text-text-primary antialiased;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--brand-primary);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--brand-primary);
+    color: white;
   }
 }
 
 .markdown-body {
-  @apply text-zinc-800 leading-relaxed;
+  @apply text-text-secondary leading-relaxed;
 }
 
 .markdown-body h1 { @apply text-3xl font-bold mt-8 mb-4; }
@@ -23,8 +103,7 @@
 .markdown-body p { @apply mb-4; }
 .markdown-body ul { @apply list-disc pl-6 mb-4; }
 .markdown-body ol { @apply list-decimal pl-6 mb-4; }
-.markdown-body blockquote { @apply border-l-4 border-zinc-200 pl-4 italic my-4; }
-.markdown-body code { @apply bg-zinc-100 px-1.5 py-0.5 rounded text-sm font-mono; }
-.markdown-body pre { @apply bg-zinc-900 text-zinc-100 p-4 rounded-xl overflow-x-auto my-6; }
+.markdown-body blockquote { @apply border-l-4 border-primary-soft pl-4 italic my-4 text-text-secondary; }
+.markdown-body code { @apply bg-surface-strong px-1.5 py-0.5 rounded text-sm font-mono text-text-primary; }
+.markdown-body pre { @apply bg-primary-active text-white p-4 rounded-xl overflow-x-auto my-6; }
 .markdown-body pre code { @apply bg-transparent p-0 text-inherit; }
-

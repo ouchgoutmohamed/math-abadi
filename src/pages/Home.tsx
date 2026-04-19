@@ -111,16 +111,16 @@ const Home = () => {
 
       {/* Hero Section */}
       <section className="relative pt-20 pb-32 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-zinc-100 to-white -z-10" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-zinc-900/5 rounded-full blur-3xl -z-10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-surface-strong to-surface -z-10" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-secondary/10 rounded-full blur-3xl -z-10" />
         
         <div className="container mx-auto px-4 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-zinc-200 rounded-full text-xs font-bold uppercase tracking-widest text-zinc-500 mb-8 shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-surface/90 border border-primary-soft rounded-full text-xs font-bold uppercase tracking-widest text-text-secondary mb-8 shadow-sm shadow-primary/5"
           >
-            <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+            <Star className="w-3 h-3 text-accent fill-accent" />
             <span>Plateforme #1 au Maroc</span>
           </motion.div>
           
@@ -128,17 +128,17 @@ const Home = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-5xl md:text-7xl font-bold tracking-tight text-zinc-900 mb-8 leading-[1.1]"
+            className="text-5xl md:text-7xl font-bold tracking-tight text-text-primary mb-8 leading-[1.1]"
           >
             Maîtrisez les Mathématiques <br />
-            <span className="text-zinc-400">avec Excellence.</span>
+            <span className="text-secondary">avec Excellence.</span>
           </motion.h1>
           
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="text-xl text-zinc-500 max-w-2xl mx-auto mb-12 leading-relaxed"
+            className="text-xl text-text-secondary max-w-2xl mx-auto mb-12 leading-relaxed"
           >
             Accédez gratuitement à des cours structurés, des exercices corrigés et des vidéos explicatives conformes au programme marocain.
           </motion.p>
@@ -149,10 +149,10 @@ const Home = () => {
             transition={{ delay: 0.3 }}
             className="flex flex-wrap justify-center gap-4"
           >
-            <Link to={collegeStartLink} className="px-8 py-4 bg-zinc-900 text-white rounded-2xl font-bold hover:bg-zinc-800 transition-all shadow-xl shadow-zinc-900/20 flex items-center gap-2 group">
+            <Link to={collegeStartLink} className="px-8 py-4 bg-primary text-white rounded-2xl font-bold hover:bg-primary-hover transition-all shadow-xl shadow-primary/20 flex items-center gap-2 group">
               Commencer par le Collège <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Link>
-            <Link to={lyceeStartLink} className="px-8 py-4 bg-white border border-zinc-200 text-zinc-900 rounded-2xl font-bold hover:bg-zinc-50 transition-all flex items-center gap-2">
+            <Link to={lyceeStartLink} className="px-8 py-4 bg-surface border border-border text-text-primary rounded-2xl font-bold hover:bg-surface-muted transition-all flex items-center gap-2">
               Préparer le Bac <ChevronRight className="w-5 h-5" />
             </Link>
           </motion.div>
@@ -168,15 +168,19 @@ const Home = () => {
               initial={{ opacity: 0, x: i === 0 ? -20 : 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="bg-white p-8 rounded-[32px] border border-zinc-200 shadow-sm hover:shadow-xl transition-all group"
+              className="bg-surface p-8 rounded-[32px] border border-border shadow-sm hover:shadow-xl transition-all group"
             >
               <div className="flex items-center gap-4 mb-8">
-                <div className="w-16 h-16 bg-zinc-900 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                <div
+                  className={`w-16 h-16 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform ${
+                    isCollegeCycle(cycle) ? 'bg-primary' : 'bg-secondary'
+                  }`}
+                >
                   {isCollegeCycle(cycle) ? <GraduationCap className="text-white w-8 h-8" /> : <BookOpen className="text-white w-8 h-8" />}
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold text-zinc-900">{cycle.name}</h2>
-                  <p className="text-zinc-500 text-sm">Programme officiel marocain</p>
+                  <h2 className="text-2xl font-bold text-text-primary">{cycle.name}</h2>
+                  <p className="text-text-secondary text-sm">Programme officiel marocain</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-3">
@@ -184,10 +188,10 @@ const Home = () => {
                   <Link 
                     key={level.id}
                     to={`/curriculum/${cycle.id}/${level.id}`}
-                    className="flex items-center justify-between p-4 bg-zinc-50 rounded-2xl hover:bg-zinc-900 hover:text-white transition-all group/item"
+                    className="flex items-center justify-between p-4 bg-surface-muted rounded-2xl hover:bg-primary hover:text-white transition-all group/item"
                   >
                     <span className="font-bold">{level.name}</span>
-                    <ChevronRight className="w-5 h-5 text-zinc-300 group-hover/item:text-white transition-colors" />
+                    <ChevronRight className="w-5 h-5 text-text-faint group-hover/item:text-white transition-colors" />
                   </Link>
                 ))}
               </div>
@@ -200,10 +204,10 @@ const Home = () => {
       <section className="container mx-auto px-4">
         <div className="flex items-end justify-between mb-12">
           <div>
-            <h2 className="text-3xl font-bold text-zinc-900">Chapitres Populaires</h2>
-            <p className="text-zinc-500 mt-2">Les sujets les plus consultés par les élèves.</p>
+            <h2 className="text-3xl font-bold text-text-primary">Chapitres Populaires</h2>
+            <p className="text-text-secondary mt-2">Les sujets les plus consultés par les élèves.</p>
           </div>
-          <Link to={allChaptersLink} className="text-sm font-bold text-zinc-400 hover:text-zinc-900 transition-colors flex items-center gap-1">
+          <Link to={allChaptersLink} className="text-sm font-bold text-text-tertiary hover:text-primary transition-colors flex items-center gap-1">
             Tout voir <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
@@ -220,18 +224,18 @@ const Home = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="bg-white p-6 rounded-3xl border border-zinc-200 hover:border-zinc-900 transition-all group cursor-pointer"
+                className="bg-surface p-6 rounded-3xl border border-border hover:border-primary transition-all group cursor-pointer"
               >
-                <div className="w-12 h-12 bg-zinc-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                  <BookOpen className="w-6 h-6 text-zinc-700" />
+                <div className="w-12 h-12 bg-primary-soft rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                  <BookOpen className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-bold text-zinc-900 mb-2">{chapter.title}</h3>
-                <p className="text-sm text-zinc-500 mb-6">{levels.find((level) => level.id === chapter.levelId)?.name || 'Programme officiel'}</p>
-                <div className="flex items-center justify-between pt-6 border-t border-zinc-50">
-                  <div className="flex items-center gap-2 text-xs font-bold text-zinc-400">
+                <h3 className="text-xl font-bold text-text-primary mb-2">{chapter.title}</h3>
+                <p className="text-sm text-text-secondary mb-6">{levels.find((level) => level.id === chapter.levelId)?.name || 'Programme officiel'}</p>
+                <div className="flex items-center justify-between pt-6 border-t border-border-light">
+                  <div className="flex items-center gap-2 text-xs font-bold text-text-tertiary">
                     <Play className="w-3 h-3" /> Contenu publié
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-bold text-zinc-400">
+                  <div className="flex items-center gap-2 text-xs font-bold text-text-tertiary">
                     <FileText className="w-3 h-3" /> {chapter.courseCount} cours
                   </div>
                 </div>
@@ -242,7 +246,7 @@ const Home = () => {
       </section>
 
       {/* Stats Section */}
-      <section className="bg-zinc-900 py-24 text-white">
+      <section className="bg-primary py-24 text-white">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-12 text-center">
             {stats.map((stat, i) => (
@@ -254,7 +258,7 @@ const Home = () => {
                 transition={{ delay: i * 0.1 }}
               >
                 <div className="text-4xl md:text-5xl font-bold mb-2">{stat.value}</div>
-                <div className="text-zinc-400 font-medium">{stat.label}</div>
+                <div className="text-primary-soft font-medium">{stat.label}</div>
               </motion.div>
             ))}
           </div>
@@ -263,17 +267,17 @@ const Home = () => {
 
       {/* CTA Section */}
       <section className="container mx-auto px-4">
-        <div className="bg-zinc-100 rounded-[48px] p-12 md:p-24 text-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-zinc-200 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
-          <h2 className="text-4xl md:text-5xl font-bold text-zinc-900 mb-8">Prêt à exceller en maths ?</h2>
-          <p className="text-xl text-zinc-500 max-w-2xl mx-auto mb-12">
+        <div className="bg-gradient-to-br from-surface to-surface-strong border border-border shadow-sm rounded-[48px] p-12 md:p-24 text-center relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-secondary-soft rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
+          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-8">Prêt à exceller en maths ?</h2>
+          <p className="text-xl text-text-secondary max-w-2xl mx-auto mb-12">
             Rejoignez des milliers d'élèves marocains qui utilisent MathMaroc pour réussir leurs examens.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link to={lyceeStartLink} className="px-10 py-5 bg-zinc-900 text-white rounded-2xl font-bold hover:bg-zinc-800 transition-all shadow-xl shadow-zinc-900/20">
+            <Link to={lyceeStartLink} className="px-10 py-5 bg-primary text-white rounded-2xl font-bold hover:bg-primary-hover transition-all shadow-xl shadow-primary/20">
               Accéder au Programme Bac
             </Link>
-            <Link to="/resources" className="px-10 py-5 bg-white border border-zinc-200 text-zinc-900 rounded-2xl font-bold hover:bg-zinc-50 transition-all">
+            <Link to="/resources" className="px-10 py-5 bg-surface border border-border text-text-primary rounded-2xl font-bold hover:bg-surface-muted transition-all">
               Explorer les Ressources
             </Link>
           </div>

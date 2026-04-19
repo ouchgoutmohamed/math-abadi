@@ -11,28 +11,28 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
   const { user, role } = useAuth();
 
   return (
-    <header className="h-16 bg-white border-b border-zinc-200 sticky top-0 z-40 px-8 flex items-center justify-between">
+    <header className="h-16 bg-surface border-b border-border sticky top-0 z-40 px-8 flex items-center justify-between">
       <div className="flex items-center gap-4">
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="lg:hidden p-2 rounded-lg text-zinc-500 hover:bg-zinc-100"
+          className="lg:hidden p-2 rounded-lg text-text-secondary hover:bg-surface-strong"
         >
           <Menu className="w-5 h-5" />
         </button>
         <div>
-          <div className="text-sm font-bold text-zinc-900">Administration MathMaroc</div>
-          <div className="text-xs text-zinc-500">Espace sécurisé connecté à Firebase</div>
+          <div className="text-sm font-bold text-text-primary">Administration MathMaroc</div>
+          <div className="text-xs text-text-secondary">Espace sécurisé connecté à Firebase</div>
         </div>
       </div>
 
       <div className="flex items-center gap-6">
         <div className="flex items-center gap-3 pl-2 pr-1 py-1 rounded-xl">
           <div className="text-right hidden sm:block">
-            <div className="text-sm font-bold text-zinc-900">{user?.displayName || user?.email || 'Administrateur'}</div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">{role || 'admin'}</div>
+            <div className="text-sm font-bold text-text-primary">{user?.displayName || user?.email || 'Administrateur'}</div>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">{role || 'admin'}</div>
           </div>
-          <div className="w-10 h-10 bg-zinc-900 rounded-full flex items-center justify-center text-white font-bold text-sm">
+          <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold text-sm">
             {getInitials(user?.displayName, user?.email)}
           </div>
         </div>

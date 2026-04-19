@@ -104,8 +104,8 @@ const ExercisesPage = () => {
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <h1 className="text-4xl md:text-5xl font-bold text-zinc-900">Devoirs Corrigés</h1>
-          <p className="text-zinc-500 mt-4 max-w-xl leading-relaxed">
+          <h1 className="text-4xl md:text-5xl font-bold text-text-primary">Devoirs Corrigés</h1>
+          <p className="text-text-secondary mt-4 max-w-xl leading-relaxed">
             Retrouvez des devoirs classés par chapitre et par niveau de difficulté.
             Chaque devoir est accompagné de son sujet et de son corrigé détaillé.
           </p>
@@ -113,13 +113,13 @@ const ExercisesPage = () => {
         
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
             <input 
               type="text" 
               placeholder="Rechercher un devoir..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-4 py-3 bg-white border border-zinc-200 rounded-2xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all w-full sm:w-64 outline-none shadow-sm"
+              className="pl-10 pr-4 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-64 outline-none shadow-sm"
             />
           </div>
           <button
@@ -128,7 +128,7 @@ const ExercisesPage = () => {
               setSearchQuery('');
               setActiveCategory('Tous');
             }}
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-white border border-zinc-200 rounded-2xl text-sm font-bold hover:bg-zinc-50 transition-all shadow-sm"
+            className="flex items-center justify-center gap-2 px-6 py-3 bg-surface border border-border rounded-2xl text-sm font-bold hover:bg-surface-muted transition-all shadow-sm"
           >
             <Filter className="w-4 h-4" />
             Réinitialiser
@@ -143,9 +143,9 @@ const ExercisesPage = () => {
             key={cat}
             onClick={() => setActiveCategory(cat)}
             className={`px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all ${
-              activeCategory === cat 
-                ? 'bg-zinc-900 text-white' 
-                : 'bg-white border border-zinc-200 text-zinc-500 hover:border-zinc-900'
+              activeCategory === cat
+                ? 'bg-primary text-white'
+                : 'bg-surface border border-border text-text-secondary hover:border-primary'
             }`}
           >
             {cat}
@@ -156,15 +156,15 @@ const ExercisesPage = () => {
       {/* Exercises Grid */}
       {isLoading ? (
         <div className="py-20 flex justify-center">
-          <Loader2 className="w-10 h-10 text-zinc-900 animate-spin" />
+          <Loader2 className="w-10 h-10 text-text-primary animate-spin" />
         </div>
       ) : error ? (
         <div className="py-20 text-center space-y-4">
-          <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto">
-            <AlertCircle className="w-8 h-8 text-red-400" />
+          <div className="w-20 h-20 bg-error-soft rounded-full flex items-center justify-center mx-auto">
+            <AlertCircle className="w-8 h-8 text-error" />
           </div>
-          <p className="text-zinc-500">{error}</p>
-          <button onClick={() => void fetchExercises()} className="text-zinc-900 font-bold underline">
+          <p className="text-text-secondary">{error}</p>
+          <button onClick={() => void fetchExercises()} className="text-text-primary font-bold underline">
             Réessayer
           </button>
         </div>
@@ -176,22 +176,22 @@ const ExercisesPage = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className="bg-white p-6 rounded-[32px] border border-zinc-200 hover:border-zinc-900 transition-all group"
+              className="bg-surface p-6 rounded-[32px] border border-border hover:border-primary transition-all group"
             >
               <div className="flex items-start justify-between mb-6">
-                <div className="w-12 h-12 bg-zinc-50 rounded-2xl flex items-center justify-center text-zinc-400 group-hover:bg-zinc-900 group-hover:text-white transition-all">
+                <div className="w-12 h-12 bg-surface-muted rounded-2xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
                   <FileText className="w-6 h-6" />
                 </div>
                 <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                  ex.difficulty === 'Débutant' ? 'bg-green-50 text-green-600' :
-                  ex.difficulty === 'Intermédiaire' ? 'bg-blue-50 text-blue-600' :
-                  ex.difficulty === 'Avancé' ? 'bg-orange-50 text-orange-600' : 'bg-red-50 text-red-600'
+                  ex.difficulty === 'Débutant' ? 'bg-success-soft text-success' :
+                  ex.difficulty === 'Intermédiaire' ? 'bg-info-soft text-info' :
+                  ex.difficulty === 'Avancé' ? 'bg-accent-soft text-accent' : 'bg-error-soft text-error'
                 }`}>
                   {ex.difficulty}
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-zinc-900 mb-2">{ex.title}</h3>
-              <div className="flex items-center gap-2 text-xs font-bold text-zinc-400 mb-6">
+              <h3 className="text-xl font-bold text-text-primary mb-2">{ex.title}</h3>
+              <div className="flex items-center gap-2 text-xs font-bold text-text-tertiary mb-6">
                 <GraduationCap className="w-3.5 h-3.5" />
                 {(() => {
                   const level = ex.levelId ? levelMap.get(ex.levelId) : undefined;
@@ -208,8 +208,8 @@ const ExercisesPage = () => {
                   return parts.join(' • ');
                 })()}
               </div>
-              <div className="flex items-center justify-between pt-6 border-t border-zinc-50">
-                <span className="text-xs font-bold text-zinc-400">{ex.count || 0} exercices</span>
+              <div className="flex items-center justify-between pt-6 border-t border-border-light">
+                <span className="text-xs font-bold text-text-tertiary">{ex.count || 0} exercices</span>
                 {ex.fileUrl || ex.correctionUrl ? (
                   <div className="flex items-center gap-3">
                     {ex.fileUrl ? (
@@ -217,7 +217,7 @@ const ExercisesPage = () => {
                         href={ex.fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-sm font-bold text-zinc-900 hover:gap-2 transition-all"
+                        className="flex items-center gap-1 text-sm font-bold text-text-primary hover:gap-2 transition-all"
                       >
                         Sujet <ChevronRight className="w-4 h-4" />
                       </a>
@@ -227,14 +227,14 @@ const ExercisesPage = () => {
                         href={ex.correctionUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-sm font-bold text-zinc-500 hover:text-zinc-900 transition-all"
+                        className="flex items-center gap-1 text-sm font-bold text-text-secondary hover:text-primary transition-all"
                       >
                         Corrigé <Download className="w-4 h-4" />
                       </a>
                     ) : null}
                   </div>
                 ) : (
-                  <span className="text-xs font-bold text-zinc-400">Aucun fichier publié</span>
+                  <span className="text-xs font-bold text-text-tertiary">Aucun fichier publié</span>
                 )}
               </div>
             </motion.div>
@@ -242,7 +242,7 @@ const ExercisesPage = () => {
         </div>
       ) : (
         <div className="py-20 text-center">
-          <p className="text-zinc-500 italic">Aucun devoir trouvé pour votre recherche.</p>
+          <p className="text-text-secondary italic">Aucun devoir trouvé pour votre recherche.</p>
         </div>
       )}
     </div>

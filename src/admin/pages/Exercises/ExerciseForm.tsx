@@ -209,7 +209,7 @@ const ExerciseForm = () => {
   if (isFetching) {
     return (
       <div className="min-h-[320px] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-zinc-900 animate-spin" />
+        <Loader2 className="w-8 h-8 text-text-primary animate-spin" />
       </div>
     );
   }
@@ -225,19 +225,19 @@ const ExerciseForm = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="p-2 hover:bg-zinc-100 rounded-xl transition-all text-zinc-500 hover:text-zinc-900"
+            className="p-2 hover:bg-surface-strong rounded-xl transition-all text-text-secondary hover:text-primary"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-3xl font-bold text-zinc-900">{id ? 'Modifier le devoir' : 'Ajouter un devoir'}</h1>
-            <p className="text-zinc-500 mt-1">Ajoutez le devoir, son sujet et son corrigé avec la structure académique fixe.</p>
+            <h1 className="text-3xl font-bold text-text-primary">{id ? 'Modifier le devoir' : 'Ajouter un devoir'}</h1>
+            <p className="text-text-secondary mt-1">Ajoutez le devoir, son sujet et son corrigé avec la structure académique fixe.</p>
           </div>
         </div>
         <button
           type="submit"
           disabled={isSaving}
-          className="px-6 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-zinc-800 disabled:opacity-50"
+          className="px-6 py-2 bg-primary text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-primary-hover disabled:opacity-50"
         >
           {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Enregistrer
@@ -247,26 +247,26 @@ const ExerciseForm = () => {
       {error ? <AdminErrorState message={error} /> : null}
       {validationError ? <AdminErrorState message={validationError} /> : null}
 
-      <div className="bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
+      <div className="bg-surface p-8 rounded-3xl border border-border shadow-sm space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-900">Titre</label>
+            <label className="text-sm font-bold text-text-primary">Titre</label>
             <input
               type="text"
               required
               value={formData.title}
               onChange={(event) => setFormData((current) => ({ ...current, title: event.target.value }))}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-900">Difficulté</label>
+            <label className="text-sm font-bold text-text-primary">Difficulté</label>
             <select
               value={formData.difficulty}
               onChange={(event) =>
                 setFormData((current) => ({ ...current, difficulty: event.target.value as Exercise['difficulty'] }))
               }
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             >
               {DIFFICULTY_OPTIONS.map((option) => (
                 <option key={option} value={option}>
@@ -278,18 +278,18 @@ const ExerciseForm = () => {
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-bold text-zinc-900">Description</label>
+          <label className="text-sm font-bold text-text-primary">Description</label>
           <textarea
             rows={4}
             value={formData.description}
             onChange={(event) => setFormData((current) => ({ ...current, description: event.target.value }))}
-            className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-zinc-900"
+            className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-primary"
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
           <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-900">Cycle</label>
+            <label className="text-sm font-bold text-text-primary">Cycle</label>
             <select
               value={formData.cycleId}
               onChange={(event) =>
@@ -301,7 +301,7 @@ const ExerciseForm = () => {
                   filiereId: '',
                 }))
               }
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             >
               {cycles.map((cycle) => (
                 <option key={cycle.id} value={cycle.id}>
@@ -311,7 +311,7 @@ const ExerciseForm = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-900">Niveau</label>
+            <label className="text-sm font-bold text-text-primary">Niveau</label>
             <select
               value={formData.levelId}
               onChange={(event) =>
@@ -322,7 +322,7 @@ const ExerciseForm = () => {
                   filiereId: '',
                 }))
               }
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             >
               {filteredLevels.map((level) => (
                 <option key={level.id} value={level.id}>
@@ -332,14 +332,14 @@ const ExerciseForm = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-900">
+            <label className="text-sm font-bold text-text-primary">
               Filière {showFiliereField ? (filiereRequirement === 'required' ? '(requise)' : '(optionnelle)') : ''}
             </label>
             <select
               value={formData.filiereId}
               disabled={!showFiliereField}
               onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value }))}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900 disabled:opacity-60"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
             >
               <option value="">
                 {!showFiliereField ? 'Non applicable' : filiereRequirement === 'required' ? 'Sélectionner une filière' : 'Aucune filière'}
@@ -352,11 +352,11 @@ const ExerciseForm = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-900">Chapitre</label>
+            <label className="text-sm font-bold text-text-primary">Chapitre</label>
             <select
               value={formData.chapterId}
               onChange={(event) => setFormData((current) => ({ ...current, chapterId: event.target.value }))}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="">Aucun</option>
               {filteredChapters.map((chapter) => (
@@ -367,20 +367,20 @@ const ExerciseForm = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-bold text-zinc-900">Nombre d'exercices</label>
+            <label className="text-sm font-bold text-text-primary">Nombre d'exercices</label>
             <input
               type="number"
               min={1}
               value={formData.count}
               onChange={(event) => setFormData((current) => ({ ...current, count: Number(event.target.value) || 1 }))}
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-3">
-            <label className="text-sm font-bold text-zinc-900">Sujet</label>
+            <label className="text-sm font-bold text-text-primary">Sujet</label>
             <input
               type="url"
               value={formData.fileUrl}
@@ -402,11 +402,11 @@ const ExerciseForm = () => {
                 }
               }}
               placeholder="Lien public web du sujet ou partage Google Drive"
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
           <div className="space-y-3">
-            <label className="text-sm font-bold text-zinc-900">Corrigé</label>
+            <label className="text-sm font-bold text-text-primary">Corrigé</label>
             <input
               type="url"
               value={formData.correctionUrl}
@@ -428,17 +428,17 @@ const ExerciseForm = () => {
                 }
               }}
               placeholder="Lien public web du corrigé ou partage Google Drive"
-              className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-bold text-zinc-900">Statut</label>
+          <label className="text-sm font-bold text-text-primary">Statut</label>
           <select
             value={formData.status}
             onChange={(event) => setFormData((current) => ({ ...current, status: event.target.value as Exercise['status'] }))}
-            className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-zinc-900"
+            className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="draft">Brouillon</option>
             <option value="published">Publié</option>

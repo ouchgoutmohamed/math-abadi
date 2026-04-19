@@ -72,12 +72,12 @@ const LevelPage = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <div className="flex items-center gap-2 text-zinc-400 font-bold uppercase tracking-widest text-xs mb-4">
+          <div className="flex items-center gap-2 text-text-tertiary font-bold uppercase tracking-widest text-xs mb-4">
             <GraduationCap className="w-4 h-4" />
             <span>{cycleName}</span>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-zinc-900">{levelName}</h1>
-          <p className="text-zinc-500 mt-4 max-w-xl leading-relaxed">
+          <h1 className="text-4xl md:text-5xl font-bold text-text-primary">{levelName}</h1>
+          <p className="text-text-secondary mt-4 max-w-xl leading-relaxed">
             Retrouvez tous les chapitres du programme officiel de mathématiques pour la {levelName}. 
             Chaque chapitre comprend des cours détaillés, des PDF, des vidéos et des devoirs.
           </p>
@@ -85,13 +85,13 @@ const LevelPage = () => {
         
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
             <input 
               type="text" 
               placeholder="Rechercher un chapitre..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-4 py-3 bg-white border border-zinc-200 rounded-2xl text-sm focus:ring-2 focus:ring-zinc-900 transition-all w-full sm:w-64 outline-none shadow-sm"
+              className="pl-10 pr-4 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-64 outline-none shadow-sm"
             />
           </div>
         </div>
@@ -100,15 +100,15 @@ const LevelPage = () => {
       {/* Chapters Grid */}
       {isLoading ? (
         <div className="py-20 flex justify-center">
-          <Loader2 className="w-10 h-10 text-zinc-900 animate-spin" />
+          <Loader2 className="w-10 h-10 text-text-primary animate-spin" />
         </div>
       ) : error ? (
         <div className="py-20 text-center space-y-4">
-          <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto">
-            <AlertCircle className="w-8 h-8 text-red-400" />
+          <div className="w-20 h-20 bg-error-soft rounded-full flex items-center justify-center mx-auto">
+            <AlertCircle className="w-8 h-8 text-error" />
           </div>
-          <p className="text-zinc-500 font-medium">{error}</p>
-          <button onClick={() => void fetchChapters()} className="text-zinc-900 font-bold underline">
+          <p className="text-text-secondary font-medium">{error}</p>
+          <button onClick={() => void fetchChapters()} className="text-text-primary font-bold underline">
             Réessayer
           </button>
         </div>
@@ -121,22 +121,22 @@ const LevelPage = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="bg-white p-8 rounded-[32px] border border-zinc-200 hover:border-zinc-900 transition-all group flex flex-col"
+                className="bg-surface p-8 rounded-[32px] border border-border hover:border-primary transition-all group flex flex-col"
               >
                 <div className="flex-grow">
-                  <div className="w-12 h-12 bg-zinc-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <BookOpen className="w-6 h-6 text-zinc-500" />
+                  <div className="w-12 h-12 bg-surface-strong rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <BookOpen className="w-6 h-6 text-text-secondary" />
                   </div>
-                  <h2 className="text-2xl font-bold text-zinc-900 mb-4 leading-tight">{chapter.title}</h2>
-                  <p className="text-sm text-zinc-500 line-clamp-2 mb-8 leading-relaxed">
+                  <h2 className="text-2xl font-bold text-text-primary mb-4 leading-tight">{chapter.title}</h2>
+                  <p className="text-sm text-text-secondary line-clamp-2 mb-8 leading-relaxed">
                     {chapter.description}
                   </p>
                 </div>
 
-                <div className="space-y-4 pt-6 border-t border-zinc-50">
+                <div className="space-y-4 pt-6 border-t border-border-light">
                   <Link 
                     to={`/curriculum/${cycleId}/${levelId}/${chapter.id}`}
-                    className="w-full py-4 bg-zinc-50 text-zinc-900 rounded-2xl font-bold flex items-center justify-center gap-2 group/btn hover:bg-zinc-900 hover:text-white transition-all"
+                    className="w-full py-4 bg-surface-muted text-text-primary rounded-2xl font-bold flex items-center justify-center gap-2 group/btn hover:bg-primary hover:text-white transition-all"
                   >
                     Explorer le chapitre <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
                   </Link>
@@ -145,14 +145,14 @@ const LevelPage = () => {
             ))
           ) : (
             <div className="col-span-full py-20 text-center space-y-4">
-              <div className="w-20 h-20 bg-zinc-100 rounded-full flex items-center justify-center mx-auto">
-                <Search className="w-8 h-8 text-zinc-300" />
+              <div className="w-20 h-20 bg-surface-strong rounded-full flex items-center justify-center mx-auto">
+                <Search className="w-8 h-8 text-text-faint" />
               </div>
-              <p className="text-zinc-500 font-medium">Aucun chapitre trouvé pour ce niveau.</p>
+              <p className="text-text-secondary font-medium">Aucun chapitre trouvé pour ce niveau.</p>
               {searchQuery && (
                 <button 
                   onClick={() => setSearchQuery('')}
-                  className="text-zinc-900 font-bold underline"
+                  className="text-text-primary font-bold underline"
                 >
                   Effacer la recherche
                 </button>
