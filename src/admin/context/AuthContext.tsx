@@ -32,15 +32,37 @@ function hasAdminClaim(claims: Record<string, unknown>) {
   return claims.admin === true || claims.role === 'admin';
 }
 
-async function getUserProfileSnapshot(firestoreDb: Firestore, uid: string) {
-  const reference = doc(firestoreDb, 'users', uid);
+function normalizeEmailAddress(value: string | null | undefined) {
+  return value?.trim().toLowerCase() || '';
+}
+
+async function getDocumentSnapshot(firestoreDb: Firestore, collectionName: string, id: string) {
+  const reference = doc(firestoreDb, collectionName, id);
 
   try {
     return await getDocFromServer(reference);
   } catch (error) {
-    console.warn('Error reading user profile from server, falling back to cached snapshot:', error);
+    console.warn(`Error reading ${collectionName}/${id} from server, falling back to cached snapshot:`, error);
     return getDoc(reference);
   }
+}
+
+async function hasEmailAdminAuthorization(email: string) {
+  if (!email) {
+    return false;
+  }
+
+  const authorizationDoc = await getDocumentSnapshot(db, 'adminAuthorizations', email);
+  if (authorizationDoc.exists() && authorizationDoc.data().isActive === true) {
+    return true;
+  }
+
+  if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
+    const defaultAuthorizationDoc = await getDocumentSnapshot(defaultDb, 'adminAuthorizations', email);
+    return defaultAuthorizationDoc.exists() && defaultAuthorizationDoc.data().isActive === true;
+  }
+
+  return false;
 }
 
 async function syncUserProfile(
@@ -97,6 +119,7 @@ async function touchUserProfile(user: User, role?: 'admin' | 'user') {
 
 async function resolveUserRole(user: User) {
   const isTemporaryAdmin = ALLOW_AUTHENTICATED_ADMIN_TEST_ACCESS;
+  const normalizedEmail = normalizeEmailAddress(user.email);
 
   try {
     const tokenResult = await user.getIdTokenResult();
@@ -111,7 +134,7 @@ async function resolveUserRole(user: User) {
   }
 
   try {
-    const userDoc = await getUserProfileSnapshot(db, user.uid);
+    const userDoc = await getDocumentSnapshot(db, 'users', user.uid);
 
     if (userDoc.exists()) {
       const data = userDoc.data();
@@ -125,7 +148,7 @@ async function resolveUserRole(user: User) {
       }
 
       if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-        const defaultUserDoc = await getUserProfileSnapshot(defaultDb, user.uid);
+        const defaultUserDoc = await getDocumentSnapshot(defaultDb, 'users', user.uid);
 
         if (defaultUserDoc.exists()) {
           const defaultData = defaultUserDoc.data();
@@ -148,6 +171,24 @@ async function resolveUserRole(user: User) {
         }
       }
 
+      if (await hasEmailAdminAuthorization(normalizedEmail)) {
+        try {
+          await syncUserProfile(user, {
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName || '',
+            role: 'admin',
+            createdAt: (data.createdAt as Timestamp | undefined) || Timestamp.now(),
+            lastLoginAt: Timestamp.now(),
+            updatedAt: Timestamp.now(),
+          });
+        } catch (error) {
+          console.error('Error syncing admin profile from email authorization:', error);
+        }
+
+        return 'admin';
+      }
+
       void touchUserProfile(user, role).catch((error) => {
         console.error('Error syncing user metadata:', error);
       });
@@ -160,11 +201,22 @@ async function resolveUserRole(user: User) {
     }
 
     if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-      const defaultUserDoc = await getUserProfileSnapshot(defaultDb, user.uid);
+      const defaultUserDoc = await getDocumentSnapshot(defaultDb, 'users', user.uid);
 
       if (defaultUserDoc.exists()) {
         const data = defaultUserDoc.data();
         const role = normalizeUserRole(data.role);
+
+        if (role !== 'admin' && await hasEmailAdminAuthorization(normalizedEmail)) {
+          try {
+            await ensureUserProfile(user, 'admin', (data.createdAt as Timestamp | undefined) || Timestamp.now());
+          } catch (error) {
+            console.error('Error elevating user from email authorization:', error);
+          }
+
+          return 'admin';
+        }
+
         try {
           await ensureUserProfile(user, role, (data.createdAt as Timestamp | undefined) || Timestamp.now());
         } catch (error) {
@@ -173,6 +225,16 @@ async function resolveUserRole(user: User) {
 
         return isTemporaryAdmin ? 'admin' : role;
       }
+    }
+
+    if (await hasEmailAdminAuthorization(normalizedEmail)) {
+      try {
+        await ensureUserProfile(user, 'admin');
+      } catch (error) {
+        console.error('Error creating admin profile from email authorization:', error);
+      }
+
+      return 'admin';
     }
 
     try {

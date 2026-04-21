@@ -159,6 +159,12 @@ export interface AdminUser extends BaseEntity {
   lastLoginAt?: FirestoreDate;
 }
 
+export interface AdminAuthorization extends BaseEntity {
+  email: string;
+  isActive: boolean;
+  createdByUid?: string;
+}
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   siteName: 'MathMaroc',
   tagline: 'Excellence en mathématiques au Maroc.',

@@ -1,10 +1,10 @@
 import React from 'react';
-import { Search, ShieldCheck, ShieldOff, Users } from 'lucide-react';
+import { Mail, Search, ShieldCheck, ShieldOff, Trash2, Users } from 'lucide-react';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
 import { useAuth } from '../../context/AuthContext';
 import { formatDate, parseFirebaseErrorMessage } from '../../lib/utils';
-import type { AdminUser, UserRole } from '../../types';
+import type { AdminAuthorization, AdminUser, UserRole } from '../../types';
 import { userService } from '../../../lib/firestore';
 
 function getRoleBadgeClasses(role: UserRole) {
@@ -16,10 +16,13 @@ function getRoleBadgeClasses(role: UserRole) {
 const UserList = () => {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = React.useState<AdminUser[]>([]);
+  const [authorizedEmails, setAuthorizedEmails] = React.useState<AdminAuthorization[]>([]);
   const [searchQuery, setSearchQuery] = React.useState('');
+  const [inviteEmail, setInviteEmail] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState('');
   const [pendingUserId, setPendingUserId] = React.useState<string | null>(null);
+  const [pendingAuthorizationEmail, setPendingAuthorizationEmail] = React.useState<string | null>(null);
   const [successMessage, setSuccessMessage] = React.useState('');
 
   const fetchUsers = React.useCallback(async () => {
@@ -27,7 +30,12 @@ const UserList = () => {
     setError('');
 
     try {
-      setUsers(await userService.getUsers());
+      const [fetchedUsers, fetchedAuthorizations] = await Promise.all([
+        userService.getUsers(),
+        userService.getAdminAuthorizations(),
+      ]);
+      setUsers(fetchedUsers);
+      setAuthorizedEmails(fetchedAuthorizations);
     } catch (err) {
       console.error(err);
       setError('Impossible de charger les utilisateurs.');
@@ -85,6 +93,63 @@ const UserList = () => {
     }
   };
 
+  const handleAuthorizeEmail = async (event: React.FormEvent) => {
+    event.preventDefault();
+
+    const normalizedEmail = inviteEmail.trim().toLowerCase();
+    if (!normalizedEmail) {
+      window.alert('Saisissez une adresse email Google à autoriser.');
+      return;
+    }
+
+    setPendingAuthorizationEmail(normalizedEmail);
+    setSuccessMessage('');
+
+    try {
+      await userService.authorizeAdminEmail(normalizedEmail, currentUser?.uid);
+      setAuthorizedEmails((current) => {
+        const nextEntry: AdminAuthorization = {
+          id: normalizedEmail,
+          email: normalizedEmail,
+          isActive: true,
+          createdByUid: currentUser?.uid,
+          updatedAt: new Date().toISOString(),
+        };
+
+        return current.some((item) => item.email === normalizedEmail)
+          ? current.map((item) => (item.email === normalizedEmail ? { ...item, ...nextEntry } : item))
+          : [...current, nextEntry].sort((left, right) => left.email.localeCompare(right.email, 'fr', { sensitivity: 'base' }));
+      });
+      setInviteEmail('');
+      setSuccessMessage(`L’adresse ${normalizedEmail} obtiendra automatiquement les droits admin à la connexion.`);
+    } catch (err) {
+      console.error(err);
+      window.alert(parseFirebaseErrorMessage(err) || 'L’autorisation admin a échoué.');
+    } finally {
+      setPendingAuthorizationEmail(null);
+    }
+  };
+
+  const handleRevokeAuthorization = async (email: string) => {
+    if (!window.confirm(`Retirer l’autorisation admin automatique pour "${email}" ?`)) {
+      return;
+    }
+
+    setPendingAuthorizationEmail(email);
+    setSuccessMessage('');
+
+    try {
+      await userService.revokeAdminEmail(email);
+      setAuthorizedEmails((current) => current.filter((item) => item.email !== email));
+      setSuccessMessage(`L’autorisation admin automatique a été retirée pour ${email}.`);
+    } catch (err) {
+      console.error(err);
+      window.alert(parseFirebaseErrorMessage(err) || 'La suppression de l’autorisation a échoué.');
+    } finally {
+      setPendingAuthorizationEmail(null);
+    }
+  };
+
   const filteredUsers = users.filter((item) =>
     [item.displayName, item.email, item.uid, item.role]
       .filter(Boolean)
@@ -97,10 +162,10 @@ const UserList = () => {
     <div className="space-y-8">
       <AdminPageHeader
         title="Gestion des administrateurs"
-        description="Méthode propre: chaque personne se connecte une première fois, puis un admin lui accorde l’accès ici."
+        description="Flux pro: autorisez une adresse email Google, puis le compte devient admin automatiquement à la connexion."
       />
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-4">
         <div className="bg-surface p-4 rounded-2xl border border-border shadow-sm">
           <div className="relative w-full md:w-96">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
@@ -119,13 +184,92 @@ const UserList = () => {
             <Users className="w-5 h-5" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-sm font-bold text-text-primary">Flux recommandé</h2>
+            <h2 className="text-sm font-bold text-text-primary">Autorisation automatique</h2>
             <p className="text-sm text-text-secondary">
-              Le futur admin doit se connecter une première fois pour créer son profil dans la collection users.
+              Autorisez l’adresse Gmail d’un futur admin avant sa première connexion.
             </p>
             <p className="text-xs text-text-tertiary">
-              Ensuite, promouvez son compte ici. Le bypass temporaire doit rester désactivé en usage normal.
+              Quand cette personne se connecte, son profil est promu automatiquement sans édition manuelle de Firestore.
             </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-4">
+        <div className="bg-surface rounded-2xl border border-border shadow-sm p-5">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-2xl bg-surface-strong flex items-center justify-center text-text-secondary">
+              <Mail className="w-5 h-5" />
+            </div>
+            <div className="space-y-4 flex-1">
+              <div>
+                <h2 className="text-sm font-bold text-text-primary">Emails autorisés</h2>
+                <p className="text-sm text-text-secondary mt-1">
+                  Ces adresses reçoivent automatiquement les droits admin dès la connexion Google.
+                </p>
+              </div>
+
+              <form onSubmit={handleAuthorizeEmail} className="space-y-3">
+                <input
+                  type="email"
+                  value={inviteEmail}
+                  onChange={(event) => setInviteEmail(event.target.value)}
+                  placeholder="admin@example.com"
+                  className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+                />
+                <button
+                  type="submit"
+                  disabled={Boolean(pendingAuthorizationEmail)}
+                  className="w-full px-4 py-3 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Autoriser cet email
+                </button>
+              </form>
+
+              <div className="space-y-3">
+                {authorizedEmails.length === 0 ? (
+                  <div className="rounded-xl bg-surface-muted border border-border-light px-4 py-3 text-sm text-text-secondary">
+                    Aucune autorisation automatique configurée.
+                  </div>
+                ) : (
+                  authorizedEmails.map((entry) => {
+                    const isPending = pendingAuthorizationEmail === entry.email;
+
+                    return (
+                      <div
+                        key={entry.email}
+                        className="flex items-center justify-between gap-3 rounded-xl bg-surface-muted border border-border-light px-4 py-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-text-primary break-all">{entry.email}</p>
+                          <p className="text-xs text-text-secondary mt-1">
+                            Autorisation active
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void handleRevokeAuthorization(entry.email)}
+                          disabled={isPending}
+                          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold bg-error-soft text-error hover:bg-error/15 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          Retirer
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-surface rounded-2xl border border-border shadow-sm p-5">
+          <h2 className="text-sm font-bold text-text-primary">Flux côté utilisateur</h2>
+          <div className="mt-3 space-y-3 text-sm text-text-secondary">
+            <p>1. Ajoutez l’adresse email Google ici.</p>
+            <p>2. L’utilisateur se connecte sur `/admin/login`.</p>
+            <p>3. L’application lui attribue automatiquement le rôle admin et synchronise son profil Firestore.</p>
           </div>
         </div>
       </div>
@@ -140,7 +284,7 @@ const UserList = () => {
       <div className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden">
         {isLoading ? <AdminLoadingState message="Chargement des utilisateurs..." /> : null}
         {!isLoading && !error && filteredUsers.length === 0 ? (
-          <AdminEmptyState message="Aucun utilisateur trouvé. Chaque futur admin doit se connecter une première fois." />
+          <AdminEmptyState message="Aucun utilisateur trouvé. Les droits admin peuvent maintenant être préparés par email avant la première connexion." />
         ) : null}
 
         {!isLoading && !error && filteredUsers.length > 0 ? (

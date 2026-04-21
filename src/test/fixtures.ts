@@ -1,4 +1,5 @@
 import type {
+  AdminAuthorization,
   AdminUser,
   Chapter,
   Course,
@@ -160,6 +161,17 @@ export function makeAdminUser(overrides: Partial<AdminUser> = {}): AdminUser {
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-02T00:00:00.000Z',
     lastLoginAt: '2026-01-03T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export function makeAdminAuthorization(overrides: Partial<AdminAuthorization> = {}): AdminAuthorization {
+  return {
+    id: 'admin@example.com',
+    email: 'admin@example.com',
+    isActive: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-02T00:00:00.000Z',
     ...overrides,
   };
 }

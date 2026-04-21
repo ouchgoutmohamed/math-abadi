@@ -56,6 +56,11 @@ vi.mock('@/src/admin/config/access', () => ({
 
 import { AuthProvider, useAuth } from '@/src/admin/context/AuthContext';
 
+const missingSnapshot = {
+  exists: () => false,
+  data: () => undefined,
+};
+
 interface MockAuthUser {
   uid: string;
   email: string;
@@ -101,6 +106,7 @@ describe('AuthContext', () => {
     getDocMock.mockReset();
     getDocFromServerMock.mockReset();
     setDocMock.mockReset();
+    getDocFromServerMock.mockResolvedValue(missingSnapshot);
   });
 
   it('resolves admin role from the active database and updates the profile metadata', async () => {
@@ -313,6 +319,46 @@ describe('AuthContext', () => {
     expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
     expect(getDocFromServerMock).not.toHaveBeenCalled();
     expect(setDocMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('promotes a user automatically when the email is pre-authorized', async () => {
+    const authUser = makeAuthUser({
+      uid: 'email-admin-1',
+      email: 'authorized.admin@example.com',
+      displayName: 'Authorized Admin',
+    });
+
+    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
+      void callback(authUser);
+      return () => undefined;
+    });
+
+    getDocFromServerMock
+      .mockResolvedValueOnce(missingSnapshot)
+      .mockResolvedValueOnce(missingSnapshot)
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ email: authUser.email, isActive: true }),
+      });
+
+    render(
+      <AuthProvider>
+        <AuthProbe />
+      </AuthProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('role')).toHaveTextContent('admin');
+    });
+
+    expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
+    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
+      uid: authUser.uid,
+      email: authUser.email,
+      displayName: authUser.displayName,
+      role: 'admin',
+    });
   });
 
   it('can re-check Firestore access after a user is promoted to admin', async () => {

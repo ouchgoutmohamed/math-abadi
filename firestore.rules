@@ -9,6 +9,10 @@ service cloud.firestore {
       return request.auth.token.admin == true || request.auth.token.role == 'admin';
     }
 
+    function hasVerifiedEmail() {
+      return request.auth.token.email != null && request.auth.token.email_verified == true;
+    }
+
     function hasFirestoreAdminRole() {
       return (
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
@@ -19,64 +23,93 @@ service cloud.firestore {
       );
     }
 
+    function hasAdminAuthorization() {
+      return hasVerifiedEmail() && (
+        (
+          exists(/databases/$(database)/documents/adminAuthorizations/$(request.auth.token.email)) &&
+          get(/databases/$(database)/documents/adminAuthorizations/$(request.auth.token.email)).data.isActive == true
+        ) || (
+          exists(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)) &&
+          get(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)).data.isActive == true
+        )
+      );
+    }
+
     function allowAuthenticatedAdminTestAccess() {
       // Emergency bootstrap only. Keep disabled in normal usage.
       return false;
     }
 
-    function isAdmin() {
+    function hasTrustedAdminAccess() {
       return isAuthenticated() &&
         (hasAdminClaim() ||
          hasFirestoreAdminRole() ||
          allowAuthenticatedAdminTestAccess());
     }
 
+    function hasOperationalAdminAccess() {
+      return hasTrustedAdminAccess() || hasAdminAuthorization();
+    }
+
     match /chapters/{chapterId} {
-      allow read: if resource.data.isActive == true || isAdmin();
-      allow write: if isAdmin();
+      allow read: if resource.data.isActive == true || hasOperationalAdminAccess();
+      allow write: if hasOperationalAdminAccess();
     }
 
     match /courses/{courseId} {
-      allow read: if resource.data.status == 'published' || isAdmin();
-      allow write: if isAdmin();
+      allow read: if resource.data.status == 'published' || hasOperationalAdminAccess();
+      allow write: if hasOperationalAdminAccess();
     }
 
     match /resources/{resourceId} {
-      allow read: if resource.data.status == 'published' || isAdmin();
-      allow write: if isAdmin();
+      allow read: if resource.data.status == 'published' || hasOperationalAdminAccess();
+      allow write: if hasOperationalAdminAccess();
     }
 
     match /exercises/{exerciseId} {
-      allow read: if resource.data.status == 'published' || isAdmin();
-      allow write: if isAdmin();
+      allow read: if resource.data.status == 'published' || hasOperationalAdminAccess();
+      allow write: if hasOperationalAdminAccess();
     }
 
     match /exams/{examId} {
-      allow read: if resource.data.status == 'published' || isAdmin();
-      allow write: if isAdmin();
+      allow read: if resource.data.status == 'published' || hasOperationalAdminAccess();
+      allow write: if hasOperationalAdminAccess();
     }
 
     match /media/{mediaId} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read: if hasOperationalAdminAccess();
+      allow write: if hasOperationalAdminAccess();
     }
 
     match /settings/{settingId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if hasOperationalAdminAccess();
+    }
+
+    match /adminAuthorizations/{email} {
+      allow read: if hasTrustedAdminAccess() || (hasVerifiedEmail() && request.auth.token.email == email);
+      allow write: if hasTrustedAdminAccess();
     }
 
     match /users/{uid} {
-      allow read: if isAuthenticated() && (request.auth.uid == uid || isAdmin());
+      allow read: if isAuthenticated() && (request.auth.uid == uid || hasOperationalAdminAccess());
       allow create: if isAuthenticated() &&
         (
-          isAdmin() ||
-          (request.auth.uid == uid && request.resource.data.role == 'user')
+          hasTrustedAdminAccess() ||
+          (request.auth.uid == uid &&
+            (
+              request.resource.data.role == 'user' ||
+              (request.resource.data.role == 'admin' && hasAdminAuthorization())
+            )
+          )
         );
-      allow update: if isAdmin() ||
+      allow update: if hasTrustedAdminAccess() ||
         (isAuthenticated() && request.auth.uid == uid &&
-          (!('role' in request.resource.data) || request.resource.data.role == resource.data.role));
-      allow delete: if isAdmin();
+          (
+            (!('role' in request.resource.data) || request.resource.data.role == resource.data.role) ||
+            (request.resource.data.role == 'admin' && hasAdminAuthorization())
+          ));
+      allow delete: if hasTrustedAdminAccess();
     }
   }
 }

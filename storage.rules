@@ -9,9 +9,19 @@ service firebase.storage {
       return request.auth.token.admin == true || request.auth.token.role == 'admin';
     }
 
+    function hasVerifiedEmail() {
+      return request.auth.token.email != null && request.auth.token.email_verified == true;
+    }
+
     function hasFirestoreAdminRole() {
       return firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function hasAdminAuthorization() {
+      return hasVerifiedEmail() &&
+        firestore.exists(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)) &&
+        firestore.get(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)).data.isActive == true;
     }
 
     function allowAuthenticatedAdminTestAccess() {
@@ -23,6 +33,7 @@ service firebase.storage {
       return isAuthenticated() &&
         (hasAdminClaim() ||
          hasFirestoreAdminRole() ||
+         hasAdminAuthorization() ||
          allowAuthenticatedAdminTestAccess());
     }
 

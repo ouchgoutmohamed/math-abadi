@@ -52,7 +52,7 @@ const Login = () => {
     if (location.state && typeof location.state === 'object' && 'reason' in location.state) {
       const reason = String((location.state as { reason?: string }).reason);
       if (reason === 'unauthorized') {
-        setError('Ce compte est connecté, mais il ne possède pas encore le rôle administrateur dans Firestore.');
+        setError('Ce compte est connecté, mais il n’est pas encore autorisé comme administrateur.');
       }
     }
   }, [isAdmin, isAuthenticated, location.state, navigate]);

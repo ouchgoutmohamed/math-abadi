@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import type {
+  AdminAuthorization,
   AdminUser,
   Chapter,
   Course,
@@ -275,6 +276,16 @@ function sortUsers(left: AdminUser, right: AdminUser) {
     .localeCompare(String(right.displayName || right.email || right.uid || ''), 'fr', {
       sensitivity: 'base',
     });
+}
+
+function sortAdminAuthorizations(left: AdminAuthorization, right: AdminAuthorization) {
+  return String(left.email || '').localeCompare(String(right.email || ''), 'fr', {
+    sensitivity: 'base',
+  });
+}
+
+function normalizeEmailAddress(value: string) {
+  return value.trim().toLowerCase();
 }
 
 export const cycleService = {
@@ -629,6 +640,10 @@ export const userService = {
     return (await listCollection<AdminUser>('users', sortUsers)) || [];
   },
 
+  async getAdminAuthorizations() {
+    return (await listCollection<AdminAuthorization>('adminAuthorizations', sortAdminAuthorizations)) || [];
+  },
+
   async updateUserRole(id: string, role: UserRole) {
     try {
       const payload = {
@@ -645,6 +660,44 @@ export const userService = {
       await Promise.all(writes);
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `users/${id}`);
+    }
+  },
+
+  async authorizeAdminEmail(email: string, createdByUid?: string) {
+    const normalizedEmail = normalizeEmailAddress(email);
+
+    try {
+      const payload = {
+        email: normalizedEmail,
+        isActive: true,
+        ...(createdByUid ? { createdByUid } : {}),
+        updatedAt: Timestamp.now(),
+      };
+      const writes = [setDoc(doc(db, 'adminAuthorizations', normalizedEmail), payload, { merge: true })];
+
+      if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
+        writes.push(setDoc(doc(defaultDb, 'adminAuthorizations', normalizedEmail), payload, { merge: true }));
+      }
+
+      await Promise.all(writes);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `adminAuthorizations/${normalizedEmail}`);
+    }
+  },
+
+  async revokeAdminEmail(email: string) {
+    const normalizedEmail = normalizeEmailAddress(email);
+
+    try {
+      const deletes = [deleteDoc(doc(db, 'adminAuthorizations', normalizedEmail))];
+
+      if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
+        deletes.push(deleteDoc(doc(defaultDb, 'adminAuthorizations', normalizedEmail)));
+      }
+
+      await Promise.all(deletes);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, `adminAuthorizations/${normalizedEmail}`);
     }
   },
 };

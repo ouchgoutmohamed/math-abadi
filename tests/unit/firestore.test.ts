@@ -308,4 +308,32 @@ describe('firestore services', () => {
       { merge: true }
     );
   });
+
+  it('mirrors admin email authorizations to both the active and default databases', async () => {
+    const { userService } = await import('@/src/lib/firestore');
+
+    await userService.authorizeAdminEmail('New-Admin@example.com', 'admin-1');
+
+    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock).toHaveBeenNthCalledWith(
+      1,
+      { collectionName: 'adminAuthorizations', id: 'new-admin@example.com' },
+      expect.objectContaining({
+        email: 'new-admin@example.com',
+        isActive: true,
+        createdByUid: 'admin-1',
+      }),
+      { merge: true }
+    );
+    expect(setDocMock).toHaveBeenNthCalledWith(
+      2,
+      { collectionName: 'adminAuthorizations', id: 'new-admin@example.com' },
+      expect.objectContaining({
+        email: 'new-admin@example.com',
+        isActive: true,
+        createdByUid: 'admin-1',
+      }),
+      { merge: true }
+    );
+  });
 });
