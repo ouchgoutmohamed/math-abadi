@@ -9,6 +9,7 @@ const {
   signInWithRedirectMock,
   signOutMock,
   getDocMock,
+  getDocFromServerMock,
   setDocMock,
 } = vi.hoisted(() => ({
   onAuthStateChangedMock: vi.fn(),
@@ -16,6 +17,7 @@ const {
   signInWithRedirectMock: vi.fn(),
   signOutMock: vi.fn(),
   getDocMock: vi.fn(),
+  getDocFromServerMock: vi.fn(),
   setDocMock: vi.fn(),
 }));
 
@@ -32,6 +34,7 @@ vi.mock('firebase/auth', () => ({
 vi.mock('firebase/firestore', () => ({
   doc: (...segments: unknown[]) => ({ segments }),
   getDoc: getDocMock,
+  getDocFromServer: getDocFromServerMock,
   setDoc: setDocMock,
   Timestamp: {
     now: () => ({ toMillis: () => 1710000000000 }),
@@ -53,8 +56,22 @@ vi.mock('@/src/admin/config/access', () => ({
 
 import { AuthProvider, useAuth } from '@/src/admin/context/AuthContext';
 
+interface MockAuthUser {
+  uid: string;
+  email: string;
+  displayName: string;
+  getIdTokenResult?: ReturnType<typeof vi.fn>;
+}
+
+function makeAuthUser(overrides: MockAuthUser) {
+  return {
+    getIdTokenResult: vi.fn().mockResolvedValue({ claims: {} }),
+    ...overrides,
+  };
+}
+
 function AuthProbe() {
-  const { user, role, isAdmin, isAuthenticated, login, logout } = useAuth();
+  const { user, role, isAdmin, isAuthenticated, login, logout, refreshAccess } = useAuth();
 
   return (
     <div>
@@ -68,6 +85,9 @@ function AuthProbe() {
       <button type="button" onClick={() => void logout()}>
         Logout
       </button>
+      <button type="button" onClick={() => void refreshAccess()}>
+        Refresh access
+      </button>
     </div>
   );
 }
@@ -79,22 +99,23 @@ describe('AuthContext', () => {
     signInWithRedirectMock.mockReset();
     signOutMock.mockReset();
     getDocMock.mockReset();
+    getDocFromServerMock.mockReset();
     setDocMock.mockReset();
   });
 
   it('resolves admin role from the active database and updates the profile metadata', async () => {
-    const authUser = {
+    const authUser = makeAuthUser({
       uid: 'admin-user-1',
       email: 'admin.qa@example.com',
       displayName: 'Admin QA',
-    };
+    });
 
     onAuthStateChangedMock.mockImplementation((_auth, callback) => {
       void callback(authUser);
       return () => undefined;
     });
 
-    getDocMock.mockResolvedValueOnce({
+    getDocFromServerMock.mockResolvedValueOnce({
       exists: () => true,
       data: () => ({ role: 'admin' }),
     });
@@ -124,18 +145,18 @@ describe('AuthContext', () => {
   });
 
   it('syncs an admin profile from the default database when the active database has no user document yet', async () => {
-    const authUser = {
+    const authUser = makeAuthUser({
       uid: 'user-2',
       email: 'editor@example.com',
       displayName: 'Editor',
-    };
+    });
 
     onAuthStateChangedMock.mockImplementation((_auth, callback) => {
       void callback(authUser);
       return () => undefined;
     });
 
-    getDocMock
+    getDocFromServerMock
       .mockResolvedValueOnce({
         exists: () => false,
         data: () => undefined,
@@ -171,18 +192,18 @@ describe('AuthContext', () => {
   });
 
   it('creates a standard user profile when an authenticated user has no Firestore document yet', async () => {
-    const authUser = {
+    const authUser = makeAuthUser({
       uid: 'user-3',
       email: 'student@example.com',
       displayName: 'Student',
-    };
+    });
 
     onAuthStateChangedMock.mockImplementation((_auth, callback) => {
       void callback(authUser);
       return () => undefined;
     });
 
-    getDocMock
+    getDocFromServerMock
       .mockResolvedValueOnce({
         exists: () => false,
         data: () => undefined,
@@ -219,18 +240,18 @@ describe('AuthContext', () => {
   });
 
   it('syncs a standard user profile from the default database when needed', async () => {
-    const authUser = {
+    const authUser = makeAuthUser({
       uid: 'user-4',
       email: 'viewer@example.com',
       displayName: 'Viewer',
-    };
+    });
 
     onAuthStateChangedMock.mockImplementation((_auth, callback) => {
       void callback(authUser);
       return () => undefined;
     });
 
-    getDocMock
+    getDocFromServerMock
       .mockResolvedValueOnce({
         exists: () => false,
         data: () => undefined,
@@ -263,6 +284,78 @@ describe('AuthContext', () => {
       email: authUser.email,
       displayName: authUser.displayName,
       role: 'user',
+    });
+  });
+
+  it('accepts admin access from Firebase custom claims', async () => {
+    const authUser = makeAuthUser({
+      uid: 'claim-admin-1',
+      email: 'claim.admin@example.com',
+      displayName: 'Claim Admin',
+      getIdTokenResult: vi.fn().mockResolvedValue({ claims: { admin: true } }),
+    });
+
+    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
+      void callback(authUser);
+      return () => undefined;
+    });
+
+    render(
+      <AuthProvider>
+        <AuthProbe />
+      </AuthProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('role')).toHaveTextContent('admin');
+    });
+
+    expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
+    expect(getDocFromServerMock).not.toHaveBeenCalled();
+    expect(setDocMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('can re-check Firestore access after a user is promoted to admin', async () => {
+    const authUser = makeAuthUser({
+      uid: 'user-5',
+      email: 'promoted@example.com',
+      displayName: 'Promoted User',
+    });
+
+    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
+      void callback(authUser);
+      return () => undefined;
+    });
+
+    getDocFromServerMock
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ role: 'user' }),
+      })
+      .mockResolvedValueOnce({
+        exists: () => false,
+        data: () => undefined,
+      });
+
+    render(
+      <AuthProvider>
+        <AuthProbe />
+      </AuthProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('role')).toHaveTextContent('user');
+    });
+
+    getDocFromServerMock.mockResolvedValueOnce({
+      exists: () => true,
+      data: () => ({ role: 'admin' }),
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh access' }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('role')).toHaveTextContent('admin');
     });
   });
 

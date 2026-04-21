@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   GoogleAuthProvider,
   User,
@@ -7,7 +7,7 @@ import {
   signInWithRedirect,
   signOut,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, Timestamp } from 'firebase/firestore';
+import { type Firestore, doc, getDoc, getDocFromServer, setDoc, Timestamp } from 'firebase/firestore';
 import { auth, db, defaultDb, firebaseRuntimeInfo } from '../../lib/firebase';
 import { ALLOW_AUTHENTICATED_ADMIN_TEST_ACCESS } from '../config/access';
 
@@ -18,10 +18,30 @@ interface AuthContextType {
   isAdmin: boolean;
   login: () => Promise<void>;
   logout: () => Promise<void>;
+  refreshAccess: () => Promise<void>;
   isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+function normalizeUserRole(role: unknown): 'admin' | 'user' {
+  return role === 'admin' ? 'admin' : 'user';
+}
+
+function hasAdminClaim(claims: Record<string, unknown>) {
+  return claims.admin === true || claims.role === 'admin';
+}
+
+async function getUserProfileSnapshot(firestoreDb: Firestore, uid: string) {
+  const reference = doc(firestoreDb, 'users', uid);
+
+  try {
+    return await getDocFromServer(reference);
+  } catch (error) {
+    console.warn('Error reading user profile from server, falling back to cached snapshot:', error);
+    return getDoc(reference);
+  }
+}
 
 async function syncUserProfile(
   user: User,
@@ -79,24 +99,37 @@ async function resolveUserRole(user: User) {
   const isTemporaryAdmin = ALLOW_AUTHENTICATED_ADMIN_TEST_ACCESS;
 
   try {
-    const userDoc = await getDoc(doc(db, 'users', user.uid));
+    const tokenResult = await user.getIdTokenResult();
+    if (hasAdminClaim(tokenResult.claims as Record<string, unknown>)) {
+      void touchUserProfile(user, 'admin').catch((error) => {
+        console.error('Error syncing admin metadata from auth claims:', error);
+      });
+      return 'admin';
+    }
+  } catch (error) {
+    console.error('Error reading auth claims:', error);
+  }
+
+  try {
+    const userDoc = await getUserProfileSnapshot(db, user.uid);
 
     if (userDoc.exists()) {
       const data = userDoc.data();
-      void touchUserProfile(user, ((data.role as string) || 'user') as 'admin' | 'user').catch((error) => {
-        console.error('Error syncing user metadata:', error);
-      });
+      const role = normalizeUserRole(data.role);
 
-      if (data.role === 'admin') {
+      if (role === 'admin') {
+        void touchUserProfile(user, 'admin').catch((error) => {
+          console.error('Error syncing admin metadata:', error);
+        });
         return 'admin';
       }
 
       if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-        const defaultUserDoc = await getDoc(doc(defaultDb, 'users', user.uid));
+        const defaultUserDoc = await getUserProfileSnapshot(defaultDb, user.uid);
 
         if (defaultUserDoc.exists()) {
           const defaultData = defaultUserDoc.data();
-          if ((defaultData.role as string) === 'admin') {
+          if (normalizeUserRole(defaultData.role) === 'admin') {
             try {
               await syncUserProfile(user, {
                 uid: user.uid,
@@ -104,6 +137,7 @@ async function resolveUserRole(user: User) {
                 displayName: user.displayName || '',
                 role: 'admin',
                 createdAt: (defaultData.createdAt as Timestamp | undefined) || Timestamp.now(),
+                lastLoginAt: Timestamp.now(),
                 updatedAt: Timestamp.now(),
               });
             } catch (error) {
@@ -114,19 +148,23 @@ async function resolveUserRole(user: User) {
         }
       }
 
+      void touchUserProfile(user, role).catch((error) => {
+        console.error('Error syncing user metadata:', error);
+      });
+
       if (isTemporaryAdmin) {
         return 'admin';
       }
 
-      return (data.role as string) || 'user';
+      return role;
     }
 
     if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-      const defaultUserDoc = await getDoc(doc(defaultDb, 'users', user.uid));
+      const defaultUserDoc = await getUserProfileSnapshot(defaultDb, user.uid);
 
       if (defaultUserDoc.exists()) {
         const data = defaultUserDoc.data();
-        const role = (((data.role as string) || 'user') as 'admin' | 'user');
+        const role = normalizeUserRole(data.role);
         try {
           await ensureUserProfile(user, role, (data.createdAt as Timestamp | undefined) || Timestamp.now());
         } catch (error) {
@@ -159,22 +197,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [role, setRole] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setIsLoading(true);
-      setUser(user);
+  const syncAccessState = useCallback(async (currentUser: User | null) => {
+    setIsLoading(true);
+    setUser(currentUser);
 
-      if (user) {
-        setRole(await resolveUserRole(user));
+    try {
+      if (currentUser) {
+        setRole(await resolveUserRole(currentUser));
       } else {
         setRole(null);
       }
-
+    } finally {
       setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      await syncAccessState(currentUser);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [syncAccessState]);
 
   const login = async () => {
     const provider = new GoogleAuthProvider();
@@ -203,6 +247,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const refreshAccess = useCallback(async () => {
+    await syncAccessState(user || auth.currentUser);
+  }, [syncAccessState, user]);
+
   const value = useMemo(
     () => ({
       user,
@@ -211,9 +259,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isAdmin: role === 'admin',
       login,
       logout,
+      refreshAccess,
       isLoading,
     }),
-    [isLoading, role, user]
+    [isLoading, refreshAccess, role, user]
   );
 
   return (

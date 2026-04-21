@@ -37,11 +37,12 @@ const getAuthErrorMessage = (error: unknown) => {
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, isAdmin, isAuthenticated, isLoading, logout, user } = useAuth();
+  const { login, isAdmin, isAuthenticated, isLoading, logout, refreshAccess, user } = useAuth();
   const [error, setError] = React.useState('');
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const accessDenied = isAuthenticated && !isAdmin;
+  const adminDocumentPath = user?.uid ? `users/${user.uid}` : 'users/{uid}';
 
   React.useEffect(() => {
     if (isAuthenticated && isAdmin) {
@@ -104,13 +105,38 @@ const Login = () => {
                 <p>
                   Connecté en tant que <strong>{user?.email}</strong>, mais sans accès admin.
                 </p>
-                <button
-                  type="button"
-                  onClick={logout}
-                  className="px-4 py-2 bg-surface border border-warning-soft rounded-lg text-xs font-bold hover:bg-warning-soft"
-                >
-                  Se déconnecter
-                </button>
+                <div className="rounded-lg bg-surface/70 border border-warning-soft px-3 py-3 text-xs space-y-1">
+                  <p>
+                    UID connecté: <span className="font-mono break-all">{user?.uid || 'indisponible'}</span>
+                  </p>
+                  <p>
+                    Document attendu: <span className="font-mono break-all">{adminDocumentPath}</span>
+                  </p>
+                  <p>
+                    Projet: <span className="font-mono break-all">{firebaseRuntimeInfo.projectId}</span>
+                  </p>
+                  <p>
+                    Base Firestore active: <span className="font-mono break-all">{firebaseRuntimeInfo.firestoreDatabaseId}</span>
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => void refreshAccess()}
+                    disabled={isLoading}
+                    className="px-4 py-2 bg-primary text-white rounded-lg text-xs font-bold hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Revérifier l'accès
+                  </button>
+                  <button
+                    type="button"
+                    onClick={logout}
+                    disabled={isLoading}
+                    className="px-4 py-2 bg-surface border border-warning-soft rounded-lg text-xs font-bold hover:bg-warning-soft disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Se déconnecter
+                  </button>
+                </div>
               </div>
             )}
 
