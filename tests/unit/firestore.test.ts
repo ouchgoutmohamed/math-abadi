@@ -113,6 +113,10 @@ vi.mock('firebase/storage', () => ({
 
 vi.mock('@/src/lib/firebase', () => ({
   db: {},
+  defaultDb: {},
+  firebaseRuntimeInfo: {
+    firestoreDatabaseId: 'ai-studio-db',
+  },
   storage: {},
 }));
 
@@ -281,6 +285,26 @@ describe('firestore services', () => {
     expect(setDocMock).toHaveBeenCalledWith(
       { collectionName: 'settings', id: 'site' },
       expect.objectContaining({ siteName: 'Math QA' }),
+      { merge: true }
+    );
+  });
+
+  it('mirrors user role updates to both the active and default databases', async () => {
+    const { userService } = await import('@/src/lib/firestore');
+
+    await userService.updateUserRole('user-1', 'admin');
+
+    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock).toHaveBeenNthCalledWith(
+      1,
+      { collectionName: 'users', id: 'user-1' },
+      expect.objectContaining({ uid: 'user-1', role: 'admin' }),
+      { merge: true }
+    );
+    expect(setDocMock).toHaveBeenNthCalledWith(
+      2,
+      { collectionName: 'users', id: 'user-1' },
+      expect.objectContaining({ uid: 'user-1', role: 'admin' }),
       { merge: true }
     );
   });

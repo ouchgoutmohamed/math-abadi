@@ -14,10 +14,16 @@ service firebase.storage {
         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    function allowAuthenticatedAdminTestAccess() {
+      // Emergency bootstrap only. Keep disabled in normal usage.
+      return false;
+    }
+
     function isAdmin() {
       return isAuthenticated() &&
         (hasAdminClaim() ||
-         hasFirestoreAdminRole());
+         hasFirestoreAdminRole() ||
+         allowAuthenticatedAdminTestAccess());
     }
 
     match /courses/{allPaths=**} {

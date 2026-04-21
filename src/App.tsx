@@ -33,6 +33,7 @@ const AdminExamList = lazy(() => import('./admin/pages/Exams/ExamList'));
 const AdminExamForm = lazy(() => import('./admin/pages/Exams/ExamForm'));
 const AdminSettings = lazy(() => import('./admin/pages/Settings'));
 const AdminMedia = lazy(() => import('./admin/pages/MediaLibrary'));
+const AdminUsers = lazy(() => import('./admin/pages/Users/UserList'));
 
 const LoadingPage = () => (
   <div className="container mx-auto px-4 py-12">
@@ -91,6 +92,7 @@ const AppRoutes = () => {
               <Route path="/admin/exams/edit/:id" element={<AdminExamForm />} />
               <Route path="/admin/settings" element={<AdminSettings />} />
               <Route path="/admin/media" element={<AdminMedia />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
               <Route path="/admin/*" element={<AdminDashboard />} />
             </Routes>
           </Suspense>

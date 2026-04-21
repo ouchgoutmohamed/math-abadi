@@ -1,4 +1,5 @@
 import type {
+  AdminUser,
   Chapter,
   Course,
   Cycle,
@@ -145,6 +146,20 @@ export function makeSiteSettings(overrides: Partial<SiteSettings> = {}): SiteSet
     accentColor: '#22c55e',
     logoUrl: 'https://example.com/logo.png',
     logoPath: '',
+    ...overrides,
+  };
+}
+
+export function makeAdminUser(overrides: Partial<AdminUser> = {}): AdminUser {
+  return {
+    id: 'user-1',
+    uid: 'user-1',
+    email: 'user@example.com',
+    displayName: 'Utilisateur Test',
+    role: 'user',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-02T00:00:00.000Z',
+    lastLoginAt: '2026-01-03T00:00:00.000Z',
     ...overrides,
   };
 }

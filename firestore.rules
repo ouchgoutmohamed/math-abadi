@@ -19,10 +19,16 @@ service cloud.firestore {
       );
     }
 
+    function allowAuthenticatedAdminTestAccess() {
+      // Emergency bootstrap only. Keep disabled in normal usage.
+      return false;
+    }
+
     function isAdmin() {
       return isAuthenticated() &&
         (hasAdminClaim() ||
-         hasFirestoreAdminRole());
+         hasFirestoreAdminRole() ||
+         allowAuthenticatedAdminTestAccess());
     }
 
     match /chapters/{chapterId} {
@@ -62,8 +68,11 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isAuthenticated() && (request.auth.uid == uid || isAdmin());
-      allow create: if isAuthenticated() && request.auth.uid == uid &&
-        (hasAdminClaim() || request.resource.data.role == 'user');
+      allow create: if isAuthenticated() &&
+        (
+          isAdmin() ||
+          (request.auth.uid == uid && request.resource.data.role == 'user')
+        );
       allow update: if isAdmin() ||
         (isAuthenticated() && request.auth.uid == uid &&
           (!('role' in request.resource.data) || request.resource.data.role == resource.data.role));

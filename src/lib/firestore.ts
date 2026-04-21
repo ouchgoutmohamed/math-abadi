@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import type {
+  AdminUser,
   Chapter,
   Course,
   Exam,
@@ -20,10 +21,11 @@ import type {
   Resource,
   Subject,
   SiteSettings,
+  UserRole,
 } from '../admin/types';
 import { DEFAULT_SITE_SETTINGS } from '../admin/types';
 import { getMediaKindFromMimeType } from '../admin/lib/utils';
-import { db, storage } from './firebase';
+import { db, defaultDb, firebaseRuntimeInfo, storage } from './firebase';
 import {
   hasSupabaseStorageConfig,
   supabaseStorageRuntimeInfo,
@@ -262,6 +264,17 @@ function sortByTimestampDesc<T>(key: keyof T) {
 
     return toMillis(rightValue) - toMillis(leftValue);
   };
+}
+
+function sortUsers(left: AdminUser, right: AdminUser) {
+  if (left.role !== right.role) {
+    return left.role === 'admin' ? -1 : 1;
+  }
+
+  return String(left.displayName || left.email || left.uid || '')
+    .localeCompare(String(right.displayName || right.email || right.uid || ''), 'fr', {
+      sensitivity: 'base',
+    });
 }
 
 export const cycleService = {
@@ -607,6 +620,31 @@ export const settingsService = {
       );
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, 'settings/site');
+    }
+  },
+};
+
+export const userService = {
+  async getUsers() {
+    return (await listCollection<AdminUser>('users', sortUsers)) || [];
+  },
+
+  async updateUserRole(id: string, role: UserRole) {
+    try {
+      const payload = {
+        uid: id,
+        role,
+        updatedAt: Timestamp.now(),
+      };
+      const writes = [setDoc(doc(db, 'users', id), payload, { merge: true })];
+
+      if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
+        writes.push(setDoc(doc(defaultDb, 'users', id), payload, { merge: true }));
+      }
+
+      await Promise.all(writes);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `users/${id}`);
     }
   },
 };

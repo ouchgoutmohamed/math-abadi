@@ -9,6 +9,7 @@ import {
   BookText,
   Settings, 
   Image as ImageIcon,
+  Users,
   LogOut,
   ChevronRight,
   X
@@ -25,6 +26,7 @@ const MENU_ITEMS = [
   { label: 'Examens', icon: BookCopy, path: '/admin/exams' },
   { label: 'Ressources', icon: Layers, path: '/admin/resources' },
   { label: 'Médiathèque', icon: ImageIcon, path: '/admin/media' },
+  { label: 'Utilisateurs', icon: Users, path: '/admin/users' },
   { label: 'Paramètres', icon: Settings, path: '/admin/settings' },
 ];
 

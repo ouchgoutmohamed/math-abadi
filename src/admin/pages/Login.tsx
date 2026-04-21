@@ -51,7 +51,7 @@ const Login = () => {
     if (location.state && typeof location.state === 'object' && 'reason' in location.state) {
       const reason = String((location.state as { reason?: string }).reason);
       if (reason === 'unauthorized') {
-        setError('Ce compte Google est connecté, mais il ne possède pas le rôle administrateur dans Firestore.');
+        setError('Ce compte est connecté, mais il ne possède pas encore le rôle administrateur dans Firestore.');
       }
     }
   }, [isAdmin, isAuthenticated, location.state, navigate]);
@@ -89,7 +89,7 @@ const Login = () => {
         <div className="bg-surface p-8 rounded-3xl border border-border shadow-xl shadow-border/50">
           <div className="space-y-6">
             <p className="text-sm text-text-secondary text-center">
-              L'accès est réservé aux administrateurs autorisés via Google.
+              L'accès est réservé aux administrateurs autorisés.
             </p>
 
             {error && (

@@ -6,6 +6,7 @@ export type DifficultyLevel = 'Débutant' | 'Intermédiaire' | 'Avancé' | 'Expe
 export type ResourceKind = 'pdf' | 'image' | 'video' | 'link' | 'exam';
 export type MediaKind = 'image' | 'pdf' | 'video' | 'other';
 export type ExamSession = 'normale' | 'rattrapage' | 'blanc';
+export type UserRole = 'admin' | 'user';
 
 export interface BaseEntity {
   id: string;
@@ -150,6 +151,14 @@ export interface SiteSettings {
   logoPath?: string;
 }
 
+export interface AdminUser extends BaseEntity {
+  uid: string;
+  email?: string | null;
+  displayName?: string;
+  role: UserRole;
+  lastLoginAt?: FirestoreDate;
+}
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   siteName: 'MathMaroc',
   tagline: 'Excellence en mathématiques au Maroc.',
@@ -166,8 +175,6 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   logoUrl: '',
   logoPath: '',
 };
-
-export const DEFAULT_ADMIN_EMAILS: string[] = [];
 
 export const DIFFICULTY_OPTIONS: DifficultyLevel[] = [
   'Débutant',
