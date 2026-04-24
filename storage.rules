@@ -13,15 +13,33 @@ service firebase.storage {
       return request.auth.token.email != null && request.auth.token.email_verified == true;
     }
 
-    function hasFirestoreAdminRole() {
+    function hasNamedFirestoreAdminRole() {
+      return firestore.exists(/databases/ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c/documents/users/$(request.auth.uid)) &&
+        firestore.get(/databases/ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function hasDefaultFirestoreAdminRole() {
       return firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    function hasFirestoreAdminRole() {
+      return hasNamedFirestoreAdminRole() || hasDefaultFirestoreAdminRole();
+    }
+
+    function hasNamedAdminAuthorization() {
+      return firestore.exists(/databases/ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c/documents/adminAuthorizations/$(request.auth.token.email)) &&
+        firestore.get(/databases/ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c/documents/adminAuthorizations/$(request.auth.token.email)).data.isActive == true;
+    }
+
+    function hasDefaultAdminAuthorization() {
+      return firestore.exists(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)) &&
+        firestore.get(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)).data.isActive == true;
+    }
+
     function hasAdminAuthorization() {
       return hasVerifiedEmail() &&
-        firestore.exists(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)) &&
-        firestore.get(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)).data.isActive == true;
+        (hasNamedAdminAuthorization() || hasDefaultAdminAuthorization());
     }
 
     function allowAuthenticatedAdminTestAccess() {

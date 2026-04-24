@@ -23,6 +23,7 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const DEFAULT_FIRESTORE_DATABASE_ID = '(default)';
 
 function normalizeUserRole(role: unknown): 'admin' | 'user' {
   return role === 'admin' ? 'admin' : 'user';
@@ -47,6 +48,19 @@ async function getDocumentSnapshot(firestoreDb: Firestore, collectionName: strin
   }
 }
 
+async function getLegacyDefaultDocumentSnapshot(collectionName: string, id: string) {
+  if (firebaseRuntimeInfo.firestoreDatabaseId === DEFAULT_FIRESTORE_DATABASE_ID) {
+    return null;
+  }
+
+  try {
+    return await getDocumentSnapshot(defaultDb, collectionName, id);
+  } catch (error) {
+    console.warn(`Skipping legacy Firestore fallback for ${collectionName}/${id}:`, error);
+    return null;
+  }
+}
+
 async function hasEmailAdminAuthorization(email: string) {
   if (!email) {
     return false;
@@ -57,12 +71,8 @@ async function hasEmailAdminAuthorization(email: string) {
     return true;
   }
 
-  if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-    const defaultAuthorizationDoc = await getDocumentSnapshot(defaultDb, 'adminAuthorizations', email);
-    return defaultAuthorizationDoc.exists() && defaultAuthorizationDoc.data().isActive === true;
-  }
-
-  return false;
+  const defaultAuthorizationDoc = await getLegacyDefaultDocumentSnapshot('adminAuthorizations', email);
+  return defaultAuthorizationDoc?.exists() === true && defaultAuthorizationDoc.data().isActive === true;
 }
 
 async function syncUserProfile(
@@ -77,13 +87,7 @@ async function syncUserProfile(
     updatedAt?: Timestamp;
   }
 ) {
-  const writes = [setDoc(doc(db, 'users', user.uid), data, { merge: true })];
-
-  if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-    writes.push(setDoc(doc(defaultDb, 'users', user.uid), data, { merge: true }));
-  }
-
-  await Promise.all(writes);
+  await setDoc(doc(db, 'users', user.uid), data, { merge: true });
 }
 
 async function ensureUserProfile(
@@ -147,27 +151,25 @@ async function resolveUserRole(user: User) {
         return 'admin';
       }
 
-      if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-        const defaultUserDoc = await getDocumentSnapshot(defaultDb, 'users', user.uid);
+      const defaultUserDoc = await getLegacyDefaultDocumentSnapshot('users', user.uid);
 
-        if (defaultUserDoc.exists()) {
-          const defaultData = defaultUserDoc.data();
-          if (normalizeUserRole(defaultData.role) === 'admin') {
-            try {
-              await syncUserProfile(user, {
-                uid: user.uid,
-                email: user.email,
-                displayName: user.displayName || '',
-                role: 'admin',
-                createdAt: (defaultData.createdAt as Timestamp | undefined) || Timestamp.now(),
-                lastLoginAt: Timestamp.now(),
-                updatedAt: Timestamp.now(),
-              });
-            } catch (error) {
-              console.error('Error syncing admin profile from default database:', error);
-            }
-            return 'admin';
+      if (defaultUserDoc?.exists()) {
+        const defaultData = defaultUserDoc.data();
+        if (normalizeUserRole(defaultData.role) === 'admin') {
+          try {
+            await syncUserProfile(user, {
+              uid: user.uid,
+              email: user.email,
+              displayName: user.displayName || '',
+              role: 'admin',
+              createdAt: (defaultData.createdAt as Timestamp | undefined) || Timestamp.now(),
+              lastLoginAt: Timestamp.now(),
+              updatedAt: Timestamp.now(),
+            });
+          } catch (error) {
+            console.error('Error syncing admin profile from default database:', error);
           }
+          return 'admin';
         }
       }
 
@@ -200,31 +202,29 @@ async function resolveUserRole(user: User) {
       return role;
     }
 
-    if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-      const defaultUserDoc = await getDocumentSnapshot(defaultDb, 'users', user.uid);
+    const defaultUserDoc = await getLegacyDefaultDocumentSnapshot('users', user.uid);
 
-      if (defaultUserDoc.exists()) {
-        const data = defaultUserDoc.data();
-        const role = normalizeUserRole(data.role);
+    if (defaultUserDoc?.exists()) {
+      const data = defaultUserDoc.data();
+      const role = normalizeUserRole(data.role);
 
-        if (role !== 'admin' && await hasEmailAdminAuthorization(normalizedEmail)) {
-          try {
-            await ensureUserProfile(user, 'admin', (data.createdAt as Timestamp | undefined) || Timestamp.now());
-          } catch (error) {
-            console.error('Error elevating user from email authorization:', error);
-          }
-
-          return 'admin';
-        }
-
+      if (role !== 'admin' && await hasEmailAdminAuthorization(normalizedEmail)) {
         try {
-          await ensureUserProfile(user, role, (data.createdAt as Timestamp | undefined) || Timestamp.now());
+          await ensureUserProfile(user, 'admin', (data.createdAt as Timestamp | undefined) || Timestamp.now());
         } catch (error) {
-          console.error('Error ensuring user profile from default database:', error);
+          console.error('Error elevating user from email authorization:', error);
         }
 
-        return isTemporaryAdmin ? 'admin' : role;
+        return 'admin';
       }
+
+      try {
+        await ensureUserProfile(user, role, (data.createdAt as Timestamp | undefined) || Timestamp.now());
+      } catch (error) {
+        console.error('Error ensuring user profile from default database:', error);
+      }
+
+      return isTemporaryAdmin ? 'admin' : role;
     }
 
     if (await hasEmailAdminAuthorization(normalizedEmail)) {

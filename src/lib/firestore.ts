@@ -26,7 +26,7 @@ import type {
 } from '../admin/types';
 import { DEFAULT_SITE_SETTINGS } from '../admin/types';
 import { getMediaKindFromMimeType } from '../admin/lib/utils';
-import { db, defaultDb, firebaseRuntimeInfo, storage } from './firebase';
+import { db, storage } from './firebase';
 import {
   hasSupabaseStorageConfig,
   supabaseStorageRuntimeInfo,
@@ -651,13 +651,7 @@ export const userService = {
         role,
         updatedAt: Timestamp.now(),
       };
-      const writes = [setDoc(doc(db, 'users', id), payload, { merge: true })];
-
-      if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-        writes.push(setDoc(doc(defaultDb, 'users', id), payload, { merge: true }));
-      }
-
-      await Promise.all(writes);
+      await setDoc(doc(db, 'users', id), payload, { merge: true });
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `users/${id}`);
     }
@@ -673,13 +667,7 @@ export const userService = {
         ...(createdByUid ? { createdByUid } : {}),
         updatedAt: Timestamp.now(),
       };
-      const writes = [setDoc(doc(db, 'adminAuthorizations', normalizedEmail), payload, { merge: true })];
-
-      if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-        writes.push(setDoc(doc(defaultDb, 'adminAuthorizations', normalizedEmail), payload, { merge: true }));
-      }
-
-      await Promise.all(writes);
+      await setDoc(doc(db, 'adminAuthorizations', normalizedEmail), payload, { merge: true });
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `adminAuthorizations/${normalizedEmail}`);
     }
@@ -689,13 +677,7 @@ export const userService = {
     const normalizedEmail = normalizeEmailAddress(email);
 
     try {
-      const deletes = [deleteDoc(doc(db, 'adminAuthorizations', normalizedEmail))];
-
-      if (firebaseRuntimeInfo.firestoreDatabaseId !== '(default)') {
-        deletes.push(deleteDoc(doc(defaultDb, 'adminAuthorizations', normalizedEmail)));
-      }
-
-      await Promise.all(deletes);
+      await deleteDoc(doc(db, 'adminAuthorizations', normalizedEmail));
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, `adminAuthorizations/${normalizedEmail}`);
     }

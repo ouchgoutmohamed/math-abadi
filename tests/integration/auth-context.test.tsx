@@ -106,6 +106,7 @@ describe('AuthContext', () => {
     getDocMock.mockReset();
     getDocFromServerMock.mockReset();
     setDocMock.mockReset();
+    getDocMock.mockResolvedValue(missingSnapshot);
     getDocFromServerMock.mockResolvedValue(missingSnapshot);
   });
 
@@ -137,13 +138,8 @@ describe('AuthContext', () => {
     });
 
     expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
-    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock).toHaveBeenCalledTimes(1);
     expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
-      uid: authUser.uid,
-      email: authUser.email,
-      displayName: authUser.displayName,
-    });
-    expect(setDocMock.mock.calls[1]?.[1]).toMatchObject({
       uid: authUser.uid,
       email: authUser.email,
       displayName: authUser.displayName,
@@ -182,14 +178,8 @@ describe('AuthContext', () => {
       expect(screen.getByTestId('role')).toHaveTextContent('admin');
     });
 
-    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock).toHaveBeenCalledTimes(1);
     expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
-      uid: authUser.uid,
-      email: authUser.email,
-      displayName: authUser.displayName,
-      role: 'admin',
-    });
-    expect(setDocMock.mock.calls[1]?.[1]).toMatchObject({
       uid: authUser.uid,
       email: authUser.email,
       displayName: authUser.displayName,
@@ -230,14 +220,8 @@ describe('AuthContext', () => {
     });
 
     expect(screen.getByTestId('is-admin')).toHaveTextContent('false');
-    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock).toHaveBeenCalledTimes(1);
     expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
-      uid: authUser.uid,
-      email: authUser.email,
-      displayName: authUser.displayName,
-      role: 'user',
-    });
-    expect(setDocMock.mock.calls[1]?.[1]).toMatchObject({
       uid: authUser.uid,
       email: authUser.email,
       displayName: authUser.displayName,
@@ -278,14 +262,8 @@ describe('AuthContext', () => {
     });
 
     expect(screen.getByTestId('is-admin')).toHaveTextContent('false');
-    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock).toHaveBeenCalledTimes(1);
     expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
-      uid: authUser.uid,
-      email: authUser.email,
-      displayName: authUser.displayName,
-      role: 'user',
-    });
-    expect(setDocMock.mock.calls[1]?.[1]).toMatchObject({
       uid: authUser.uid,
       email: authUser.email,
       displayName: authUser.displayName,
@@ -318,7 +296,7 @@ describe('AuthContext', () => {
 
     expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
     expect(getDocFromServerMock).not.toHaveBeenCalled();
-    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock).toHaveBeenCalledTimes(1);
   });
 
   it('promotes a user automatically when the email is pre-authorized', async () => {
@@ -352,7 +330,50 @@ describe('AuthContext', () => {
     });
 
     expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
-    expect(setDocMock).toHaveBeenCalledTimes(2);
+    expect(setDocMock).toHaveBeenCalledTimes(1);
+    expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
+      uid: authUser.uid,
+      email: authUser.email,
+      displayName: authUser.displayName,
+      role: 'admin',
+    });
+  });
+
+  it('keeps admin promotion non-blocking when the legacy default database does not exist', async () => {
+    const authUser = makeAuthUser({
+      uid: 'email-admin-2',
+      email: 'legacy-missing@example.com',
+      displayName: 'Legacy Missing',
+    });
+
+    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
+      void callback(authUser);
+      return () => undefined;
+    });
+
+    const missingDefaultDbError = new Error("Project 'demo-project' or database '(default)' does not exist.");
+
+    getDocFromServerMock
+      .mockResolvedValueOnce(missingSnapshot)
+      .mockRejectedValueOnce(missingDefaultDbError)
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ email: authUser.email, isActive: true }),
+      });
+    getDocMock.mockRejectedValueOnce(missingDefaultDbError);
+
+    render(
+      <AuthProvider>
+        <AuthProbe />
+      </AuthProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('role')).toHaveTextContent('admin');
+    });
+
+    expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
+    expect(setDocMock).toHaveBeenCalledTimes(1);
     expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
       uid: authUser.uid,
       email: authUser.email,

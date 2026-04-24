@@ -289,34 +289,26 @@ describe('firestore services', () => {
     );
   });
 
-  it('mirrors user role updates to both the active and default databases', async () => {
+  it('updates user roles only in the active database', async () => {
     const { userService } = await import('@/src/lib/firestore');
 
     await userService.updateUserRole('user-1', 'admin');
 
-    expect(setDocMock).toHaveBeenCalledTimes(2);
-    expect(setDocMock).toHaveBeenNthCalledWith(
-      1,
-      { collectionName: 'users', id: 'user-1' },
-      expect.objectContaining({ uid: 'user-1', role: 'admin' }),
-      { merge: true }
-    );
-    expect(setDocMock).toHaveBeenNthCalledWith(
-      2,
+    expect(setDocMock).toHaveBeenCalledTimes(1);
+    expect(setDocMock).toHaveBeenCalledWith(
       { collectionName: 'users', id: 'user-1' },
       expect.objectContaining({ uid: 'user-1', role: 'admin' }),
       { merge: true }
     );
   });
 
-  it('mirrors admin email authorizations to both the active and default databases', async () => {
+  it('stores admin email authorizations only in the active database', async () => {
     const { userService } = await import('@/src/lib/firestore');
 
     await userService.authorizeAdminEmail('New-Admin@example.com', 'admin-1');
 
-    expect(setDocMock).toHaveBeenCalledTimes(2);
-    expect(setDocMock).toHaveBeenNthCalledWith(
-      1,
+    expect(setDocMock).toHaveBeenCalledTimes(1);
+    expect(setDocMock).toHaveBeenCalledWith(
       { collectionName: 'adminAuthorizations', id: 'new-admin@example.com' },
       expect.objectContaining({
         email: 'new-admin@example.com',
@@ -325,15 +317,17 @@ describe('firestore services', () => {
       }),
       { merge: true }
     );
-    expect(setDocMock).toHaveBeenNthCalledWith(
-      2,
-      { collectionName: 'adminAuthorizations', id: 'new-admin@example.com' },
-      expect.objectContaining({
-        email: 'new-admin@example.com',
-        isActive: true,
-        createdByUid: 'admin-1',
-      }),
-      { merge: true }
-    );
+  });
+
+  it('removes admin email authorizations only from the active database', async () => {
+    const { userService } = await import('@/src/lib/firestore');
+
+    await userService.revokeAdminEmail('New-Admin@example.com');
+
+    expect(deleteDocMock).toHaveBeenCalledTimes(1);
+    expect(deleteDocMock).toHaveBeenCalledWith({
+      collectionName: 'adminAuthorizations',
+      id: 'new-admin@example.com',
+    });
   });
 });
