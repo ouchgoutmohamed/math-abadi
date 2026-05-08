@@ -1,27 +1,28 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { 
-  ArrowLeft, 
-  Download, 
-  Play, 
-  FileText, 
-  CheckCircle2, 
-  ChevronRight, 
-  Clock,
+import React, { useEffect, useMemo, useState } from 'react';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
+import {
+  ArrowLeft,
   BarChart,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Download,
+  ExternalLink,
+  FileText,
+  Loader2,
+  Play,
+  Search,
   Tag,
   Youtube,
-  Loader2,
-  Search
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { SEO } from '../components/SEO';
-import { courseService, curriculumService, cycleService, levelService, resourceService } from '../lib/firestore';
+import { courseService, cycleService, exerciseService, levelService, resourceService } from '../lib/firestore';
 import { normalizeExternalImageUrl } from '../admin/lib/utils';
-import type { Course, Resource } from '../admin/types';
+import { getAcademicFilieres } from '../data/academicConfig';
+import type { Course, Exercise, Resource } from '../admin/types';
 
 function getYouTubeVideoId(value?: string) {
   if (!value) {
@@ -54,26 +55,35 @@ function getYouTubeVideoId(value?: string) {
 }
 
 const CoursePage = () => {
-  const { cycleId, levelId, chapterId, courseId } = useParams();
+  const { cycleId, levelId, courseId } = useParams();
+  const [searchParams] = useSearchParams();
   const [course, setCourse] = useState<Course | null>(null);
   const [resources, setResources] = useState<Resource[]>([]);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const selectedFiliere = useMemo(() => {
+    const value = searchParams.get('filiere') || '';
+    const availableFilieres = getAcademicFilieres(levelId).filter((filiere) => filiere.isActive);
+    return availableFilieres.some((filiere) => filiere.id === value) ? value : '';
+  }, [levelId, searchParams]);
+  const levelBackLink = `/curriculum/${cycleId}/${levelId}${selectedFiliere ? `?filiere=${selectedFiliere}` : ''}`;
 
   useEffect(() => {
     if (courseId) {
       void fetchCourse();
     }
-  }, [courseId]);
+  }, [courseId, cycleId, levelId, selectedFiliere]);
 
   const fetchCourse = async () => {
     setIsLoading(true);
     setError('');
     try {
-      const [courseData, resourceData, chapterData, cycleData, levelData] = await Promise.all([
+      const [courseData, resourceData, exerciseData, cycleData, levelData] = await Promise.all([
         courseService.getCourse(courseId!),
         resourceService.getResources({ courseId: courseId!, includeDrafts: false }),
-        chapterId ? curriculumService.getChapter(chapterId) : Promise.resolve(null),
+        exerciseService.getExercises({ courseId: courseId!, includeDrafts: false }),
         cycleService.getCycles(),
         levelService.getLevels(),
       ]);
@@ -81,20 +91,19 @@ const CoursePage = () => {
       if (!courseData || courseData.status !== 'published') {
         setCourse(null);
         setResources([]);
+        setExercises([]);
         return;
       }
 
       const activeCycles = cycleData.filter((cycle) => cycle.isActive);
       const activeLevels = levelData.filter((level) => level.isActive);
       const currentLevel = activeLevels.find((level) => level.id === courseData.levelId);
+      const matchesSelectedFiliere = !selectedFiliere || courseData.filiereId === selectedFiliere;
 
       if (
-        !chapterData ||
-        chapterData.isActive === false ||
-        chapterData.id !== chapterId ||
         courseData.cycleId !== cycleId ||
         courseData.levelId !== levelId ||
-        chapterData.id !== courseData.chapterId ||
+        !matchesSelectedFiliere ||
         !currentLevel ||
         currentLevel.id !== courseData.levelId ||
         currentLevel.cycleId !== courseData.cycleId ||
@@ -102,6 +111,7 @@ const CoursePage = () => {
       ) {
         setCourse(null);
         setResources([]);
+        setExercises([]);
         setError('Ce cours n’est pas disponible publiquement.');
         return;
       }
@@ -110,6 +120,11 @@ const CoursePage = () => {
       setResources(
         (resourceData || []).filter(
           (resource) => resource.status === 'published' && Boolean(resource.fileUrl || resource.externalUrl)
+        )
+      );
+      setExercises(
+        (exerciseData || []).filter(
+          (exercise) => exercise.status === 'published' && Boolean(exercise.fileUrl || exercise.correctionUrl)
         )
       );
     } catch (error) {
@@ -135,8 +150,8 @@ const CoursePage = () => {
           {error ? <FileText className="w-8 h-8 text-error" /> : <Search className="w-8 h-8 text-text-faint" />}
         </div>
         <p className="text-text-secondary font-medium">{error || 'Cours non trouvé.'}</p>
-        <Link to={`/curriculum/${cycleId}/${levelId}/${chapterId}`} className="text-text-primary font-bold underline">
-          Retour au chapitre
+        <Link to={levelBackLink} className="text-text-primary font-bold underline">
+          Retour aux cours
         </Link>
       </div>
     );
@@ -149,18 +164,17 @@ const CoursePage = () => {
 
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
-      <SEO 
+      <SEO
         title={`${course.title} | MathMaroc`}
         description={course.description}
       />
-      {/* Back Link */}
-      <Link to={`/curriculum/${cycleId}/${levelId}/${chapterId}`} className="inline-flex items-center gap-2 text-sm font-bold text-text-tertiary hover:text-primary transition-colors group">
+
+      <Link to={levelBackLink} className="inline-flex items-center gap-2 text-sm font-bold text-text-tertiary hover:text-primary transition-colors group">
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-        Retour au chapitre
+        Retour aux cours
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        {/* Main Content */}
         <div className="lg:col-span-2 space-y-12">
           <div className="space-y-6">
             <h1 className="text-4xl md:text-5xl font-bold text-text-primary leading-tight">{course.title}</h1>
@@ -173,7 +187,6 @@ const CoursePage = () => {
             </div>
           </div>
 
-          {/* Media Preview */}
           {course.youtubeUrl ? (
             <a
               href={course.youtubeUrl}
@@ -222,12 +235,83 @@ const CoursePage = () => {
             </div>
           ) : null}
 
-          {/* Course Content */}
+          {(resources.length > 0 || exercises.length > 0) && (
+            <div className="bg-surface rounded-[40px] border border-border shadow-sm overflow-hidden">
+              <div className="p-8 border-b border-border-light">
+                <h2 className="text-2xl font-bold text-text-primary">Ressources et devoirs liés</h2>
+              </div>
+              <div className="divide-y divide-border-light">
+                {resources.map((resource) => (
+                  <a
+                    key={resource.id}
+                    href={resource.fileUrl || resource.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-6 flex items-center justify-between hover:bg-surface-muted transition-all group"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-surface-strong rounded-xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
+                        <FileText className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-text-primary">{resource.title}</div>
+                        <div className="text-xs text-text-tertiary mt-1 uppercase">
+                          Ressource • {resource.type || 'PDF'} {resource.size ? `• ${resource.size}` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <Download className="w-5 h-5 text-text-secondary" />
+                  </a>
+                ))}
+
+                {exercises.map((exercise) => (
+                  <div key={exercise.id} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-surface-muted transition-all group">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-surface-strong rounded-xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
+                        <FileText className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-text-primary">{exercise.title}</div>
+                        <div className="text-xs text-text-tertiary mt-1">
+                          Devoir • {exercise.difficulty} • {exercise.count || 0} exercice(s)
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 md:justify-end">
+                      {exercise.fileUrl ? (
+                        <a
+                          href={exercise.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold inline-flex items-center gap-2 hover:bg-primary-hover transition-all"
+                        >
+                          <Download className="w-4 h-4" />
+                          Sujet
+                        </a>
+                      ) : null}
+                      {exercise.correctionUrl ? (
+                        <a
+                          href={exercise.correctionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2 bg-surface border border-border text-text-primary rounded-xl text-xs font-bold inline-flex items-center gap-2 hover:bg-surface-strong transition-all"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                          Corrigé
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="bg-surface p-8 md:p-12 rounded-[48px] border border-border shadow-sm prose max-w-none">
             <h2 className="text-2xl font-bold mb-8">Contenu du cours</h2>
             <div className="markdown-body">
-              <ReactMarkdown 
-                remarkPlugins={[remarkMath]} 
+              <ReactMarkdown
+                remarkPlugins={[remarkMath]}
                 rehypePlugins={[rehypeKatex]}
               >
                 {course.content}
@@ -236,7 +320,6 @@ const CoursePage = () => {
           </div>
         </div>
 
-        {/* Sidebar */}
         <div className="space-y-8">
           <div className="bg-surface p-8 rounded-[40px] border border-border shadow-sm space-y-8 sticky top-32">
             <div className="space-y-4">
@@ -275,32 +358,9 @@ const CoursePage = () => {
               </div>
             )}
 
-            {resources.length > 0 && (
-              <div className="space-y-4">
-                <h4 className="font-bold text-text-primary">Ressources associées</h4>
-                <div className="space-y-3">
-                  {resources.map((resource) => (
-                    <a
-                      key={resource.id}
-                      href={resource.fileUrl || resource.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-3 p-3 bg-surface-muted rounded-2xl hover:bg-surface-strong transition-all"
-                    >
-                      <div>
-                        <div className="text-sm font-bold text-text-primary">{resource.title}</div>
-                        <div className="text-xs text-text-secondary uppercase">{resource.type}</div>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-text-tertiary" />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <div className="pt-8 border-t border-border-light space-y-3">
               {course.pdfUrl && (
-                <a 
+                <a
                   href={course.pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -310,7 +370,7 @@ const CoursePage = () => {
                 </a>
               )}
               {course.youtubeUrl && (
-                <a 
+                <a
                   href={course.youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"

@@ -59,7 +59,7 @@ export interface Course extends BaseEntity {
   content: string;
   cycleId: string;
   levelId: string;
-  chapterId: string;
+  chapterId?: string;
   filiereId?: string;
   status: PublishStatus;
   difficulty: DifficultyLevel;
@@ -100,6 +100,7 @@ export interface Exercise extends BaseEntity {
   levelId?: string;
   filiereId?: string;
   chapterId?: string;
+  courseId?: string;
   difficulty: DifficultyLevel;
   count: number;
   level: string;

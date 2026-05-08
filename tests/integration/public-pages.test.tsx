@@ -5,18 +5,24 @@ import userEvent from '@testing-library/user-event';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 
-import { makeExam, makeExercise, makeResource } from '@/src/test/fixtures';
+import { makeCycle, makeExam, makeExercise, makeFiliere, makeLevel, makeResource } from '@/src/test/fixtures';
 
 const services = vi.hoisted(() => ({
   resourceService: { getResources: vi.fn() },
   exerciseService: { getExercises: vi.fn() },
   examService: { getExams: vi.fn() },
+  cycleService: { getCycles: vi.fn() },
+  levelService: { getLevels: vi.fn() },
+  filiereService: { getFilieres: vi.fn() },
 }));
 
 vi.mock('@/src/lib/firestore', () => ({
   resourceService: services.resourceService,
   exerciseService: services.exerciseService,
   examService: services.examService,
+  cycleService: services.cycleService,
+  levelService: services.levelService,
+  filiereService: services.filiereService,
 }));
 
 import ResourcesPage from '@/src/pages/ResourcesPage';
@@ -37,6 +43,9 @@ describe('Public pages integration', () => {
     services.resourceService.getResources.mockResolvedValue([]);
     services.exerciseService.getExercises.mockResolvedValue([]);
     services.examService.getExams.mockResolvedValue([]);
+    services.cycleService.getCycles.mockResolvedValue([makeCycle()]);
+    services.levelService.getLevels.mockResolvedValue([makeLevel()]);
+    services.filiereService.getFilieres.mockResolvedValue([makeFiliere()]);
   });
 
   it('loads resources from published endpoint and supports search', async () => {

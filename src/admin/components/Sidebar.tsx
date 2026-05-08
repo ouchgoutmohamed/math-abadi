@@ -20,7 +20,6 @@ import { useAuth } from '../context/AuthContext';
 const MENU_ITEMS = [
   { label: 'Tableau de bord', icon: LayoutDashboard, path: '/admin' },
   { label: 'Matières', icon: BookText, path: '/admin/subjects' },
-  { label: 'Chapitres', icon: BookOpen, path: '/admin/chapters' },
   { label: 'Cours', icon: BookOpen, path: '/admin/courses' },
   { label: 'Devoirs', icon: FileEdit, path: '/admin/exercises' },
   { label: 'Examens', icon: BookCopy, path: '/admin/exams' },

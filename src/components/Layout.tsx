@@ -128,6 +128,10 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         }
 
         if (index === 3) {
+          if (crumb === 'course') {
+            return 'Cours';
+          }
+
           return chapterMap.get(crumb) || crumb;
         }
 

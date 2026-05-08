@@ -60,7 +60,8 @@ describe('admin shell components', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('link', { name: /cours/i })).toHaveClass('bg-white');
+    expect(screen.getByRole('link', { name: /cours/i })).toHaveClass('bg-surface');
+    expect(screen.queryByRole('link', { name: /chapitres/i })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /déconnexion/i }));
 

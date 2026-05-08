@@ -107,6 +107,7 @@ const AppRoutes = () => {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/curriculum/:cycleId/:levelId" element={<LevelPage />} />
+          <Route path="/curriculum/:cycleId/:levelId/course/:courseId" element={<CoursePage />} />
           <Route path="/curriculum/:cycleId/:levelId/:chapterId" element={<ChapterPage />} />
           <Route path="/curriculum/:cycleId/:levelId/:chapterId/:courseId" element={<CoursePage />} />
           <Route path="/exercises" element={<ExercisesPage />} />

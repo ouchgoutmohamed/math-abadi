@@ -56,6 +56,11 @@ service cloud.firestore {
       allow write: if hasOperationalAdminAccess();
     }
 
+    match /subjects/{subjectId} {
+      allow read: if hasOperationalAdminAccess();
+      allow write: if hasOperationalAdminAccess();
+    }
+
     match /courses/{courseId} {
       allow read: if resource.data.status == 'published' || hasOperationalAdminAccess();
       allow write: if hasOperationalAdminAccess();

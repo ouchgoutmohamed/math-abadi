@@ -5,13 +5,12 @@ import { BookOpen, GraduationCap, Youtube, FileText, ChevronRight, Star, Users, 
 import { SEO } from '../components/SEO';
 import {
   courseService,
-  curriculumService,
   cycleService,
   exerciseService,
   levelService,
   resourceService,
 } from '../lib/firestore';
-import type { Chapter, Cycle, Level } from '../admin/types';
+import type { Course, Cycle, Level } from '../admin/types';
 
 function isCollegeCycle(cycle: Cycle) {
   const value = `${cycle.id} ${cycle.name}`.toLowerCase();
@@ -26,7 +25,7 @@ function isLyceeCycle(cycle: Cycle) {
 const Home = () => {
   const [cycles, setCycles] = React.useState<Cycle[]>([]);
   const [levels, setLevels] = React.useState<Level[]>([]);
-  const [popularChapters, setPopularChapters] = React.useState<Array<Chapter & { courseCount: number }>>([]);
+  const [popularCourses, setPopularCourses] = React.useState<Course[]>([]);
   const [stats, setStats] = React.useState([
     { label: 'Cours publiés', value: '0+', icon: BookOpen },
     { label: 'Exercices publiés', value: '0+', icon: FileText },
@@ -37,10 +36,9 @@ const Home = () => {
   React.useEffect(() => {
     const loadHomeData = async () => {
       try {
-        const [cycleData, levelData, chapterData, courseData, exerciseData, resourceData] = await Promise.all([
+        const [cycleData, levelData, courseData, exerciseData, resourceData] = await Promise.all([
           cycleService.getCycles(),
           levelService.getLevels(),
-          curriculumService.getChapters(),
           courseService.getCourses(),
           exerciseService.getExercises(),
           resourceService.getResources(),
@@ -50,26 +48,16 @@ const Home = () => {
         const activeLevels = levelData.filter((level) => level.isActive);
         const publishedCourses = courseData.filter((course) => course.status === 'published');
 
-        const courseCountByChapter = new Map<string, number>();
-        publishedCourses.forEach((course) => {
-          courseCountByChapter.set(course.chapterId, (courseCountByChapter.get(course.chapterId) || 0) + 1);
-        });
-
         setCycles(activeCycles);
         setLevels(activeLevels);
-        setPopularChapters(
-          chapterData
+        setPopularCourses(
+          publishedCourses
             .filter(
-              (chapter) =>
-                chapter.isActive !== false &&
-                activeCycles.some((cycle) => cycle.id === chapter.cycleId) &&
-                activeLevels.some((level) => level.id === chapter.levelId)
+              (course) =>
+                activeCycles.some((cycle) => cycle.id === course.cycleId) &&
+                activeLevels.some((level) => level.id === course.levelId)
             )
-            .map((chapter) => ({
-              ...chapter,
-              courseCount: courseCountByChapter.get(chapter.id) || 0,
-            }))
-            .sort((left, right) => right.courseCount - left.courseCount || left.title.localeCompare(right.title))
+            .sort((left, right) => left.title.localeCompare(right.title))
             .slice(0, 3)
         );
         setStats([
@@ -100,7 +88,7 @@ const Home = () => {
     collegeCycle && collegeStartLevel ? `/curriculum/${collegeCycle.id}/${collegeStartLevel.id}` : '/resources';
   const lyceeStartLink =
     lyceeCycle && lyceeStartLevel ? `/curriculum/${lyceeCycle.id}/${lyceeStartLevel.id}` : '/resources';
-  const allChaptersLink = collegeStartLink;
+  const allCoursesLink = collegeStartLink;
 
   return (
     <div className="space-y-24 pb-20">
@@ -200,23 +188,23 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Popular Chapters */}
+      {/* Popular Courses */}
       <section className="container mx-auto px-4">
         <div className="flex items-end justify-between mb-12">
           <div>
-            <h2 className="text-3xl font-bold text-text-primary">Chapitres Populaires</h2>
-            <p className="text-text-secondary mt-2">Les sujets les plus consultés par les élèves.</p>
+            <h2 className="text-3xl font-bold text-text-primary">Cours Populaires</h2>
+            <p className="text-text-secondary mt-2">Les cours les plus utiles pour avancer rapidement.</p>
           </div>
-          <Link to={allChaptersLink} className="text-sm font-bold text-text-tertiary hover:text-primary transition-colors flex items-center gap-1">
+          <Link to={allCoursesLink} className="text-sm font-bold text-text-tertiary hover:text-primary transition-colors flex items-center gap-1">
             Tout voir <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {popularChapters.map((chapter, i) => (
+          {popularCourses.map((course, i) => (
             <Link
-              key={chapter.title}
-              to={`/curriculum/${chapter.cycleId}/${chapter.levelId}/${chapter.id}`}
+              key={course.id}
+              to={`/curriculum/${course.cycleId}/${course.levelId}/course/${course.id}`}
               className="block"
             >
               <motion.div
@@ -229,14 +217,14 @@ const Home = () => {
                 <div className="w-12 h-12 bg-primary-soft rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <BookOpen className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-bold text-text-primary mb-2">{chapter.title}</h3>
-                <p className="text-sm text-text-secondary mb-6">{levels.find((level) => level.id === chapter.levelId)?.name || 'Programme officiel'}</p>
+                <h3 className="text-xl font-bold text-text-primary mb-2">{course.title}</h3>
+                <p className="text-sm text-text-secondary mb-6">{levels.find((level) => level.id === course.levelId)?.name || 'Programme officiel'}</p>
                 <div className="flex items-center justify-between pt-6 border-t border-border-light">
                   <div className="flex items-center gap-2 text-xs font-bold text-text-tertiary">
                     <Play className="w-3 h-3" /> Contenu publié
                   </div>
                   <div className="flex items-center gap-2 text-xs font-bold text-text-tertiary">
-                    <FileText className="w-3 h-3" /> {chapter.courseCount} cours
+                    <FileText className="w-3 h-3" /> {course.difficulty}
                   </div>
                 </div>
               </motion.div>

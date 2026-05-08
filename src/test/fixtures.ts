@@ -92,6 +92,7 @@ export function makeExercise(overrides: Partial<Exercise> = {}): Exercise {
     cycleId: 'college',
     levelId: '1apic',
     chapterId: 'chapter-1',
+    courseId: 'course-1',
     difficulty: 'Intermédiaire',
     count: 10,
     level: '1ère année collège',

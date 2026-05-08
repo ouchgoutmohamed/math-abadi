@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
-import { curriculumService, exerciseService } from '../../../lib/firestore';
+import { courseService, exerciseService } from '../../../lib/firestore';
 import { DIFFICULTY_OPTIONS } from '../../types';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
 import {
@@ -11,22 +11,16 @@ import {
   getAcademicLevels,
   getFiliereRequirement,
   getLevelLabel,
-  sanitizeAcademicSelection,
   shouldShowFiliereField,
 } from '../../../data/academicConfig';
-import type { Chapter, Exercise } from '../../types';
+import type { Course, Exercise } from '../../types';
 
 const cycles = getAcademicCycles();
-const defaultSelection = sanitizeAcademicSelection({
-  cycleId: cycles[0]?.id || '',
-  levelId: getAcademicLevels(cycles[0]?.id)[0]?.id || '',
-  filiereId: '',
-});
 
 const ExerciseForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [chapters, setChapters] = React.useState<Chapter[]>([]);
+  const [courses, setCourses] = React.useState<Course[]>([]);
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -36,13 +30,14 @@ const ExerciseForm = () => {
     title: '',
     description: '',
     status: 'draft',
-    cycleId: defaultSelection.cycleId || '',
-    levelId: defaultSelection.levelId || '',
+    cycleId: '',
+    levelId: '',
     filiereId: '',
     chapterId: '',
+    courseId: '',
     difficulty: 'Intermédiaire',
     count: 1,
-    level: getLevelLabel(defaultSelection.levelId),
+    level: '',
     fileUrl: '',
     correctionUrl: '',
     filePath: '',
@@ -52,8 +47,8 @@ const ExerciseForm = () => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const chapterData = await curriculumService.getChapters({ includeInactive: true });
-        setChapters(chapterData);
+        const courseData = await courseService.getCourses({ includeDrafts: true });
+        setCourses(courseData);
 
         if (!id) {
           return;
@@ -65,23 +60,20 @@ const ExerciseForm = () => {
           return;
         }
 
-        const selection = sanitizeAcademicSelection({
-          cycleId: exercise.cycleId,
-          levelId: exercise.levelId,
-          filiereId: exercise.filiereId || '',
-        });
+        const selectedCourse = courseData.find((course) => course.id === exercise.courseId);
 
         setFormData({
           title: exercise.title || '',
           description: exercise.description || '',
           status: exercise.status || 'draft',
-          cycleId: selection.cycleId || defaultSelection.cycleId || '',
-          levelId: selection.levelId || defaultSelection.levelId || '',
-          filiereId: selection.filiereId || '',
-          chapterId: exercise.chapterId || '',
+          cycleId: selectedCourse?.cycleId || exercise.cycleId || '',
+          levelId: selectedCourse?.levelId || exercise.levelId || '',
+          filiereId: selectedCourse?.filiereId || exercise.filiereId || '',
+          chapterId: '',
+          courseId: selectedCourse?.id || exercise.courseId || '',
           difficulty: exercise.difficulty || 'Intermédiaire',
           count: exercise.count || 1,
-          level: getLevelLabel(selection.levelId || exercise.levelId || '') || exercise.level || '',
+          level: getLevelLabel(selectedCourse?.levelId || exercise.levelId || '') || exercise.level || '',
           fileUrl: exercise.fileUrl || '',
           correctionUrl: exercise.correctionUrl || '',
           filePath: exercise.filePath || '',
@@ -100,55 +92,54 @@ const ExerciseForm = () => {
     void fetchData();
   }, [id]);
 
-  const filteredLevels = React.useMemo(() => getAcademicLevels(formData.cycleId), [formData.cycleId]);
-  const filteredChapters = React.useMemo(
-    () => chapters.filter((chapter) => !formData.levelId || chapter.levelId === formData.levelId),
-    [chapters, formData.levelId]
+  const filteredLevels = React.useMemo(
+    () => (formData.cycleId ? getAcademicLevels(formData.cycleId) : []),
+    [formData.cycleId]
   );
-  const filteredFilieres = React.useMemo(() => getAcademicFilieres(formData.levelId), [formData.levelId]);
+  const filteredFilieres = React.useMemo(
+    () => (formData.levelId ? getAcademicFilieres(formData.levelId) : []),
+    [formData.levelId]
+  );
   const filiereRequirement = getFiliereRequirement(formData);
   const showFiliereField = shouldShowFiliereField(formData);
+  const filteredCourses = React.useMemo(
+    () =>
+      courses.filter((course) => {
+        if (formData.cycleId && course.cycleId !== formData.cycleId) {
+          return false;
+        }
 
-  React.useEffect(() => {
-    if (isFetching) {
+        if (formData.levelId && course.levelId !== formData.levelId) {
+          return false;
+        }
+
+        if (formData.filiereId && course.filiereId !== formData.filiereId) {
+          return false;
+        }
+
+        return true;
+      }),
+    [courses, formData.cycleId, formData.filiereId, formData.levelId]
+  );
+
+  const handleCourseChange = (courseId: string) => {
+    const selectedCourse = courses.find((course) => course.id === courseId);
+
+    if (!selectedCourse) {
+      setFormData((current) => ({ ...current, courseId: '', chapterId: '', level: '' }));
       return;
     }
 
-    const selection = sanitizeAcademicSelection({
-      cycleId: formData.cycleId,
-      levelId: formData.levelId,
-      filiereId: formData.filiereId || '',
-    });
-    const nextChapterId = filteredChapters.some((chapter) => chapter.id === formData.chapterId)
-      ? formData.chapterId
-      : '';
-    const nextLevelLabel = getLevelLabel(selection.levelId);
-
-    if (
-      selection.cycleId !== formData.cycleId ||
-      selection.levelId !== formData.levelId ||
-      selection.filiereId !== (formData.filiereId || '') ||
-      nextChapterId !== formData.chapterId ||
-      nextLevelLabel !== formData.level
-    ) {
-      setFormData((current) => ({
-        ...current,
-        cycleId: selection.cycleId || '',
-        levelId: selection.levelId || '',
-        filiereId: selection.filiereId || '',
-        chapterId: nextChapterId,
-        level: nextLevelLabel,
-      }));
-    }
-  }, [
-    filteredChapters,
-    formData.chapterId,
-    formData.cycleId,
-    formData.filiereId,
-    formData.level,
-    formData.levelId,
-    isFetching,
-  ]);
+    setFormData((current) => ({
+      ...current,
+      cycleId: selectedCourse.cycleId,
+      levelId: selectedCourse.levelId,
+      filiereId: selectedCourse.filiereId || '',
+      chapterId: '',
+      courseId: selectedCourse.id,
+      level: getLevelLabel(selectedCourse.levelId),
+    }));
+  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -162,22 +153,10 @@ const ExerciseForm = () => {
     setError('');
     setValidationError('');
 
-    if (!formData.cycleId) {
-      setValidationError('Sélectionne un cycle avant d’enregistrer le devoir.');
-      setIsSaving(false);
-      submitLockRef.current = false;
-      return;
-    }
+    const selectedCourse = courses.find((course) => course.id === formData.courseId);
 
-    if (!formData.levelId) {
-      setValidationError('Sélectionne un niveau avant d’enregistrer le devoir.');
-      setIsSaving(false);
-      submitLockRef.current = false;
-      return;
-    }
-
-    if (filiereRequirement === 'required' && !formData.filiereId) {
-      setValidationError('Sélectionne une filière pour ce niveau avant d’enregistrer le devoir.');
+    if (!selectedCourse) {
+      setValidationError('Sélectionne le cours correspondant avant d’enregistrer le devoir.');
       setIsSaving(false);
       submitLockRef.current = false;
       return;
@@ -189,8 +168,12 @@ const ExerciseForm = () => {
 
       await exerciseService.saveExercise(id || null, {
         ...formData,
-        filiereId: showFiliereField ? formData.filiereId || '' : '',
-        level: getLevelLabel(formData.levelId),
+        cycleId: selectedCourse.cycleId,
+        levelId: selectedCourse.levelId,
+        filiereId: selectedCourse.filiereId || '',
+        chapterId: '',
+        courseId: selectedCourse.id,
+        level: getLevelLabel(selectedCourse.levelId),
         fileUrl,
         filePath: '',
         correctionUrl,
@@ -231,7 +214,7 @@ const ExerciseForm = () => {
           </button>
           <div>
             <h1 className="text-3xl font-bold text-text-primary">{id ? 'Modifier le devoir' : 'Ajouter un devoir'}</h1>
-            <p className="text-text-secondary mt-1">Ajoutez le devoir, son sujet et son corrigé avec la structure académique fixe.</p>
+            <p className="text-text-secondary mt-1">Chaque devoir doit être rattaché au cours correspondant.</p>
           </div>
         </div>
         <button
@@ -297,12 +280,15 @@ const ExerciseForm = () => {
                   ...current,
                   cycleId: event.target.value,
                   levelId: '',
-                  chapterId: '',
                   filiereId: '',
+                  chapterId: '',
+                  courseId: '',
+                  level: '',
                 }))
               }
               className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             >
+              <option value="">Choisir un cycle</option>
               {cycles.map((cycle) => (
                 <option key={cycle.id} value={cycle.id}>
                   {cycle.name}
@@ -314,16 +300,20 @@ const ExerciseForm = () => {
             <label className="text-sm font-bold text-text-primary">Niveau</label>
             <select
               value={formData.levelId}
+              disabled={!formData.cycleId}
               onChange={(event) =>
                 setFormData((current) => ({
                   ...current,
                   levelId: event.target.value,
-                  chapterId: '',
                   filiereId: '',
+                  chapterId: '',
+                  courseId: '',
+                  level: getLevelLabel(event.target.value),
                 }))
               }
-              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
             >
+              <option value="">{formData.cycleId ? 'Choisir un niveau' : 'Choisir un cycle d’abord'}</option>
               {filteredLevels.map((level) => (
                 <option key={level.id} value={level.id}>
                   {level.name}
@@ -338,7 +328,7 @@ const ExerciseForm = () => {
             <select
               value={formData.filiereId}
               disabled={!showFiliereField}
-              onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value }))}
+              onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value, courseId: '' }))}
               className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
             >
               <option value="">
@@ -352,16 +342,18 @@ const ExerciseForm = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-bold text-text-primary">Chapitre</label>
+            <label className="text-sm font-bold text-text-primary">Cours correspondant</label>
             <select
-              value={formData.chapterId}
-              onChange={(event) => setFormData((current) => ({ ...current, chapterId: event.target.value }))}
-              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+              required
+              value={formData.courseId}
+              disabled={!formData.levelId}
+              onChange={(event) => handleCourseChange(event.target.value)}
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
             >
-              <option value="">Aucun</option>
-              {filteredChapters.map((chapter) => (
-                <option key={chapter.id} value={chapter.id}>
-                  {chapter.title}
+              <option value="">{formData.levelId ? 'Sélectionner un cours' : 'Choisir un niveau d’abord'}</option>
+              {filteredCourses.map((course) => (
+                <option key={course.id} value={course.id}>
+                  {course.title}
                 </option>
               ))}
             </select>

@@ -357,26 +357,12 @@ export const curriculumService = {
   },
 
   async deleteChapter(id: string) {
-    const [courses, resources, exercises] = await Promise.all([
-      courseService.getCourses({ includeDrafts: true }),
-      resourceService.getResources({ includeDrafts: true }),
-      exerciseService.getExercises({ includeDrafts: true }),
-    ]);
+    const courses = await courseService.getCourses({ includeDrafts: true });
 
     assertNoLinkedDocuments(
       courses,
       (course) => course.chapterId === id,
       'Impossible de supprimer ce chapitre tant que des cours lui sont rattachés.'
-    );
-    assertNoLinkedDocuments(
-      resources,
-      (resource) => resource.chapterId === id,
-      'Impossible de supprimer ce chapitre tant que des ressources lui sont rattachées.'
-    );
-    assertNoLinkedDocuments(
-      exercises,
-      (exercise) => exercise.chapterId === id,
-      'Impossible de supprimer ce chapitre tant que des exercices lui sont rattachés.'
     );
 
     return deleteCollectionDocument('chapters', id);
@@ -384,7 +370,7 @@ export const curriculumService = {
 };
 
 export const courseService = {
-  async getCourses(filters?: { includeDrafts?: boolean; chapterId?: string; levelId?: string }) {
+  async getCourses(filters?: { includeDrafts?: boolean; chapterId?: string; levelId?: string; filiereId?: string }) {
     const courses =
       (await listCollection<Course>(
         'courses',
@@ -405,6 +391,10 @@ export const courseService = {
         return false;
       }
 
+      if (filters?.filiereId && course.filiereId !== filters.filiereId) {
+        return false;
+      }
+
       return true;
     });
   },
@@ -421,11 +411,19 @@ export const courseService = {
       return;
     }
 
-    const resources = (await resourceService.getResources({ includeDrafts: true })) || [];
+    const [resources, exercises] = await Promise.all([
+      resourceService.getResources({ includeDrafts: true }),
+      exerciseService.getExercises({ includeDrafts: true }),
+    ]);
     assertNoLinkedDocuments(
-      resources,
+      resources || [],
       (resource) => resource.courseId === id,
       'Impossible de supprimer ce cours tant que des ressources lui sont rattachées.'
+    );
+    assertNoLinkedDocuments(
+      exercises || [],
+      (exercise) => exercise.courseId === id,
+      'Impossible de supprimer ce cours tant que des devoirs lui sont rattachés.'
     );
 
     const pdfPath = resolveStoragePath(course.pdfPath, course.pdfUrl);
@@ -525,14 +523,24 @@ export const subjectService = {
 };
 
 export const exerciseService = {
-  async getExercises(filters?: { includeDrafts?: boolean }) {
+  async getExercises(filters?: { includeDrafts?: boolean; courseId?: string }) {
     const exercises =
       (await listCollection<Exercise>(
         'exercises',
         sortByTimestampDesc<Exercise>('createdAt'),
         filters?.includeDrafts ? [] : [where('status', '==', 'published')]
       )) || [];
-    return exercises.filter((item) => filters?.includeDrafts || item.status === 'published');
+    return exercises.filter((item) => {
+      if (!filters?.includeDrafts && item.status !== 'published') {
+        return false;
+      }
+
+      if (filters?.courseId && item.courseId !== filters.courseId) {
+        return false;
+      }
+
+      return true;
+    });
   },
 
   async getExercise(id: string) {

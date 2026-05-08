@@ -7,7 +7,6 @@ import {
   Layers,
   Loader2,
   Plus,
-  Presentation,
   TrendingUp,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -15,7 +14,6 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   courseService,
-  curriculumService,
   examService,
   exerciseService,
   resourceService,
@@ -27,8 +25,8 @@ import type { Course } from '../types';
 
 const quickLinks = [
   { label: 'Nouveau cours', to: '/admin/courses/new' },
-  { label: 'Nouveau chapitre', to: '/admin/chapters/new' },
   { label: 'Nouvelle ressource', to: '/admin/resources/new' },
+  { label: 'Nouveau devoir', to: '/admin/exercises/new' },
   { label: 'Nouvel examen', to: '/admin/exams/new' },
 ];
 
@@ -53,7 +51,6 @@ const Dashboard = () => {
   const { user } = useAuth();
   const [stats, setStats] = React.useState<DashboardStat[]>([
     { label: 'Cours', value: '0', icon: BookOpen, tone: 'info' },
-    { label: 'Chapitres', value: '0', icon: Presentation, tone: 'secondary' },
     { label: 'Devoirs', value: '0', icon: FileEdit, tone: 'accent' },
     { label: 'Examens', value: '0', icon: BookCopy, tone: 'success' },
     { label: 'Ressources', value: '0', icon: Layers, tone: 'accent' },
@@ -68,9 +65,8 @@ const Dashboard = () => {
     setError('');
 
     try {
-      const [courses, chapters, exercises, exams, resources] = await Promise.all([
+      const [courses, exercises, exams, resources] = await Promise.all([
         courseService.getCourses({ includeDrafts: true }),
-        curriculumService.getChapters({ includeInactive: true }),
         exerciseService.getExercises({ includeDrafts: true }),
         examService.getExams({ includeDrafts: true }),
         resourceService.getResources({ includeDrafts: true }),
@@ -84,7 +80,6 @@ const Dashboard = () => {
 
       setStats([
         { label: 'Cours', value: String(courses.length), icon: BookOpen, tone: 'info' },
-        { label: 'Chapitres', value: String(chapters.length), icon: Presentation, tone: 'secondary' },
         { label: 'Devoirs', value: String(exercises.length), icon: FileEdit, tone: 'accent' },
         { label: 'Examens', value: String(exams.length), icon: BookCopy, tone: 'success' },
         { label: 'Ressources', value: String(resources.length), icon: Layers, tone: 'accent' },

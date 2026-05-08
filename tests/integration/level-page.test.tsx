@@ -4,18 +4,18 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
-import { makeChapter, makeCycle, makeLevel } from '@/src/test/fixtures';
+import { makeCourse, makeCycle, makeLevel } from '@/src/test/fixtures';
 
 const services = vi.hoisted(() => ({
   cycleService: { getCycles: vi.fn() },
   levelService: { getLevels: vi.fn() },
-  curriculumService: { getChapters: vi.fn() },
+  courseService: { getCourses: vi.fn() },
 }));
 
 vi.mock('@/src/lib/firestore', () => ({
   cycleService: services.cycleService,
   levelService: services.levelService,
-  curriculumService: services.curriculumService,
+  courseService: services.courseService,
 }));
 
 import LevelPage from '@/src/pages/LevelPage';
@@ -25,10 +25,13 @@ describe('LevelPage integration', () => {
     vi.resetAllMocks();
     services.cycleService.getCycles.mockResolvedValue([makeCycle()]);
     services.levelService.getLevels.mockResolvedValue([makeLevel()]);
-    services.curriculumService.getChapters.mockResolvedValue([makeChapter()]);
+    services.courseService.getCourses.mockResolvedValue([
+      makeCourse({ id: 'course-1', title: 'Algèbre', levelId: '1apic' }),
+      makeCourse({ id: 'course-2', title: 'Géométrie', levelId: '1apic' }),
+    ]);
   });
 
-  it('describes chapters as containing courses and devoirs', async () => {
+  it('shows courses directly and links to the chapterless course route', async () => {
     render(
       <HelmetProvider>
         <MemoryRouter initialEntries={['/curriculum/college/1apic']}>
@@ -43,9 +46,44 @@ describe('LevelPage integration', () => {
       expect(screen.getByRole('heading', { name: /3ème année collège/i })).toBeInTheDocument();
     });
 
-    expect(
-      screen.getByText(/chaque chapitre comprend des cours détaillés, des PDF, des vidéos et des devoirs/i)
-    ).toBeInTheDocument();
-    expect(services.curriculumService.getChapters).toHaveBeenCalledWith('1apic');
+    expect(screen.getByText('Algèbre')).toBeInTheDocument();
+    expect(screen.getByText('Géométrie')).toBeInTheDocument();
+    expect(screen.queryByText(/chapitre/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /ouvrir le cours/i })[0]).toHaveAttribute(
+      'href',
+      '/curriculum/college/1apic/course/course-1'
+    );
+    expect(services.courseService.getCourses).toHaveBeenCalledWith({ levelId: '1apic', includeDrafts: false });
+  });
+
+  it('filters courses by supported filiere query values', async () => {
+    services.cycleService.getCycles.mockResolvedValue([makeCycle({ id: 'lycee', name: 'Lycée' })]);
+    services.levelService.getLevels.mockResolvedValue([
+      makeLevel({ id: '1bac', cycleId: 'lycee', name: '1ère année baccalauréat' }),
+    ]);
+    services.courseService.getCourses.mockResolvedValue([
+      makeCourse({ id: 'course-sm', title: 'Limites SM', cycleId: 'lycee', levelId: '1bac', filiereId: 'sm' }),
+      makeCourse({ id: 'course-sp', title: 'Limites SP', cycleId: 'lycee', levelId: '1bac', filiereId: 'sp' }),
+    ]);
+
+    render(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={['/curriculum/lycee/1bac?filiere=sm']}>
+          <Routes>
+            <Route path="/curriculum/:cycleId/:levelId" element={<LevelPage />} />
+          </Routes>
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Limites SM')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByText('Limites SP')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /ouvrir le cours/i })).toHaveAttribute(
+      'href',
+      '/curriculum/lycee/1bac/course/course-sm?filiere=sm'
+    );
   });
 });

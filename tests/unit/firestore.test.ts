@@ -8,7 +8,7 @@ import {
   makeSiteSettings,
 } from '@/src/test/fixtures';
 
-type DocRecord = Record<string, Record<string, Record<string, unknown>>>;
+type DocRecord = Record<string, Record<string, Record<string, any>>>;
 type WhereConstraint = {
   type: 'where';
   field: string;
@@ -158,6 +158,21 @@ describe('firestore services', () => {
     await expect(courseService.getCourses({ includeDrafts: true })).resolves.toHaveLength(2);
   });
 
+  it('filters courses by level and filiere', async () => {
+    store.courses = {
+      'course-1': makeCourse({ id: 'course-1', levelId: '1bac', filiereId: 'sm', status: 'published' }),
+      'course-2': makeCourse({ id: 'course-2', levelId: '1bac', filiereId: 'sp', status: 'published' }),
+      'course-3': makeCourse({ id: 'course-3', levelId: '2bac', filiereId: 'sm', status: 'published' }),
+    };
+
+    const { courseService } = await import('@/src/lib/firestore');
+
+    await expect(courseService.getCourses({ levelId: '1bac' })).resolves.toHaveLength(2);
+    await expect(courseService.getCourses({ levelId: '1bac', filiereId: 'sm' })).resolves.toEqual([
+      expect.objectContaining({ id: 'course-1' }),
+    ]);
+  });
+
   it('returns active chapters only by default and can include inactive ones for admin screens', async () => {
     store.chapters = {
       'chapter-1': makeChapter({ id: 'chapter-1', isActive: true }),
@@ -180,6 +195,21 @@ describe('firestore services', () => {
 
     await expect(exerciseService.getExercises()).resolves.toHaveLength(1);
     await expect(exerciseService.getExercises({ includeDrafts: true })).resolves.toHaveLength(2);
+  });
+
+  it('filters exercises by linked course', async () => {
+    store.exercises = {
+      'exercise-1': makeExercise({ id: 'exercise-1', courseId: 'course-1', status: 'published' }),
+      'exercise-2': makeExercise({ id: 'exercise-2', courseId: 'course-2', status: 'published' }),
+      'exercise-3': makeExercise({ id: 'exercise-3', courseId: 'course-1', status: 'draft' }),
+    };
+
+    const { exerciseService } = await import('@/src/lib/firestore');
+
+    await expect(exerciseService.getExercises({ courseId: 'course-1' })).resolves.toEqual([
+      expect.objectContaining({ id: 'exercise-1' }),
+    ]);
+    await expect(exerciseService.getExercises({ courseId: 'course-1', includeDrafts: true })).resolves.toHaveLength(2);
   });
 
   it('returns fixed academic taxonomy without reading Firestore collections', async () => {
@@ -219,6 +249,23 @@ describe('firestore services', () => {
 
     await expect(courseService.deleteCourse('course-1')).rejects.toThrow(
       'Impossible de supprimer ce cours tant que des ressources lui sont rattachées.'
+    );
+    expect(deleteDocMock).not.toHaveBeenCalled();
+  });
+
+  it('blocks course deletion when linked exercises still exist', async () => {
+    store.courses = {
+      'course-1': makeCourse({ id: 'course-1' }),
+    };
+    store.resources = {};
+    store.exercises = {
+      'exercise-1': makeExercise({ id: 'exercise-1', courseId: 'course-1' }),
+    };
+
+    const { courseService } = await import('@/src/lib/firestore');
+
+    await expect(courseService.deleteCourse('course-1')).rejects.toThrow(
+      'Impossible de supprimer ce cours tant que des devoirs lui sont rattachés.'
     );
     expect(deleteDocMock).not.toHaveBeenCalled();
   });

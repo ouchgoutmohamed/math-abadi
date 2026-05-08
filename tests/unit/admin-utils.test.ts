@@ -55,8 +55,8 @@ describe('admin utils', () => {
     expect(getFiliereLabel('sm')).toBe('Sciences Mathématiques');
     expect(getStatusLabel('published')).toBe('Publié');
     expect(getStatusLabel('draft')).toBe('Brouillon');
-    expect(getStatusClasses('published')).toContain('text-green-700');
-    expect(getStatusClasses('draft')).toContain('text-orange-700');
+    expect(getStatusClasses('published')).toContain('text-success');
+    expect(getStatusClasses('draft')).toContain('text-accent');
   });
 
   it('maps mime types to media kinds', () => {

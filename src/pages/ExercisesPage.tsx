@@ -106,7 +106,7 @@ const ExercisesPage = () => {
         <div>
           <h1 className="text-4xl md:text-5xl font-bold text-text-primary">Devoirs Corrigés</h1>
           <p className="text-text-secondary mt-4 max-w-xl leading-relaxed">
-            Retrouvez des devoirs classés par chapitre et par niveau de difficulté.
+            Retrouvez des devoirs rattachés aux cours et classés par niveau de difficulté.
             Chaque devoir est accompagné de son sujet et de son corrigé détaillé.
           </p>
         </div>

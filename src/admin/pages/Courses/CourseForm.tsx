@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
-import { courseService, curriculumService } from '../../../lib/firestore';
+import { courseService } from '../../../lib/firestore';
 import { DIFFICULTY_OPTIONS } from '../../types';
 import {
   normalizeExternalFileUrl,
@@ -21,7 +21,7 @@ import {
   sanitizeAcademicSelection,
   shouldShowFiliereField,
 } from '../../../data/academicConfig';
-import type { Chapter, Course } from '../../types';
+import type { Course } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 
 const cycles = getAcademicCycles();
@@ -35,7 +35,6 @@ const CourseForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [chapters, setChapters] = React.useState<Chapter[]>([]);
   const [objectivesInput, setObjectivesInput] = React.useState('');
   const [tagsInput, setTagsInput] = React.useState('');
   const [isSaving, setIsSaving] = React.useState(false);
@@ -68,9 +67,6 @@ const CourseForm = () => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const chapterData = await curriculumService.getChapters({ includeInactive: true });
-        setChapters(chapterData);
-
         if (!id) {
           return;
         }
@@ -125,10 +121,6 @@ const CourseForm = () => {
 
   const filteredLevels = React.useMemo(() => getAcademicLevels(formData.cycleId), [formData.cycleId]);
   const filteredFilieres = React.useMemo(() => getAcademicFilieres(formData.levelId), [formData.levelId]);
-  const filteredChapters = React.useMemo(
-    () => chapters.filter((chapter) => !formData.levelId || chapter.levelId === formData.levelId),
-    [chapters, formData.levelId]
-  );
   const filiereRequirement = getFiliereRequirement(formData);
   const showFiliereField = shouldShowFiliereField(formData);
 
@@ -143,27 +135,20 @@ const CourseForm = () => {
       filiereId: formData.filiereId || '',
     });
 
-    const nextChapterId = filteredChapters.some((chapter) => chapter.id === formData.chapterId)
-      ? formData.chapterId
-      : filteredChapters[0]?.id || '';
-
     if (
       selection.cycleId !== formData.cycleId ||
       selection.levelId !== formData.levelId ||
-      selection.filiereId !== (formData.filiereId || '') ||
-      nextChapterId !== formData.chapterId
+      selection.filiereId !== (formData.filiereId || '')
     ) {
       setFormData((current) => ({
         ...current,
         cycleId: selection.cycleId || '',
         levelId: selection.levelId || '',
         filiereId: selection.filiereId || '',
-        chapterId: nextChapterId,
+        chapterId: '',
       }));
     }
   }, [
-    filteredChapters,
-    formData.chapterId,
     formData.cycleId,
     formData.filiereId,
     formData.levelId,
@@ -189,13 +174,6 @@ const CourseForm = () => {
       return;
     }
 
-    if (!formData.chapterId) {
-      setValidationError('Aucun chapitre disponible pour ce niveau. Crée d’abord un chapitre ou sélectionne un autre niveau.');
-      setIsSaving(false);
-      submitLockRef.current = false;
-      return;
-    }
-
     if (filiereRequirement === 'required' && !formData.filiereId) {
       setValidationError('Sélectionne une filière pour ce niveau avant d’enregistrer le cours.');
       setIsSaving(false);
@@ -209,6 +187,7 @@ const CourseForm = () => {
 
       await courseService.saveCourse(id || null, {
         ...formData,
+        chapterId: '',
         filiereId: showFiliereField ? formData.filiereId || '' : '',
         objectives: normalizeStringList(objectivesInput),
         tags: normalizeTagList(tagsInput),
@@ -409,7 +388,6 @@ const CourseForm = () => {
                     ...current,
                     cycleId: event.target.value,
                     levelId: '',
-                    chapterId: '',
                     filiereId: '',
                   }))
                 }
@@ -431,7 +409,6 @@ const CourseForm = () => {
                   setFormData((current) => ({
                     ...current,
                     levelId: event.target.value,
-                    chapterId: '',
                     filiereId: '',
                   }))
                 }
@@ -443,28 +420,6 @@ const CourseForm = () => {
                   </option>
                 ))}
               </select>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Chapitre</label>
-              <select
-                required
-                value={formData.chapterId}
-                onChange={(event) => setFormData((current) => ({ ...current, chapterId: event.target.value }))}
-                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-              >
-                <option value="">{filteredChapters.length === 0 ? 'Aucun chapitre disponible' : 'Sélectionner un chapitre'}</option>
-                {filteredChapters.map((chapter) => (
-                  <option key={chapter.id} value={chapter.id}>
-                    {chapter.title}
-                  </option>
-                ))}
-              </select>
-              {filteredChapters.length === 0 ? (
-                <p className="text-xs text-warning">
-                  Aucun chapitre trouvé pour ce niveau. Va d’abord dans l’admin chapitres pour en créer un.
-                </p>
-              ) : null}
             </div>
 
             {showFiliereField ? (

@@ -5,7 +5,6 @@ import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 
 import {
-  makeChapter,
   makeCourse,
   makeCycle,
   makeExercise,
@@ -50,16 +49,13 @@ describe('Home page integration', () => {
     resourceServiceMock.getResources.mockReset();
   });
 
-  it('uses published-only course data in public statistics and chapter popularity', async () => {
+  it('uses published-only course data in public statistics and course popularity', async () => {
     cycleServiceMock.getCycles.mockResolvedValue([makeCycle()]);
     levelServiceMock.getLevels.mockResolvedValue([makeLevel()]);
-    curriculumServiceMock.getChapters.mockResolvedValue([
-      makeChapter({ id: 'chapter-1', title: 'Fonctions' }),
-      makeChapter({ id: 'chapter-2', title: 'Probabilités' }),
-    ]);
+    curriculumServiceMock.getChapters.mockResolvedValue([]);
     courseServiceMock.getCourses.mockResolvedValue([
-      makeCourse({ id: 'course-1', title: 'Publié', chapterId: 'chapter-1', status: 'published' }),
-      makeCourse({ id: 'course-2', title: 'Brouillon', chapterId: 'chapter-2', status: 'draft' }),
+      makeCourse({ id: 'course-1', title: 'Fonctions publiées', status: 'published' }),
+      makeCourse({ id: 'course-2', title: 'Brouillon', status: 'draft' }),
     ]);
     exerciseServiceMock.getExercises.mockResolvedValue([makeExercise()]);
     resourceServiceMock.getResources.mockResolvedValue([makeResource()]);
@@ -78,6 +74,9 @@ describe('Home page integration', () => {
 
     expect(screen.queryByText('2+')).not.toBeInTheDocument();
     expect(screen.getAllByText('1+').length).toBeGreaterThanOrEqual(3);
-    expect(screen.getByRole('link', { name: /fonctions/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /fonctions publiées/i })).toHaveAttribute(
+      'href',
+      '/curriculum/college/1apic/course/course-1'
+    );
   });
 });

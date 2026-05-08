@@ -3,13 +3,12 @@ import { Download, Edit2, Eye, Plus, Search, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
-import { courseService, curriculumService } from '../../../lib/firestore';
-import { getLevelLabel, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
-import type { Chapter, Course } from '../../types';
+import { courseService } from '../../../lib/firestore';
+import { getFiliereLabel, getLevelLabel, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
+import type { Course } from '../../types';
 
 const CourseList = () => {
   const [courses, setCourses] = React.useState<Course[]>([]);
-  const [chapters, setChapters] = React.useState<Chapter[]>([]);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState('all');
   const [isLoading, setIsLoading] = React.useState(true);
@@ -19,12 +18,8 @@ const CourseList = () => {
     setIsLoading(true);
     setError('');
     try {
-      const [courseData, chapterData] = await Promise.all([
-        courseService.getCourses({ includeDrafts: true }),
-        curriculumService.getChapters({ includeInactive: true }),
-      ]);
+      const courseData = await courseService.getCourses({ includeDrafts: true });
       setCourses(courseData);
-      setChapters(chapterData);
     } catch (err) {
       console.error(err);
       setError('Impossible de charger les cours.');
@@ -51,9 +46,8 @@ const CourseList = () => {
     }
   };
 
-  const chapterMap = new Map(chapters.map((chapter) => [chapter.id, chapter.title]));
   const filteredCourses = courses.filter((course) => {
-    const matchesSearch = [course.title, course.description, chapterMap.get(course.chapterId)]
+    const matchesSearch = [course.title, course.description, getLevelLabel(course.levelId), getFiliereLabel(course.filiereId)]
       .join(' ')
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
@@ -111,8 +105,8 @@ const CourseList = () => {
             <thead>
               <tr className="bg-surface-muted border-b border-border-light">
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary">Cours</th>
-                <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary">Chapitre</th>
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary">Niveau</th>
+                <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary">Filière</th>
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary">Statut</th>
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary text-right">Actions</th>
               </tr>
@@ -124,8 +118,8 @@ const CourseList = () => {
                     <div className="font-bold text-text-primary">{course.title}</div>
                     <p className="text-xs text-text-secondary mt-1">{course.description || 'Sans description'}</p>
                   </td>
-                  <td className="px-6 py-4 text-sm text-text-secondary">{chapterMap.get(course.chapterId) || 'N/A'}</td>
                   <td className="px-6 py-4 text-sm text-text-secondary">{getLevelLabel(course.levelId)}</td>
+                  <td className="px-6 py-4 text-sm text-text-secondary">{getFiliereLabel(course.filiereId) || 'Aucune'}</td>
                   <td className="px-6 py-4">
                     <span className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ${getStatusClasses(course.status)}`}>
                       {getStatusLabel(course.status)}
@@ -134,7 +128,7 @@ const CourseList = () => {
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <Link
-                        to={`/curriculum/${course.cycleId}/${course.levelId}/${course.chapterId}/${course.id}`}
+                        to={`/curriculum/${course.cycleId}/${course.levelId}/course/${course.id}`}
                         className="p-2 text-text-tertiary hover:text-primary hover:bg-surface-strong rounded-lg transition-all"
                       >
                         <Eye className="w-4 h-4" />
