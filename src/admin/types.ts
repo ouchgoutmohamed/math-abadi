@@ -61,6 +61,7 @@ export interface Course extends BaseEntity {
   levelId: string;
   chapterId?: string;
   filiereId?: string;
+  filiereIds?: string[];
   status: PublishStatus;
   difficulty: DifficultyLevel;
   duration: string;
@@ -83,6 +84,7 @@ export interface Resource extends BaseEntity {
   cycleId?: string;
   levelId?: string;
   filiereId?: string;
+  filiereIds?: string[];
   chapterId?: string;
   courseId?: string;
   fileUrl?: string;
@@ -99,6 +101,7 @@ export interface Exercise extends BaseEntity {
   cycleId?: string;
   levelId?: string;
   filiereId?: string;
+  filiereIds?: string[];
   chapterId?: string;
   courseId?: string;
   difficulty: DifficultyLevel;
@@ -117,6 +120,7 @@ export interface Exam extends BaseEntity {
   cycleId: string;
   levelId: string;
   filiereId?: string;
+  filiereIds?: string[];
   subjectId?: string;
   year: number;
   session: ExamSession;

@@ -21,7 +21,7 @@ import rehypeKatex from 'rehype-katex';
 import { SEO } from '../components/SEO';
 import { courseService, cycleService, exerciseService, levelService, resourceService } from '../lib/firestore';
 import { normalizeExternalImageUrl } from '../admin/lib/utils';
-import { getAcademicFilieres } from '../data/academicConfig';
+import { getAcademicFilieres, matchesFiliere } from '../data/academicConfig';
 import type { Course, Exercise, Resource } from '../admin/types';
 
 function getYouTubeVideoId(value?: string) {
@@ -98,7 +98,7 @@ const CoursePage = () => {
       const activeCycles = cycleData.filter((cycle) => cycle.isActive);
       const activeLevels = levelData.filter((level) => level.isActive);
       const currentLevel = activeLevels.find((level) => level.id === courseData.levelId);
-      const matchesSelectedFiliere = !selectedFiliere || courseData.filiereId === selectedFiliere;
+      const matchesSelectedFiliere = matchesFiliere(courseData, selectedFiliere);
 
       if (
         courseData.cycleId !== cycleId ||

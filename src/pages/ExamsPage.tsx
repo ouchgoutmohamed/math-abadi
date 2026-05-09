@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Download, FileText, GraduationCap, Loader2, Search, AlertCircle } from 'lucide-react';
+import { Download, FileText, GraduationCap, Loader2, Search, AlertCircle, Filter } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { cycleService, examService, filiereService, levelService } from '../lib/firestore';
+import { getFiliereIds } from '../data/academicConfig';
 import type { Cycle, Exam, Filiere, Level } from '../admin/types';
 
 const ExamsPage = () => {
   const [exams, setExams] = useState<Exam[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedFiliereId, setSelectedFiliereId] = useState('');
   const [error, setError] = useState('');
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [levels, setLevels] = useState<Level[]>([]);
@@ -46,16 +48,26 @@ const ExamsPage = () => {
   const levelMap = new Map(levels.map((level) => [level.id, level]));
   const filiereMap = new Map(filieres.map((filiere) => [filiere.id, filiere.name]));
 
+  const filiereOptions = filieres
+    .filter((filiere) => exams.some((exam) => getFiliereIds(exam).includes(filiere.id)))
+    .sort((left, right) => (left.order || 0) - (right.order || 0));
+
   const filteredExams = exams.filter((exam) => {
     const level = levelMap.get(exam.levelId);
     const cycleLabel = cycleMap.get(exam.cycleId) || (level ? cycleMap.get(level.cycleId) : '') || '';
     const levelLabel = level?.name || exam.levelId || '';
-    const filiereLabel = exam.filiereId ? filiereMap.get(exam.filiereId) || '' : '';
-
-    return [exam.title, exam.description, exam.subject, String(exam.year), cycleLabel, levelLabel, filiereLabel]
+    const examFiliereIds = getFiliereIds(exam);
+    const filiereLabel = getFiliereIds(exam)
+      .map((filiereId) => filiereMap.get(filiereId) || '')
+      .filter(Boolean)
+      .join(', ');
+    const matchesFiliere = !selectedFiliereId || examFiliereIds.includes(selectedFiliereId);
+    const matchesSearch = [exam.title, exam.description, exam.subject, String(exam.year), cycleLabel, levelLabel, filiereLabel]
       .join(' ')
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
+
+    return matchesSearch && matchesFiliere;
   });
 
   return (
@@ -73,15 +85,43 @@ const ExamsPage = () => {
           </p>
         </div>
 
-        <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input
-            type="text"
-            placeholder="Rechercher un examen..."
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            className="pl-10 pr-4 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-72 outline-none shadow-sm"
-          />
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
+            <input
+              type="text"
+              placeholder="Rechercher un examen..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              className="pl-10 pr-4 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-64 outline-none shadow-sm"
+            />
+          </div>
+          <div className="relative">
+            <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none" />
+            <select
+              aria-label="Filtrer par filière"
+              value={selectedFiliereId}
+              onChange={(event) => setSelectedFiliereId(event.target.value)}
+              className="pl-10 pr-8 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-64 outline-none shadow-sm"
+            >
+              <option value="">Toutes les filières</option>
+              {filiereOptions.map((filiere) => (
+                <option key={filiere.id} value={filiere.id}>
+                  {filiere.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setSelectedFiliereId('');
+            }}
+            className="px-6 py-3 bg-surface border border-border rounded-2xl text-sm font-bold hover:bg-surface-muted transition-all shadow-sm"
+          >
+            Réinitialiser
+          </button>
         </div>
       </div>
 
@@ -129,7 +169,10 @@ const ExamsPage = () => {
                     const level = levelMap.get(exam.levelId);
                     const cycleLabel = cycleMap.get(exam.cycleId) || (level ? cycleMap.get(level.cycleId) : '') || '';
                     const levelLabel = level?.name || exam.levelId || '';
-                    const filiereLabel = exam.filiereId ? filiereMap.get(exam.filiereId) || '' : '';
+                    const filiereLabel = getFiliereIds(exam)
+                      .map((filiereId) => filiereMap.get(filiereId) || '')
+                      .filter(Boolean)
+                      .join(', ');
                     return [cycleLabel, levelLabel, filiereLabel].filter(Boolean).join(' • ') || 'Niveau';
                   })()}
                 </span>

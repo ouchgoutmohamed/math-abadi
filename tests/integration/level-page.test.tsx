@@ -62,8 +62,8 @@ describe('LevelPage integration', () => {
       makeLevel({ id: '1bac', cycleId: 'lycee', name: '1ère année baccalauréat' }),
     ]);
     services.courseService.getCourses.mockResolvedValue([
-      makeCourse({ id: 'course-sm', title: 'Limites SM', cycleId: 'lycee', levelId: '1bac', filiereId: 'sm' }),
-      makeCourse({ id: 'course-sp', title: 'Limites SP', cycleId: 'lycee', levelId: '1bac', filiereId: 'sp' }),
+      makeCourse({ id: 'course-sm', title: 'Limites SM', cycleId: 'lycee', levelId: '1bac', filiereIds: ['sm', 'sc-exp'] }),
+      makeCourse({ id: 'course-sc-exp', title: 'Limites Sciences Expérimentales', cycleId: 'lycee', levelId: '1bac', filiereId: 'sc-exp' }),
     ]);
 
     render(
@@ -80,7 +80,7 @@ describe('LevelPage integration', () => {
       expect(screen.getByText('Limites SM')).toBeInTheDocument();
     });
 
-    expect(screen.queryByText('Limites SP')).not.toBeInTheDocument();
+    expect(screen.queryByText('Limites Sciences Expérimentales')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /ouvrir le cours/i })).toHaveAttribute(
       'href',
       '/curriculum/lycee/1bac/course/course-sm?filiere=sm'

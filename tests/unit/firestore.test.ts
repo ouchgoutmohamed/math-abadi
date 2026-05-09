@@ -161,16 +161,19 @@ describe('firestore services', () => {
   it('filters courses by level and filiere', async () => {
     store.courses = {
       'course-1': makeCourse({ id: 'course-1', levelId: '1bac', filiereId: 'sm', status: 'published' }),
-      'course-2': makeCourse({ id: 'course-2', levelId: '1bac', filiereId: 'sp', status: 'published' }),
+      'course-2': makeCourse({ id: 'course-2', levelId: '1bac', filiereId: 'sc-exp', status: 'published' }),
       'course-3': makeCourse({ id: 'course-3', levelId: '2bac', filiereId: 'sm', status: 'published' }),
+      'course-4': makeCourse({ id: 'course-4', levelId: '1bac', filiereIds: ['sm', 'sc-exp'], status: 'published' }),
     };
 
     const { courseService } = await import('@/src/lib/firestore');
 
-    await expect(courseService.getCourses({ levelId: '1bac' })).resolves.toHaveLength(2);
-    await expect(courseService.getCourses({ levelId: '1bac', filiereId: 'sm' })).resolves.toEqual([
-      expect.objectContaining({ id: 'course-1' }),
-    ]);
+    await expect(courseService.getCourses({ levelId: '1bac' })).resolves.toHaveLength(3);
+    const smCourses = await courseService.getCourses({ levelId: '1bac', filiereId: 'sm' });
+    expect(smCourses).toHaveLength(2);
+    expect(smCourses).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'course-1' }), expect.objectContaining({ id: 'course-4' })])
+    );
   });
 
   it('returns active chapters only by default and can include inactive ones for admin screens', async () => {
@@ -234,6 +237,16 @@ describe('firestore services', () => {
     await expect(filiereService.getFilieres()).resolves.toEqual(
       expect.arrayContaining([expect.objectContaining({ id: 'sm' })])
     );
+    await expect(filiereService.getFilieresByLevel('1bac')).resolves.toEqual([
+      expect.objectContaining({ id: 'sm', name: 'Sciences Mathématiques' }),
+      expect.objectContaining({ id: 'sc-exp', name: 'Sciences Expérimentales' }),
+      expect.objectContaining({ id: 'lsh', name: 'Lettres et Sciences Humaines' }),
+    ]);
+    await expect(filiereService.getFilieresByLevel('2bac')).resolves.toEqual([
+      expect.objectContaining({ id: 'sm', name: 'Sciences Mathématiques' }),
+      expect.objectContaining({ id: 'sp', name: 'Sciences Physiques' }),
+      expect.objectContaining({ id: 'eco', name: 'Sciences Économiques' }),
+    ]);
     expect(getDocsMock).not.toHaveBeenCalledWith({ __collection: true, name: 'cycles' });
   });
 

@@ -3,6 +3,7 @@ import type { FirestoreDate, MediaKind } from '../types';
 import {
   getCycleLabel as getAcademicCycleLabel,
   getFiliereLabel as getAcademicFiliereLabel,
+  getFiliereLabels as getAcademicFiliereLabels,
   getLevelLabel as getAcademicLevelLabel,
 } from '../../data/academicConfig';
 
@@ -54,6 +55,10 @@ export function getLevelLabel(value?: string) {
 
 export function getFiliereLabel(value?: string) {
   return getAcademicFiliereLabel(value);
+}
+
+export function getFiliereLabels(value?: { filiereId?: string | null; filiereIds?: string[] | null }) {
+  return getAcademicFiliereLabels(value);
 }
 
 export function getStatusLabel(status?: string) {

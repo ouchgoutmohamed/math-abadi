@@ -61,7 +61,9 @@ describe('Admin course-linked forms integration', () => {
     await userEvent.selectOptions(selects[1], 'college');
     await userEvent.selectOptions(selects[2], '1apic');
     await waitFor(() => expect(screen.getByText('Cours fonctions')).toBeInTheDocument());
-    await userEvent.selectOptions(selects[4], 'course-1');
+    const resourceCourseSelect = screen.getByRole('option', { name: 'Cours fonctions' }).closest('select');
+    expect(resourceCourseSelect).toBeTruthy();
+    await userEvent.selectOptions(resourceCourseSelect!, 'course-1');
     await userEvent.click(screen.getByRole('button', { name: /enregistrer/i }));
 
     await waitFor(() => {
@@ -94,7 +96,9 @@ describe('Admin course-linked forms integration', () => {
     await userEvent.selectOptions(selects[1], 'college');
     await userEvent.selectOptions(selects[2], '1apic');
     await waitFor(() => expect(screen.getByText('Cours fonctions')).toBeInTheDocument());
-    await userEvent.selectOptions(selects[4], 'course-1');
+    const exerciseCourseSelect = screen.getByRole('option', { name: 'Cours fonctions' }).closest('select');
+    expect(exerciseCourseSelect).toBeTruthy();
+    await userEvent.selectOptions(exerciseCourseSelect!, 'course-1');
     await userEvent.click(screen.getByRole('button', { name: /enregistrer/i }));
 
     await waitFor(() => {

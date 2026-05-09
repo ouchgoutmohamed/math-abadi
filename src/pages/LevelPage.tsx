@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { AlertCircle, BarChart, BookOpen, ChevronRight, Clock, GraduationCap, Loader2, Search } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { courseService, cycleService, levelService } from '../lib/firestore';
-import { getAcademicFilieres, getFiliereLabel } from '../data/academicConfig';
+import { getAcademicFilieres, getFiliereLabel, matchesFiliere } from '../data/academicConfig';
 import type { Course, Cycle, Level } from '../admin/types';
 
 const LevelPage = () => {
@@ -62,10 +62,10 @@ const LevelPage = () => {
   };
 
   const filteredCourses = courses.filter((course) => {
-    const matchesFiliere = !selectedFiliere || course.filiereId === selectedFiliere;
+    const matchesSelectedFiliere = matchesFiliere(course, selectedFiliere);
     const searchValue = [course.title, course.description, ...(course.tags || [])].join(' ').toLowerCase();
     const matchesSearch = searchValue.includes(searchQuery.toLowerCase());
-    return matchesFiliere && matchesSearch;
+    return matchesSelectedFiliere && matchesSearch;
   });
 
   const cycle = cycles.find((item) => item.id === cycleId);

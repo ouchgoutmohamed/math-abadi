@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
 import { courseService } from '../../../lib/firestore';
-import { getFiliereLabel, getLevelLabel, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
+import { getFiliereLabels, getLevelLabel, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Course } from '../../types';
 
 const CourseList = () => {
@@ -47,7 +47,7 @@ const CourseList = () => {
   };
 
   const filteredCourses = courses.filter((course) => {
-    const matchesSearch = [course.title, course.description, getLevelLabel(course.levelId), getFiliereLabel(course.filiereId)]
+    const matchesSearch = [course.title, course.description, getLevelLabel(course.levelId), ...getFiliereLabels(course)]
       .join(' ')
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
@@ -106,7 +106,7 @@ const CourseList = () => {
               <tr className="bg-surface-muted border-b border-border-light">
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary">Cours</th>
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary">Niveau</th>
-                <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary">Filière</th>
+                <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary">Filières</th>
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary">Statut</th>
                 <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-text-tertiary text-right">Actions</th>
               </tr>
@@ -119,7 +119,7 @@ const CourseList = () => {
                     <p className="text-xs text-text-secondary mt-1">{course.description || 'Sans description'}</p>
                   </td>
                   <td className="px-6 py-4 text-sm text-text-secondary">{getLevelLabel(course.levelId)}</td>
-                  <td className="px-6 py-4 text-sm text-text-secondary">{getFiliereLabel(course.filiereId) || 'Aucune'}</td>
+                  <td className="px-6 py-4 text-sm text-text-secondary">{getFiliereLabels(course).join(', ') || 'Aucune'}</td>
                   <td className="px-6 py-4">
                     <span className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ${getStatusClasses(course.status)}`}>
                       {getStatusLabel(course.status)}

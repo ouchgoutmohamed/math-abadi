@@ -9,8 +9,10 @@ import {
   getAcademicCycles,
   getAcademicFilieres,
   getAcademicLevels,
+  getFiliereIds,
   getFiliereRequirement,
   getLevelLabel,
+  matchesFiliere,
   shouldShowFiliereField,
 } from '../../../data/academicConfig';
 import type { Course, Exercise } from '../../types';
@@ -33,6 +35,7 @@ const ExerciseForm = () => {
     cycleId: '',
     levelId: '',
     filiereId: '',
+    filiereIds: [],
     chapterId: '',
     courseId: '',
     difficulty: 'Intermédiaire',
@@ -69,6 +72,11 @@ const ExerciseForm = () => {
           cycleId: selectedCourse?.cycleId || exercise.cycleId || '',
           levelId: selectedCourse?.levelId || exercise.levelId || '',
           filiereId: selectedCourse?.filiereId || exercise.filiereId || '',
+          filiereIds: getFiliereIds(exercise).length
+            ? getFiliereIds(exercise)
+            : selectedCourse
+              ? getFiliereIds(selectedCourse)
+              : [],
           chapterId: '',
           courseId: selectedCourse?.id || exercise.courseId || '',
           difficulty: exercise.difficulty || 'Intermédiaire',
@@ -102,6 +110,7 @@ const ExerciseForm = () => {
   );
   const filiereRequirement = getFiliereRequirement(formData);
   const showFiliereField = shouldShowFiliereField(formData);
+  const selectedFiliereIds = React.useMemo(() => getFiliereIds(formData), [formData.filiereId, formData.filiereIds]);
   const filteredCourses = React.useMemo(
     () =>
       courses.filter((course) => {
@@ -113,14 +122,30 @@ const ExerciseForm = () => {
           return false;
         }
 
-        if (formData.filiereId && course.filiereId !== formData.filiereId) {
+        if (selectedFiliereIds.length > 0 && !selectedFiliereIds.some((filiereId) => matchesFiliere(course, filiereId))) {
           return false;
         }
 
         return true;
       }),
-    [courses, formData.cycleId, formData.filiereId, formData.levelId]
+    [courses, formData.cycleId, formData.levelId, selectedFiliereIds]
   );
+
+  const toggleFiliere = (filiereId: string) => {
+    setFormData((current) => {
+      const currentIds = getFiliereIds(current);
+      const nextIds = currentIds.includes(filiereId)
+        ? currentIds.filter((id) => id !== filiereId)
+        : [...currentIds, filiereId];
+
+      return {
+        ...current,
+        filiereId: nextIds[0] || '',
+        filiereIds: nextIds,
+        courseId: '',
+      };
+    });
+  };
 
   const handleCourseChange = (courseId: string) => {
     const selectedCourse = courses.find((course) => course.id === courseId);
@@ -129,12 +154,14 @@ const ExerciseForm = () => {
       setFormData((current) => ({ ...current, courseId: '', chapterId: '', level: '' }));
       return;
     }
+    const courseFiliereIds = getFiliereIds(selectedCourse);
 
     setFormData((current) => ({
       ...current,
       cycleId: selectedCourse.cycleId,
       levelId: selectedCourse.levelId,
-      filiereId: selectedCourse.filiereId || '',
+      filiereId: courseFiliereIds[0] || '',
+      filiereIds: courseFiliereIds,
       chapterId: '',
       courseId: selectedCourse.id,
       level: getLevelLabel(selectedCourse.levelId),
@@ -161,6 +188,18 @@ const ExerciseForm = () => {
       submitLockRef.current = false;
       return;
     }
+    const savedFiliereIds = showFiliereField
+      ? selectedFiliereIds.length
+        ? selectedFiliereIds
+        : getFiliereIds(selectedCourse)
+      : [];
+
+    if (filiereRequirement === 'required' && savedFiliereIds.length === 0) {
+      setValidationError('Sélectionne au moins une filière avant d’enregistrer le devoir.');
+      setIsSaving(false);
+      submitLockRef.current = false;
+      return;
+    }
 
     try {
       const fileUrl = normalizeExternalFileUrl(formData.fileUrl || '');
@@ -170,7 +209,8 @@ const ExerciseForm = () => {
         ...formData,
         cycleId: selectedCourse.cycleId,
         levelId: selectedCourse.levelId,
-        filiereId: selectedCourse.filiereId || '',
+        filiereId: savedFiliereIds[0] || '',
+        filiereIds: savedFiliereIds,
         chapterId: '',
         courseId: selectedCourse.id,
         level: getLevelLabel(selectedCourse.levelId),
@@ -281,6 +321,7 @@ const ExerciseForm = () => {
                   cycleId: event.target.value,
                   levelId: '',
                   filiereId: '',
+                  filiereIds: [],
                   chapterId: '',
                   courseId: '',
                   level: '',
@@ -306,6 +347,7 @@ const ExerciseForm = () => {
                   ...current,
                   levelId: event.target.value,
                   filiereId: '',
+                  filiereIds: [],
                   chapterId: '',
                   courseId: '',
                   level: getLevelLabel(event.target.value),
@@ -323,23 +365,27 @@ const ExerciseForm = () => {
           </div>
           <div className="space-y-2">
             <label className="text-sm font-bold text-text-primary">
-              Filière {showFiliereField ? (filiereRequirement === 'required' ? '(requise)' : '(optionnelle)') : ''}
+              Filières {showFiliereField ? (filiereRequirement === 'required' ? '(au moins une requise)' : '(optionnelles)') : ''}
             </label>
-            <select
-              value={formData.filiereId}
-              disabled={!showFiliereField}
-              onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value, courseId: '' }))}
-              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
-            >
-              <option value="">
-                {!showFiliereField ? 'Non applicable' : filiereRequirement === 'required' ? 'Sélectionner une filière' : 'Aucune filière'}
-              </option>
-              {filteredFilieres.map((filiere) => (
-                <option key={filiere.id} value={filiere.id}>
-                  {filiere.name}
-                </option>
-              ))}
-            </select>
+            {showFiliereField ? (
+              <div className="space-y-2 rounded-2xl border border-border-light bg-surface-muted p-3">
+                {filteredFilieres.map((filiere) => (
+                  <label key={filiere.id} className="flex items-start gap-3 text-sm font-medium text-text-secondary">
+                    <input
+                      type="checkbox"
+                      checked={selectedFiliereIds.includes(filiere.id)}
+                      onChange={() => toggleFiliere(filiere.id)}
+                      className="mt-1"
+                    />
+                    <span>{filiere.name}</span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <div className="px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm text-text-secondary opacity-60">
+                Non applicable
+              </div>
+            )}
           </div>
           <div className="space-y-2">
             <label className="text-sm font-bold text-text-primary">Cours correspondant</label>

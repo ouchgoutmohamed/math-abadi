@@ -106,4 +106,29 @@ describe('Public pages integration', () => {
 
     expect(screen.getByText('Aucun examen trouvé pour votre recherche.')).toBeInTheDocument();
   });
+
+  it('filters exams by filiere', async () => {
+    services.filiereService.getFilieres.mockResolvedValue([
+      makeFiliere({ id: 'sm', name: 'Sciences Mathématiques' }),
+      makeFiliere({ id: 'sc-exp', name: 'Sciences Expérimentales' }),
+    ]);
+    services.examService.getExams.mockResolvedValue([
+      makeExam({ id: 'exam-sm', title: 'Bac Sciences Mathématiques', filiereIds: ['sm'] }),
+      makeExam({ id: 'exam-shared', title: 'Bac Commun', filiereIds: ['sm', 'sc-exp'] }),
+      makeExam({ id: 'exam-sc-exp', title: 'Bac Sciences Expérimentales', filiereIds: ['sc-exp'] }),
+    ]);
+
+    renderPublic(<ExamsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Bac Sciences Mathématiques')).toBeInTheDocument();
+      expect(screen.getByText('Bac Sciences Expérimentales')).toBeInTheDocument();
+    });
+
+    await userEvent.selectOptions(screen.getByLabelText('Filtrer par filière'), 'sm');
+
+    expect(screen.getByText('Bac Sciences Mathématiques')).toBeInTheDocument();
+    expect(screen.getByText('Bac Commun')).toBeInTheDocument();
+    expect(screen.queryByText('Bac Sciences Expérimentales')).not.toBeInTheDocument();
+  });
 });

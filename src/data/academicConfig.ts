@@ -73,73 +73,41 @@ export const ACADEMIC_FILIERES = [
     id: 'sm',
     name: 'Sciences Mathématiques',
     description: 'Filière scientifique orientée mathématiques.',
-    levelIds: ['tc', '1bac', '2bac'],
+    levelIds: ['1bac', '2bac'],
     isActive: true,
     order: 1,
+  },
+  {
+    id: 'sc-exp',
+    name: 'Sciences Expérimentales',
+    description: 'Filière sciences expérimentales.',
+    levelIds: ['1bac'],
+    isActive: true,
+    order: 2,
+  },
+  {
+    id: 'lsh',
+    name: 'Lettres et Sciences Humaines',
+    description: 'Filière lettres et sciences humaines.',
+    levelIds: ['1bac'],
+    isActive: true,
+    order: 3,
   },
   {
     id: 'sp',
     name: 'Sciences Physiques',
     description: 'Filière scientifique orientée physique.',
-    levelIds: ['tc', '1bac', '2bac'],
-    isActive: true,
-    order: 2,
-  },
-  {
-    id: 'svt',
-    name: 'Sciences de la Vie et de la Terre',
-    description: 'Filière SVT.',
-    levelIds: ['tc', '1bac', '2bac'],
-    isActive: true,
-    order: 3,
-  },
-  {
-    id: 'ste',
-    name: 'Sciences et Technologies Électriques',
-    description: 'Filière technologique électrique.',
-    levelIds: ['tc', '1bac', '2bac'],
+    levelIds: ['2bac'],
     isActive: true,
     order: 4,
-  },
-  {
-    id: 'stm',
-    name: 'Sciences et Technologies Mécaniques',
-    description: 'Filière technologique mécanique.',
-    levelIds: ['tc', '1bac', '2bac'],
-    isActive: true,
-    order: 5,
   },
   {
     id: 'eco',
     name: 'Sciences Économiques',
     description: 'Filière sciences économiques.',
-    levelIds: ['tc', '1bac', '2bac'],
+    levelIds: ['2bac'],
     isActive: true,
-    order: 6,
-  },
-  {
-    id: 'sgc',
-    name: 'Sciences de Gestion Comptable',
-    description: 'Filière gestion comptable.',
-    levelIds: ['tc', '1bac', '2bac'],
-    isActive: true,
-    order: 7,
-  },
-  {
-    id: 'lettres',
-    name: 'Lettres',
-    description: 'Filière littéraire.',
-    levelIds: ['tc', '1bac', '2bac'],
-    isActive: true,
-    order: 8,
-  },
-  {
-    id: 'sh',
-    name: 'Sciences Humaines',
-    description: 'Filière sciences humaines.',
-    levelIds: ['tc', '1bac', '2bac'],
-    isActive: true,
-    order: 9,
+    order: 5,
   },
 ] satisfies Filiere[];
 
@@ -147,6 +115,7 @@ type AcademicSelection = {
   cycleId?: string;
   levelId?: string;
   filiereId?: string;
+  filiereIds?: string[];
 };
 
 type FiliereRequirement = 'hidden' | 'optional' | 'required';
@@ -193,13 +162,25 @@ export function getFiliereLabel(filiereId?: string | null) {
   return getAcademicFiliere(filiereId)?.name || filiereId || '';
 }
 
+export function getFiliereIds(selection?: { filiereId?: string | null; filiereIds?: string[] | null }) {
+  const ids = selection?.filiereIds?.length ? selection.filiereIds : selection?.filiereId ? [selection.filiereId] : [];
+  return Array.from(new Set(ids.filter((id): id is string => Boolean(id))));
+}
+
+export function getFiliereLabels(selection?: { filiereId?: string | null; filiereIds?: string[] | null }) {
+  return getFiliereIds(selection).map((id) => getFiliereLabel(id)).filter(Boolean);
+}
+
+export function matchesFiliere(
+  selection: { filiereId?: string | null; filiereIds?: string[] | null },
+  filiereId?: string | null
+) {
+  return !filiereId || getFiliereIds(selection).includes(filiereId);
+}
+
 export function getFiliereRequirement(selection: AcademicSelection): FiliereRequirement {
   if (!selection.cycleId || !selection.levelId || !isLyceeCycle(selection.cycleId)) {
     return 'hidden';
-  }
-
-  if (selection.levelId === 'tc') {
-    return 'optional';
   }
 
   if (selection.levelId === '1bac' || selection.levelId === '2bac') {
@@ -230,11 +211,16 @@ export function sanitizeAcademicSelection<T extends AcademicSelection>(selection
     requirement === 'hidden'
       ? ''
       : availableFilieres.find((filiere) => filiere.id === selection.filiereId)?.id || '';
+  const resolvedFiliereIds =
+    requirement === 'hidden'
+      ? []
+      : getFiliereIds(selection).filter((id) => availableFilieres.some((filiere) => filiere.id === id));
 
   return {
     ...selection,
     cycleId: resolvedCycleId,
     levelId: resolvedLevelId,
     filiereId: resolvedFiliereId,
+    filiereIds: resolvedFiliereIds,
   };
 }

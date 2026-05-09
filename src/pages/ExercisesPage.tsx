@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Search, Filter, FileText, ChevronRight, Download, GraduationCap, Loader2, AlertCircle } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { cycleService, exerciseService, filiereService, levelService } from '../lib/firestore';
+import { getFiliereIds } from '../data/academicConfig';
 import type { Cycle, Exercise, Filiere, Level } from '../admin/types';
 
 function normalizeText(value: string) {
@@ -59,10 +60,12 @@ const ExercisesPage = () => {
   const filteredExercises = exercises.filter((ex) => {
     const level = ex.levelId ? levelMap.get(ex.levelId) : undefined;
     const resolvedCycle = ex.cycleId ? cycleMap.get(ex.cycleId) : level?.cycleId ? cycleMap.get(level.cycleId) : undefined;
-    const filiere = ex.filiereId ? filiereMap.get(ex.filiereId) : undefined;
+    const displayFiliere = getFiliereIds(ex)
+      .map((filiereId) => filiereMap.get(filiereId)?.name || '')
+      .filter(Boolean)
+      .join(', ');
     const displayLevel = level?.name || ex.level || '';
     const displayCycle = resolvedCycle?.name || '';
-    const displayFiliere = filiere?.name || '';
 
     const isBaccalaureat =
       hasKeyword(displayLevel, 'bac') ||
@@ -195,7 +198,6 @@ const ExercisesPage = () => {
                 <GraduationCap className="w-3.5 h-3.5" />
                 {(() => {
                   const level = ex.levelId ? levelMap.get(ex.levelId) : undefined;
-                  const filiere = ex.filiereId ? filiereMap.get(ex.filiereId) : undefined;
                   const resolvedCycle = ex.cycleId
                     ? cycleMap.get(ex.cycleId)
                     : level?.cycleId
@@ -203,7 +205,10 @@ const ExercisesPage = () => {
                       : undefined;
                   const levelLabel = level?.name || ex.level || 'Niveau non défini';
                   const cycleLabel = resolvedCycle?.name || '';
-                  const filiereLabel = filiere?.name || '';
+                  const filiereLabel = getFiliereIds(ex)
+                    .map((filiereId) => filiereMap.get(filiereId)?.name || '')
+                    .filter(Boolean)
+                    .join(', ');
                   const parts = [cycleLabel, levelLabel, filiereLabel].filter(Boolean);
                   return parts.join(' • ');
                 })()}

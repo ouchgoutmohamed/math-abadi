@@ -9,7 +9,9 @@ import {
   getAcademicCycles,
   getAcademicFilieres,
   getAcademicLevels,
+  getFiliereIds,
   getFiliereRequirement,
+  matchesFiliere,
   shouldShowFiliereField,
 } from '../../../data/academicConfig';
 import type { Course, Resource } from '../../types';
@@ -33,6 +35,7 @@ const ResourceForm = () => {
     cycleId: '',
     levelId: '',
     filiereId: '',
+    filiereIds: [],
     chapterId: '',
     courseId: '',
     fileUrl: '',
@@ -68,6 +71,7 @@ const ResourceForm = () => {
           cycleId: selectedCourse?.cycleId || resource.cycleId || '',
           levelId: selectedCourse?.levelId || resource.levelId || '',
           filiereId: selectedCourse?.filiereId || resource.filiereId || '',
+          filiereIds: selectedCourse ? getFiliereIds(selectedCourse) : getFiliereIds(resource),
           chapterId: '',
           courseId: selectedCourse?.id || resource.courseId || '',
           fileUrl: resource.fileUrl || '',
@@ -110,7 +114,7 @@ const ResourceForm = () => {
           return false;
         }
 
-        if (formData.filiereId && course.filiereId !== formData.filiereId) {
+        if (formData.filiereId && !matchesFiliere(course, formData.filiereId)) {
           return false;
         }
 
@@ -131,7 +135,8 @@ const ResourceForm = () => {
       ...current,
       cycleId: selectedCourse.cycleId,
       levelId: selectedCourse.levelId,
-      filiereId: selectedCourse.filiereId || '',
+      filiereId: getFiliereIds(selectedCourse)[0] || '',
+      filiereIds: getFiliereIds(selectedCourse),
       chapterId: '',
       courseId: selectedCourse.id,
     }));
@@ -165,7 +170,8 @@ const ResourceForm = () => {
         ...formData,
         cycleId: selectedCourse.cycleId,
         levelId: selectedCourse.levelId,
-        filiereId: selectedCourse.filiereId || '',
+        filiereId: getFiliereIds(selectedCourse)[0] || '',
+        filiereIds: getFiliereIds(selectedCourse),
         chapterId: '',
         courseId: selectedCourse.id,
         externalUrl: normalizedExternalUrl,
@@ -274,6 +280,7 @@ const ResourceForm = () => {
                   cycleId: event.target.value,
                   levelId: '',
                   filiereId: '',
+                  filiereIds: [],
                   chapterId: '',
                   courseId: '',
                 }))
@@ -298,6 +305,7 @@ const ResourceForm = () => {
                   ...current,
                   levelId: event.target.value,
                   filiereId: '',
+                  filiereIds: [],
                   chapterId: '',
                   courseId: '',
                 }))
@@ -319,7 +327,7 @@ const ResourceForm = () => {
             <select
               value={formData.filiereId}
               disabled={!showFiliereField}
-              onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value, courseId: '' }))}
+              onChange={(event) => setFormData((current) => ({ ...current, filiereId: event.target.value, filiereIds: [], courseId: '' }))}
               className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
             >
               <option value="">

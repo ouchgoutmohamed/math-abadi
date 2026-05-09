@@ -39,6 +39,7 @@ import {
   getAcademicFilieres,
   getAcademicLevel,
   getAcademicLevels,
+  matchesFiliere,
 } from '../data/academicConfig';
 
 export enum OperationType {
@@ -391,7 +392,7 @@ export const courseService = {
         return false;
       }
 
-      if (filters?.filiereId && course.filiereId !== filters.filiereId) {
+      if (filters?.filiereId && !matchesFiliere(course, filters.filiereId)) {
         return false;
       }
 
