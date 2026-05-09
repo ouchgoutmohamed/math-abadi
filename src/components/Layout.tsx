@@ -17,7 +17,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/src/lib/utils';
 import { courseService, curriculumService, cycleService, levelService, settingsService } from '../lib/firestore';
-import type { Chapter, Course, Cycle, Level, SiteSettings } from '../admin/types';
+import type { Cycle, Level, SiteSettings } from '../admin/types';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -28,8 +28,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [activeMegaMenu, setActiveMegaMenu] = React.useState<string | null>(null);
   const [cycles, setCycles] = React.useState<Cycle[]>([]);
   const [levels, setLevels] = React.useState<Level[]>([]);
-  const [chapters, setChapters] = React.useState<Chapter[]>([]);
-  const [courses, setCourses] = React.useState<Course[]>([]);
+  const [breadcrumbLabels, setBreadcrumbLabels] = React.useState<Record<string, string>>({});
   const [settings, setSettings] = React.useState<SiteSettings | null>(null);
   const location = useLocation();
 
@@ -43,18 +42,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   React.useEffect(() => {
     const loadNavigationData = async () => {
       try {
-        const [cycleData, levelData, chapterData, courseData, settingsData] = await Promise.all([
+        const [cycleData, levelData, settingsData] = await Promise.all([
           cycleService.getCycles(),
           levelService.getLevels(),
-          curriculumService.getChapters(),
-          courseService.getCourses({ includeDrafts: false }),
           settingsService.getSiteSettings(),
         ]);
 
         setCycles(cycleData.filter((cycle) => cycle.isActive));
         setLevels(levelData.filter((level) => level.isActive));
-        setChapters((chapterData || []).filter((chapter) => chapter.isActive !== false));
-        setCourses(courseData || []);
         setSettings(settingsData);
       } catch (error) {
         console.error('Unable to load public navigation data:', error);
@@ -63,6 +58,41 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
     void loadNavigationData();
   }, []);
+
+  React.useEffect(() => {
+    const loadBreadcrumbLabels = async () => {
+      if (breadcrumbs[0] !== 'curriculum') {
+        setBreadcrumbLabels({});
+        return;
+      }
+
+      const nextLabels: Record<string, string> = {};
+
+      try {
+        if (breadcrumbs[3] && breadcrumbs[3] !== 'course') {
+          const chapter = await curriculumService.getChapter(breadcrumbs[3]);
+          if (chapter) {
+            nextLabels[breadcrumbs[3]] = chapter.title;
+          }
+        }
+
+        const courseId = breadcrumbs[3] === 'course' ? breadcrumbs[4] : breadcrumbs[4];
+        if (courseId) {
+          const course = await courseService.getCourse(courseId);
+          if (course) {
+            nextLabels[courseId] = course.title;
+          }
+        }
+
+        setBreadcrumbLabels(nextLabels);
+      } catch (error) {
+        console.error('Unable to load breadcrumb labels:', error);
+        setBreadcrumbLabels({});
+      }
+    };
+
+    void loadBreadcrumbLabels();
+  }, [location.pathname]);
 
   const groupedCycles = cycles.map((cycle) => ({
     ...cycle,
@@ -85,14 +115,6 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const levelMap = React.useMemo(
     () => new Map(levels.map((level) => [level.id, level.name])),
     [levels]
-  );
-  const chapterMap = React.useMemo(
-    () => new Map(chapters.map((chapter) => [chapter.id, chapter.title])),
-    [chapters]
-  );
-  const courseMap = React.useMemo(
-    () => new Map(courses.map((course) => [course.id, course.title])),
-    [courses]
   );
   const socialLinks = React.useMemo(
     () => [
@@ -132,11 +154,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             return 'Cours';
           }
 
-          return chapterMap.get(crumb) || crumb;
+          return breadcrumbLabels[crumb] || crumb;
         }
 
         if (index === 4) {
-          return courseMap.get(crumb) || crumb;
+          return breadcrumbLabels[crumb] || crumb;
         }
       }
 
@@ -146,7 +168,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       return crumb.replace(/-/g, ' ');
     },
-    [breadcrumbs, chapterMap, courseMap, cycleMap, levelMap]
+    [breadcrumbs, breadcrumbLabels, cycleMap, levelMap]
   );
 
   return (

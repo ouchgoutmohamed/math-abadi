@@ -331,13 +331,23 @@ export const curriculumService = {
   async getChapters(options?: string | { levelId?: string; includeInactive?: boolean }) {
     const levelId = typeof options === 'string' ? options : options?.levelId;
     const includeInactive = typeof options === 'string' ? false : Boolean(options?.includeInactive);
+    const constraints: QueryConstraint[] = [];
+
+    if (!includeInactive) {
+      constraints.push(where('isActive', '==', true));
+    }
+
+    if (levelId) {
+      constraints.push(where('levelId', '==', levelId));
+    }
+
     const chapters =
       (await listCollection<Chapter>(
         'chapters',
         sortByNumber<Chapter>('order'),
-        includeInactive ? [] : [where('isActive', '==', true)]
+        constraints
       )) || [];
-    return levelId ? chapters.filter((item) => item.levelId === levelId) : chapters;
+    return chapters;
   },
 
   async getChapter(chapterId: string) {
@@ -358,11 +368,11 @@ export const curriculumService = {
   },
 
   async deleteChapter(id: string) {
-    const courses = await courseService.getCourses({ includeDrafts: true });
+    const courses = await courseService.getCourses({ chapterId: id, includeDrafts: true });
 
     assertNoLinkedDocuments(
       courses,
-      (course) => course.chapterId === id,
+      () => true,
       'Impossible de supprimer ce chapitre tant que des cours lui sont rattachés.'
     );
 
@@ -372,11 +382,25 @@ export const curriculumService = {
 
 export const courseService = {
   async getCourses(filters?: { includeDrafts?: boolean; chapterId?: string; levelId?: string; filiereId?: string }) {
+    const constraints: QueryConstraint[] = [];
+
+    if (!filters?.includeDrafts) {
+      constraints.push(where('status', '==', 'published'));
+    }
+
+    if (filters?.chapterId) {
+      constraints.push(where('chapterId', '==', filters.chapterId));
+    }
+
+    if (filters?.levelId) {
+      constraints.push(where('levelId', '==', filters.levelId));
+    }
+
     const courses =
       (await listCollection<Course>(
         'courses',
         sortByString<Course>('title'),
-        filters?.includeDrafts ? [] : [where('status', '==', 'published')]
+        constraints
       )) || [];
 
     return courses.filter((course) => {
@@ -413,17 +437,17 @@ export const courseService = {
     }
 
     const [resources, exercises] = await Promise.all([
-      resourceService.getResources({ includeDrafts: true }),
-      exerciseService.getExercises({ includeDrafts: true }),
+      resourceService.getResources({ courseId: id, includeDrafts: true }),
+      exerciseService.getExercises({ courseId: id, includeDrafts: true }),
     ]);
     assertNoLinkedDocuments(
       resources || [],
-      (resource) => resource.courseId === id,
+      () => true,
       'Impossible de supprimer ce cours tant que des ressources lui sont rattachées.'
     );
     assertNoLinkedDocuments(
       exercises || [],
-      (exercise) => exercise.courseId === id,
+      () => true,
       'Impossible de supprimer ce cours tant que des devoirs lui sont rattachés.'
     );
 
@@ -441,11 +465,21 @@ export const courseService = {
 
 export const resourceService = {
   async getResources(filters?: { courseId?: string; includeDrafts?: boolean }) {
+    const constraints: QueryConstraint[] = [];
+
+    if (!filters?.includeDrafts) {
+      constraints.push(where('status', '==', 'published'));
+    }
+
+    if (filters?.courseId) {
+      constraints.push(where('courseId', '==', filters.courseId));
+    }
+
     const resources =
       (await listCollection<Resource>(
         'resources',
         sortByTimestampDesc<Resource>('createdAt'),
-        filters?.includeDrafts ? [] : [where('status', '==', 'published')]
+        constraints
       )) || [];
 
     return resources.filter((item) => {
@@ -525,11 +559,21 @@ export const subjectService = {
 
 export const exerciseService = {
   async getExercises(filters?: { includeDrafts?: boolean; courseId?: string }) {
+    const constraints: QueryConstraint[] = [];
+
+    if (!filters?.includeDrafts) {
+      constraints.push(where('status', '==', 'published'));
+    }
+
+    if (filters?.courseId) {
+      constraints.push(where('courseId', '==', filters.courseId));
+    }
+
     const exercises =
       (await listCollection<Exercise>(
         'exercises',
         sortByTimestampDesc<Exercise>('createdAt'),
-        filters?.includeDrafts ? [] : [where('status', '==', 'published')]
+        constraints
       )) || [];
     return exercises.filter((item) => {
       if (!filters?.includeDrafts && item.status !== 'published') {
@@ -569,14 +613,34 @@ export const exerciseService = {
 };
 
 export const examService = {
-  async getExams(filters?: { includeDrafts?: boolean }) {
+  async getExams(filters?: { includeDrafts?: boolean; levelId?: string; filiereId?: string }) {
+    const constraints: QueryConstraint[] = [];
+
+    if (!filters?.includeDrafts) {
+      constraints.push(where('status', '==', 'published'));
+    }
+
+    if (filters?.levelId) {
+      constraints.push(where('levelId', '==', filters.levelId));
+    }
+
     const exams =
       (await listCollection<Exam>(
         'exams',
         sortByTimestampDesc<Exam>('createdAt'),
-        filters?.includeDrafts ? [] : [where('status', '==', 'published')]
+        constraints
       )) || [];
-    return exams.filter((item) => filters?.includeDrafts || item.status === 'published');
+    return exams.filter((item) => {
+      if (!filters?.includeDrafts && item.status !== 'published') {
+        return false;
+      }
+
+      if (filters?.filiereId && !matchesFiliere(item, filters.filiereId)) {
+        return false;
+      }
+
+      return true;
+    });
   },
 
   async getExam(id: string) {

@@ -6,8 +6,12 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  localStorage.clear();
-  sessionStorage.clear();
+  if (typeof localStorage?.clear === 'function') {
+    localStorage.clear();
+  }
+  if (typeof sessionStorage?.clear === 'function') {
+    sessionStorage.clear();
+  }
 });
 
 class MockResizeObserver {
