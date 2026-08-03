@@ -22,6 +22,7 @@ const ExercisesPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('Tous');
+  const [selectedFiliereId, setSelectedFiliereId] = useState('');
   const [error, setError] = useState('');
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [levels, setLevels] = useState<Level[]>([]);
@@ -56,6 +57,10 @@ const ExercisesPage = () => {
   const levelMap = new Map(levels.map((level) => [level.id, level]));
   const cycleMap = new Map(cycles.map((cycle) => [cycle.id, cycle]));
   const filiereMap = new Map(filieres.map((filiere) => [filiere.id, filiere]));
+
+  const filiereOptions = filieres
+    .filter((filiere) => exercises.some((ex) => getFiliereIds(ex).includes(filiere.id)))
+    .sort((left, right) => (left.order || 0) - (right.order || 0));
 
   const filteredExercises = exercises.filter((ex) => {
     const level = ex.levelId ? levelMap.get(ex.levelId) : undefined;
@@ -93,7 +98,9 @@ const ExercisesPage = () => {
       (activeCategory === 'Lycée' && isLycee) ||
       (activeCategory === 'Baccalauréat' && isBaccalaureat);
 
-    return matchesSearch && matchesCategory;
+    const matchesFiliere = !selectedFiliereId || getFiliereIds(ex).includes(selectedFiliereId);
+
+    return matchesSearch && matchesCategory && matchesFiliere;
   });
 
   const categories = ['Tous', 'Collège', 'Lycée', 'Baccalauréat'];
@@ -125,15 +132,33 @@ const ExercisesPage = () => {
               className="pl-10 pr-4 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-64 outline-none shadow-sm"
             />
           </div>
+          {filiereOptions.length > 0 ? (
+            <div className="relative">
+              <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none" />
+              <select
+                aria-label="Filtrer par filière"
+                value={selectedFiliereId}
+                onChange={(e) => setSelectedFiliereId(e.target.value)}
+                className="pl-10 pr-8 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-64 outline-none shadow-sm"
+              >
+                <option value="">Toutes les filières</option>
+                {filiereOptions.map((filiere) => (
+                  <option key={filiere.id} value={filiere.id}>
+                    {filiere.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <button
             type="button"
             onClick={() => {
               setSearchQuery('');
               setActiveCategory('Tous');
+              setSelectedFiliereId('');
             }}
             className="flex items-center justify-center gap-2 px-6 py-3 bg-surface border border-border rounded-2xl text-sm font-bold hover:bg-surface-muted transition-all shadow-sm"
           >
-            <Filter className="w-4 h-4" />
             Réinitialiser
           </button>
         </div>

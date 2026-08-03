@@ -1,4 +1,3 @@
-import { firebaseRuntimeInfo } from '../../lib/firebase';
 import type { FirestoreDate, MediaKind } from '../types';
 import {
   getCycleLabel as getAcademicCycleLabel,
@@ -87,6 +86,33 @@ export function getMediaKindFromMimeType(contentType: string): MediaKind {
   return 'other';
 }
 
+// SECURITE (audit M-03) : seuls ces schemas d'URL sont acceptes.
+// Sans ce filtre, une valeur `javascript:...` saisie dans un champ URL de l'admin etait
+// rendue telle quelle dans un attribut href : React emet un avertissement mais ne bloque
+// pas, ce qui ouvrait un XSS stocke declenche au clic d'un visiteur.
+const SAFE_URL_SCHEMES = ['http:', 'https:', 'mailto:'];
+
+export function sanitizeExternalUrl(value: string): string {
+  const trimmed = (value || '').trim();
+
+  if (!trimmed) {
+    return '';
+  }
+
+  // Chemins internes relatifs : autorises tels quels.
+  if (trimmed.startsWith('/')) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    return SAFE_URL_SCHEMES.includes(parsed.protocol) ? parsed.toString() : '';
+  } catch {
+    // Chaine non analysable (donc pas une URL absolue valide) : rejetee.
+    return '';
+  }
+}
+
 function getGoogleDriveFileId(value: string) {
   const patterns = [
     /drive\.google\.com\/file\/d\/([^/?]+)/i,
@@ -115,7 +141,7 @@ export function normalizeExternalFileUrl(value: string) {
     return `https://drive.google.com/uc?export=download&id=${googleDriveFileId}`;
   }
 
-  return trimmedValue;
+  return sanitizeExternalUrl(trimmedValue);
 }
 
 export function normalizeExternalImageUrl(value: string) {
@@ -130,7 +156,7 @@ export function normalizeExternalImageUrl(value: string) {
     return `https://drive.google.com/thumbnail?id=${googleDriveFileId}&sz=w1600`;
   }
 
-  return trimmedValue;
+  return sanitizeExternalUrl(trimmedValue);
 }
 
 export function normalizeStringList(value: string) {
@@ -165,56 +191,17 @@ export function getInitials(name?: string | null, email?: string | null) {
     .toUpperCase();
 }
 
+/**
+ * SECURITE (audit M-02) : ne renvoie plus aucun detail d'infrastructure.
+ *
+ * L'ancienne version reconstruisait un message affiche a l'ecran contenant l'identifiant du
+ * projet Firebase, celui de la base Firestore active et les chemins exacts du modele
+ * d'autorisation (`users/{uid}`, `adminAuthorizations/{email}`). C'etait exactement la
+ * cartographie dont un attaquant a besoin. Le detail technique reste disponible en console
+ * via `console.error` dans `handleFirestoreError`.
+ */
 export function parseFirebaseErrorMessage(error: unknown) {
-  if (error instanceof Error) {
-    const rawMessage = error.message || '';
-
-    if (
-      rawMessage.includes('firebasestorage.googleapis.com') ||
-      rawMessage.toLowerCase().includes('cors policy') ||
-      rawMessage.includes('ERR_FAILED') ||
-      rawMessage.includes('Supabase upload failed')
-    ) {
-      return 'Upload bloque par la configuration du storage. Si vous ne voulez pas gerer de storage maintenant, utilisez un lien public web dans Firestore.';
-    }
-
-    try {
-      const parsed = JSON.parse(rawMessage) as {
-        error?: string;
-        path?: string | null;
-        operationType?: string;
-      };
-
-      if (parsed.error?.includes('Missing or insufficient permissions')) {
-        const operation = parsed.operationType ? `Action bloquée: ${parsed.operationType}. ` : '';
-        const path = parsed.path ? `Chemin: ${parsed.path}. ` : '';
-        return `${operation}${path}Permissions insuffisantes dans Firebase. Vérifie le rôle admin dans users/{uid} ou l’autorisation dans adminAuthorizations/{email}, confirme VITE_FIREBASE_DATABASE_ID (base active: ${firebaseRuntimeInfo.firestoreDatabaseId}), puis redéploie les règles Firestore/Storage.`;
-      }
-
-      if (parsed.error?.includes('client is offline')) {
-        return 'Firebase est hors ligne ou inaccessible. Vérifie la configuration du projet et ta connexion.';
-      }
-
-      if (
-        parsed.error?.includes('firebasestorage.googleapis.com') ||
-        parsed.error?.toLowerCase().includes('cors') ||
-        parsed.error?.includes('storage/unknown') ||
-        parsed.error?.includes('Supabase upload failed')
-      ) {
-        return 'Upload bloque par le storage configure. Si vous publiez via un lien web, colle simplement un lien public dans le champ prevu.';
-      }
-
-      if (parsed.error) {
-        return parsed.path
-          ? `${parsed.error} (chemin: ${parsed.path})`
-          : parsed.error;
-      }
-    } catch {
-      if (error.message) {
-        return error.message;
-      }
-    }
-
+  if (error instanceof Error && error.message) {
     return error.message;
   }
 

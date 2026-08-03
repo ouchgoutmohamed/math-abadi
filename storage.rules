@@ -1,88 +1,87 @@
 rules_version = '2';
+
+// ============================================================================
+//  MathMaroc - Regles Storage durcies (audit de securite du 03/08/2026)
+//
+//  CHANGEMENT DE COMPORTEMENT A VALIDER :
+//  Les regles precedentes imposaient `allow read: if isAdmin()` sur tous les dossiers,
+//  alors que le site public affiche ces fichiers a des visiteurs anonymes. Cela ne
+//  "fonctionnait" que parce que getDownloadURL() produit une URL contenant un jeton d'acces
+//  qui court-circuite les regles - un fonctionnement fragile (regenerer le jeton depuis la
+//  console casse instantanement tous les liens publies).
+//  La lecture est desormais publique de facon explicite, ce qui correspond a l'usage reel
+//  d'un site pedagogique gratuit. NE PLACEZ PAS de fichier confidentiel dans ces dossiers.
+// ============================================================================
+
 service firebase.storage {
   match /b/{bucket}/o {
-    function isAuthenticated() {
+
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    function hasAdminClaim() {
-      return request.auth.token.admin == true || request.auth.token.role == 'admin';
-    }
-
     function hasVerifiedEmail() {
-      return request.auth.token.email != null && request.auth.token.email_verified == true;
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
     }
 
-    function hasNamedFirestoreAdminRole() {
-      return firestore.exists(/databases/ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c/documents/users/$(request.auth.uid)) &&
-        firestore.get(/databases/ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c/documents/users/$(request.auth.uid)).data.role == 'admin';
+    function emailKey() {
+      return request.auth.token.email.lower();
     }
 
-    function hasDefaultFirestoreAdminRole() {
-      return firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
-        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    function hasFirestoreAdminRole() {
-      return hasNamedFirestoreAdminRole() || hasDefaultFirestoreAdminRole();
-    }
-
-    function hasNamedAdminAuthorization() {
-      return firestore.exists(/databases/ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c/documents/adminAuthorizations/$(request.auth.token.email)) &&
-        firestore.get(/databases/ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c/documents/adminAuthorizations/$(request.auth.token.email)).data.isActive == true;
-    }
-
-    function hasDefaultAdminAuthorization() {
-      return firestore.exists(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)) &&
-        firestore.get(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)).data.isActive == true;
-    }
-
-    function hasAdminAuthorization() {
-      return hasVerifiedEmail() &&
-        (hasNamedAdminAuthorization() || hasDefaultAdminAuthorization());
-    }
-
-    function allowAuthenticatedAdminTestAccess() {
-      // Emergency bootstrap only. Keep disabled in normal usage.
-      return false;
-    }
-
+    // Meme source de verite unique que dans firestore.rules (audit C-01).
+    // L'identifiant de base est celui declare dans firebase.json.
     function isAdmin() {
-      return isAuthenticated() &&
-        (hasAdminClaim() ||
-         hasFirestoreAdminRole() ||
-         hasAdminAuthorization() ||
-         allowAuthenticatedAdminTestAccess());
+      return hasVerifiedEmail() && (
+        request.auth.token.admin == true ||
+        request.auth.token.role == 'admin' ||
+        (
+          firestore.exists(/databases/ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c/documents/adminAuthorizations/$(emailKey())) &&
+          firestore.get(/databases/ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c/documents/adminAuthorizations/$(emailKey())).data.isActive == true
+        )
+      );
+    }
+
+    // Bornes de taille et de type imposees cote serveur (audit C-02).
+    function isAllowedUpload() {
+      return request.resource.size <= 20 * 1024 * 1024
+        && request.resource.contentType.matches('application/pdf|image/(png|jpeg|webp)');
     }
 
     match /courses/{allPaths=**} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read:  if true;
+      allow write: if isAdmin() && isAllowedUpload();
     }
 
     match /resources/{allPaths=**} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read:  if true;
+      allow write: if isAdmin() && isAllowedUpload();
     }
 
     match /exercises/{allPaths=**} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read:  if true;
+      allow write: if isAdmin() && isAllowedUpload();
     }
 
     match /exams/{allPaths=**} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read:  if true;
+      allow write: if isAdmin() && isAllowedUpload();
     }
 
     match /media/{allPaths=**} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read:  if true;
+      allow write: if isAdmin() && isAllowedUpload();
     }
 
     match /settings/{allPaths=**} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read:  if true;
+      allow write: if isAdmin() && isAllowedUpload();
+    }
+
+    // Refus explicite par defaut.
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }

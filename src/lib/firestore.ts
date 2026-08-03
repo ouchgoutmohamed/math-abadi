@@ -4,8 +4,10 @@ import {
   collection,
   deleteDoc,
   doc,
+  getCountFromServer,
   getDoc,
   getDocs,
+  limit,
   query,
   setDoc,
   where,
@@ -56,6 +58,18 @@ interface FirestoreErrorInfo {
   path: string | null;
 }
 
+// SECURITE (audit M-02) : messages destines a l'utilisateur, sans detail d'infrastructure.
+// L'ancienne implementation serialisait le message Firebase brut + le chemin de collection
+// jusque dans l'interface, ce qui livrait a un attaquant la cartographie exacte du backend
+// (nom du projet, identifiant de base, structure du modele d'autorisation).
+const PUBLIC_ERROR_MESSAGES: Record<OperationType, string> = {
+  [OperationType.LIST]: 'Impossible de charger ces donnees pour le moment.',
+  [OperationType.GET]: 'Impossible de charger cet element pour le moment.',
+  [OperationType.WRITE]: "L'enregistrement a echoue. Verifiez vos droits puis reessayez.",
+  [OperationType.DELETE]: 'La suppression a echoue. Verifiez vos droits puis reessayez.',
+  [OperationType.UPLOAD]: "L'envoi du fichier a echoue.",
+};
+
 function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
@@ -63,27 +77,55 @@ function handleFirestoreError(error: unknown, operationType: OperationType, path
     path,
   };
 
-  console.error('Firestore Error:', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  // Detail technique complet : console uniquement (diagnostic developpeur).
+  console.error('Firestore Error:', errInfo);
+
+  // Message generique cote interface.
+  throw new Error(PUBLIC_ERROR_MESSAGES[operationType] || 'Une erreur est survenue.');
 }
 
 function toEntity<T>(id: string, data: Record<string, unknown>) {
   return { id, ...data } as T;
 }
 
+// SECURITE (audit E-02) : toute lecture de collection est desormais bornee.
+// Sans limite, la page d'accueil telechargeait l'integralite des collections `courses`,
+// `exercises` et `resources` a chaque visite anonyme. Firestore facturant par document lu,
+// une simple boucle de rafraichissement suffisait a epuiser le quota et a faire exploser
+// la facture.
+export const DEFAULT_QUERY_LIMIT = 200;
+export const MAX_QUERY_LIMIT = 500;
+
 async function listCollection<T extends { id: string }>(
   collectionName: string,
   sorter?: (a: T, b: T) => number,
-  constraints: QueryConstraint[] = []
+  constraints: QueryConstraint[] = [],
+  maxResults: number = DEFAULT_QUERY_LIMIT
 ) {
   try {
+    const effectiveLimit = Math.min(Math.max(1, maxResults), MAX_QUERY_LIMIT);
     const collectionRef = collection(db, collectionName);
-    const snapshot = await getDocs(constraints.length > 0 ? query(collectionRef, ...constraints) : collectionRef);
+    const snapshot = await getDocs(query(collectionRef, ...constraints, limit(effectiveLimit)));
     const items = snapshot.docs.map((item) => toEntity<T>(item.id, item.data() as Record<string, unknown>));
     return sorter ? items.sort(sorter) : items;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, collectionName);
   }
+}
+
+/**
+ * Compte les documents publies sans les telecharger (audit E-02).
+ * `getCountFromServer` est facture 1 lecture par requete au lieu de N.
+ *
+ * Remarque : les requetes d'agregation sont evaluees par les regles de securite sans acces
+ * au contenu des documents. Si les regles en vigueur filtrent par `resource.data.status`,
+ * l'agregation peut etre refusee : l'appelant doit donc prevoir un repli (voir Home.tsx).
+ */
+export async function getPublishedCount(collectionName: string) {
+  const snapshot = await getCountFromServer(
+    query(collection(db, collectionName), where('status', '==', 'published'))
+  );
+  return snapshot.data().count;
 }
 
 async function getCollectionDocument<T extends { id: string }>(collectionName: string, id: string) {
@@ -381,7 +423,13 @@ export const curriculumService = {
 };
 
 export const courseService = {
-  async getCourses(filters?: { includeDrafts?: boolean; chapterId?: string; levelId?: string; filiereId?: string }) {
+  async getCourses(filters?: {
+    includeDrafts?: boolean;
+    chapterId?: string;
+    levelId?: string;
+    filiereId?: string;
+    maxResults?: number;
+  }) {
     const constraints: QueryConstraint[] = [];
 
     if (!filters?.includeDrafts) {
@@ -400,7 +448,8 @@ export const courseService = {
       (await listCollection<Course>(
         'courses',
         sortByString<Course>('title'),
-        constraints
+        constraints,
+        filters?.maxResults
       )) || [];
 
     return courses.filter((course) => {
@@ -717,14 +766,47 @@ export const userService = {
     return (await listCollection<AdminAuthorization>('adminAuthorizations', sortAdminAuthorizations)) || [];
   },
 
-  async updateUserRole(id: string, role: UserRole) {
+  /**
+   * SECURITE (audit C-01) : la rétrogradation doit toucher LES DEUX cotes.
+   *
+   * Avant ce correctif, "Retirer admin" n'ecrivait que `users/{uid}.role = 'user'` en
+   * laissant `adminAuthorizations/{email}` actif. A sa reconnexion suivante, l'utilisateur
+   * etait automatiquement re-promu administrateur : la revocation etait purement visuelle.
+   *
+   * `adminAuthorizations` etant la seule source de verite, c'est ce document qui doit etre
+   * cree ou supprime ; `users/{uid}.role` n'est mis a jour que pour l'affichage.
+   */
+  async updateUserRole(id: string, role: UserRole, email?: string | null) {
+    const normalizedEmail = email ? normalizeEmailAddress(email) : '';
+
     try {
-      const payload = {
-        uid: id,
-        role,
-        updatedAt: Timestamp.now(),
-      };
-      await setDoc(doc(db, 'users', id), payload, { merge: true });
+      // 1) Source de verite : autorisation par email.
+      if (normalizedEmail) {
+        if (role === 'admin') {
+          await setDoc(
+            doc(db, 'adminAuthorizations', normalizedEmail),
+            {
+              email: normalizedEmail,
+              isActive: true,
+              updatedAt: Timestamp.now(),
+            },
+            { merge: true }
+          );
+        } else {
+          await deleteDoc(doc(db, 'adminAuthorizations', normalizedEmail));
+        }
+      }
+
+      // 2) Miroir d'affichage.
+      await setDoc(
+        doc(db, 'users', id),
+        {
+          uid: id,
+          role,
+          updatedAt: Timestamp.now(),
+        },
+        { merge: true }
+      );
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `users/${id}`);
     }
@@ -746,11 +828,29 @@ export const userService = {
     }
   },
 
-  async revokeAdminEmail(email: string) {
+  /**
+   * SECURITE (audit C-01) : la revocation de l'autorisation email retire immediatement
+   * l'acces (source de verite unique). Le parametre `uid` permet en plus de remettre le
+   * miroir d'affichage a jour, afin d'eviter un badge "Administrateur" fantome dans
+   * /admin/users pour un compte qui n'a plus aucun droit.
+   */
+  async revokeAdminEmail(email: string, uid?: string | null) {
     const normalizedEmail = normalizeEmailAddress(email);
 
     try {
       await deleteDoc(doc(db, 'adminAuthorizations', normalizedEmail));
+
+      if (uid) {
+        await setDoc(
+          doc(db, 'users', uid),
+          {
+            uid,
+            role: 'user',
+            updatedAt: Timestamp.now(),
+          },
+          { merge: true }
+        );
+      }
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, `adminAuthorizations/${normalizedEmail}`);
     }

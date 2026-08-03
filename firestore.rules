@@ -1,120 +1,268 @@
 rules_version = '2';
+
+// ============================================================================
+//  MathMaroc - Regles Firestore durcies (audit de securite du 03/08/2026)
+//
+//  AMORCAGE OBLIGATOIRE AVANT DEPLOIEMENT :
+//  Ces regles font de `adminAuthorizations` la SEULE source de verite du role admin.
+//  Aucune promotion en libre-service n'est possible (c'est volontaire).
+//  Creez donc MANUELLEMENT, depuis la console Firebase, avant de deployer :
+//     Collection : adminAuthorizations
+//     ID du document : votre adresse email Google, EN MINUSCULES
+//     Champs : email (string, identique a l'ID), isActive (boolean) = true
+//  Sans cette etape, plus personne ne peut acceder a /admin.
+// ============================================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAuthenticated() {
+
+    // ---------- Identite ----------
+
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    function hasAdminClaim() {
-      return request.auth.token.admin == true || request.auth.token.role == 'admin';
-    }
-
     function hasVerifiedEmail() {
-      return request.auth.token.email != null && request.auth.token.email_verified == true;
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
     }
 
-    function hasFirestoreAdminRole() {
-      return (
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
-      ) || (
-        exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
-        get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin'
-      );
+    // Normalisation systematique de la casse (audit F-02) : le client stocke les emails en
+    // minuscules, le jeton peut contenir des majuscules.
+    function emailKey() {
+      return request.auth.token.email.lower();
     }
 
-    function hasAdminAuthorization() {
+    // SOURCE DE VERITE UNIQUE du role administrateur (audit C-01).
+    //
+    // Auparavant, `users/{uid}.role` faisait aussi autorite : retirer l'autorisation email
+    // laissait donc l'acces admin intact, et retirer le role laissait l'autorisation email
+    // re-promouvoir l'utilisateur a sa reconnexion suivante. La revocation etait inoperante
+    // dans les deux sens. Desormais, supprimer (ou desactiver) le document
+    // adminAuthorizations/{email} revoque l'acces immediatement et integralement.
+    //
+    // Les appels get()/exists() inter-bases vers /databases/(default)/ ont ete supprimes :
+    // les regles ne peuvent acceder qu'a la base sur laquelle elles s'executent, ces
+    // branches ne renvoyaient jamais true et donnaient une fausse impression de couverture
+    // (audit E-01).
+    function isAdmin() {
       return hasVerifiedEmail() && (
+        request.auth.token.admin == true ||
+        request.auth.token.role == 'admin' ||
         (
-          exists(/databases/$(database)/documents/adminAuthorizations/$(request.auth.token.email)) &&
-          get(/databases/$(database)/documents/adminAuthorizations/$(request.auth.token.email)).data.isActive == true
-        ) || (
-          exists(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)) &&
-          get(/databases/(default)/documents/adminAuthorizations/$(request.auth.token.email)).data.isActive == true
+          exists(/databases/$(database)/documents/adminAuthorizations/$(emailKey())) &&
+          get(/databases/$(database)/documents/adminAuthorizations/$(emailKey())).data.isActive == true
         )
       );
     }
 
-    function allowAuthenticatedAdminTestAccess() {
-      // Emergency bootstrap only. Keep disabled in normal usage.
-      return false;
+    // ---------- Validateurs (audit E-03) ----------
+
+    function isValidStatus(value) {
+      return value in ['draft', 'published'];
     }
 
-    function hasTrustedAdminAccess() {
-      return isAuthenticated() &&
-        (hasAdminClaim() ||
-         hasFirestoreAdminRole() ||
-         allowAuthenticatedAdminTestAccess());
+    function str(value, maxLength) {
+      return value is string && value.size() <= maxLength;
     }
 
-    function hasOperationalAdminAccess() {
-      return hasTrustedAdminAccess() || hasAdminAuthorization();
+    function optionalStr(data, field, maxLength) {
+      return !(field in data) || str(data[field], maxLength);
     }
 
-    match /chapters/{chapterId} {
-      allow read: if resource.data.isActive == true || hasOperationalAdminAccess();
-      allow write: if hasOperationalAdminAccess();
+    // Interdit les URI dangereuses (javascript:, data:) jusque dans la base (audit M-03).
+    function safeUrl(data, field) {
+      return !(field in data)
+        || data[field] == ''
+        || data[field].matches('^https?://.*');
     }
 
-    match /subjects/{subjectId} {
-      allow read: if hasOperationalAdminAccess();
-      allow write: if hasOperationalAdminAccess();
+    function isPublished() {
+      return resource.data.status == 'published';
     }
+
+    function validCourse() {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'id','title','description','content','cycleId','levelId','chapterId',
+          'filiereId','filiereIds','status','difficulty','duration','youtubeUrl',
+          'pdfUrl','pdfPath','coverImageUrl','coverImagePath','objectives','tags',
+          'authorId','authorName','createdAt','updatedAt'
+        ])
+        && str(d.title, 300)
+        && optionalStr(d, 'description', 2000)
+        && optionalStr(d, 'content', 200000)
+        && isValidStatus(d.status)
+        && d.cycleId is string
+        && d.levelId is string
+        && (!('objectives' in d) || (d.objectives is list && d.objectives.size() <= 50))
+        && (!('tags' in d) || (d.tags is list && d.tags.size() <= 30))
+        && safeUrl(d, 'youtubeUrl')
+        && safeUrl(d, 'pdfUrl')
+        && safeUrl(d, 'coverImageUrl');
+    }
+
+    function validAttachment() {
+      let d = request.resource.data;
+      return str(d.title, 300)
+        && optionalStr(d, 'description', 3000)
+        && isValidStatus(d.status)
+        && safeUrl(d, 'fileUrl')
+        && safeUrl(d, 'externalUrl')
+        && safeUrl(d, 'correctionUrl')
+        && safeUrl(d, 'imageUrl');
+    }
+
+    // ---------- Contenu pedagogique ----------
+    //
+    // NOTE (audit E-02) : la contrainte `request.query.limit <= 100` sur `allow list` n'est
+    // PAS activee ici. Elle exige que toutes les requetes du client passent un limit()
+    // explicite. Activez-la dans un second temps, apres avoir verifie en production que le
+    // correctif applicatif (limit() dans listCollection) est bien deploye. Sinon toutes les
+    // pages publiques cassent d'un coup.
 
     match /courses/{courseId} {
-      allow read: if resource.data.status == 'published' || hasOperationalAdminAccess();
-      allow write: if hasOperationalAdminAccess();
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validCourse();
+      allow delete:         if isAdmin();
     }
 
     match /resources/{resourceId} {
-      allow read: if resource.data.status == 'published' || hasOperationalAdminAccess();
-      allow write: if hasOperationalAdminAccess();
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validAttachment();
+      allow delete:         if isAdmin();
     }
 
     match /exercises/{exerciseId} {
-      allow read: if resource.data.status == 'published' || hasOperationalAdminAccess();
-      allow write: if hasOperationalAdminAccess();
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validAttachment();
+      allow delete:         if isAdmin();
     }
 
     match /exams/{examId} {
-      allow read: if resource.data.status == 'published' || hasOperationalAdminAccess();
-      allow write: if hasOperationalAdminAccess();
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validAttachment();
+      allow delete:         if isAdmin();
+    }
+
+    match /chapters/{chapterId} {
+      allow get:    if resource.data.isActive == true || isAdmin();
+      allow list:   if isAdmin() || resource.data.isActive == true;
+      allow create, update: if isAdmin()
+        && str(request.resource.data.title, 300)
+        && request.resource.data.cycleId is string
+        && request.resource.data.levelId is string;
+      allow delete: if isAdmin();
+    }
+
+    match /subjects/{subjectId} {
+      allow read:           if isAdmin();
+      allow create, update: if isAdmin() && str(request.resource.data.name, 200);
+      allow delete:         if isAdmin();
     }
 
     match /media/{mediaId} {
-      allow read: if hasOperationalAdminAccess();
-      allow write: if hasOperationalAdminAccess();
+      allow read:           if isAdmin();
+      allow create, update: if isAdmin() && str(request.resource.data.name, 500);
+      allow delete:         if isAdmin();
     }
+
+    // ---------- Parametres du site (lus publiquement : nom, logo, reseaux sociaux) ----------
 
     match /settings/{settingId} {
       allow read: if true;
-      allow write: if hasOperationalAdminAccess();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+            'siteName','tagline','seoDescription','contactEmail',
+            'youtubeUrl','instagramUrl','facebookUrl','twitterUrl',
+            'primaryColor','secondaryColor','accentColor',
+            'logoUrl','logoPath','updatedAt'
+          ])
+        && optionalStr(request.resource.data, 'siteName', 200)
+        && optionalStr(request.resource.data, 'tagline', 500)
+        && optionalStr(request.resource.data, 'seoDescription', 2000)
+        && safeUrl(request.resource.data, 'youtubeUrl')
+        && safeUrl(request.resource.data, 'instagramUrl')
+        && safeUrl(request.resource.data, 'facebookUrl')
+        && safeUrl(request.resource.data, 'twitterUrl')
+        && safeUrl(request.resource.data, 'logoUrl');
     }
+
+    // ---------- Autorisations administrateur (source de verite) ----------
 
     match /adminAuthorizations/{email} {
-      allow read: if hasTrustedAdminAccess() || (hasVerifiedEmail() && request.auth.token.email == email);
-      allow write: if hasTrustedAdminAccess();
+      // Un utilisateur doit pouvoir verifier sa PROPRE autorisation (necessaire a la
+      // connexion), mais seuls les administrateurs peuvent lister l'ensemble.
+      allow get:  if isAdmin() || (hasVerifiedEmail() && emailKey() == email);
+      allow list: if isAdmin();
+
+      allow create, update: if isAdmin()
+        && email == email.lower()
+        && request.resource.data.keys().hasOnly(['email','isActive','createdByUid','createdAt','updatedAt'])
+        && request.resource.data.email == email
+        && request.resource.data.isActive is bool;
+
+      allow delete: if isAdmin();
     }
 
+    // ---------- Profils utilisateurs (MIROIR D'AFFICHAGE UNIQUEMENT) ----------
+    //
+    // IMPORTANT : users/{uid}.role n'autorise plus rien. Ce champ ne sert qu'a l'affichage
+    // dans /admin/users. Un utilisateur ne peut jamais s'auto-promouvoir.
+
     match /users/{uid} {
-      allow read: if isAuthenticated() && (request.auth.uid == uid || hasOperationalAdminAccess());
-      allow create: if isAuthenticated() &&
-        (
-          hasTrustedAdminAccess() ||
-          (request.auth.uid == uid &&
-            (
-              request.resource.data.role == 'user' ||
-              (request.resource.data.role == 'admin' && hasAdminAuthorization())
-            )
+      allow get:  if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+            'uid','email','displayName','role','createdAt','lastLoginAt','updatedAt'
+          ])
+        && request.resource.data.uid == uid
+        && request.resource.data.role in ['user','admin']
+        // Un role 'admin' n'est acceptable que si l'autorisation email existe deja.
+        && (request.resource.data.role == 'user' || isAdmin())
+        && optionalStr(request.resource.data, 'displayName', 200);
+
+      allow update: if isAdmin()
+        || (
+          isSignedIn()
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly([
+              'uid','email','displayName','role','createdAt','lastLoginAt','updatedAt'
+            ])
+          && (
+            // role inchange
+            (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)
+            // promotion : uniquement si l'autorisation email est active
+            || (request.resource.data.role == 'admin' && isAdmin())
+            // auto-retrogradation : toujours permise, aucun gain de privilege possible.
+            // Indispensable pour qu'un ex-admin revoque puisse remettre son miroir a jour.
+            || (request.resource.data.role == 'user')
           )
         );
-      allow update: if hasTrustedAdminAccess() ||
-        (isAuthenticated() && request.auth.uid == uid &&
-          (
-            (!('role' in request.resource.data) || request.resource.data.role == resource.data.role) ||
-            (request.resource.data.role == 'admin' && hasAdminAuthorization())
-          ));
-      allow delete: if hasTrustedAdminAccess();
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Journal d'audit inalterable (audit F-03) ----------
+
+    match /auditLogs/{logId} {
+      allow read:   if isAdmin();
+      allow create: if isAdmin() && request.resource.data.actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ---------- Refus explicite par defaut ----------
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

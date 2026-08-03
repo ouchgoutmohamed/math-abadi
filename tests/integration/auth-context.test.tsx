@@ -32,7 +32,7 @@ vi.mock('firebase/auth', () => ({
 }));
 
 vi.mock('firebase/firestore', () => ({
-  doc: (...segments: unknown[]) => ({ segments }),
+  doc: (_db: unknown, collectionName: string, id: string) => ({ collectionName, id }),
   getDoc: getDocMock,
   getDocFromServer: getDocFromServerMock,
   setDoc: setDocMock,
@@ -44,14 +44,9 @@ vi.mock('firebase/firestore', () => ({
 vi.mock('@/src/lib/firebase', () => ({
   auth: {},
   db: { id: 'active-db' },
-  defaultDb: { id: 'default-db' },
   firebaseRuntimeInfo: {
     firestoreDatabaseId: 'ai-studio-db',
   },
-}));
-
-vi.mock('@/src/admin/config/access', () => ({
-  ALLOW_AUTHENTICATED_ADMIN_TEST_ACCESS: false,
 }));
 
 import { AuthProvider, useAuth } from '@/src/admin/context/AuthContext';
@@ -60,6 +55,20 @@ const missingSnapshot = {
   exists: () => false,
   data: () => undefined,
 };
+
+function activeAuthorization() {
+  return {
+    exists: () => true,
+    data: () => ({ email: 'admin@example.com', isActive: true }),
+  };
+}
+
+function inactiveAuthorization() {
+  return {
+    exists: () => true,
+    data: () => ({ email: 'admin@example.com', isActive: false }),
+  };
+}
 
 interface MockAuthUser {
   uid: string;
@@ -97,6 +106,19 @@ function AuthProbe() {
   );
 }
 
+function renderWithUser(authUser: unknown) {
+  onAuthStateChangedMock.mockImplementation((_auth: unknown, callback: (user: unknown) => void) => {
+    void callback(authUser);
+    return () => undefined;
+  });
+
+  return render(
+    <AuthProvider>
+      <AuthProbe />
+    </AuthProvider>
+  );
+}
+
 describe('AuthContext', () => {
   beforeEach(() => {
     onAuthStateChangedMock.mockReset();
@@ -108,356 +130,159 @@ describe('AuthContext', () => {
     setDocMock.mockReset();
     getDocMock.mockResolvedValue(missingSnapshot);
     getDocFromServerMock.mockResolvedValue(missingSnapshot);
+    setDocMock.mockResolvedValue(undefined);
   });
 
-  it('resolves admin role from the active database and updates the profile metadata', async () => {
-    const authUser = makeAuthUser({
-      uid: 'admin-user-1',
-      email: 'admin.qa@example.com',
-      displayName: 'Admin QA',
-    });
+  it('grants admin when the email authorization is active', async () => {
+    getDocFromServerMock.mockResolvedValue(activeAuthorization());
 
-    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
-      void callback(authUser);
-      return () => undefined;
-    });
-
-    getDocFromServerMock.mockResolvedValueOnce({
-      exists: () => true,
-      data: () => ({ role: 'admin' }),
-    });
-
-    render(
-      <AuthProvider>
-        <AuthProbe />
-      </AuthProvider>
+    renderWithUser(
+      makeAuthUser({ uid: 'admin-1', email: 'admin@example.com', displayName: 'Admin' })
     );
 
     await waitFor(() => {
       expect(screen.getByTestId('role')).toHaveTextContent('admin');
     });
-
     expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
-    expect(setDocMock).toHaveBeenCalledTimes(1);
-    expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
-      uid: authUser.uid,
-      email: authUser.email,
-      displayName: authUser.displayName,
-    });
-  });
 
-  it('syncs an admin profile from the default database when the active database has no user document yet', async () => {
-    const authUser = makeAuthUser({
-      uid: 'user-2',
-      email: 'editor@example.com',
-      displayName: 'Editor',
+    // La decision d'acces est prise sur adminAuthorizations, pas sur users/{uid}.
+    expect(getDocFromServerMock).toHaveBeenCalledWith({
+      collectionName: 'adminAuthorizations',
+      id: 'admin@example.com',
     });
 
-    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
-      void callback(authUser);
-      return () => undefined;
-    });
-
-    getDocFromServerMock
-      .mockResolvedValueOnce({
-        exists: () => false,
-        data: () => undefined,
-      })
-      .mockResolvedValueOnce({
-        exists: () => true,
-        data: () => ({ role: 'admin', createdAt: { toMillis: () => 1 } }),
-      });
-
-    render(
-      <AuthProvider>
-        <AuthProbe />
-      </AuthProvider>
+    // Le profil users/{uid} n'est qu'un miroir d'affichage.
+    expect(setDocMock).toHaveBeenCalledWith(
+      { collectionName: 'users', id: 'admin-1' },
+      expect.objectContaining({ uid: 'admin-1', role: 'admin' }),
+      { merge: true }
     );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('role')).toHaveTextContent('admin');
-    });
-
-    expect(setDocMock).toHaveBeenCalledTimes(1);
-    expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
-      uid: authUser.uid,
-      email: authUser.email,
-      displayName: authUser.displayName,
-      role: 'admin',
-    });
   });
 
-  it('creates a standard user profile when an authenticated user has no Firestore document yet', async () => {
+  it('grants admin from a custom claim without any Firestore read', async () => {
     const authUser = makeAuthUser({
-      uid: 'user-3',
-      email: 'student@example.com',
-      displayName: 'Student',
-    });
-
-    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
-      void callback(authUser);
-      return () => undefined;
-    });
-
-    getDocFromServerMock
-      .mockResolvedValueOnce({
-        exists: () => false,
-        data: () => undefined,
-      })
-      .mockResolvedValueOnce({
-        exists: () => false,
-        data: () => undefined,
-      });
-
-    render(
-      <AuthProvider>
-        <AuthProbe />
-      </AuthProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('role')).toHaveTextContent('user');
-    });
-
-    expect(screen.getByTestId('is-admin')).toHaveTextContent('false');
-    expect(setDocMock).toHaveBeenCalledTimes(1);
-    expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
-      uid: authUser.uid,
-      email: authUser.email,
-      displayName: authUser.displayName,
-      role: 'user',
-    });
-  });
-
-  it('syncs a standard user profile from the default database when needed', async () => {
-    const authUser = makeAuthUser({
-      uid: 'user-4',
-      email: 'viewer@example.com',
-      displayName: 'Viewer',
-    });
-
-    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
-      void callback(authUser);
-      return () => undefined;
-    });
-
-    getDocFromServerMock
-      .mockResolvedValueOnce({
-        exists: () => false,
-        data: () => undefined,
-      })
-      .mockResolvedValueOnce({
-        exists: () => true,
-        data: () => ({ role: 'user', createdAt: { toMillis: () => 1 } }),
-      });
-
-    render(
-      <AuthProvider>
-        <AuthProbe />
-      </AuthProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('role')).toHaveTextContent('user');
-    });
-
-    expect(screen.getByTestId('is-admin')).toHaveTextContent('false');
-    expect(setDocMock).toHaveBeenCalledTimes(1);
-    expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
-      uid: authUser.uid,
-      email: authUser.email,
-      displayName: authUser.displayName,
-      role: 'user',
-    });
-  });
-
-  it('accepts admin access from Firebase custom claims', async () => {
-    const authUser = makeAuthUser({
-      uid: 'claim-admin-1',
-      email: 'claim.admin@example.com',
+      uid: 'claim-admin',
+      email: 'claim@example.com',
       displayName: 'Claim Admin',
-      getIdTokenResult: vi.fn().mockResolvedValue({ claims: { admin: true } }),
     });
+    authUser.getIdTokenResult = vi.fn().mockResolvedValue({ claims: { admin: true } });
 
-    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
-      void callback(authUser);
-      return () => undefined;
-    });
-
-    render(
-      <AuthProvider>
-        <AuthProbe />
-      </AuthProvider>
-    );
+    renderWithUser(authUser);
 
     await waitFor(() => {
       expect(screen.getByTestId('role')).toHaveTextContent('admin');
     });
 
-    expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
     expect(getDocFromServerMock).not.toHaveBeenCalled();
-    expect(setDocMock).toHaveBeenCalledTimes(1);
   });
 
-  it('promotes a user automatically when the email is pre-authorized', async () => {
-    const authUser = makeAuthUser({
-      uid: 'email-admin-1',
-      email: 'authorized.admin@example.com',
-      displayName: 'Authorized Admin',
+  /**
+   * REGRESSION C-01 : le coeur du correctif.
+   *
+   * Avant, un profil `users/{uid}` portant `role: 'admin'` suffisait a accorder l'acces,
+   * ce qui rendait la revocation de l'autorisation email totalement inoperante.
+   */
+  it('C-01: ignores users/{uid}.role entirely when no email authorization exists', async () => {
+    getDocFromServerMock.mockImplementation(async (reference: { collectionName: string }) => {
+      if (reference.collectionName === 'users') {
+        return { exists: () => true, data: () => ({ role: 'admin' }) };
+      }
+
+      return missingSnapshot;
     });
 
-    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
-      void callback(authUser);
-      return () => undefined;
-    });
-
-    getDocFromServerMock
-      .mockResolvedValueOnce(missingSnapshot)
-      .mockResolvedValueOnce(missingSnapshot)
-      .mockResolvedValueOnce({
-        exists: () => true,
-        data: () => ({ email: authUser.email, isActive: true }),
-      });
-
-    render(
-      <AuthProvider>
-        <AuthProbe />
-      </AuthProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('role')).toHaveTextContent('admin');
-    });
-
-    expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
-    expect(setDocMock).toHaveBeenCalledTimes(1);
-    expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
-      uid: authUser.uid,
-      email: authUser.email,
-      displayName: authUser.displayName,
-      role: 'admin',
-    });
-  });
-
-  it('keeps admin promotion non-blocking when the legacy default database does not exist', async () => {
-    const authUser = makeAuthUser({
-      uid: 'email-admin-2',
-      email: 'legacy-missing@example.com',
-      displayName: 'Legacy Missing',
-    });
-
-    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
-      void callback(authUser);
-      return () => undefined;
-    });
-
-    const missingDefaultDbError = new Error("Project 'demo-project' or database '(default)' does not exist.");
-
-    getDocFromServerMock
-      .mockResolvedValueOnce(missingSnapshot)
-      .mockRejectedValueOnce(missingDefaultDbError)
-      .mockResolvedValueOnce({
-        exists: () => true,
-        data: () => ({ email: authUser.email, isActive: true }),
-      });
-    getDocMock.mockRejectedValueOnce(missingDefaultDbError);
-
-    render(
-      <AuthProvider>
-        <AuthProbe />
-      </AuthProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('role')).toHaveTextContent('admin');
-    });
-
-    expect(screen.getByTestId('is-admin')).toHaveTextContent('true');
-    expect(setDocMock).toHaveBeenCalledTimes(1);
-    expect(setDocMock.mock.calls[0]?.[1]).toMatchObject({
-      uid: authUser.uid,
-      email: authUser.email,
-      displayName: authUser.displayName,
-      role: 'admin',
-    });
-  });
-
-  it('can re-check Firestore access after a user is promoted to admin', async () => {
-    const authUser = makeAuthUser({
-      uid: 'user-5',
-      email: 'promoted@example.com',
-      displayName: 'Promoted User',
-    });
-
-    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
-      void callback(authUser);
-      return () => undefined;
-    });
-
-    getDocFromServerMock
-      .mockResolvedValueOnce({
-        exists: () => true,
-        data: () => ({ role: 'user' }),
-      })
-      .mockResolvedValueOnce({
-        exists: () => false,
-        data: () => undefined,
-      });
-
-    render(
-      <AuthProvider>
-        <AuthProbe />
-      </AuthProvider>
+    renderWithUser(
+      makeAuthUser({ uid: 'stale-admin', email: 'stale@example.com', displayName: 'Ancien admin' })
     );
 
     await waitFor(() => {
       expect(screen.getByTestId('role')).toHaveTextContent('user');
     });
+    expect(screen.getByTestId('is-admin')).toHaveTextContent('false');
 
-    getDocFromServerMock.mockResolvedValueOnce({
-      exists: () => true,
-      data: () => ({ role: 'admin' }),
+    // Le miroir est remis a jour pour ne pas laisser un badge "Administrateur" fantome.
+    expect(setDocMock).toHaveBeenCalledWith(
+      { collectionName: 'users', id: 'stale-admin' },
+      expect.objectContaining({ role: 'user' }),
+      { merge: true }
+    );
+  });
+
+  it('C-01: an inactive authorization does not grant admin', async () => {
+    getDocFromServerMock.mockResolvedValue(inactiveAuthorization());
+
+    renderWithUser(
+      makeAuthUser({ uid: 'disabled-1', email: 'admin@example.com', displayName: 'Desactive' })
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('role')).toHaveTextContent('user');
     });
+  });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Refresh access' }));
+  it('fails closed to the user role when the authorization cannot be read', async () => {
+    getDocFromServerMock.mockRejectedValue(new Error('permission-denied'));
+    getDocMock.mockRejectedValue(new Error('permission-denied'));
+
+    renderWithUser(
+      makeAuthUser({ uid: 'broken-1', email: 'broken@example.com', displayName: 'Erreur' })
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('role')).toHaveTextContent('user');
+    });
+    expect(screen.getByTestId('is-admin')).toHaveTextContent('false');
+  });
+
+  it('normalizes the email before looking up the authorization', async () => {
+    getDocFromServerMock.mockResolvedValue(activeAuthorization());
+
+    renderWithUser(
+      makeAuthUser({ uid: 'mixed-case', email: '  Admin@Example.COM ', displayName: 'Casse' })
+    );
 
     await waitFor(() => {
       expect(screen.getByTestId('role')).toHaveTextContent('admin');
     });
+
+    expect(getDocFromServerMock).toHaveBeenCalledWith({
+      collectionName: 'adminAuthorizations',
+      id: 'admin@example.com',
+    });
   });
 
-  it('falls back to redirect login when popup is blocked', async () => {
-    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
-      void callback(null);
-      return () => undefined;
-    });
-    signInWithPopupMock.mockRejectedValueOnce({ code: 'auth/popup-blocked' });
+  it('exposes an anonymous state when no user is signed in', async () => {
+    renderWithUser(null);
 
-    render(
-      <AuthProvider>
-        <AuthProbe />
-      </AuthProvider>
-    );
+    await waitFor(() => {
+      expect(screen.getByTestId('is-authenticated')).toHaveTextContent('false');
+    });
+    expect(screen.getByTestId('role')).toHaveTextContent('none');
+    expect(setDocMock).not.toHaveBeenCalled();
+  });
+
+  it('falls back to a redirect when the popup is blocked', async () => {
+    signInWithPopupMock.mockRejectedValue({ code: 'auth/popup-blocked' });
+    signInWithRedirectMock.mockResolvedValue(undefined);
+
+    renderWithUser(null);
 
     await userEvent.click(screen.getByRole('button', { name: 'Login' }));
 
-    expect(signInWithRedirectMock).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(signInWithRedirectMock).toHaveBeenCalled();
+    });
   });
 
-  it('delegates logout to Firebase auth', async () => {
-    onAuthStateChangedMock.mockImplementation((_auth, callback) => {
-      void callback(null);
-      return () => undefined;
-    });
+  it('signs the user out', async () => {
+    signOutMock.mockResolvedValue(undefined);
 
-    render(
-      <AuthProvider>
-        <AuthProbe />
-      </AuthProvider>
-    );
+    renderWithUser(null);
 
     await userEvent.click(screen.getByRole('button', { name: 'Logout' }));
 
-    expect(signOutMock).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(signOutMock).toHaveBeenCalled();
+    });
   });
 });

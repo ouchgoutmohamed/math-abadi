@@ -64,6 +64,7 @@ const setDocMock = vi.fn(
 const deleteObjectMock = vi.fn(async () => undefined);
 const uploadBytesMock = vi.fn(async () => ({ ref: { fullPath: 'uploaded/test.pdf' } }));
 const getDownloadURLMock = vi.fn(async () => 'https://example.com/uploaded/test.pdf');
+const getCountFromServerMock = vi.fn(async () => ({ data: () => ({ count: 0 }) }));
 
 vi.mock('firebase/firestore', () => {
   return {
@@ -88,6 +89,9 @@ vi.mock('firebase/firestore', () => {
       operator,
       value,
     }),
+    // Securite (audit E-02) : toute lecture de collection est desormais bornee.
+    limit: (value: number) => ({ type: 'limit', value }),
+    getCountFromServer: getCountFromServerMock,
     doc: (arg1: unknown, arg2?: string, arg3?: string) => {
       if (typeof arg2 === 'string' && typeof arg3 === 'string') {
         return { collectionName: arg2, id: arg3 };
@@ -142,6 +146,7 @@ describe('firestore services', () => {
     deleteObjectMock.mockClear();
     uploadBytesMock.mockClear();
     getDownloadURLMock.mockClear();
+    getCountFromServerMock.mockClear();
 
     Object.keys(store).forEach((collectionName) => delete store[collectionName]);
   });
@@ -389,5 +394,83 @@ describe('firestore services', () => {
       collectionName: 'adminAuthorizations',
       id: 'new-admin@example.com',
     });
+  });
+
+  // --- Regressions de securite (audit du 03/08/2026) ---
+
+  it('C-01: demoting an admin also removes the email authorization', async () => {
+    const { userService } = await import('@/src/lib/firestore');
+
+    store.adminAuthorizations = {
+      'bob@example.com': { email: 'bob@example.com', isActive: true },
+    };
+    store.users = { 'bob-uid': { uid: 'bob-uid', email: 'bob@example.com', role: 'admin' } };
+
+    await userService.updateUserRole('bob-uid', 'user', 'Bob@Example.com');
+
+    // Sans cette suppression, l'utilisateur serait re-promu admin a sa reconnexion suivante.
+    expect(deleteDocMock).toHaveBeenCalledWith({
+      collectionName: 'adminAuthorizations',
+      id: 'bob@example.com',
+    });
+    expect(store.adminAuthorizations['bob@example.com']).toBeUndefined();
+    expect(store.users['bob-uid'].role).toBe('user');
+  });
+
+  it('C-01: promoting a user creates the email authorization', async () => {
+    const { userService } = await import('@/src/lib/firestore');
+
+    await userService.updateUserRole('carol-uid', 'admin', 'Carol@Example.com');
+
+    expect(setDocMock).toHaveBeenCalledWith(
+      { collectionName: 'adminAuthorizations', id: 'carol@example.com' },
+      expect.objectContaining({ email: 'carol@example.com', isActive: true }),
+      { merge: true }
+    );
+    expect(store.users['carol-uid'].role).toBe('admin');
+  });
+
+  it('C-01: revoking an email authorization also clears the mirrored role', async () => {
+    const { userService } = await import('@/src/lib/firestore');
+
+    store.users = { 'dave-uid': { uid: 'dave-uid', email: 'dave@example.com', role: 'admin' } };
+
+    await userService.revokeAdminEmail('dave@example.com', 'dave-uid');
+
+    expect(store.users['dave-uid'].role).toBe('user');
+  });
+
+  it('E-02: every collection listing is bounded by an explicit limit', async () => {
+    const { courseService, exerciseService, resourceService, subjectService } = await import(
+      '@/src/lib/firestore'
+    );
+
+    store.courses = { 'course-1': makeCourse({ id: 'course-1', status: 'published' }) };
+
+    await courseService.getCourses();
+    await exerciseService.getExercises();
+    await resourceService.getResources();
+    await subjectService.getSubjects();
+
+    expect(getDocsMock).toHaveBeenCalled();
+
+    for (const call of getDocsMock.mock.calls) {
+      const target = call[0] as { __query?: boolean; constraints?: Array<{ type: string }> };
+      expect(target.__query).toBe(true);
+      expect((target.constraints || []).some((constraint) => constraint.type === 'limit')).toBe(true);
+    }
+  });
+
+  it('E-02: the limit is capped even when a caller asks for more', async () => {
+    const { courseService } = await import('@/src/lib/firestore');
+
+    await courseService.getCourses({ maxResults: 100000 });
+
+    const lastCall = getDocsMock.mock.calls.at(-1)?.[0] as {
+      constraints?: Array<{ type: string; value?: number }>;
+    };
+    const limitConstraint = (lastCall.constraints || []).find((constraint) => constraint.type === 'limit');
+
+    expect(limitConstraint?.value).toBe(500);
   });
 });

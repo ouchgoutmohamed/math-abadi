@@ -7,6 +7,7 @@ import {
   courseService,
   cycleService,
   exerciseService,
+  getPublishedCount,
   levelService,
   resourceService,
 } from '../lib/firestore';
@@ -34,36 +35,77 @@ const Home = () => {
   ]);
 
   React.useEffect(() => {
-    const loadHomeData = async () => {
+    /**
+     * SECURITE (audit E-02) : la page d'accueil telechargeait auparavant l'INTEGRALITE des
+     * collections `courses`, `exercises` et `resources` a chaque visite anonyme, uniquement
+     * pour afficher quatre compteurs et trois cours. Firestore facturant par document lu,
+     * c'etait un vecteur de deni de service economique trivial a exploiter.
+     *
+     * Desormais : agregation serveur (1 lecture facturee par compteur) avec repli borne si
+     * les regles refusent les requetes d'agregation.
+     */
+    const loadCounts = async () => {
       try {
-        const [cycleData, levelData, courseData, exerciseData, resourceData] = await Promise.all([
-          cycleService.getCycles(),
-          levelService.getLevels(),
-          courseService.getCourses(),
+        const [courses, exercises, resources] = await Promise.all([
+          getPublishedCount('courses'),
+          getPublishedCount('exercises'),
+          getPublishedCount('resources'),
+        ]);
+
+        return { courses, exercises, resources, exact: true };
+      } catch (error) {
+        console.warn('Aggregation queries unavailable, falling back to a bounded read:', error);
+
+        const [courseData, exerciseData, resourceData] = await Promise.all([
+          courseService.getCourses({ maxResults: 100 }),
           exerciseService.getExercises(),
           resourceService.getResources(),
         ]);
 
+        const isPublished = (item: { status?: string }) => item.status === 'published';
+
+        return {
+          courses: courseData.filter(isPublished).length,
+          exercises: exerciseData.filter(isPublished).length,
+          resources: resourceData.filter(isPublished).length,
+          exact: false,
+        };
+      }
+    };
+
+    const loadHomeData = async () => {
+      try {
+        // `getCycles` / `getLevels` lisent la configuration academique locale : aucun cout Firestore.
+        const [cycleData, levelData] = await Promise.all([
+          cycleService.getCycles(),
+          levelService.getLevels(),
+        ]);
+
         const activeCycles = cycleData.filter((cycle) => cycle.isActive);
         const activeLevels = levelData.filter((level) => level.isActive);
-        const publishedCourses = courseData.filter((course) => course.status === 'published');
 
         setCycles(activeCycles);
         setLevels(activeLevels);
+
+        // Seuls quelques cours sont necessaires pour la section "Cours populaires".
+        const featuredCourses = await courseService.getCourses({ maxResults: 24 });
         setPopularCourses(
-          publishedCourses
+          featuredCourses
             .filter(
               (course) =>
+                course.status === 'published' &&
                 activeCycles.some((cycle) => cycle.id === course.cycleId) &&
                 activeLevels.some((level) => level.id === course.levelId)
             )
             .sort((left, right) => left.title.localeCompare(right.title))
             .slice(0, 3)
         );
+
+        const counts = await loadCounts();
         setStats([
-          { label: 'Cours publiés', value: `${publishedCourses.length}+`, icon: BookOpen },
-          { label: 'Exercices publiés', value: `${exerciseData.length}+`, icon: FileText },
-          { label: 'Ressources', value: `${resourceData.length}+`, icon: Youtube },
+          { label: 'Cours publiés', value: `${counts.courses}+`, icon: BookOpen },
+          { label: 'Exercices publiés', value: `${counts.exercises}+`, icon: FileText },
+          { label: 'Ressources', value: `${counts.resources}+`, icon: Youtube },
           { label: 'Niveaux actifs', value: String(activeLevels.length), icon: Users },
         ]);
       } catch (error) {
