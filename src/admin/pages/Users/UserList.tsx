@@ -55,10 +55,20 @@ const UserList = () => {
     }
 
     const label = targetUser.displayName || targetUser.email || targetUser.uid;
+
+    // SECURITE (audit C-01) : sans adresse email, l'autorisation `adminAuthorizations`
+    // ne peut pas etre retiree et la revocation serait annulee a la reconnexion suivante.
+    if (!targetUser.email) {
+      window.alert(
+        'Ce compte n’a pas d’adresse email enregistrée : le changement de rôle ne peut pas être appliqué de façon fiable. Retirez l’autorisation correspondante dans la liste « Emails autorisés ».'
+      );
+      return;
+    }
+
     const actionLabel =
       nextRole === 'admin'
         ? `Accorder les droits admin à "${label}" ?`
-        : `Retirer les droits admin à "${label}" ?`;
+        : `Retirer les droits admin à "${label}" ?\n\nL’autorisation de l’adresse ${targetUser.email} sera également supprimée : l’accès est révoqué immédiatement.`;
 
     if (!window.confirm(actionLabel)) {
       return;
@@ -68,7 +78,7 @@ const UserList = () => {
     setSuccessMessage('');
 
     try {
-      await userService.updateUserRole(targetUser.id, nextRole);
+      await userService.updateUserRole(targetUser.id, nextRole, targetUser.email);
       setUsers((current) =>
         current.map((item) =>
           item.id === targetUser.id
@@ -80,10 +90,36 @@ const UserList = () => {
             : item
         )
       );
+      // Garder la liste des emails autorisés cohérente avec l'action effectuée,
+      // puisque les deux vues reflètent désormais la même source de vérité.
+      const normalizedEmail = targetUser.email?.trim().toLowerCase() || '';
+      setAuthorizedEmails((current) => {
+        if (!normalizedEmail) {
+          return current;
+        }
+
+        if (nextRole !== 'admin') {
+          return current.filter((item) => item.email !== normalizedEmail);
+        }
+
+        return current.some((item) => item.email === normalizedEmail)
+          ? current
+          : [
+              ...current,
+              {
+                id: normalizedEmail,
+                email: normalizedEmail,
+                isActive: true,
+                createdByUid: currentUser?.uid,
+                updatedAt: new Date().toISOString(),
+              } as AdminAuthorization,
+            ].sort((left, right) => left.email.localeCompare(right.email, 'fr', { sensitivity: 'base' }));
+      });
+
       setSuccessMessage(
         nextRole === 'admin'
-          ? 'Le rôle administrateur a été accordé.'
-          : 'Le rôle administrateur a été retiré.'
+          ? 'Le rôle administrateur a été accordé et l’adresse est désormais autorisée.'
+          : 'Les droits administrateur ont été révoqués (rôle et autorisation email).'
       );
     } catch (err) {
       console.error(err);
@@ -131,17 +167,34 @@ const UserList = () => {
   };
 
   const handleRevokeAuthorization = async (email: string) => {
-    if (!window.confirm(`Retirer l’autorisation admin automatique pour "${email}" ?`)) {
+    if (
+      !window.confirm(
+        `Retirer l’autorisation admin pour "${email}" ?\n\nL’accès administrateur est révoqué immédiatement.`
+      )
+    ) {
       return;
     }
 
     setPendingAuthorizationEmail(email);
     setSuccessMessage('');
 
+    // SECURITE (audit C-01) : retirer aussi le rôle sur le profil lié, sinon le badge
+    // « Administrateur » resterait affiché pour un compte qui n’a plus aucun droit.
+    const linkedUser = users.find((item) => (item.email || '').trim().toLowerCase() === email);
+
     try {
-      await userService.revokeAdminEmail(email);
+      await userService.revokeAdminEmail(email, linkedUser?.id);
       setAuthorizedEmails((current) => current.filter((item) => item.email !== email));
-      setSuccessMessage(`L’autorisation admin automatique a été retirée pour ${email}.`);
+      if (linkedUser) {
+        setUsers((current) =>
+          current.map((item) =>
+            item.id === linkedUser.id
+              ? { ...item, role: 'user' as UserRole, updatedAt: new Date().toISOString() }
+              : item
+          )
+        );
+      }
+      setSuccessMessage(`L’accès administrateur a été révoqué pour ${email}.`);
     } catch (err) {
       console.error(err);
       window.alert(parseFirebaseErrorMessage(err) || 'La suppression de l’autorisation a échoué.');

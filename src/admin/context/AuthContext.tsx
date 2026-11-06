@@ -7,9 +7,8 @@ import {
   signInWithRedirect,
   signOut,
 } from 'firebase/auth';
-import { type Firestore, doc, getDoc, getDocFromServer, setDoc, Timestamp } from 'firebase/firestore';
-import { auth, db, defaultDb, firebaseRuntimeInfo } from '../../lib/firebase';
-import { ALLOW_AUTHENTICATED_ADMIN_TEST_ACCESS } from '../config/access';
+import { doc, getDoc, getDocFromServer, setDoc, Timestamp } from 'firebase/firestore';
+import { auth, db } from '../../lib/firebase';
 
 interface AuthContextType {
   user: User | null;
@@ -23,11 +22,6 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-const DEFAULT_FIRESTORE_DATABASE_ID = '(default)';
-
-function normalizeUserRole(role: unknown): 'admin' | 'user' {
-  return role === 'admin' ? 'admin' : 'user';
-}
 
 function hasAdminClaim(claims: Record<string, unknown>) {
   return claims.admin === true || claims.role === 'admin';
@@ -37,8 +31,8 @@ function normalizeEmailAddress(value: string | null | undefined) {
   return value?.trim().toLowerCase() || '';
 }
 
-async function getDocumentSnapshot(firestoreDb: Firestore, collectionName: string, id: string) {
-  const reference = doc(firestoreDb, collectionName, id);
+async function getDocumentSnapshot(collectionName: string, id: string) {
+  const reference = doc(db, collectionName, id);
 
   try {
     return await getDocFromServer(reference);
@@ -48,88 +42,58 @@ async function getDocumentSnapshot(firestoreDb: Firestore, collectionName: strin
   }
 }
 
-async function getLegacyDefaultDocumentSnapshot(collectionName: string, id: string) {
-  if (firebaseRuntimeInfo.firestoreDatabaseId === DEFAULT_FIRESTORE_DATABASE_ID) {
-    return null;
-  }
-
-  try {
-    return await getDocumentSnapshot(defaultDb, collectionName, id);
-  } catch (error) {
-    console.warn(`Skipping legacy Firestore fallback for ${collectionName}/${id}:`, error);
-    return null;
-  }
-}
-
+/**
+ * SECURITE (audit C-01) : source de verite UNIQUE du role administrateur.
+ *
+ * Auparavant le role pouvait provenir de deux endroits independants
+ * (`users/{uid}.role` et `adminAuthorizations/{email}`), ce qui rendait la revocation
+ * inoperante : retirer le role laissait l'autorisation email en place (re-promotion
+ * automatique a la reconnexion), et retirer l'autorisation email laissait
+ * `users/{uid}.role === 'admin'` en place (acces conserve indefiniment).
+ *
+ * Desormais seul `adminAuthorizations/{email}.isActive === true` fait autorite.
+ * Supprimer ce document revoque l'acces immediatement et integralement.
+ */
 async function hasEmailAdminAuthorization(email: string) {
   if (!email) {
     return false;
   }
 
-  const authorizationDoc = await getDocumentSnapshot(db, 'adminAuthorizations', email);
-  if (authorizationDoc.exists() && authorizationDoc.data().isActive === true) {
-    return true;
-  }
-
-  const defaultAuthorizationDoc = await getLegacyDefaultDocumentSnapshot('adminAuthorizations', email);
-  return defaultAuthorizationDoc?.exists() === true && defaultAuthorizationDoc.data().isActive === true;
+  const authorizationDoc = await getDocumentSnapshot('adminAuthorizations', email);
+  return authorizationDoc.exists() && authorizationDoc.data()?.isActive === true;
 }
 
-async function syncUserProfile(
-  user: User,
-  data: {
-    uid?: string;
-    email?: string | null;
-    displayName?: string;
-    role?: string;
-    createdAt?: Timestamp;
-    lastLoginAt?: Timestamp;
-    updatedAt?: Timestamp;
-  }
-) {
-  await setDoc(doc(db, 'users', user.uid), data, { merge: true });
-}
-
-async function ensureUserProfile(
-  user: User,
-  role: 'admin' | 'user',
-  createdAt?: Timestamp
-) {
+/**
+ * `users/{uid}` n'est plus qu'un MIROIR D'AFFICHAGE (liste des comptes dans /admin/users).
+ * Il n'est jamais consulte pour autoriser une action, ni cote client, ni dans les regles.
+ */
+async function syncUserProfileMirror(user: User, role: 'admin' | 'user') {
   const now = Timestamp.now();
 
-  await syncUserProfile(user, {
-    uid: user.uid,
-    email: user.email,
-    displayName: user.displayName || '',
-    role,
-    createdAt: createdAt || now,
-    lastLoginAt: now,
-    updatedAt: now,
-  });
+  await setDoc(
+    doc(db, 'users', user.uid),
+    {
+      uid: user.uid,
+      email: user.email,
+      displayName: user.displayName || '',
+      role,
+      lastLoginAt: now,
+      updatedAt: now,
+    },
+    { merge: true }
+  );
 }
 
-async function touchUserProfile(user: User, role?: 'admin' | 'user') {
-  const now = Timestamp.now();
-
-  await syncUserProfile(user, {
-    uid: user.uid,
-    email: user.email,
-    displayName: user.displayName || '',
-    ...(role ? { role } : {}),
-    lastLoginAt: now,
-    updatedAt: now,
-  });
-}
-
-async function resolveUserRole(user: User) {
-  const isTemporaryAdmin = ALLOW_AUTHENTICATED_ADMIN_TEST_ACCESS;
+async function resolveUserRole(user: User): Promise<'admin' | 'user'> {
   const normalizedEmail = normalizeEmailAddress(user.email);
 
+  // 1) Custom claim : source la plus forte, posee par le SDK Admin si un backend est
+  //    ajoute un jour. Elle court-circuite la lecture Firestore.
   try {
     const tokenResult = await user.getIdTokenResult();
     if (hasAdminClaim(tokenResult.claims as Record<string, unknown>)) {
-      void touchUserProfile(user, 'admin').catch((error) => {
-        console.error('Error syncing admin metadata from auth claims:', error);
+      void syncUserProfileMirror(user, 'admin').catch((error) => {
+        console.error('Error syncing admin profile mirror:', error);
       });
       return 'admin';
     }
@@ -137,121 +101,26 @@ async function resolveUserRole(user: User) {
     console.error('Error reading auth claims:', error);
   }
 
+  // 2) Source de verite unique.
+  let isAuthorizedAdmin = false;
   try {
-    const userDoc = await getDocumentSnapshot(db, 'users', user.uid);
-
-    if (userDoc.exists()) {
-      const data = userDoc.data();
-      const role = normalizeUserRole(data.role);
-
-      if (role === 'admin') {
-        void touchUserProfile(user, 'admin').catch((error) => {
-          console.error('Error syncing admin metadata:', error);
-        });
-        return 'admin';
-      }
-
-      const defaultUserDoc = await getLegacyDefaultDocumentSnapshot('users', user.uid);
-
-      if (defaultUserDoc?.exists()) {
-        const defaultData = defaultUserDoc.data();
-        if (normalizeUserRole(defaultData.role) === 'admin') {
-          try {
-            await syncUserProfile(user, {
-              uid: user.uid,
-              email: user.email,
-              displayName: user.displayName || '',
-              role: 'admin',
-              createdAt: (defaultData.createdAt as Timestamp | undefined) || Timestamp.now(),
-              lastLoginAt: Timestamp.now(),
-              updatedAt: Timestamp.now(),
-            });
-          } catch (error) {
-            console.error('Error syncing admin profile from default database:', error);
-          }
-          return 'admin';
-        }
-      }
-
-      if (await hasEmailAdminAuthorization(normalizedEmail)) {
-        try {
-          await syncUserProfile(user, {
-            uid: user.uid,
-            email: user.email,
-            displayName: user.displayName || '',
-            role: 'admin',
-            createdAt: (data.createdAt as Timestamp | undefined) || Timestamp.now(),
-            lastLoginAt: Timestamp.now(),
-            updatedAt: Timestamp.now(),
-          });
-        } catch (error) {
-          console.error('Error syncing admin profile from email authorization:', error);
-        }
-
-        return 'admin';
-      }
-
-      void touchUserProfile(user, role).catch((error) => {
-        console.error('Error syncing user metadata:', error);
-      });
-
-      if (isTemporaryAdmin) {
-        return 'admin';
-      }
-
-      return role;
-    }
-
-    const defaultUserDoc = await getLegacyDefaultDocumentSnapshot('users', user.uid);
-
-    if (defaultUserDoc?.exists()) {
-      const data = defaultUserDoc.data();
-      const role = normalizeUserRole(data.role);
-
-      if (role !== 'admin' && await hasEmailAdminAuthorization(normalizedEmail)) {
-        try {
-          await ensureUserProfile(user, 'admin', (data.createdAt as Timestamp | undefined) || Timestamp.now());
-        } catch (error) {
-          console.error('Error elevating user from email authorization:', error);
-        }
-
-        return 'admin';
-      }
-
-      try {
-        await ensureUserProfile(user, role, (data.createdAt as Timestamp | undefined) || Timestamp.now());
-      } catch (error) {
-        console.error('Error ensuring user profile from default database:', error);
-      }
-
-      return isTemporaryAdmin ? 'admin' : role;
-    }
-
-    if (await hasEmailAdminAuthorization(normalizedEmail)) {
-      try {
-        await ensureUserProfile(user, 'admin');
-      } catch (error) {
-        console.error('Error creating admin profile from email authorization:', error);
-      }
-
-      return 'admin';
-    }
-
-    try {
-      await ensureUserProfile(user, 'user');
-    } catch (error) {
-      console.error('Error creating initial user profile:', error);
-    }
-
-    if (isTemporaryAdmin) {
-      return 'admin';
-    }
-
-    return 'user';
+    isAuthorizedAdmin = await hasEmailAdminAuthorization(normalizedEmail);
   } catch (error) {
-    console.error('Error fetching user role:', error);
-    return isTemporaryAdmin ? 'admin' : 'user';
+    // Fail-closed : en cas d'erreur de lecture, on n'accorde jamais le role admin.
+    console.error('Error reading admin authorization:', error);
+    return 'user';
   }
+
+  const role: 'admin' | 'user' = isAuthorizedAdmin ? 'admin' : 'user';
+
+  // 3) Mise a jour du miroir d'affichage (non bloquante pour la decision d'acces).
+  try {
+    await syncUserProfileMirror(user, role);
+  } catch (error) {
+    console.error('Error syncing user profile mirror:', error);
+  }
+
+  return role;
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

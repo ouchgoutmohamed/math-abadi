@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -55,25 +55,25 @@ const app = initializeApp(activeFirebaseConfig);
 
 // Initialize Services
 export const auth = getAuth(app);
-export const defaultDb = getFirestore(app, DEFAULT_FIRESTORE_DATABASE_ID);
-export const db =
-  resolvedFirestoreDatabaseId === DEFAULT_FIRESTORE_DATABASE_ID
-    ? defaultDb
-    : getFirestore(app, resolvedFirestoreDatabaseId);
+
+// SECURITE (audit E-01) : une seule instance Firestore est desormais utilisee.
+// L'ancien mecanisme de repli sur la base "(default)" a ete supprime : firebase.json ne
+// deploie firestore.rules que sur la base nommee, la base (default) etait donc lue par
+// l'application alors qu'aucune regle n'y est potentiellement deployee.
+export const db = getFirestore(app, resolvedFirestoreDatabaseId);
+
 export const storage = getStorage(app);
 
-// Connection Test
-async function testConnection() {
-  try {
-    // We use a dummy doc to test connection
-    await getDocFromServer(doc(db, '_internal_', 'connection_test'));
-    console.log('Firestore connection verified');
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Firestore is offline. Please check your Firebase configuration.');
-    }
-    // Ignore other errors during connection test
-  }
+// SECURITE (audit M-04) : l'ancien testConnection() declenchait une lecture Firestore sur
+// la collection `_internal_` a chaque chargement de page, pour chaque visiteur. Aucune
+// regle ne couvre cette collection : la requete etait systematiquement refusee (aller-retour
+// inutile sur le chemin critique de rendu, erreur permanente en console, et bruit constant
+// dans les journaux Firebase masquant les vraies tentatives d'acces non autorisees).
+// Le diagnostic est desormais limite au mode developpement et cible un document reellement
+// lisible (settings/site est public selon les regles).
+if (import.meta.env.DEV) {
+  void import('firebase/firestore')
+    .then(({ doc, getDocFromServer }) => getDocFromServer(doc(db, 'settings', 'site')))
+    .then(() => console.debug('[firebase] Connexion Firestore verifiee'))
+    .catch((error) => console.warn('[firebase] Firestore injoignable :', error));
 }
-
-testConnection();

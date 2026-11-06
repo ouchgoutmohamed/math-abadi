@@ -1,27 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
-import { Search, Filter, FileText, ChevronRight, Download, GraduationCap, Loader2, AlertCircle } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Search, FileText, ChevronRight, Download, GraduationCap, Loader2, AlertCircle } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { cycleService, exerciseService, filiereService, levelService } from '../lib/firestore';
-import { getFiliereIds } from '../data/academicConfig';
+import { getFiliereIds, getFiliereRequirement } from '../data/academicConfig';
 import type { Cycle, Exercise, Filiere, Level } from '../admin/types';
-
-function normalizeText(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-}
-
-function hasKeyword(value: string | undefined, keyword: string) {
-  return normalizeText(value || '').includes(normalizeText(keyword));
-}
 
 const ExercisesPage = () => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('Tous');
+  const [selectedCycleId, setSelectedCycleId] = useState('');
+  const [selectedLevelId, setSelectedLevelId] = useState('');
+  const [selectedFiliereId, setSelectedFiliereId] = useState('');
   const [error, setError] = useState('');
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [levels, setLevels] = useState<Level[]>([]);
@@ -57,23 +48,25 @@ const ExercisesPage = () => {
   const cycleMap = new Map(cycles.map((cycle) => [cycle.id, cycle]));
   const filiereMap = new Map(filieres.map((filiere) => [filiere.id, filiere]));
 
+  const sortedCycles = [...cycles].sort((left, right) => (left.order || 0) - (right.order || 0));
+  const levelOptions = (selectedCycleId ? levels.filter((level) => level.cycleId === selectedCycleId) : [])
+    .sort((left, right) => (left.order || 0) - (right.order || 0));
+  const showFiliereRow =
+    !!selectedLevelId && getFiliereRequirement({ cycleId: selectedCycleId, levelId: selectedLevelId }) !== 'hidden';
+  const filiereOptions = filieres
+    .filter((filiere) => !selectedLevelId || filiere.levelIds.includes(selectedLevelId))
+    .sort((left, right) => (left.order || 0) - (right.order || 0));
+
   const filteredExercises = exercises.filter((ex) => {
     const level = ex.levelId ? levelMap.get(ex.levelId) : undefined;
-    const resolvedCycle = ex.cycleId ? cycleMap.get(ex.cycleId) : level?.cycleId ? cycleMap.get(level.cycleId) : undefined;
+    const resolvedCycleId = ex.cycleId || level?.cycleId || '';
+    const resolvedCycle = cycleMap.get(resolvedCycleId);
     const displayFiliere = getFiliereIds(ex)
       .map((filiereId) => filiereMap.get(filiereId)?.name || '')
       .filter(Boolean)
       .join(', ');
     const displayLevel = level?.name || ex.level || '';
     const displayCycle = resolvedCycle?.name || '';
-
-    const isBaccalaureat =
-      hasKeyword(displayLevel, 'bac') ||
-      hasKeyword(displayFiliere, 'bac') ||
-      hasKeyword(ex.title, 'bac') ||
-      hasKeyword(ex.description, 'bac');
-    const isLycee = hasKeyword(displayCycle, 'lycee') || hasKeyword(displayLevel, 'lycee') || isBaccalaureat;
-    const isCollege = hasKeyword(displayCycle, 'college') || hasKeyword(displayLevel, 'college') || hasKeyword(displayLevel, 'apic');
 
     const searchableText = [
       ex.title,
@@ -87,16 +80,30 @@ const ExercisesPage = () => {
       .toLowerCase();
     const matchesSearch = searchableText.includes(searchQuery.toLowerCase());
 
-    const matchesCategory =
-      activeCategory === 'Tous' ||
-      (activeCategory === 'Collège' && isCollege) ||
-      (activeCategory === 'Lycée' && isLycee) ||
-      (activeCategory === 'Baccalauréat' && isBaccalaureat);
+    const matchesCycle = !selectedCycleId || resolvedCycleId === selectedCycleId;
+    const matchesLevel = !selectedLevelId || ex.levelId === selectedLevelId;
+    const matchesFiliere = !selectedFiliereId || getFiliereIds(ex).includes(selectedFiliereId);
 
-    return matchesSearch && matchesCategory;
+    return matchesSearch && matchesCycle && matchesLevel && matchesFiliere;
   });
 
-  const categories = ['Tous', 'Collège', 'Lycée', 'Baccalauréat'];
+  const handleCycleClick = (cycleId: string) => {
+    setSelectedCycleId((current) => (current === cycleId ? '' : cycleId));
+    setSelectedLevelId('');
+    setSelectedFiliereId('');
+  };
+
+  const handleLevelClick = (levelId: string) => {
+    setSelectedLevelId((current) => (current === levelId ? '' : levelId));
+    setSelectedFiliereId('');
+  };
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSelectedCycleId('');
+    setSelectedLevelId('');
+    setSelectedFiliereId('');
+  };
 
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
@@ -127,33 +134,101 @@ const ExercisesPage = () => {
           </div>
           <button
             type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setActiveCategory('Tous');
-            }}
+            onClick={resetFilters}
             className="flex items-center justify-center gap-2 px-6 py-3 bg-surface border border-border rounded-2xl text-sm font-bold hover:bg-surface-muted transition-all shadow-sm"
           >
-            <Filter className="w-4 h-4" />
             Réinitialiser
           </button>
         </div>
       </div>
 
-      {/* Categories / Levels */}
-      <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
-        {categories.map((cat) => (
-          <button 
-            key={cat}
-            onClick={() => setActiveCategory(cat)}
+      {/* Cycle → Niveau → Filière */}
+      <div className="space-y-3">
+        <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+          <button
+            onClick={() => handleCycleClick('')}
             className={`px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all ${
-              activeCategory === cat
+              !selectedCycleId
                 ? 'bg-primary text-white'
                 : 'bg-surface border border-border text-text-secondary hover:border-primary'
             }`}
           >
-            {cat}
+            Tous
           </button>
-        ))}
+          {sortedCycles.map((cycle) => (
+            <button
+              key={cycle.id}
+              onClick={() => handleCycleClick(cycle.id)}
+              className={`px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all ${
+                selectedCycleId === cycle.id
+                  ? 'bg-primary text-white'
+                  : 'bg-surface border border-border text-text-secondary hover:border-primary'
+              }`}
+            >
+              {cycle.name}
+            </button>
+          ))}
+        </div>
+
+        <AnimatePresence initial={false}>
+          {selectedCycleId && levelOptions.length > 0 ? (
+            <motion.div
+              key="level-row"
+              initial={{ opacity: 0, y: -6, height: 0 }}
+              animate={{ opacity: 1, y: 0, height: 'auto' }}
+              exit={{ opacity: 0, y: -6, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide"
+            >
+              <span className="text-xs font-bold uppercase tracking-wider text-text-tertiary shrink-0 pr-1">
+                Niveau :
+              </span>
+              {levelOptions.map((level) => (
+                <button
+                  key={level.id}
+                  onClick={() => handleLevelClick(level.id)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                    selectedLevelId === level.id
+                      ? 'bg-primary text-white'
+                      : 'bg-surface border border-border text-text-secondary hover:border-primary'
+                  }`}
+                >
+                  {level.name}
+                </button>
+              ))}
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
+        <AnimatePresence initial={false}>
+          {showFiliereRow && filiereOptions.length > 0 ? (
+            <motion.div
+              key="filiere-row"
+              initial={{ opacity: 0, y: -6, height: 0 }}
+              animate={{ opacity: 1, y: 0, height: 'auto' }}
+              exit={{ opacity: 0, y: -6, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide"
+            >
+              <span className="text-xs font-bold uppercase tracking-wider text-text-tertiary shrink-0 pr-1">
+                Filière :
+              </span>
+              {filiereOptions.map((filiere) => (
+                <button
+                  key={filiere.id}
+                  onClick={() => setSelectedFiliereId((current) => (current === filiere.id ? '' : filiere.id))}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                    selectedFiliereId === filiere.id
+                      ? 'bg-primary text-white'
+                      : 'bg-surface border border-border text-text-secondary hover:border-primary'
+                  }`}
+                >
+                  {filiere.name}
+                </button>
+              ))}
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
 
       {/* Exercises Grid */}

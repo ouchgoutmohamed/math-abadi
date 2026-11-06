@@ -10,6 +10,8 @@ import { ProtectedRoute } from './admin/components/ProtectedRoute';
 import { AuthProvider } from './admin/context/AuthContext';
 
 const Home = lazy(() => import('./pages/Home'));
+const CurriculumPage = lazy(() => import('./pages/CurriculumPage'));
+const CyclePage = lazy(() => import('./pages/CyclePage'));
 const LevelPage = lazy(() => import('./pages/LevelPage'));
 const ChapterPage = lazy(() => import('./pages/ChapterPage'));
 const CoursePage = lazy(() => import('./pages/CoursePage'));
@@ -107,6 +109,8 @@ const AppRoutes = () => {
       <Suspense fallback={<LoadingPage />}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/curriculum" element={<CurriculumPage />} />
+          <Route path="/curriculum/:cycleId" element={<CyclePage />} />
           <Route path="/curriculum/:cycleId/:levelId" element={<LevelPage />} />
           <Route path="/curriculum/:cycleId/:levelId/course/:courseId" element={<CoursePage />} />
           <Route path="/curriculum/:cycleId/:levelId/:chapterId" element={<ChapterPage />} />

@@ -17,9 +17,11 @@ import {
   getStatusClasses,
   getStatusLabel,
   normalizeExternalFileUrl,
+  normalizeExternalImageUrl,
   normalizeStringList,
   normalizeTagList,
   parseFirebaseErrorMessage,
+  sanitizeExternalUrl,
   toCommaSeparatedString,
   toMultilineString,
 } from '@/src/admin/lib/utils';
@@ -72,44 +74,45 @@ describe('admin utils', () => {
     expect(getInitials(undefined, undefined)).toBe('A');
   });
 
-  it('parses Firebase permission errors with operation and path context', () => {
-    const error = new Error(
-      JSON.stringify({
-        error: 'Missing or insufficient permissions.',
-        operationType: 'delete',
-        path: 'courses/course-1',
-      })
+  // --- Sécurité : assainissement des URL (audit M-03) ---
+
+  it('rejects dangerous url schemes', () => {
+    expect(sanitizeExternalUrl('javascript:alert(1)')).toBe('');
+    expect(sanitizeExternalUrl('JavaScript:alert(document.cookie)')).toBe('');
+    expect(sanitizeExternalUrl('data:text/html;base64,PHNjcmlwdD4=')).toBe('');
+    expect(sanitizeExternalUrl('vbscript:msgbox(1)')).toBe('');
+    expect(sanitizeExternalUrl('pas une url')).toBe('');
+  });
+
+  it('keeps safe urls and relative paths', () => {
+    expect(sanitizeExternalUrl('https://example.com/file.pdf')).toBe('https://example.com/file.pdf');
+    expect(sanitizeExternalUrl('http://example.com/a.png')).toBe('http://example.com/a.png');
+    expect(sanitizeExternalUrl('mailto:contact@example.com')).toBe('mailto:contact@example.com');
+    expect(sanitizeExternalUrl('/curriculum/lycee/2bac')).toBe('/curriculum/lycee/2bac');
+    expect(sanitizeExternalUrl('')).toBe('');
+  });
+
+  it('strips dangerous schemes from admin url fields', () => {
+    expect(normalizeExternalFileUrl('javascript:alert(1)')).toBe('');
+    expect(normalizeExternalImageUrl('javascript:alert(1)')).toBe('');
+  });
+
+  // --- Sécurité : messages d'erreur sans détail d'infrastructure (audit M-02) ---
+
+  it('never leaks backend topology in user facing error messages', () => {
+    const message = parseFirebaseErrorMessage(
+      new Error("L'enregistrement a echoue. Verifiez vos droits puis reessayez.")
     );
 
-    expect(parseFirebaseErrorMessage(error)).toContain('Action bloquée: delete.');
-    expect(parseFirebaseErrorMessage(error)).toContain('Chemin: courses/course-1.');
-    expect(parseFirebaseErrorMessage(error)).toContain('base active: (default)');
+    expect(message).toBe("L'enregistrement a echoue. Verifiez vos droits puis reessayez.");
+    expect(message).not.toContain('users/');
+    expect(message).not.toContain('adminAuthorizations');
+    expect(message).not.toContain('VITE_FIREBASE');
+    expect(message).not.toContain('(default)');
   });
 
-  it('maps storage and CORS failures to actionable upload guidance', () => {
-    expect(
-      parseFirebaseErrorMessage(
-        new Error('https://firebasestorage.googleapis.com/v0/b/project/o?name=test.pdf blocked by CORS policy')
-      )
-    ).toContain('Upload bloque par la configuration du storage');
-  });
-
-  it('keeps generic error messages readable when JSON parsing fails', () => {
+  it('keeps generic error messages readable', () => {
     expect(parseFirebaseErrorMessage(new Error('Erreur générique'))).toBe('Erreur générique');
-  });
-
-  it('maps offline and unknown errors to readable messages', () => {
-    expect(
-      parseFirebaseErrorMessage(
-        new Error(
-          JSON.stringify({
-            error: 'Failed to get document because the client is offline',
-            path: 'courses/course-2',
-          })
-        )
-      )
-    ).toContain('hors ligne');
-
     expect(parseFirebaseErrorMessage({ foo: 'bar' })).toContain('inconnue');
   });
 });

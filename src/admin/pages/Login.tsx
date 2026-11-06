@@ -9,7 +9,6 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
-import { firebaseRuntimeInfo } from '../../lib/firebase';
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/unauthorized-domain': 'Ce domaine n\'est pas autorise dans Firebase Auth. Ajoutez ce site dans Authentication > Settings > Authorized domains.',
@@ -26,9 +25,10 @@ const getAuthErrorMessage = (error: unknown) => {
       ? String((error as { code?: string }).code)
       : '';
 
-  if (code === 'auth/unauthorized-domain') {
-    const currentHost = window.location.hostname;
-    return `Domaine non autorise. Ajoutez "${currentHost}" dans Firebase Authentication > Settings > Authorized domains du projet "${firebaseRuntimeInfo.projectId}" (authDomain: ${firebaseRuntimeInfo.authDomain}).`;
+  // SECURITE (audit M-02) : aucun identifiant de projet ni de base n'est affiche a l'ecran.
+  // Le detail necessaire au diagnostic reste disponible en console, en developpement.
+  if (import.meta.env.DEV) {
+    console.debug('[auth] erreur de connexion', error);
   }
 
   return AUTH_ERROR_MESSAGES[code] || 'Echec de la connexion. Veuillez reessayer.';
@@ -42,7 +42,6 @@ const Login = () => {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const accessDenied = isAuthenticated && !isAdmin;
-  const adminDocumentPath = user?.uid ? `users/${user.uid}` : 'users/{uid}';
 
   React.useEffect(() => {
     if (isAuthenticated && isAdmin) {
@@ -103,22 +102,12 @@ const Login = () => {
             {accessDenied && (
               <div className="p-4 bg-warning-soft border border-warning-soft rounded-xl text-warning text-sm space-y-3">
                 <p>
-                  Connecté en tant que <strong>{user?.email}</strong>, mais sans accès admin.
+                  Connecté en tant que <strong>{user?.email}</strong>, mais ce compte n’est pas
+                  autorisé à accéder à l’administration.
                 </p>
-                <div className="rounded-lg bg-surface/70 border border-warning-soft px-3 py-3 text-xs space-y-1">
-                  <p>
-                    UID connecté: <span className="font-mono break-all">{user?.uid || 'indisponible'}</span>
-                  </p>
-                  <p>
-                    Document attendu: <span className="font-mono break-all">{adminDocumentPath}</span>
-                  </p>
-                  <p>
-                    Projet: <span className="font-mono break-all">{firebaseRuntimeInfo.projectId}</span>
-                  </p>
-                  <p>
-                    Base Firestore active: <span className="font-mono break-all">{firebaseRuntimeInfo.firestoreDatabaseId}</span>
-                  </p>
-                </div>
+                <p className="text-xs">
+                  Contactez un administrateur pour faire autoriser cette adresse.
+                </p>
                 <div className="flex flex-wrap gap-3">
                   <button
                     type="button"

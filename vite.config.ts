@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig, loadEnv} from 'vite';
+import {defineConfig} from 'vite';
 
 function getManualChunk(id: string) {
   if (!id.includes('node_modules')) {
@@ -27,13 +27,14 @@ function getManualChunk(id: string) {
   return undefined;
 }
 
-export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, '.', '');
+// SECURITE (audit M-01) : le bloc `define` qui injectait `process.env.GEMINI_API_KEY` a ete
+// supprime. `define` effectue une substitution textuelle a la compilation : la moindre
+// occurrence de `process.env.GEMINI_API_KEY` dans `src/` aurait grave la cle en clair dans un
+// fichier JavaScript public, immediatement moissonne par les robots qui scannent les bundles.
+// Si un appel a Gemini devient necessaire, il doit passer par une fonction serverless.
+export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
-    define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
