@@ -4,6 +4,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { Layout } from './components/Layout';
 import { Skeleton } from './components/Skeleton';
 import { AdminLayout } from './admin/components/AdminLayout';
+import { AnalyticsTracker } from './components/AnalyticsTracker';
 
 import { ProtectedRoute } from './admin/components/ProtectedRoute';
 import { AuthProvider } from './admin/context/AuthContext';
@@ -125,6 +126,7 @@ export default function App() {
     <HelmetProvider>
       <AuthProvider>
         <Router>
+          <AnalyticsTracker />
           <AppRoutes />
         </Router>
       </AuthProvider>

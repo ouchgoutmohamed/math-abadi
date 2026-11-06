@@ -4,6 +4,44 @@
 
 :root {
   color-scheme: light;
+  /* Palette « Abadi Maths » — reprise des documents de cours 2026/2027
+     (indigo = chapitres/définitions, vert = solutions/applications,
+     ambre = propriétés/remarques). Ancienne palette : voir le commentaire
+     « PALETTE D'ORIGINE » plus bas, à recopier ici pour revenir en arrière. */
+  --brand-primary: #4b3fc4;
+  --brand-primary-hover: #3a30a3;
+  --brand-primary-active: #1f1d47;
+  --brand-primary-soft: #ecebfa;
+  --brand-secondary: #0e7a5f;
+  --brand-secondary-hover: #0b5e49;
+  --brand-secondary-soft: #e3f3ee;
+  --brand-accent: #9a5b00;
+  --brand-accent-hover: #7a4800;
+  --brand-accent-soft: #fff1d6;
+  --brand-background: #f5f5fa;
+  --brand-surface: #ffffff;
+  --brand-surface-muted: #f8f8fc;
+  --brand-surface-strong: #ecebfa;
+  --brand-text-primary: #1f1d47;
+  --brand-text-secondary: #5b5b6b;
+  --brand-text-tertiary: #6e6e80;
+  --brand-text-faint: #8b8aa3;
+  --brand-border: #d6d3f0;
+  --brand-border-light: #e8e6f7;
+  --brand-border-strong: #c4c0e6;
+  --brand-success: #0e7a5f;
+  --brand-success-soft: #e3f3ee;
+  --brand-warning: #9a5b00;
+  --brand-warning-soft: #fff1d6;
+  --brand-error: #b91c1c;
+  --brand-error-soft: #fee2e2;
+  --brand-info: #4b3fc4;
+  --brand-info-soft: #ecebfa;
+}
+
+/* PALETTE D'ORIGINE (avant l'essai du 06/11/2026) — pour revenir en arrière,
+   remplacer le contenu de :root ci-dessus par ces lignes :
+  color-scheme: light;
   --brand-primary: #3d90e9;
   --brand-primary-hover: #1e40af;
   --brand-primary-active: #1e3a8a;
@@ -33,7 +71,7 @@
   --brand-error-soft: #fee2e2;
   --brand-info: #1e40af;
   --brand-info-soft: #dbeafe;
-}
+*/
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
