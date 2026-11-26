@@ -4,40 +4,55 @@
 
 :root {
   color-scheme: light;
-  /* Palette « Abadi Maths » — reprise des documents de cours 2026/2027
-     (indigo = chapitres/définitions, vert = solutions/applications,
-     ambre = propriétés/remarques). Ancienne palette : voir le commentaire
-     « PALETTE D'ORIGINE » plus bas, à recopier ici pour revenir en arrière. */
-  --brand-primary: #4b3fc4;
-  --brand-primary-hover: #3a30a3;
-  --brand-primary-active: #1f1d47;
-  --brand-primary-soft: #ecebfa;
-  --brand-secondary: #0e7a5f;
-  --brand-secondary-hover: #0b5e49;
-  --brand-secondary-soft: #e3f3ee;
+  /* Palette « Abadi Maths » — reprise des fiches de cours 2026/2027
+     (bleu = titres de sections et nom de l'auteur, orange = grand titre
+     et logo, fond bleuté = encadrés « Mode d'emploi », rouge = « piège »).
+     Les palettes précédentes sont gardées en commentaire plus bas. */
+  --brand-primary: #1565c0;
+  --brand-primary-hover: #0d4f9c;
+  --brand-primary-active: #163a6b;
+  --brand-primary-soft: #e8f0fb;
+  --brand-secondary: #c2410c;
+  --brand-secondary-hover: #9a3412;
+  --brand-secondary-soft: #fdeee4;
   --brand-accent: #9a5b00;
   --brand-accent-hover: #7a4800;
   --brand-accent-soft: #fff1d6;
-  --brand-background: #f5f5fa;
+  --brand-background: #f4f7fb;
   --brand-surface: #ffffff;
-  --brand-surface-muted: #f8f8fc;
-  --brand-surface-strong: #ecebfa;
-  --brand-text-primary: #1f1d47;
-  --brand-text-secondary: #5b5b6b;
-  --brand-text-tertiary: #6e6e80;
-  --brand-text-faint: #8b8aa3;
-  --brand-border: #d6d3f0;
-  --brand-border-light: #e8e6f7;
-  --brand-border-strong: #c4c0e6;
+  --brand-surface-muted: #f7f9fd;
+  --brand-surface-strong: #e8f0fb;
+  --brand-text-primary: #14213d;
+  --brand-text-secondary: #4a5568;
+  --brand-text-tertiary: #64748b;
+  --brand-text-faint: #94a3b8;
+  --brand-border: #d5e2f3;
+  --brand-border-light: #e7eef8;
+  --brand-border-strong: #b9cde8;
   --brand-success: #0e7a5f;
   --brand-success-soft: #e3f3ee;
   --brand-warning: #9a5b00;
   --brand-warning-soft: #fff1d6;
-  --brand-error: #b91c1c;
-  --brand-error-soft: #fee2e2;
-  --brand-info: #4b3fc4;
-  --brand-info-soft: #ecebfa;
+  --brand-error: #c62828;
+  --brand-error-soft: #fde4e4;
+  --brand-info: #1565c0;
+  --brand-info-soft: #e8f0fb;
 }
+
+/* PALETTE INDIGO (essai du 06/11/2026) — pour y revenir, remplacer les
+   valeurs de :root ci-dessus par celles-ci :
+  --brand-primary: #4b3fc4;        --brand-primary-hover: #3a30a3;
+  --brand-primary-active: #1f1d47; --brand-primary-soft: #ecebfa;
+  --brand-secondary: #0e7a5f;      --brand-secondary-hover: #0b5e49;
+  --brand-secondary-soft: #e3f3ee; --brand-background: #f5f5fa;
+  --brand-surface-muted: #f8f8fc;  --brand-surface-strong: #ecebfa;
+  --brand-text-primary: #1f1d47;   --brand-text-secondary: #5b5b6b;
+  --brand-text-tertiary: #6e6e80;  --brand-text-faint: #8b8aa3;
+  --brand-border: #d6d3f0;         --brand-border-light: #e8e6f7;
+  --brand-border-strong: #c4c0e6;  --brand-error: #b91c1c;
+  --brand-error-soft: #fee2e2;     --brand-info: #4b3fc4;
+  --brand-info-soft: #ecebfa;
+*/
 
 /* PALETTE D'ORIGINE (avant l'essai du 06/11/2026) — pour revenir en arrière,
    remplacer le contenu de :root ci-dessus par ces lignes :
