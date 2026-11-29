@@ -80,6 +80,41 @@ describe('Admin course-linked forms integration', () => {
     });
   });
 
+  it('ResourceForm saves the lesson document category, version and links', async () => {
+    render(
+      <MemoryRouter>
+        <ResourceForm />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(screen.getByText('Ajouter une ressource')).toBeInTheDocument());
+
+    await userEvent.type(screen.getAllByRole('textbox')[0], 'Cours version élève');
+    const selects = screen.getAllByRole('combobox');
+    await userEvent.selectOptions(selects[1], 'college');
+    await userEvent.selectOptions(selects[2], '1apic');
+    await waitFor(() => expect(screen.getByText('Cours fonctions')).toBeInTheDocument());
+    await userEvent.selectOptions(screen.getByRole('option', { name: 'Cours fonctions' }).closest('select')!, 'course-1');
+    await userEvent.selectOptions(screen.getByLabelText('Catégorie'), 'cours');
+    await userEvent.selectOptions(screen.getByLabelText('Version'), 'eleve');
+    await userEvent.type(screen.getByLabelText('Lien PDF'), 'https://example.com/cours.pdf');
+    await userEvent.type(screen.getByLabelText('Lien LaTeX'), 'https://example.com/cours.tex');
+    await userEvent.click(screen.getByRole('button', { name: /enregistrer/i }));
+
+    await waitFor(() => {
+      expect(services.resourceService.saveResource).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({
+          category: 'cours',
+          audience: 'eleve',
+          pdfUrl: 'https://example.com/cours.pdf',
+          wordUrl: '',
+          latexUrl: 'https://example.com/cours.tex',
+        })
+      );
+    });
+  });
+
   it('ExerciseForm selects a course and saves course metadata without chapter selection', async () => {
     render(
       <MemoryRouter>

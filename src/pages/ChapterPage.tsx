@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { curriculumService, courseService, cycleService, levelService, resourceService } from '../lib/firestore';
-import type { Chapter, Course, Cycle, Level, Resource } from '../admin/types';
+import { getPrimaryResourceLink, hasResourceLink, type Chapter, type Course, type Cycle, type Level, type Resource } from '../admin/types';
 
 const ChapterPage = () => {
   const { cycleId, levelId, chapterId } = useParams();
@@ -83,7 +83,7 @@ const ChapterPage = () => {
         (resourceData || []).filter(
           (resource) =>
             resource.status === 'published' &&
-            Boolean(resource.fileUrl || resource.externalUrl) &&
+            hasResourceLink(resource) &&
             (resource.chapterId === chapterId || (resource.courseId ? courseIds.has(resource.courseId) : false))
         )
       );
@@ -231,7 +231,7 @@ const ChapterPage = () => {
                 {resources.slice(0, 5).map((resource) => (
                   <a
                     key={resource.id}
-                    href={resource.fileUrl || resource.externalUrl}
+                    href={getPrimaryResourceLink(resource)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-between gap-3 p-3 bg-surface rounded-2xl hover:bg-surface-muted transition-all"

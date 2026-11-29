@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Download, FileText, ExternalLink, Search, Database, Calculator, Book, Loader2, AlertCircle } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { resourceService } from '../lib/firestore';
-import type { Resource } from '../admin/types';
+import { getPrimaryResourceLink, hasResourceLink, type Resource } from '../admin/types';
 
 function formatResourceDate(value: Resource['createdAt']) {
   if (!value) {
@@ -146,9 +146,9 @@ const ResourcesPage = () => {
                       </div>
                     </div>
                   </div>
-                {(doc.fileUrl || doc.externalUrl) && (
+                {hasResourceLink(doc) && (
                   <a 
-                    href={doc.fileUrl || doc.externalUrl}
+                    href={getPrimaryResourceLink(doc)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-3 hover:bg-surface-strong rounded-xl transition-colors"

@@ -19,10 +19,11 @@ import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { SEO } from '../components/SEO';
+import { LessonDocuments } from '../components/LessonDocuments';
 import { courseService, cycleService, exerciseService, levelService, resourceService } from '../lib/firestore';
 import { normalizeExternalImageUrl } from '../admin/lib/utils';
 import { getAcademicFilieres, matchesFiliere } from '../data/academicConfig';
-import type { Course, Exercise, Resource } from '../admin/types';
+import { getPrimaryResourceLink, hasResourceLink, isLessonDocument, type Course, type Exercise, type Resource } from '../admin/types';
 
 function getYouTubeVideoId(value?: string) {
   if (!value) {
@@ -119,7 +120,7 @@ const CoursePage = () => {
       setCourse(courseData);
       setResources(
         (resourceData || []).filter(
-          (resource) => resource.status === 'published' && Boolean(resource.fileUrl || resource.externalUrl)
+          (resource) => resource.status === 'published' && hasResourceLink(resource)
         )
       );
       setExercises(
@@ -161,6 +162,8 @@ const CoursePage = () => {
   const youtubeVideoId = getYouTubeVideoId(course.youtubeUrl);
   const youtubeThumbnailUrl = youtubeVideoId ? `https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg` : '';
   const mediaPreviewUrl = coverPreviewUrl || youtubeThumbnailUrl;
+  const lessonDocuments = resources.filter(isLessonDocument);
+  const otherResources = resources.filter((resource) => !isLessonDocument(resource));
 
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
@@ -186,6 +189,8 @@ const CoursePage = () => {
               ))}
             </div>
           </div>
+
+          <LessonDocuments resources={lessonDocuments} />
 
           {course.youtubeUrl ? (
             <a
@@ -235,16 +240,16 @@ const CoursePage = () => {
             </div>
           ) : null}
 
-          {(resources.length > 0 || exercises.length > 0) && (
+          {(otherResources.length > 0 || exercises.length > 0) && (
             <div className="bg-surface rounded-[40px] border border-border shadow-sm overflow-hidden">
               <div className="p-8 border-b border-border-light">
-                <h2 className="text-2xl font-bold text-text-primary">Ressources et devoirs liés</h2>
+                <h2 className="text-2xl font-bold text-text-primary">{lessonDocuments.length > 0 ? 'Autres ressources et devoirs' : 'Ressources et devoirs liés'}</h2>
               </div>
               <div className="divide-y divide-border-light">
-                {resources.map((resource) => (
+                {otherResources.map((resource) => (
                   <a
                     key={resource.id}
-                    href={resource.fileUrl || resource.externalUrl}
+                    href={getPrimaryResourceLink(resource)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-6 flex items-center justify-between hover:bg-surface-muted transition-all group"

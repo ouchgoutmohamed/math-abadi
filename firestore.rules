@@ -111,7 +111,12 @@ service cloud.firestore {
         && safeUrl(d, 'fileUrl')
         && safeUrl(d, 'externalUrl')
         && safeUrl(d, 'correctionUrl')
-        && safeUrl(d, 'imageUrl');
+        && safeUrl(d, 'imageUrl')
+        && safeUrl(d, 'pdfUrl')
+        && safeUrl(d, 'wordUrl')
+        && safeUrl(d, 'latexUrl')
+        && (!('category' in d) || d.category in ['', 'cours', 'resume', 'exercices', 'exercices-corriges', 'ardoise', 'evaluation', 'autre'])
+        && (!('audience' in d) || d.audience in ['', 'eleve', 'professeur', 'tous']);
     }
 
     // ---------- Contenu pedagogique ----------

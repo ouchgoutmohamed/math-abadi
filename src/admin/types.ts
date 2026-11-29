@@ -92,6 +92,56 @@ export interface Resource extends BaseEntity {
   externalUrl?: string;
   filePath?: string;
   size?: string;
+  /** Classement dans le tableau « Documents de la leçon » (optionnel : anciennes ressources). */
+  category?: DocumentCategory | '';
+  audience?: DocumentAudience | '';
+  pdfUrl?: string;
+  wordUrl?: string;
+  latexUrl?: string;
+}
+
+export type DocumentCategory =
+  | 'cours'
+  | 'resume'
+  | 'exercices'
+  | 'exercices-corriges'
+  | 'ardoise'
+  | 'evaluation'
+  | 'autre';
+
+export type DocumentAudience = 'eleve' | 'professeur' | 'tous';
+
+export const DOCUMENT_CATEGORY_OPTIONS: Array<{ value: DocumentCategory; label: string }> = [
+  { value: 'cours', label: 'Cours' },
+  { value: 'resume', label: 'Résumé' },
+  { value: 'exercices', label: 'Exercices' },
+  { value: 'exercices-corriges', label: 'Exercices corrigés' },
+  { value: 'ardoise', label: 'Exercices type ardoise' },
+  { value: 'evaluation', label: 'Évaluation' },
+  { value: 'autre', label: 'Autre document' },
+];
+
+export const DOCUMENT_AUDIENCE_OPTIONS: Array<{ value: DocumentAudience; label: string }> = [
+  { value: 'eleve', label: 'Version élève' },
+  { value: 'professeur', label: 'Version professeur' },
+  { value: 'tous', label: 'Commune (élève et professeur)' },
+];
+
+/** Vrai si la ressource possède au moins un lien téléchargeable. */
+export function hasResourceLink(resource: Resource) {
+  return Boolean(
+    resource.fileUrl || resource.externalUrl || resource.pdfUrl || resource.wordUrl || resource.latexUrl
+  );
+}
+
+/** Premier lien disponible, pour les listes qui n'affichent qu'un bouton. */
+export function getPrimaryResourceLink(resource: Resource) {
+  return resource.fileUrl || resource.externalUrl || resource.pdfUrl || resource.wordUrl || resource.latexUrl || '';
+}
+
+/** Ressource à afficher dans le tableau « Documents de la leçon ». */
+export function isLessonDocument(resource: Resource) {
+  return Boolean(resource.category && (resource.pdfUrl || resource.wordUrl || resource.latexUrl));
 }
 
 export interface Exercise extends BaseEntity {

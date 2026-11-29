@@ -3,7 +3,7 @@ import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { courseService, resourceService } from '../../../lib/firestore';
-import { RESOURCE_TYPE_OPTIONS } from '../../types';
+import { DOCUMENT_AUDIENCE_OPTIONS, DOCUMENT_CATEGORY_OPTIONS, RESOURCE_TYPE_OPTIONS } from '../../types';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
 import {
   getAcademicCycles,
@@ -43,6 +43,11 @@ const ResourceForm = () => {
     externalUrl: '',
     filePath: '',
     size: '',
+    category: '',
+    audience: '',
+    pdfUrl: '',
+    wordUrl: '',
+    latexUrl: '',
   });
 
   React.useEffect(() => {
@@ -79,6 +84,11 @@ const ResourceForm = () => {
           externalUrl: resource.externalUrl || '',
           filePath: resource.filePath || '',
           size: resource.size || '',
+          category: resource.category || '',
+          audience: resource.audience || '',
+          pdfUrl: resource.pdfUrl || '',
+          wordUrl: resource.wordUrl || '',
+          latexUrl: resource.latexUrl || '',
           createdAt: resource.createdAt,
           updatedAt: resource.updatedAt,
         });
@@ -179,6 +189,11 @@ const ResourceForm = () => {
         imageUrl: normalizedExternalUrl ? '' : formData.imageUrl,
         filePath: normalizedExternalUrl ? '' : formData.filePath,
         size: normalizedExternalUrl ? '' : formData.size,
+        category: formData.category || '',
+        audience: formData.category ? formData.audience || 'tous' : '',
+        pdfUrl: normalizeExternalFileUrl(formData.pdfUrl || ''),
+        wordUrl: normalizeExternalFileUrl(formData.wordUrl || ''),
+        latexUrl: normalizeExternalFileUrl(formData.latexUrl || ''),
       });
       navigate('/admin/resources');
     } catch (err) {
@@ -361,7 +376,7 @@ const ResourceForm = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <label className="text-sm font-bold text-text-primary">Lien public web</label>
+            <label className="text-sm font-bold text-text-primary">Lien public web (ancien format)</label>
             <input
               type="url"
               value={formData.externalUrl}
@@ -398,6 +413,78 @@ const ResourceForm = () => {
               <option value="draft">Brouillon</option>
               <option value="published">Publié</option>
             </select>
+          </div>
+        </div>
+
+
+        <div className="pt-6 border-t border-border-light space-y-6">
+          <div>
+            <h2 className="text-lg font-bold text-text-primary">Documents de la leçon</h2>
+            <p className="text-xs text-text-tertiary mt-1">
+              Choisis une catégorie pour afficher ce document dans le tableau de la leçon, avec ses liens PDF, Word et LaTeX.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label htmlFor="resource-category" className="text-sm font-bold text-text-primary">Catégorie</label>
+              <select
+                id="resource-category"
+                value={formData.category || ''}
+                onChange={(event) =>
+                  setFormData((current) => ({ ...current, category: event.target.value as Resource['category'] }))
+                }
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="">Non classé (ancien format)</option>
+                {DOCUMENT_CATEGORY_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="resource-audience" className="text-sm font-bold text-text-primary">Version</label>
+              <select
+                id="resource-audience"
+                value={formData.audience || 'tous'}
+                disabled={!formData.category}
+                onChange={(event) =>
+                  setFormData((current) => ({ ...current, audience: event.target.value as Resource['audience'] }))
+                }
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
+              >
+                {DOCUMENT_AUDIENCE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {([
+              { key: 'pdfUrl', label: 'Lien PDF' },
+              { key: 'wordUrl', label: 'Lien Word' },
+              { key: 'latexUrl', label: 'Lien LaTeX' },
+            ] as const).map((field) => (
+              <div key={field.key} className="space-y-2">
+                <label htmlFor={`resource-${field.key}`} className="text-sm font-bold text-text-primary">{field.label}</label>
+                <input
+                  id={`resource-${field.key}`}
+                  type="url"
+                  value={formData[field.key] || ''}
+                  disabled={!formData.category}
+                  onChange={(event) => setFormData((current) => ({ ...current, [field.key]: event.target.value }))}
+                  onBlur={(event) => {
+                    const normalizedUrl = normalizeExternalFileUrl(event.target.value);
+                    setFormData((current) => ({ ...current, [field.key]: normalizedUrl }));
+                  }}
+                  placeholder="https://... ou partage Google Drive"
+                  className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
+                />
+              </div>
+            ))}
           </div>
         </div>
 

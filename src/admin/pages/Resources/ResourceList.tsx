@@ -5,7 +5,7 @@ import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
 import { courseService, resourceService } from '../../../lib/firestore';
 import { formatDate, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
-import type { Course, Resource } from '../../types';
+import { DOCUMENT_AUDIENCE_OPTIONS, DOCUMENT_CATEGORY_OPTIONS, getPrimaryResourceLink, hasResourceLink, type Course, type Resource } from '../../types';
 
 const ResourceList = () => {
   const [resources, setResources] = React.useState<Resource[]>([]);
@@ -126,7 +126,14 @@ const ResourceList = () => {
                     <div className="font-bold text-text-primary">{resource.title}</div>
                     <p className="text-xs text-text-secondary mt-1">{resource.description || 'Sans description'}</p>
                   </td>
-                  <td className="px-6 py-4 text-sm text-text-secondary uppercase">{resource.type}</td>
+                  <td className="px-6 py-4 text-sm text-text-secondary">{resource.category ? (
+                    <>
+                      <div className="font-bold text-text-primary">{DOCUMENT_CATEGORY_OPTIONS.find((option) => option.value === resource.category)?.label}</div>
+                      <div className="text-xs">{DOCUMENT_AUDIENCE_OPTIONS.find((option) => option.value === resource.audience)?.label}</div>
+                    </>
+                  ) : (
+                    <span className="uppercase">{resource.type}</span>
+                  )}</td>
                   <td className="px-6 py-4 text-sm text-text-secondary">{courseMap.get(resource.courseId || '') || 'Global'}</td>
                   <td className="px-6 py-4">
                     <span className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ${getStatusClasses(resource.status)}`}>
@@ -136,9 +143,9 @@ const ResourceList = () => {
                   <td className="px-6 py-4 text-sm text-text-secondary">{formatDate(resource.updatedAt || resource.createdAt)}</td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      {resource.fileUrl || resource.externalUrl ? (
+                      {hasResourceLink(resource) ? (
                         <a
-                          href={resource.fileUrl || resource.externalUrl}
+                          href={getPrimaryResourceLink(resource)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-2 text-text-tertiary hover:text-primary hover:bg-surface-strong rounded-lg transition-all"
