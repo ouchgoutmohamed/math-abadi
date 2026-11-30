@@ -10,6 +10,7 @@ import {
   toPlainText,
   type QuizParseResult,
 } from '@/src/lib/quiz';
+import { buildQuizPrompt, QUIZ_PROMPT_TEMPLATE } from '@/src/lib/quizPrompt';
 
 const errorsOf = (result: QuizParseResult) => (result.ok === false ? result.errors : []);
 
@@ -75,6 +76,56 @@ describe('parseQuizJson', () => {
   it('refuses an empty text', () => {
     const result = parseQuizJson('   ');
     expect(result.ok).toBe(false);
+  });
+
+  it('accepts a block copied with its ```json fences and keeps only the JSON', () => {
+    const json = JSON.stringify(validQuiz, null, 2);
+    const result = parseQuizJson(`Jeu 1 :\n\`\`\`json\n${json}\n\`\`\`\n`);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.json).toBe(json);
+    expect(result.quiz.questions).toHaveLength(3);
+  });
+
+  it('keeps line numbers right when fences surround a broken block', () => {
+    const result = parseQuizJson('```json\n{\n  "title": "Test",\n  "mode": "revision"\n  "questions": []\n}\n```');
+    expect(errorsOf(result)[0]).toMatch(/ligne 5/);
+  });
+
+  it('explains that the two games of the prompt go into two resources', () => {
+    const revision = JSON.stringify({ ...validQuiz, title: 'Arithmétique dans N — Réviser le cours' }, null, 2);
+    const exercices = JSON.stringify({ ...validQuiz, title: "Arithmétique dans N — S'exercer", mode: 'exercices' }, null, 2);
+    const result = parseQuizJson(`\`\`\`json\n${revision}\n\`\`\`\n\n\`\`\`json\n${exercices}\n\`\`\``);
+    expect(result.ok).toBe(false);
+    expect(errorsOf(result)).toEqual([
+      expect.stringContaining('Tu as collé 2 jeux à la fois (« Arithmétique dans N — Réviser le cours », « Arithmétique dans N — S\'exercer »)'),
+    ]);
+    expect(errorsOf(result)[0]).toContain('une autre ressource « Jeu QCM »');
+  });
+
+  it('does not mistake an extra closing brace for two games', () => {
+    const result = parseQuizJson('{"title": "T", "mode": "revision", "questions": [{"type": "vrai_faux"}}, {"question": "Q", "answer": true}]}');
+    expect(result.ok).toBe(false);
+    expect(errorsOf(result)[0]).toContain("Le JSON n'est pas valide");
+  });
+});
+
+describe('buildQuizPrompt', () => {
+  it('fills the lesson, the level and the number of questions', () => {
+    const prompt = buildQuizPrompt({ lesson: 'Arithmétique dans N', level: 'Tronc commun', count: 10 });
+    expect(prompt).toContain('Leçon : Arithmétique dans N — Niveau : Tronc commun — 10 questions par jeu.');
+    expect(prompt).toContain('{"title": "Arithmétique dans N — Réviser le cours", "mode": "revision", "lesson": "Arithmétique dans N", "level": "Tronc commun"');
+    expect(prompt).not.toMatch(/\[LEÇON\]|\[NIVEAU\]|\[10 ou 15\]/);
+  });
+
+  it('keeps the placeholders when nothing is chosen, and the doubled backslashes', () => {
+    expect(buildQuizPrompt()).toBe(QUIZ_PROMPT_TEMPLATE);
+    expect(QUIZ_PROMPT_TEMPLATE).toContain('$\\\\frac{a}{b}$, $\\\\mathbb{N}$');
+  });
+
+  it('keeps a lesson title with $ or quotes safe inside the JSON line', () => {
+    const prompt = buildQuizPrompt({ lesson: 'Le "produit scalaire" $u$' });
+    expect(prompt).toContain('"lesson": "Le « produit scalaire » $u$"');
   });
 });
 

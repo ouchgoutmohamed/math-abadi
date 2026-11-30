@@ -1,13 +1,14 @@
 import React from 'react';
-import { ArrowLeft, Loader2, Save } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { courseService, resourceService } from '../../../lib/firestore';
 import { DOCUMENT_AUDIENCE_OPTIONS, DOCUMENT_CATEGORY_OPTIONS, RESOURCE_TYPE_OPTIONS } from '../../types';
-import { describeQuizContent, parseQuizJson, QUIZ_MODE_LABELS } from '../../../lib/quiz';
+import { describeQuizContent, parseQuizJson, QUIZ_MODE_LABELS, toPlainText } from '../../../lib/quiz';
+import { buildQuizPrompt, QUIZ_PROMPT_COUNTS, type QuizPromptCount } from '../../../lib/quizPrompt';
 
 const QUIZ_JSON_PLACEHOLDER = `{
-  "title": "Arithmétique dans N – Révision",
+  "title": "Arithmétique dans N — Réviser le cours",
   "mode": "revision",
   "lesson": "Arithmétique dans N",
   "level": "Tronc commun",
@@ -19,8 +20,10 @@ const QUIZ_JSON_PLACEHOLDER = `{
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
 import {
   getAcademicCycles,
+  getAcademicFiliere,
   getAcademicFilieres,
   getAcademicLevels,
+  getLevelLabel,
   getFiliereIds,
   getFiliereRequirement,
   matchesFiliere,
@@ -130,6 +133,36 @@ const ResourceForm = () => {
     () => (isQuiz && formData.quizJson?.trim() ? parseQuizJson(formData.quizJson) : null),
     [isQuiz, formData.quizJson]
   );
+  const [promptCount, setPromptCount] = React.useState<QuizPromptCount>(15);
+  const [promptCopied, setPromptCopied] = React.useState(false);
+  const promptRef = React.useRef<HTMLTextAreaElement>(null);
+  const quizCourse = courses.find((course) => course.id === formData.courseId);
+  const quizPrompt = React.useMemo(() => {
+    if (!quizCourse) {
+      return buildQuizPrompt({ count: promptCount });
+    }
+    const filieres = getFiliereIds(quizCourse)
+      .map((filiereId) => getAcademicFiliere(filiereId)?.shortName)
+      .filter(Boolean);
+    return buildQuizPrompt({
+      lesson: toPlainText(quizCourse.title),
+      level: `${getLevelLabel(quizCourse.levelId)}${filieres.length ? ` (${filieres.join(', ')})` : ''}`,
+      count: promptCount,
+    });
+  }, [quizCourse, promptCount]);
+
+  React.useEffect(() => setPromptCopied(false), [quizPrompt]);
+
+  const copyQuizPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(quizPrompt);
+      setPromptCopied(true);
+    } catch {
+      // Presse-papiers refusé : on sélectionne le texte pour un Ctrl+C manuel.
+      promptRef.current?.select();
+    }
+  };
+
   const filiereRequirement = getFiliereRequirement(formData);
   const showFiliereField = shouldShowFiliereField(formData);
   const filteredCourses = React.useMemo(
@@ -193,6 +226,7 @@ const ResourceForm = () => {
     }
 
     let quizTitle = '';
+    let quizJson = '';
     if (isQuiz) {
       const parsedQuiz = parseQuizJson(formData.quizJson);
       if (!parsedQuiz.ok) {
@@ -202,6 +236,8 @@ const ResourceForm = () => {
         return;
       }
       quizTitle = parsedQuiz.quiz.title;
+      // Le jeu seul, sans balises ```json ni texte autour.
+      quizJson = parsedQuiz.json;
     }
 
     try {
@@ -210,7 +246,7 @@ const ResourceForm = () => {
       const quizFields = isQuiz
         ? {
             title: formData.title.trim() || quizTitle,
-            quizJson: (formData.quizJson || '').trim(),
+            quizJson,
             category: '' as const,
             audience: 'tous' as const,
             externalUrl: '',
@@ -478,6 +514,47 @@ const ResourceForm = () => {
               le premier choix est la bonne réponse : le site mélange l’ordre à l’affichage. Textes en Markdown, LaTeX entre $...$.
             </p>
           </div>
+          <details className="rounded-2xl border border-border-light bg-surface-muted p-4">
+            <summary className="cursor-pointer text-sm font-bold text-text-primary">Prompt pour créer les jeux avec une IA</summary>
+            <div className="mt-3 space-y-3">
+              <p className="text-xs text-text-tertiary">
+                Donne ce prompt à l’IA avec le cours et la série d’exercices. Elle répond par deux blocs JSON (« Réviser le cours »,
+                puis « S’exercer ») : colle chaque bloc dans une ressource « Jeu QCM » à part, car le site gère un jeu par ressource.{' '}
+                {quizCourse
+                  ? 'La leçon et le niveau sont repris du cours choisi.'
+                  : 'Choisis le cours ci-dessus pour remplir la leçon et le niveau.'}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <label htmlFor="quiz-prompt-count" className="text-xs font-bold text-text-primary">Questions par jeu</label>
+                <select
+                  id="quiz-prompt-count"
+                  value={promptCount}
+                  onChange={(event) => setPromptCount(Number(event.target.value) as QuizPromptCount)}
+                  className="px-3 py-2 bg-surface border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+                >
+                  {QUIZ_PROMPT_COUNTS.map((count) => (
+                    <option key={count} value={count}>{count}</option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => void copyQuizPrompt()}
+                  className="px-4 py-2 bg-primary text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-primary-hover"
+                >
+                  {promptCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {promptCopied ? 'Prompt copié' : 'Copier le prompt'}
+                </button>
+              </div>
+              <textarea
+                ref={promptRef}
+                readOnly
+                rows={10}
+                aria-label="Prompt pour créer les jeux QCM"
+                value={quizPrompt}
+                className="w-full px-4 py-3 bg-surface border border-border-light rounded-xl text-xs leading-relaxed font-mono outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+          </details>
           <div className="space-y-2">
             <label htmlFor="resource-quiz-json" className="text-sm font-bold text-text-primary">Données du jeu (JSON)</label>
             <textarea

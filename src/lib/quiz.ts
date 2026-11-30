@@ -8,6 +8,8 @@
  *    {"type": "qcm2", "question": "...", "choices": ["bonne réponse", "piège"], ...},
  *    {"type": "vrai_faux", "question": "affirmation", "answer": true, ...}]}
  * Le premier choix est toujours la bonne réponse : l'ordre est mélangé à l'affichage.
+ * Un seul jeu par ressource. Les balises ```json et le texte autour du bloc sont ignorés ;
+ * deux jeux collés ensemble donnent un message clair. Le prompt qui produit ce format est dans quizPrompt.ts.
  */
 
 export type QuizMode = 'revision' | 'exercices';
@@ -41,7 +43,8 @@ export interface QuizData {
   questions: QuizQuestion[];
 }
 
-export type QuizParseResult = { ok: true; quiz: QuizData } | { ok: false; errors: string[] };
+/** En cas de succès, « json » est le texte JSON du jeu seul, sans balises ``` ni texte autour : c'est lui qu'on enregistre. */
+export type QuizParseResult = { ok: true; quiz: QuizData; json: string } | { ok: false; errors: string[] };
 
 export const QUIZ_MODE_LABELS: Record<QuizMode, string> = {
   revision: 'Réviser le cours',
@@ -88,6 +91,50 @@ function syntaxErrorMessage(text: string, error: unknown) {
   const detail = raw.replace(/^JSON\.parse:\s*/i, '').replace(/\s*\(line \d+ column \d+\)\s*$/i, '');
   const where = location ? ` à la ligne ${location.line}, colonne ${location.column}` : '';
   return `Le JSON n'est pas valide${where} (${detail}). Vérifie les virgules, les guillemets droits " " et les accolades. Dans le LaTeX, chaque barre oblique inverse doit être doublée : \\\\frac, \\\\sqrt…`;
+}
+
+/**
+ * Les IA rendent le JSON dans un bloc de code : on efface les lignes ```json et ```.
+ * Elles deviennent des lignes vides pour que les numéros de ligne des erreurs restent justes.
+ */
+function blankCodeFences(text: string) {
+  return text.replace(/^[ \t]*```[a-zA-Z]*[ \t]*$/gm, '');
+}
+
+/** Objets { ... } de premier niveau du texte, dans l'ordre (les accolades dans les chaînes sont ignorées). */
+function topLevelObjects(text: string) {
+  const objects: string[] = [];
+  let depth = 0;
+  let start = -1;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === '"') inString = false;
+    } else if (char === '"') {
+      inString = depth > 0;
+    } else if (char === '{') {
+      if (depth === 0) start = i;
+      depth += 1;
+    } else if (char === '}' && depth > 0) {
+      depth -= 1;
+      if (depth === 0) objects.push(text.slice(start, i + 1));
+    }
+  }
+
+  return objects;
+}
+
+function tryParse(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Morceaux de LaTeX en ligne ($...$), hors formules centrées ($$...$$). */
@@ -239,16 +286,41 @@ function validateQuestion(value: unknown, index: number, errors: string[]): Quiz
 
 /** Lit et vérifie le JSON d'un jeu. Renvoie des messages d'erreur précis, en français. */
 export function parseQuizJson(text: string | null | undefined): QuizParseResult {
-  const source = (text || '').trim();
-  if (!source) {
+  // Pas de trim avant la lecture : les lignes et colonnes des erreurs restent celles de la zone de texte.
+  const source = blankCodeFences(text || '');
+  if (!source.trim()) {
     return { ok: false, errors: ['Colle les données du jeu (JSON) dans la zone prévue.'] };
   }
 
   let data: unknown;
+  let json = source.trim();
   try {
     data = JSON.parse(source);
   } catch (error) {
-    return { ok: false, errors: [syntaxErrorMessage(source, error)] };
+    const blocks = topLevelObjects(source);
+    const games = blocks
+      .map(tryParse)
+      .filter((value): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value))
+      .filter((value) => 'questions' in value || 'mode' in value);
+
+    // Le prompt donne deux blocs (Réviser le cours, puis S'exercer) : un seul par ressource.
+    if (games.length >= 2) {
+      const titles = games.map((game) => (isNonEmptyString(game.title) ? `« ${game.title.trim()} »` : '')).filter(Boolean);
+      return {
+        ok: false,
+        errors: [
+          `Tu as collé ${games.length} jeux à la fois${titles.length ? ` (${titles.join(', ')})` : ''}. Le site gère un jeu par ressource : garde ici un seul bloc { ... }, puis crée une autre ressource « Jeu QCM » pour l'autre jeu.`,
+        ],
+      };
+    }
+
+    // Un seul bloc entouré de texte (« Jeu 1 : », « json »…) : on garde le bloc.
+    const single = blocks.length === 1 ? tryParse(blocks[0]) : undefined;
+    if (single === undefined) {
+      return { ok: false, errors: [syntaxErrorMessage(source, error)] };
+    }
+    data = single;
+    json = blocks[0];
   }
 
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
@@ -310,6 +382,7 @@ export function parseQuizJson(text: string | null | undefined): QuizParseResult 
       ...(isNonEmptyString(root.level) ? { level: root.level.trim() } : {}),
       questions,
     },
+    json,
   };
 }
 

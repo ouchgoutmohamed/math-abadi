@@ -173,6 +173,59 @@ describe('Admin course-linked forms integration', () => {
     });
   });
 
+  it('ResourceForm gives the QCM prompt for the chosen lesson and takes one game per resource', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ResourceForm />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(screen.getByText('Ajouter une ressource')).toBeInTheDocument());
+
+    const selects = screen.getAllByRole('combobox');
+    await user.selectOptions(selects[0], 'quiz');
+
+    const promptField = screen.getByLabelText('Prompt pour créer les jeux QCM') as HTMLTextAreaElement;
+    expect(promptField.value).toContain('Leçon : [LEÇON] — Niveau : [NIVEAU] — 15 questions par jeu.');
+
+    await user.selectOptions(selects[1], 'college');
+    await user.selectOptions(selects[2], '1apic');
+    await waitFor(() => expect(screen.getByText('Cours fonctions')).toBeInTheDocument());
+    await user.selectOptions(screen.getByRole('option', { name: 'Cours fonctions' }).closest('select')!, 'course-1');
+    await user.selectOptions(screen.getByLabelText('Questions par jeu'), '10');
+
+    expect(promptField.value).toContain('Leçon : Cours fonctions — Niveau : 1ère année collège — 10 questions par jeu.');
+    expect(promptField.value).toContain('{"title": "Cours fonctions — S\'exercer", "mode": "exercices"');
+
+    await user.click(screen.getByRole('button', { name: 'Copier le prompt' }));
+    expect(screen.getByRole('button', { name: 'Prompt copié' })).toBeInTheDocument();
+    await expect(navigator.clipboard.readText()).resolves.toBe(promptField.value);
+
+    const game = (title: string, mode: string) =>
+      JSON.stringify({ title, mode, questions: [{ type: 'vrai_faux', question: 'Q', answer: true }] }, null, 2);
+    const revision = game('Cours fonctions — Réviser le cours', 'revision');
+    const jsonField = screen.getByLabelText('Données du jeu (JSON)');
+
+    await user.click(jsonField);
+    await user.paste(`\`\`\`json\n${revision}\n\`\`\`\n\n\`\`\`json\n${game("Cours fonctions — S'exercer", 'exercices')}\n\`\`\``);
+    expect(screen.getByRole('alert')).toHaveTextContent('Tu as collé 2 jeux à la fois');
+    expect(screen.getByRole('alert')).toHaveTextContent('crée une autre ressource « Jeu QCM »');
+
+    await user.clear(jsonField);
+    await user.paste(`\`\`\`json\n${revision}\n\`\`\``);
+    expect(screen.getByRole('status')).toHaveTextContent('Cours fonctions — Réviser le cours · 1 question (1 vrai/faux)');
+
+    await user.click(screen.getByRole('button', { name: /enregistrer/i }));
+
+    await waitFor(() => {
+      expect(services.resourceService.saveResource).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ title: 'Cours fonctions — Réviser le cours', quizJson: revision })
+      );
+    });
+  });
+
   it('ExerciseForm selects a course and saves course metadata without chapter selection', async () => {
     render(
       <MemoryRouter>
