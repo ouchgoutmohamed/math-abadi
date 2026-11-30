@@ -3,7 +3,7 @@ import type { Timestamp } from 'firebase/firestore';
 export type FirestoreDate = Timestamp | Date | string | null | undefined;
 export type PublishStatus = 'draft' | 'published';
 export type DifficultyLevel = 'Débutant' | 'Intermédiaire' | 'Avancé' | 'Expert';
-export type ResourceKind = 'pdf' | 'image' | 'video' | 'link' | 'exam';
+export type ResourceKind = 'pdf' | 'image' | 'video' | 'link' | 'exam' | 'quiz';
 export type MediaKind = 'image' | 'pdf' | 'video' | 'other';
 export type ExamSession = 'normale' | 'rattrapage' | 'blanc';
 export type UserRole = 'admin' | 'user';
@@ -72,6 +72,8 @@ export interface Course extends BaseEntity {
   coverImagePath?: string;
   objectives: string[];
   tags: string[];
+  /** Mots-clés affichés sous le titre de la leçon (ex. PGCD, PPCM, nombres premiers). */
+  keywords?: string[];
   authorId?: string;
   authorName?: string;
 }
@@ -98,6 +100,8 @@ export interface Resource extends BaseEntity {
   pdfUrl?: string;
   wordUrl?: string;
   latexUrl?: string;
+  /** Jeu QCM (type « quiz ») : le JSON du jeu, tel que saisi dans l'admin. */
+  quizJson?: string;
 }
 
 export type DocumentCategory =
@@ -221,7 +225,7 @@ export interface AdminAuthorization extends BaseEntity {
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
-  siteName: 'MathMaroc',
+  siteName: 'Abadi Maths',
   tagline: 'Excellence en mathématiques au Maroc.',
   seoDescription:
     'Plateforme pédagogique gratuite proposant des cours, exercices et ressources de mathématiques du collège au lycée.',
@@ -250,6 +254,7 @@ export const RESOURCE_TYPE_OPTIONS: Array<{ value: ResourceKind; label: string }
   { value: 'video', label: 'Vidéo' },
   { value: 'link', label: 'Lien externe' },
   { value: 'exam', label: 'Sujet / examen' },
+  { value: 'quiz', label: 'Jeu QCM' },
 ];
 
 export const EXAM_SESSION_OPTIONS: Array<{ value: ExamSession; label: string }> = [

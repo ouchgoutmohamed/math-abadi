@@ -5,4 +5,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /admin
 
-Sitemap: https://mathmaroc.ma/sitemap.xml
+Sitemap: https://www.abdellahabadi.com/sitemap.xml

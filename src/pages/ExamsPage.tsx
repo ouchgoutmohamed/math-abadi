@@ -73,8 +73,8 @@ const ExamsPage = () => {
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
       <SEO
-        title="Examens de Mathématiques | MathMaroc"
-        description="Sujets et corrections d'examens de mathématiques publiés sur MathMaroc."
+        title="Examens de Mathématiques"
+        description="Sujets et corrections d'examens de mathématiques publiés sur Abadi Maths."
       />
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">

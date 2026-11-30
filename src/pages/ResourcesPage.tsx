@@ -42,7 +42,8 @@ const ResourcesPage = () => {
     setError('');
     try {
       const data = await resourceService.getResources();
-      setResources(data || []);
+      // Les jeux QCM se jouent depuis la page de leur leçon.
+      setResources((data || []).filter((resource) => resource.type !== 'quiz'));
     } catch (error) {
       console.error('Error fetching resources:', error);
       setError('Impossible de charger les ressources publiées.');
@@ -58,7 +59,7 @@ const ResourcesPage = () => {
   return (
     <div className="container mx-auto px-4 py-12 space-y-16">
       <SEO 
-        title="Ressources Mathématiques | MathMaroc"
+        title="Ressources Mathématiques"
         description="Bibliothèque de ressources gratuites : PDF, vidéos, examens nationaux et outils pour les mathématiques."
       />
 

@@ -77,7 +77,7 @@ const LevelPage = () => {
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
       <SEO
-        title={`${levelName} - ${cycleName} | MathMaroc`}
+        title={`${levelName} - ${cycleName}`}
         description={`Tous les cours de mathématiques pour la ${levelName} du ${cycleName} au Maroc.`}
       />
 

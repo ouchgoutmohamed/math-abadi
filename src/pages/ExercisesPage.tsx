@@ -108,7 +108,7 @@ const ExercisesPage = () => {
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
       <SEO 
-        title="Devoirs de Mathématiques | MathMaroc"
+        title="Devoirs de Mathématiques"
         description="Banque de devoirs de mathématiques corrigés pour tous les niveaux du collège et du lycée au Maroc."
       />
 

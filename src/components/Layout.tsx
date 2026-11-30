@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
-  BookOpen, 
   Facebook,
   Home, 
   ChevronRight, 
@@ -16,7 +15,10 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/src/lib/utils';
-import { courseService, curriculumService, cycleService, levelService, settingsService } from '../lib/firestore';
+import { BRAND_NAME } from '@/src/lib/brand';
+import { toPlainText } from '@/src/lib/quiz';
+import { BrandLogo } from './BrandLogo';
+import { courseService, curriculumService, cycleService, levelService, resourceService, settingsService } from '../lib/firestore';
 import type { Cycle, Level, SiteSettings } from '../admin/types';
 
 interface LayoutProps {
@@ -81,6 +83,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           const course = await courseService.getCourse(courseId);
           if (course) {
             nextLabels[courseId] = course.title;
+          }
+        }
+
+        if (breadcrumbs[5] === 'jeu' && breadcrumbs[6]) {
+          const quiz = await resourceService.getResource(breadcrumbs[6]);
+          if (quiz) {
+            nextLabels[breadcrumbs[6]] = toPlainText(quiz.title);
           }
         }
 
@@ -160,6 +169,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         if (index === 4) {
           return breadcrumbLabels[crumb] || crumb;
         }
+
+        if (index === 5 && crumb === 'jeu') {
+          return 'Jeu QCM';
+        }
+
+        if (index === 6 && breadcrumbs[5] === 'jeu') {
+          return breadcrumbLabels[crumb] || 'Partie';
+        }
       }
 
       if (previousCrumb === 'curriculum') {
@@ -176,14 +193,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-border bg-surface/80 backdrop-blur-md">
         <div className="container mx-auto px-4 h-20 flex items-center justify-between">
-          <Link to="/" onClick={closeMenus} className="flex items-center gap-2 group">
-            <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 active:scale-95">
-              <BookOpen className="text-white w-7 h-7" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-xl tracking-tight leading-none">{settings?.siteName || 'MathMaroc'}</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-text-tertiary mt-1">Excellence Maths</span>
-            </div>
+          <Link
+            to="/"
+            onClick={closeMenus}
+            aria-label={`${BRAND_NAME} — accueil`}
+            className="flex items-center group transition-transform hover:scale-[1.02] active:scale-95"
+          >
+            <BrandLogo />
           </Link>
 
           {/* Desktop Nav */}
@@ -335,11 +351,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
             <div className="col-span-1 lg:col-span-1">
-              <div className="flex items-center gap-2 mb-6">
-                <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
-                  <BookOpen className="text-white w-6 h-6" />
-                </div>
-                <span className="font-bold text-xl tracking-tight">{settings?.siteName || 'MathMaroc'}</span>
+              <div className="mb-6">
+                <BrandLogo />
               </div>
               <p className="text-text-secondary max-w-sm leading-relaxed">
                 {settings?.seoDescription || "La plateforme de référence pour l'apprentissage des mathématiques au Maroc. Cours, exercices et ressources gratuites."}
@@ -398,9 +411,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <div className="mt-8">
                 <h4 className="font-bold mb-4 text-text-primary">Contact</h4>
                 <ul className="space-y-3 text-sm text-text-secondary">
-                  <li className="flex items-center gap-2 hover:text-primary cursor-pointer">
-                    <Mail className="w-4 h-4" /> {settings?.contactEmail || 'contact@mathmaroc.com'}
-                  </li>
+                  {settings?.contactEmail ? (
+                    <li>
+                      <a href={`mailto:${settings.contactEmail}`} className="flex items-center gap-2 hover:text-primary">
+                        <Mail className="w-4 h-4" /> {settings.contactEmail}
+                      </a>
+                    </li>
+                  ) : null}
                   <li className="flex items-center gap-2 hover:text-primary">
                     <FileText className="w-4 h-4" /> {settings?.tagline || 'Plateforme pédagogique de mathématiques'}
                   </li>
@@ -409,7 +426,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             </div>
           </div>
           <div className="border-t border-border-light mt-16 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-text-tertiary">
-            <p>© {new Date().getFullYear()} MathMaroc. Tous droits réservés.</p>
+            <p>© {new Date().getFullYear()} {BRAND_NAME}. Tous droits réservés.</p>
             <div className="flex gap-6">
               <Link to="/resources" className="hover:text-primary">Ressources</Link>
               <Link to="/exercises" className="hover:text-primary">Devoirs</Link>

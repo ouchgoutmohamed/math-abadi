@@ -135,7 +135,7 @@ export function makeFiliere(overrides: Partial<Filiere> = {}): Filiere {
 
 export function makeSiteSettings(overrides: Partial<SiteSettings> = {}): SiteSettings {
   return {
-    siteName: 'MathMaroc',
+    siteName: 'Abadi Maths',
     tagline: 'Excellence en mathématiques',
     seoDescription: 'SEO',
     contactEmail: 'contact@example.com',

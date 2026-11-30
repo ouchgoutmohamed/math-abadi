@@ -1,0 +1,42 @@
+import React from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import { cn } from '../lib/utils';
+
+interface MathTextProps {
+  children: string;
+  /** Rendu sur une ligne (choix de réponse, titres) : pas de paragraphes. */
+  inline?: boolean;
+  className?: string;
+}
+
+const inlineComponents = {
+  p: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+};
+
+/** Markdown + LaTeX entre $...$ : même rendu (remark-math + KaTeX) que les pages de cours. */
+export function MathText({ children, inline = false, className }: MathTextProps) {
+  const content = (
+    <ReactMarkdown
+      remarkPlugins={[remarkMath]}
+      rehypePlugins={[rehypeKatex]}
+      components={inline ? inlineComponents : undefined}
+    >
+      {children}
+    </ReactMarkdown>
+  );
+
+  return inline ? (
+    <span className={className}>{content}</span>
+  ) : (
+    <div
+      className={cn(
+        'leading-relaxed [&_p]:mb-3 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-3 [&_strong]:font-bold [&_.katex-display]:my-3 [&_.katex-display]:overflow-x-auto',
+        className
+      )}
+    >
+      {content}
+    </div>
+  );
+}

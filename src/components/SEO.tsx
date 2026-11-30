@@ -1,11 +1,14 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { BRAND_AUTHOR, BRAND_LOGO_URL, BRAND_NAME, SITE_URL } from '../lib/brand';
 
 interface SEOProps {
+  /** Nom de la page, sans le nom du site : le titre devient « Nom de la page | Abadi Maths ». */
   title: string;
   description: string;
   type?: 'website' | 'article' | 'course';
   image?: string;
+  keywords?: string[];
   courseData?: {
     name: string;
     description: string;
@@ -13,49 +16,74 @@ interface SEOProps {
   };
 }
 
-export const SEO: React.FC<SEOProps> = ({ 
-  title, 
-  description, 
-  type = 'website', 
-  image = 'https://picsum.photos/seed/edu/1200/630',
+const DEFAULT_IMAGE = `${SITE_URL}${BRAND_LOGO_URL}`;
+
+export function buildPageTitle(title: string) {
+  const cleanTitle = title.trim();
+  if (!cleanTitle || cleanTitle === BRAND_NAME) {
+    return BRAND_NAME;
+  }
+
+  return cleanTitle.endsWith(`| ${BRAND_NAME}`) ? cleanTitle : `${cleanTitle} | ${BRAND_NAME}`;
+}
+
+export const SEO: React.FC<SEOProps> = ({
+  title,
+  description,
+  type = 'website',
+  image,
+  keywords,
   courseData
 }) => {
-  const siteName = 'EduVantage';
-  const fullTitle = `${title} | ${siteName}`;
+  const fullTitle = buildPageTitle(title);
+  const shareImage = image || DEFAULT_IMAGE;
+  const path = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const canonicalUrl = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/+$/, '')}`;
+
+  const publisher = {
+    "@type": "Organization",
+    "name": BRAND_NAME,
+    "url": SITE_URL,
+    "logo": DEFAULT_IMAGE,
+    "founder": { "@type": "Person", "name": BRAND_AUTHOR }
+  };
 
   const jsonLd = courseData ? {
     "@context": "https://schema.org",
     "@type": "Course",
     "name": courseData.name,
     "description": courseData.description,
-    "provider": {
-      "@type": "Organization",
-      "name": courseData.provider,
-      "sameAs": "https://eduvantage.example.com"
-    }
+    "inLanguage": "fr",
+    "provider": { ...publisher, "name": courseData.provider || BRAND_NAME, "sameAs": SITE_URL }
   } : {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": siteName,
-    "url": "https://eduvantage.example.com"
+    "name": BRAND_NAME,
+    "url": SITE_URL,
+    "inLanguage": "fr",
+    "publisher": publisher
   };
 
   return (
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      
+      {keywords && keywords.length > 0 ? <meta name="keywords" content={keywords.join(', ')} /> : null}
+      <link rel="canonical" href={canonicalUrl} />
+
       {/* Open Graph */}
+      <meta property="og:site_name" content={BRAND_NAME} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content={type} />
-      <meta property="og:image" content={image} />
-      
+      <meta property="og:url" content={canonicalUrl} />
+      <meta property="og:image" content={shareImage} />
+
       {/* Twitter */}
-      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image" content={shareImage} />
 
       {/* Structured Data */}
       <script type="application/ld+json">

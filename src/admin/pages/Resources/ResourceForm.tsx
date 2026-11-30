@@ -4,6 +4,18 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
 import { courseService, resourceService } from '../../../lib/firestore';
 import { DOCUMENT_AUDIENCE_OPTIONS, DOCUMENT_CATEGORY_OPTIONS, RESOURCE_TYPE_OPTIONS } from '../../types';
+import { describeQuizContent, parseQuizJson, QUIZ_MODE_LABELS } from '../../../lib/quiz';
+
+const QUIZ_JSON_PLACEHOLDER = `{
+  "title": "Arithmétique dans N – Révision",
+  "mode": "revision",
+  "lesson": "Arithmétique dans N",
+  "level": "Tronc commun",
+  "questions": [
+    {"type": "qcm4", "question": "Que vaut $\\\\mathrm{PGCD}(12, 18)$ ?", "choices": ["6", "3", "12", "36"], "explanation": "...", "topic": "PGCD", "difficulty": 1},
+    {"type": "vrai_faux", "question": "Tout nombre premier est impair.", "answer": false, "explanation": "2 est premier et pair.", "topic": "Nombres premiers", "difficulty": 1}
+  ]
+}`;
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
 import {
   getAcademicCycles,
@@ -48,6 +60,7 @@ const ResourceForm = () => {
     pdfUrl: '',
     wordUrl: '',
     latexUrl: '',
+    quizJson: '',
   });
 
   React.useEffect(() => {
@@ -89,6 +102,7 @@ const ResourceForm = () => {
           pdfUrl: resource.pdfUrl || '',
           wordUrl: resource.wordUrl || '',
           latexUrl: resource.latexUrl || '',
+          quizJson: resource.quizJson || '',
           createdAt: resource.createdAt,
           updatedAt: resource.updatedAt,
         });
@@ -110,6 +124,11 @@ const ResourceForm = () => {
   const filteredFilieres = React.useMemo(
     () => (formData.levelId ? getAcademicFilieres(formData.levelId) : []),
     [formData.levelId]
+  );
+  const isQuiz = formData.type === 'quiz';
+  const quizCheck = React.useMemo(
+    () => (isQuiz && formData.quizJson?.trim() ? parseQuizJson(formData.quizJson) : null),
+    [isQuiz, formData.quizJson]
   );
   const filiereRequirement = getFiliereRequirement(formData);
   const showFiliereField = shouldShowFiliereField(formData);
@@ -173,8 +192,37 @@ const ResourceForm = () => {
       return;
     }
 
+    let quizTitle = '';
+    if (isQuiz) {
+      const parsedQuiz = parseQuizJson(formData.quizJson);
+      if (!parsedQuiz.ok) {
+        setValidationError('Le jeu QCM n’est pas valide : corrige les erreurs indiquées sous « Données du jeu (JSON) ».');
+        setIsSaving(false);
+        submitLockRef.current = false;
+        return;
+      }
+      quizTitle = parsedQuiz.quiz.title;
+    }
+
     try {
       const normalizedExternalUrl = normalizeExternalFileUrl(formData.externalUrl || '');
+      // Un jeu QCM n'a pas de fichier : il est rattaché au cours, en version commune (« tous »).
+      const quizFields = isQuiz
+        ? {
+            title: formData.title.trim() || quizTitle,
+            quizJson: (formData.quizJson || '').trim(),
+            category: '' as const,
+            audience: 'tous' as const,
+            externalUrl: '',
+            fileUrl: '',
+            imageUrl: '',
+            filePath: '',
+            size: '',
+            pdfUrl: '',
+            wordUrl: '',
+            latexUrl: '',
+          }
+        : { quizJson: '' };
 
       await resourceService.saveResource(id || null, {
         ...formData,
@@ -194,6 +242,7 @@ const ResourceForm = () => {
         pdfUrl: normalizeExternalFileUrl(formData.pdfUrl || ''),
         wordUrl: normalizeExternalFileUrl(formData.wordUrl || ''),
         latexUrl: normalizeExternalFileUrl(formData.latexUrl || ''),
+        ...quizFields,
       });
       navigate('/admin/resources');
     } catch (err) {
@@ -252,7 +301,8 @@ const ResourceForm = () => {
             <label className="text-sm font-bold text-text-primary">Titre</label>
             <input
               type="text"
-              required
+              required={!isQuiz}
+              placeholder={isQuiz ? 'Vide : titre repris du JSON' : undefined}
               value={formData.title}
               onChange={(event) => setFormData((current) => ({ ...current, title: event.target.value }))}
               className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
@@ -375,6 +425,7 @@ const ResourceForm = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {!isQuiz ? (
           <div className="space-y-2">
             <label className="text-sm font-bold text-text-primary">Lien public web (ancien format)</label>
             <input
@@ -402,6 +453,7 @@ const ResourceForm = () => {
             />
             <p className="text-xs text-text-tertiary">Recommandé: colle un lien public web. Les uploads sont désactivés.</p>
           </div>
+          ) : null}
 
           <div className="space-y-2">
             <label className="text-sm font-bold text-text-primary">Statut</label>
@@ -417,6 +469,49 @@ const ResourceForm = () => {
         </div>
 
 
+        {isQuiz ? (
+        <div className="pt-6 border-t border-border-light space-y-4">
+          <div>
+            <h2 className="text-lg font-bold text-text-primary">Jeu QCM</h2>
+            <p className="text-xs text-text-tertiary mt-1">
+              Le jeu est rattaché au cours choisi ci-dessus, en version commune (élève et professeur). Dans chaque question,
+              le premier choix est la bonne réponse : le site mélange l’ordre à l’affichage. Textes en Markdown, LaTeX entre $...$.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <label htmlFor="resource-quiz-json" className="text-sm font-bold text-text-primary">Données du jeu (JSON)</label>
+            <textarea
+              id="resource-quiz-json"
+              rows={18}
+              spellCheck={false}
+              value={formData.quizJson || ''}
+              onChange={(event) => setFormData((current) => ({ ...current, quizJson: event.target.value }))}
+              placeholder={QUIZ_JSON_PLACEHOLDER}
+              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-xs leading-relaxed font-mono outline-none focus:ring-2 focus:ring-primary"
+            />
+          </div>
+          {quizCheck ? (
+            quizCheck.ok ? (
+              <div role="status" className="rounded-2xl border border-success/30 bg-success-soft p-4 space-y-1">
+                <p className="text-sm font-bold text-success">JSON valide — aperçu du jeu</p>
+                <p className="text-sm text-text-primary">
+                  <span className="font-bold">{quizCheck.quiz.title}</span> · {describeQuizContent(quizCheck.quiz)} ·{' '}
+                  {QUIZ_MODE_LABELS[quizCheck.quiz.mode]}
+                </p>
+              </div>
+            ) : (
+              <div role="alert" className="rounded-2xl border border-error/30 bg-error-soft p-4 space-y-2">
+                <p className="text-sm font-bold text-error">Le JSON contient des erreurs</p>
+                <ul className="list-disc pl-5 space-y-1 text-sm text-text-primary">
+                  {(quizCheck.ok === false ? quizCheck.errors : []).map((message) => (
+                    <li key={message}>{message}</li>
+                  ))}
+                </ul>
+              </div>
+            )
+          ) : null}
+        </div>
+        ) : (
         <div className="pt-6 border-t border-border-light space-y-6">
           <div>
             <h2 className="text-lg font-bold text-text-primary">Documents de la leçon</h2>
@@ -487,6 +582,8 @@ const ResourceForm = () => {
             ))}
           </div>
         </div>
+
+        )}
 
         <p className="text-xs text-text-secondary">Mode liens uniquement actif pour les ressources.</p>
       </div>

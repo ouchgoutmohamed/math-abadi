@@ -76,7 +76,7 @@ const CyclePage = () => {
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
       <SEO
-        title={`${cycle.name} | MathMaroc`}
+        title={cycle.name}
         description={`Tous les niveaux disponibles pour ${cycle.name} au Maroc.`}
       />
 

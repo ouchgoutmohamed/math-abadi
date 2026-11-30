@@ -15,6 +15,7 @@ const CyclePage = lazy(() => import('./pages/CyclePage'));
 const LevelPage = lazy(() => import('./pages/LevelPage'));
 const ChapterPage = lazy(() => import('./pages/ChapterPage'));
 const CoursePage = lazy(() => import('./pages/CoursePage'));
+const QuizPage = lazy(() => import('./pages/QuizPage'));
 const ExercisesPage = lazy(() => import('./pages/ExercisesPage'));
 const ExamsPage = lazy(() => import('./pages/ExamsPage'));
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
@@ -37,6 +38,7 @@ const AdminExamForm = lazy(() => import('./admin/pages/Exams/ExamForm'));
 const AdminSettings = lazy(() => import('./admin/pages/Settings'));
 const AdminMedia = lazy(() => import('./admin/pages/MediaLibrary'));
 const AdminUsers = lazy(() => import('./admin/pages/Users/UserList'));
+const AdminStatistics = lazy(() => import('./admin/pages/Statistics'));
 
 const LoadingPage = () => (
   <div className="container mx-auto px-4 py-12">
@@ -96,6 +98,7 @@ const AppRoutes = () => {
               <Route path="/admin/settings" element={<AdminSettings />} />
               <Route path="/admin/media" element={<AdminMedia />} />
               <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/statistics" element={<AdminStatistics />} />
               <Route path="/admin/*" element={<AdminDashboard />} />
             </Routes>
           </Suspense>
@@ -113,6 +116,7 @@ const AppRoutes = () => {
           <Route path="/curriculum/:cycleId" element={<CyclePage />} />
           <Route path="/curriculum/:cycleId/:levelId" element={<LevelPage />} />
           <Route path="/curriculum/:cycleId/:levelId/course/:courseId" element={<CoursePage />} />
+          <Route path="/curriculum/:cycleId/:levelId/course/:courseId/jeu/:quizId" element={<QuizPage />} />
           <Route path="/curriculum/:cycleId/:levelId/:chapterId" element={<ChapterPage />} />
           <Route path="/curriculum/:cycleId/:levelId/:chapterId/:courseId" element={<CoursePage />} />
           <Route path="/exercises" element={<ExercisesPage />} />

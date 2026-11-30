@@ -51,7 +51,7 @@ const CurriculumPage = () => {
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
       <SEO
-        title="Programme | MathMaroc"
+        title="Programme"
         description="Parcourez le programme marocain de mathématiques par cycle et par niveau, du collège au lycée."
       />
 

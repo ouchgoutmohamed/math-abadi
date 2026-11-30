@@ -132,7 +132,9 @@ const ResourceList = () => {
                       <div className="text-xs">{DOCUMENT_AUDIENCE_OPTIONS.find((option) => option.value === resource.audience)?.label}</div>
                     </>
                   ) : (
-                    <span className="uppercase">{resource.type}</span>
+                    <span className={resource.type === 'quiz' ? 'font-bold text-secondary' : 'uppercase'}>
+                      {resource.type === 'quiz' ? 'Jeu QCM' : resource.type}
+                    </span>
                   )}</td>
                   <td className="px-6 py-4 text-sm text-text-secondary">{courseMap.get(resource.courseId || '') || 'Global'}</td>
                   <td className="px-6 py-4">

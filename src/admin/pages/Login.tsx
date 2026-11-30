@@ -3,12 +3,13 @@ import {
   Lock, 
   Mail, 
   ArrowRight, 
-  BookOpen,
   AlertCircle
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
+import { BrandLogo } from '../../components/BrandLogo';
+import { BRAND_NAME } from '../../lib/brand';
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/unauthorized-domain': 'Ce domaine n\'est pas autorise dans Firebase Auth. Ajoutez ce site dans Authentication > Settings > Authorized domains.',
@@ -79,10 +80,10 @@ const Login = () => {
         className="w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-primary/20">
-            <BookOpen className="text-white w-8 h-8" />
-          </div>
-          <h1 className="text-3xl font-bold text-text-primary">EduAdmin</h1>
+          <h1 className="flex justify-center mb-4">
+            <BrandLogo size="lg" showAuthor={false} />
+          </h1>
+          <div className="text-sm font-bold uppercase tracking-widest text-text-tertiary">Administration</div>
           <p className="text-text-secondary mt-2">Connectez-vous pour gérer votre plateforme.</p>
         </div>
 
@@ -152,7 +153,7 @@ const Login = () => {
         </div>
 
         <p className="text-center text-xs text-text-tertiary mt-8">
-          &copy; {new Date().getFullYear()} MathMaroc. Accès restreint aux administrateurs.
+          &copy; {new Date().getFullYear()} {BRAND_NAME}. Accès restreint aux administrateurs.
         </p>
       </motion.div>
     </div>

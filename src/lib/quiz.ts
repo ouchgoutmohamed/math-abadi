@@ -1,0 +1,458 @@
+/**
+ * Jeux QCM : format JSON, vérification, mélange des questions et meilleur score.
+ *
+ * Format attendu :
+ * {"title": "...", "mode": "revision" | "exercices", "lesson": "...", "level": "...",
+ *  "questions": [
+ *    {"type": "qcm4", "question": "...", "choices": ["bonne réponse", "piège 1", "piège 2", "piège 3"], ...},
+ *    {"type": "qcm2", "question": "...", "choices": ["bonne réponse", "piège"], ...},
+ *    {"type": "vrai_faux", "question": "affirmation", "answer": true, ...}]}
+ * Le premier choix est toujours la bonne réponse : l'ordre est mélangé à l'affichage.
+ */
+
+export type QuizMode = 'revision' | 'exercices';
+export type QuizQuestionType = 'qcm4' | 'qcm2' | 'vrai_faux';
+
+interface QuizQuestionBase {
+  question: string;
+  explanation?: string;
+  topic?: string;
+  difficulty?: number;
+}
+
+export interface QuizChoiceQuestion extends QuizQuestionBase {
+  type: 'qcm4' | 'qcm2';
+  /** Le premier choix est la bonne réponse. */
+  choices: string[];
+}
+
+export interface QuizTrueFalseQuestion extends QuizQuestionBase {
+  type: 'vrai_faux';
+  answer: boolean;
+}
+
+export type QuizQuestion = QuizChoiceQuestion | QuizTrueFalseQuestion;
+
+export interface QuizData {
+  title: string;
+  mode: QuizMode;
+  lesson?: string;
+  level?: string;
+  questions: QuizQuestion[];
+}
+
+export type QuizParseResult = { ok: true; quiz: QuizData } | { ok: false; errors: string[] };
+
+export const QUIZ_MODE_LABELS: Record<QuizMode, string> = {
+  revision: 'Réviser le cours',
+  exercices: "S'exercer",
+};
+
+export const MAX_QUIZ_QUESTIONS = 200;
+const MAX_REPORTED_ERRORS = 6;
+const CHOICE_COUNTS: Record<QuizChoiceQuestion['type'], number> = { qcm4: 4, qcm2: 2 };
+
+function describeValue(value: unknown) {
+  if (value === undefined) return 'absent';
+  if (value === null) return 'null';
+  if (typeof value === 'string') return `"${value.length > 40 ? `${value.slice(0, 40)}…` : value}"`;
+  if (Array.isArray(value)) return `une liste de ${value.length} élément(s)`;
+  if (typeof value === 'object') return 'un objet';
+  return String(value);
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+/** Position (ligne, colonne) d'une erreur de syntaxe JSON, à partir du message du navigateur. */
+function locateJsonError(text: string, message: string) {
+  const lineColumn = message.match(/line (\d+) column (\d+)/i);
+  if (lineColumn) {
+    return { line: Number(lineColumn[1]), column: Number(lineColumn[2]) };
+  }
+
+  const position = message.match(/position (\d+)/i);
+  if (!position) {
+    return null;
+  }
+
+  const before = text.slice(0, Number(position[1]));
+  const lines = before.split('\n');
+  return { line: lines.length, column: lines[lines.length - 1].length + 1 };
+}
+
+function syntaxErrorMessage(text: string, error: unknown) {
+  const raw = error instanceof Error ? error.message : String(error);
+  const location = locateJsonError(text, raw);
+  const detail = raw.replace(/^JSON\.parse:\s*/i, '').replace(/\s*\(line \d+ column \d+\)\s*$/i, '');
+  const where = location ? ` à la ligne ${location.line}, colonne ${location.column}` : '';
+  return `Le JSON n'est pas valide${where} (${detail}). Vérifie les virgules, les guillemets droits " " et les accolades. Dans le LaTeX, chaque barre oblique inverse doit être doublée : \\\\frac, \\\\sqrt…`;
+}
+
+/** Morceaux de LaTeX en ligne ($...$), hors formules centrées ($$...$$). */
+function inlineMathSegments(text: string) {
+  const segments: string[] = [];
+  let i = 0;
+  while (i < text.length) {
+    if (text.startsWith('$$', i)) {
+      const end = text.indexOf('$$', i + 2);
+      if (end === -1) break;
+      i = end + 2;
+    } else if (text[i] === '$') {
+      const end = text.indexOf('$', i + 1);
+      if (end === -1) break;
+      segments.push(text.slice(i + 1, end));
+      i = end + 1;
+    } else {
+      i += 1;
+    }
+  }
+  return segments;
+}
+
+const BROKEN_ESCAPES: Array<{ char: string; shown: string; examples: string }> = [
+  { char: '\u0008', shown: '\\b', examples: '\\\\beta, \\\\binom' },
+  { char: '\u000c', shown: '\\f', examples: '\\\\frac' },
+  { char: '\t', shown: '\\t', examples: '\\\\times, \\\\text, \\\\theta' },
+  { char: '\r', shown: '\\r', examples: '\\\\right, \\\\rho' },
+];
+
+/**
+ * Dans un JSON, « \frac » écrit avec une seule barre oblique inverse devient un caractère
+ * invisible (\f = saut de page) au lieu de LaTeX. On le détecte pour l'expliquer clairement.
+ */
+function checkLatexEscapes(text: string, where: string, errors: string[]) {
+  for (const escape of BROKEN_ESCAPES) {
+    if (text.includes(escape.char)) {
+      errors.push(
+        `${where} : « ${escape.shown} » a été lu comme un caractère spécial et non comme du LaTeX. Dans le JSON, double les barres obliques inverses : ${escape.examples}.`
+      );
+      return;
+    }
+  }
+
+  if (inlineMathSegments(text).some((segment) => segment.includes('\n'))) {
+    errors.push(
+      `${where} : un « \\n » coupe une formule $...$ (par exemple \\neq ou \\notin écrits avec une seule barre oblique inverse). Dans le JSON, écris \\\\neq, \\\\notin…`
+    );
+  }
+}
+
+function validateQuestion(value: unknown, index: number, errors: string[]): QuizQuestion | null {
+  const label = `Question ${index + 1}`;
+
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${label} : chaque question doit être un objet { ... } (reçu : ${describeValue(value)}).`);
+    return null;
+  }
+
+  const item = value as Record<string, unknown>;
+  const type = item.type;
+  const startCount = errors.length;
+
+  if (type !== 'qcm4' && type !== 'qcm2' && type !== 'vrai_faux') {
+    errors.push(`${label} : « type » doit valoir "qcm4", "qcm2" ou "vrai_faux" (reçu : ${describeValue(type)}).`);
+  }
+
+  if (!isNonEmptyString(item.question)) {
+    errors.push(`${label} : « question » est obligatoire et doit être un texte non vide.`);
+  }
+
+  for (const field of ['explanation', 'topic'] as const) {
+    if (item[field] !== undefined && typeof item[field] !== 'string') {
+      errors.push(`${label} : « ${field} » doit être un texte entre guillemets (reçu : ${describeValue(item[field])}).`);
+    }
+  }
+
+  if (
+    item.difficulty !== undefined &&
+    (typeof item.difficulty !== 'number' || !Number.isFinite(item.difficulty) || item.difficulty < 1 || item.difficulty > 5)
+  ) {
+    errors.push(`${label} : « difficulty » doit être un nombre entre 1 et 5 (reçu : ${describeValue(item.difficulty)}).`);
+  }
+
+  if (type === 'qcm4' || type === 'qcm2') {
+    const expected = CHOICE_COUNTS[type];
+    if (!Array.isArray(item.choices)) {
+      errors.push(`${label} (${type}) : « choices » doit être une liste de ${expected} réponses (reçu : ${describeValue(item.choices)}).`);
+    } else if (item.choices.length !== expected) {
+      errors.push(
+        `${label} (${type}) : « choices » doit contenir exactement ${expected} réponses, la bonne en premier (reçu : ${item.choices.length}).`
+      );
+    } else {
+      item.choices.forEach((choice, choiceIndex) => {
+        if (!isNonEmptyString(choice)) {
+          errors.push(`${label} : le choix n°${choiceIndex + 1} doit être un texte non vide (reçu : ${describeValue(choice)}).`);
+        }
+      });
+      const normalized = item.choices.filter(isNonEmptyString).map((choice) => choice.trim());
+      const duplicate = normalized.find((choice, position) => normalized.indexOf(choice) !== position);
+      if (duplicate) {
+        errors.push(`${label} : deux choix sont identiques (« ${duplicate} »).`);
+      }
+    }
+
+    if (item.answer !== undefined) {
+      errors.push(`${label} (${type}) : « answer » ne sert qu'aux questions vrai_faux ; ici, la bonne réponse est le premier choix.`);
+    }
+  }
+
+  if (type === 'vrai_faux') {
+    if (typeof item.answer !== 'boolean') {
+      const hint =
+        item.answer === 'true' || item.answer === 'false' ? ' Écris true ou false sans guillemets.' : '';
+      errors.push(`${label} (vrai_faux) : « answer » doit valoir true ou false (reçu : ${describeValue(item.answer)}).${hint}`);
+    }
+    if (item.choices !== undefined) {
+      errors.push(`${label} (vrai_faux) : retire « choices » ; les boutons Vrai / Faux sont ajoutés automatiquement.`);
+    }
+  }
+
+  if (errors.length === startCount) {
+    checkLatexEscapes(item.question as string, `${label} (question)`, errors);
+    if (typeof item.explanation === 'string') checkLatexEscapes(item.explanation, `${label} (explication)`, errors);
+    if (Array.isArray(item.choices)) {
+      (item.choices as string[]).forEach((choice, choiceIndex) =>
+        checkLatexEscapes(choice, `${label} (choix n°${choiceIndex + 1})`, errors)
+      );
+    }
+  }
+
+  if (errors.length > startCount) {
+    return null;
+  }
+
+  const base = {
+    question: (item.question as string).trim(),
+    ...(isNonEmptyString(item.explanation) ? { explanation: item.explanation.trim() } : {}),
+    ...(isNonEmptyString(item.topic) ? { topic: item.topic.trim() } : {}),
+    ...(typeof item.difficulty === 'number' ? { difficulty: item.difficulty } : {}),
+  };
+
+  if (type === 'vrai_faux') {
+    return { type, ...base, answer: item.answer as boolean };
+  }
+
+  return { type: type as QuizChoiceQuestion['type'], ...base, choices: (item.choices as string[]).map((choice) => choice.trim()) };
+}
+
+/** Lit et vérifie le JSON d'un jeu. Renvoie des messages d'erreur précis, en français. */
+export function parseQuizJson(text: string | null | undefined): QuizParseResult {
+  const source = (text || '').trim();
+  if (!source) {
+    return { ok: false, errors: ['Colle les données du jeu (JSON) dans la zone prévue.'] };
+  }
+
+  let data: unknown;
+  try {
+    data = JSON.parse(source);
+  } catch (error) {
+    return { ok: false, errors: [syntaxErrorMessage(source, error)] };
+  }
+
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return {
+      ok: false,
+      errors: ['Le JSON doit être un objet { ... } contenant au moins « title », « mode » et « questions ».'],
+    };
+  }
+
+  const root = data as Record<string, unknown>;
+  const errors: string[] = [];
+
+  if (!isNonEmptyString(root.title)) {
+    errors.push('« title » est obligatoire : le titre du jeu, entre guillemets.');
+  } else {
+    checkLatexEscapes(root.title, '« title »', errors);
+  }
+
+  if (root.mode !== 'revision' && root.mode !== 'exercices') {
+    errors.push(`« mode » doit valoir "revision" ou "exercices" (reçu : ${describeValue(root.mode)}).`);
+  }
+
+  for (const field of ['lesson', 'level'] as const) {
+    if (root[field] !== undefined && typeof root[field] !== 'string') {
+      errors.push(`« ${field} » doit être un texte entre guillemets (reçu : ${describeValue(root[field])}).`);
+    }
+  }
+
+  const questions: QuizQuestion[] = [];
+  if (!Array.isArray(root.questions)) {
+    errors.push(`« questions » doit être une liste [ ... ] de questions (reçu : ${describeValue(root.questions)}).`);
+  } else if (root.questions.length === 0) {
+    errors.push('« questions » est vide : ajoute au moins une question.');
+  } else if (root.questions.length > MAX_QUIZ_QUESTIONS) {
+    errors.push(`Un jeu peut contenir au plus ${MAX_QUIZ_QUESTIONS} questions (reçu : ${root.questions.length}).`);
+  } else {
+    root.questions.forEach((item, index) => {
+      const question = validateQuestion(item, index, errors);
+      if (question) {
+        questions.push(question);
+      }
+    });
+  }
+
+  if (errors.length > 0) {
+    const shown = errors.slice(0, MAX_REPORTED_ERRORS);
+    if (errors.length > shown.length) {
+      shown.push(`… et ${errors.length - shown.length} autre(s) erreur(s).`);
+    }
+    return { ok: false, errors: shown };
+  }
+
+  return {
+    ok: true,
+    quiz: {
+      title: (root.title as string).trim(),
+      mode: root.mode as QuizMode,
+      ...(isNonEmptyString(root.lesson) ? { lesson: root.lesson.trim() } : {}),
+      ...(isNonEmptyString(root.level) ? { level: root.level.trim() } : {}),
+      questions,
+    },
+  };
+}
+
+/** Résumé d'un jeu pour l'aperçu de l'admin : « 15 questions (10 QCM à 4 choix, 5 vrai/faux) ». */
+export function describeQuizContent(quiz: QuizData) {
+  const counts = { qcm4: 0, qcm2: 0, vrai_faux: 0 };
+  quiz.questions.forEach((question) => {
+    counts[question.type] += 1;
+  });
+
+  const parts = [
+    counts.qcm4 ? `${counts.qcm4} QCM à 4 choix` : '',
+    counts.qcm2 ? `${counts.qcm2} QCM à 2 choix` : '',
+    counts.vrai_faux ? `${counts.vrai_faux} vrai/faux` : '',
+  ].filter(Boolean);
+
+  return `${quiz.questions.length} question${quiz.questions.length > 1 ? 's' : ''} (${parts.join(', ')})`;
+}
+
+// ---------------------------------------------------------------------------
+// Partie : questions et choix mélangés à chaque fois.
+
+export interface QuizRoundChoice {
+  text: string;
+  correct: boolean;
+}
+
+export interface QuizRoundQuestion {
+  /** Position de la question dans le JSON. */
+  index: number;
+  question: QuizQuestion;
+  choices: QuizRoundChoice[];
+}
+
+export function shuffle<T>(items: T[], random: () => number = Math.random) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export function buildQuizRound(quiz: QuizData, random: () => number = Math.random): QuizRoundQuestion[] {
+  const ordered = quiz.questions.map((question, index) => ({ question, index }));
+
+  return shuffle(ordered, random).map(({ question, index }) => {
+    if (question.type === 'vrai_faux') {
+      return {
+        index,
+        question,
+        choices: [
+          { text: 'Vrai', correct: question.answer === true },
+          { text: 'Faux', correct: question.answer === false },
+        ],
+      };
+    }
+
+    return {
+      index,
+      question,
+      choices: shuffle(
+        question.choices.map((text, position) => ({ text, correct: position === 0 })),
+        random
+      ),
+    };
+  });
+}
+
+/** Note sur 20, arrondie au dixième. */
+export function scoreToTwenty(score: number, total: number) {
+  if (total <= 0) return 0;
+  return Math.round((score / total) * 200) / 10;
+}
+
+export function formatNote(note: number) {
+  return note.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+}
+
+export function getEncouragement(note: number) {
+  if (note >= 20) return 'Parfait ! Tu maîtrises cette leçon sur le bout des doigts.';
+  if (note >= 16) return 'Excellent travail ! Tu maîtrises très bien la leçon.';
+  if (note >= 12) return 'Très bien ! Encore un petit effort sur les notions à revoir.';
+  if (note >= 10) return 'C’est la moyenne : revois les notions ci-dessous, puis rejoue.';
+  return 'Courage ! Relis le cours, puis rejoue : tu vas progresser.';
+}
+
+// ---------------------------------------------------------------------------
+// Meilleur score, gardé dans le navigateur (localStorage).
+
+export interface QuizBestScore {
+  score: number;
+  total: number;
+}
+
+const bestScoreKey = (quizId: string) => `abadi-maths:quiz-best:${quizId}`;
+
+export function readBestScore(quizId: string): QuizBestScore | null {
+  try {
+    const raw = window.localStorage.getItem(bestScoreKey(quizId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<QuizBestScore>;
+    if (typeof parsed.score !== 'number' || typeof parsed.total !== 'number' || parsed.total <= 0) {
+      return null;
+    }
+    return { score: parsed.score, total: parsed.total };
+  } catch {
+    return null;
+  }
+}
+
+/** Enregistre le score s'il bat le précédent. Renvoie le meilleur score et s'il s'agit d'un nouveau record. */
+export function saveBestScore(quizId: string, score: number, total: number) {
+  const previous = readBestScore(quizId);
+  const isNewRecord = !previous || score / total > previous.score / previous.total;
+
+  if (isNewRecord) {
+    try {
+      window.localStorage.setItem(bestScoreKey(quizId), JSON.stringify({ score, total, date: new Date().toISOString() }));
+    } catch {
+      // Stockage indisponible (navigation privée…) : le jeu reste utilisable.
+    }
+  }
+
+  return { best: isNewRecord ? { score, total } : previous!, isNewRecord: isNewRecord && Boolean(previous) };
+}
+
+/** Texte sans LaTeX ni Markdown, pour les titres d'onglet, le SEO et les libellés : « Arithmétique dans N ». */
+export function toPlainText(text: string) {
+  return text
+    .replace(/\$\$?([^$]+)\$\$?/g, (_match, math: string) =>
+      math
+        .replace(/\\(?:mathbb|mathrm|mathbf|mathit|text|textbf|operatorname)\s*\{([^}]*)\}/g, '$1')
+        .replace(/\\d?frac\s*\{([^}]*)\}\s*\{([^}]*)\}/g, '$1/$2')
+        .replace(/\\times/g, '×')
+        .replace(/\\leq?(?![a-zA-Z])/g, '≤')
+        .replace(/\\geq?(?![a-zA-Z])/g, '≥')
+        .replace(/\\neq/g, '≠')
+        .replace(/\\[,;:! ]/g, ' ')
+        .replace(/\\[a-zA-Z]+/g, '')
+        .replace(/[{}]/g, '')
+    )
+    .replace(/[*_`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}

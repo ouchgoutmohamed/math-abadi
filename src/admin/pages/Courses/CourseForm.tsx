@@ -38,6 +38,7 @@ const CourseForm = () => {
   const { user } = useAuth();
   const [objectivesInput, setObjectivesInput] = React.useState('');
   const [tagsInput, setTagsInput] = React.useState('');
+  const [keywordsInput, setKeywordsInput] = React.useState('');
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -62,6 +63,7 @@ const CourseForm = () => {
     coverImagePath: '',
     objectives: [],
     tags: [],
+    keywords: [],
     authorId: '',
     authorName: '',
   });
@@ -105,6 +107,7 @@ const CourseForm = () => {
           coverImagePath: course.coverImagePath || '',
           objectives: course.objectives || [],
           tags: course.tags || [],
+          keywords: course.keywords || [],
           authorId: course.authorId || '',
           authorName: course.authorName || '',
           createdAt: course.createdAt,
@@ -112,6 +115,7 @@ const CourseForm = () => {
         });
         setObjectivesInput(toMultilineString(course.objectives || []));
         setTagsInput(toCommaSeparatedString(course.tags || []));
+        setKeywordsInput(toCommaSeparatedString(course.keywords || []));
       } catch (err) {
         console.error(err);
         setError(parseFirebaseErrorMessage(err) || 'Impossible de charger le formulaire du cours.');
@@ -219,6 +223,7 @@ const CourseForm = () => {
         filiereIds: savedFiliereIds,
         objectives: normalizeStringList(objectivesInput),
         tags: normalizeTagList(tagsInput),
+        keywords: normalizeTagList(keywordsInput),
         pdfUrl,
         pdfPath: '',
         coverImageUrl,
@@ -300,13 +305,27 @@ const CourseForm = () => {
                 onChange={(event) => setFormData((current) => ({ ...current, description: event.target.value }))}
                 className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-primary"
               />
+              <p className="text-xs text-text-tertiary">Utilisée pour le référencement (balise meta description), non affichée sur la page.</p>
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="course-keywords" className="text-sm font-bold text-text-primary">Mots-clés de la leçon</label>
+              <input
+                id="course-keywords"
+                type="text"
+                value={keywordsInput}
+                onChange={(event) => setKeywordsInput(event.target.value)}
+                placeholder="PGCD, PPCM, nombres premiers, critères de divisibilité"
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+              />
+              <p className="text-xs text-text-tertiary">Séparés par des virgules. Affichés sous le titre de la leçon.</p>
             </div>
 
             <div className="space-y-2">
               <label className="text-sm font-bold text-text-primary">Contenu</label>
+              <p className="text-xs text-text-tertiary">Conservé dans la base, mais non affiché sur la page de la leçon.</p>
               <textarea
                 rows={16}
-                required
                 value={formData.content}
                 onChange={(event) => setFormData((current) => ({ ...current, content: event.target.value }))}
                 className="w-full px-4 py-4 bg-surface border border-border-light rounded-xl text-sm outline-none resize-none font-mono focus:ring-2 focus:ring-primary"
@@ -518,7 +537,7 @@ const CourseForm = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Tags</label>
+              <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Tags (non affichés)</label>
               <input
                 type="text"
                 value={tagsInput}

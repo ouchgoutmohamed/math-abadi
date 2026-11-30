@@ -2,10 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  BarChart,
-  CheckCircle2,
-  ChevronRight,
-  Clock,
   Download,
   ExternalLink,
   FileText,
@@ -13,17 +9,17 @@ import {
   Play,
   Search,
   Tag,
-  Youtube,
 } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
 import { SEO } from '../components/SEO';
 import { LessonDocuments } from '../components/LessonDocuments';
+import { PracticeSection, type LessonQuiz } from '../components/PracticeSection';
 import { courseService, cycleService, exerciseService, levelService, resourceService } from '../lib/firestore';
 import { normalizeExternalImageUrl } from '../admin/lib/utils';
 import { getAcademicFilieres, matchesFiliere } from '../data/academicConfig';
 import { getPrimaryResourceLink, hasResourceLink, isLessonDocument, type Course, type Exercise, type Resource } from '../admin/types';
+import { getLessonDocuments } from '../lib/lessonDocuments';
+import { parseQuizJson } from '../lib/quiz';
+import { trackDocumentDownload, trackLessonVisit } from '../lib/stats';
 
 function getYouTubeVideoId(value?: string) {
   if (!value) {
@@ -55,11 +51,23 @@ function getYouTubeVideoId(value?: string) {
   return '';
 }
 
+/** Jeux QCM publiés de la leçon dont le JSON est valide. */
+function getLessonQuizzes(resources: Resource[]): LessonQuiz[] {
+  return resources.flatMap((resource) => {
+    if (resource.status !== 'published' || resource.type !== 'quiz') {
+      return [];
+    }
+    const parsed = parseQuizJson(resource.quizJson);
+    return parsed.ok ? [{ resource, quiz: parsed.quiz }] : [];
+  });
+}
+
 const CoursePage = () => {
   const { cycleId, levelId, courseId } = useParams();
   const [searchParams] = useSearchParams();
   const [course, setCourse] = useState<Course | null>(null);
   const [resources, setResources] = useState<Resource[]>([]);
+  const [quizzes, setQuizzes] = useState<LessonQuiz[]>([]);
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -92,6 +100,7 @@ const CoursePage = () => {
       if (!courseData || courseData.status !== 'published') {
         setCourse(null);
         setResources([]);
+        setQuizzes([]);
         setExercises([]);
         return;
       }
@@ -112,6 +121,7 @@ const CoursePage = () => {
       ) {
         setCourse(null);
         setResources([]);
+        setQuizzes([]);
         setExercises([]);
         setError('Ce cours n’est pas disponible publiquement.');
         return;
@@ -123,11 +133,13 @@ const CoursePage = () => {
           (resource) => resource.status === 'published' && hasResourceLink(resource)
         )
       );
+      setQuizzes(getLessonQuizzes(resourceData || []));
       setExercises(
         (exerciseData || []).filter(
           (exercise) => exercise.status === 'published' && Boolean(exercise.fileUrl || exercise.correctionUrl)
         )
       );
+      trackLessonVisit(courseData);
     } catch (error) {
       console.error('Error fetching course:', error);
       setError('Impossible de charger ce cours pour le moment.');
@@ -162,14 +174,21 @@ const CoursePage = () => {
   const youtubeVideoId = getYouTubeVideoId(course.youtubeUrl);
   const youtubeThumbnailUrl = youtubeVideoId ? `https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg` : '';
   const mediaPreviewUrl = coverPreviewUrl || youtubeThumbnailUrl;
-  const lessonDocuments = resources.filter(isLessonDocument);
+  const lessonDocuments = getLessonDocuments(course, resources);
   const otherResources = resources.filter((resource) => !isLessonDocument(resource));
+  const keywords = (course.keywords || []).map((keyword) => keyword.trim()).filter(Boolean);
+  const filiereQuery = selectedFiliere ? `?filiere=${selectedFiliere}` : '';
+  const getQuizLink = (quizId: string) =>
+    `/curriculum/${course.cycleId}/${course.levelId}/course/${course.id}/jeu/${quizId}${filiereQuery}`;
+  const hasMedia = Boolean(course.youtubeUrl || mediaPreviewUrl);
+  const hasOtherContent = otherResources.length > 0 || exercises.length > 0;
 
   return (
-    <div className="container mx-auto px-4 py-12 space-y-12">
+    <div className="container mx-auto px-4 py-12 space-y-10">
       <SEO
-        title={`${course.title} | MathMaroc`}
+        title={course.title}
         description={course.description}
+        keywords={keywords}
       />
 
       <Link to={levelBackLink} className="inline-flex items-center gap-2 text-sm font-bold text-text-tertiary hover:text-primary transition-colors group">
@@ -177,216 +196,161 @@ const CoursePage = () => {
         Retour aux cours
       </Link>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        <div className="lg:col-span-2 space-y-12">
-          <div className="space-y-6">
-            <h1 className="text-4xl md:text-5xl font-bold text-text-primary leading-tight">{course.title}</h1>
-            <div className="flex flex-wrap gap-4">
-              {course.tags?.map((tag: string) => (
-                <span key={tag} className="flex items-center gap-1.5 px-3 py-1 bg-surface-strong text-text-secondary rounded-full text-xs font-bold">
-                  <Tag className="w-3 h-3" /> {tag}
-                </span>
+      {/*
+        Ordre sur téléphone : titre, Documents de la leçon, S'entraîner, puis le reste.
+        Sur grand écran, « S'entraîner » occupe la colonne de droite (lignes 1 à 3) ;
+        la dernière ligne (1fr) absorbe la hauteur de cette colonne.
+      */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr] gap-x-12 gap-y-10">
+        <header className="lg:col-span-2 space-y-5 min-w-0">
+          <h1 className="text-4xl md:text-5xl font-bold text-text-primary leading-tight">{course.title}</h1>
+          {keywords.length > 0 ? (
+            <ul aria-label="Mots-clés de la leçon" className="flex flex-wrap gap-3">
+              {keywords.map((keyword) => (
+                <li key={keyword} className="flex items-center gap-1.5 px-3 py-1 bg-surface-strong text-text-secondary rounded-full text-xs font-bold">
+                  <Tag className="w-3 h-3" /> {keyword}
+                </li>
               ))}
-            </div>
+            </ul>
+          ) : null}
+        </header>
+
+        <div className="lg:col-span-2 min-w-0">
+          <LessonDocuments
+            resources={lessonDocuments}
+            onDownload={(resource, format, url) => trackDocumentDownload(course, resource, format, url)}
+          />
+        </div>
+
+        <aside className="lg:col-start-3 lg:row-start-1 lg:row-span-3 min-w-0">
+          <div className="lg:sticky lg:top-28">
+            <PracticeSection quizzes={quizzes} getQuizLink={getQuizLink} />
           </div>
+        </aside>
 
-          <LessonDocuments resources={lessonDocuments} />
+        {hasMedia || hasOtherContent ? (
+          <div className="lg:col-span-2 space-y-10 min-w-0">
+            {course.youtubeUrl ? (
+              <a
+                href={course.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block aspect-video bg-primary rounded-[40px] relative overflow-hidden group shadow-2xl"
+              >
+                {mediaPreviewUrl ? (
+                  <img
+                    src={mediaPreviewUrl}
+                    alt={`Couverture du cours ${course.title}`}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    referrerPolicy="no-referrer"
+                    onError={(event) => {
+                      const element = event.currentTarget;
 
-          {course.youtubeUrl ? (
-            <a
-              href={course.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block aspect-video bg-primary rounded-[40px] relative overflow-hidden group shadow-2xl"
-            >
-              {mediaPreviewUrl ? (
+                      if (coverPreviewUrl && youtubeThumbnailUrl && !element.dataset.fallbackApplied) {
+                        element.dataset.fallbackApplied = 'true';
+                        element.src = youtubeThumbnailUrl;
+                        return;
+                      }
+
+                      element.style.display = 'none';
+                    }}
+                  />
+                ) : null}
+                <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-4">
+                  <div className="w-20 h-20 bg-surface/10 backdrop-blur-md rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <Play className="w-8 h-8 fill-white" />
+                  </div>
+                  <span className="font-bold text-lg">Regarder l'explication vidéo</span>
+                </div>
+              </a>
+            ) : mediaPreviewUrl ? (
+              <div className="aspect-video bg-surface rounded-[40px] relative overflow-hidden border border-border shadow-2xl">
                 <img
                   src={mediaPreviewUrl}
-                  alt={`Couverture du cours ${course.title}`}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  alt={`Image de couverture du cours ${course.title}`}
+                  className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
-                  onError={(event) => {
-                    const element = event.currentTarget;
-
-                    if (coverPreviewUrl && youtubeThumbnailUrl && !element.dataset.fallbackApplied) {
-                      element.dataset.fallbackApplied = 'true';
-                      element.src = youtubeThumbnailUrl;
-                      return;
-                    }
-
-                    element.style.display = 'none';
-                  }}
                 />
-              ) : null}
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-4">
-                <div className="w-20 h-20 bg-surface/10 backdrop-blur-md rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Play className="w-8 h-8 fill-white" />
+                <div className="absolute left-6 bottom-6 px-4 py-2 rounded-full bg-primary/85 text-white text-xs font-bold uppercase tracking-widest">
+                  Image de couverture
                 </div>
-                <span className="font-bold text-lg">Regarder l'explication vidéo</span>
               </div>
-            </a>
-          ) : mediaPreviewUrl ? (
-            <div className="aspect-video bg-surface rounded-[40px] relative overflow-hidden border border-border shadow-2xl">
-              <img
-                src={mediaPreviewUrl}
-                alt={`Image de couverture du cours ${course.title}`}
-                className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute left-6 bottom-6 px-4 py-2 rounded-full bg-primary/85 text-white text-xs font-bold uppercase tracking-widest">
-                Image de couverture
-              </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          {(otherResources.length > 0 || exercises.length > 0) && (
-            <div className="bg-surface rounded-[40px] border border-border shadow-sm overflow-hidden">
-              <div className="p-8 border-b border-border-light">
-                <h2 className="text-2xl font-bold text-text-primary">{lessonDocuments.length > 0 ? 'Autres ressources et devoirs' : 'Ressources et devoirs liés'}</h2>
-              </div>
-              <div className="divide-y divide-border-light">
-                {otherResources.map((resource) => (
-                  <a
-                    key={resource.id}
-                    href={getPrimaryResourceLink(resource)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-6 flex items-center justify-between hover:bg-surface-muted transition-all group"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-surface-strong rounded-xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
-                        <FileText className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <div className="font-bold text-text-primary">{resource.title}</div>
-                        <div className="text-xs text-text-tertiary mt-1 uppercase">
-                          Ressource • {resource.type || 'PDF'} {resource.size ? `• ${resource.size}` : ''}
+            {hasOtherContent ? (
+              <div className="bg-surface rounded-[40px] border border-border shadow-sm overflow-hidden">
+                <div className="p-8 border-b border-border-light">
+                  <h2 className="text-2xl font-bold text-text-primary">Autres ressources et devoirs</h2>
+                </div>
+                <div className="divide-y divide-border-light">
+                  {otherResources.map((resource) => (
+                    <a
+                      key={resource.id}
+                      href={getPrimaryResourceLink(resource)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-6 flex items-center justify-between hover:bg-surface-muted transition-all group"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-surface-strong rounded-xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
+                          <FileText className="w-6 h-6" />
+                        </div>
+                        <div>
+                          <div className="font-bold text-text-primary">{resource.title}</div>
+                          <div className="text-xs text-text-tertiary mt-1 uppercase">
+                            Ressource • {resource.type || 'PDF'} {resource.size ? `• ${resource.size}` : ''}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <Download className="w-5 h-5 text-text-secondary" />
-                  </a>
-                ))}
-
-                {exercises.map((exercise) => (
-                  <div key={exercise.id} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-surface-muted transition-all group">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-surface-strong rounded-xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
-                        <FileText className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <div className="font-bold text-text-primary">{exercise.title}</div>
-                        <div className="text-xs text-text-tertiary mt-1">
-                          Devoir • {exercise.difficulty} • {exercise.count || 0} exercice(s)
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 md:justify-end">
-                      {exercise.fileUrl ? (
-                        <a
-                          href={exercise.fileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold inline-flex items-center gap-2 hover:bg-primary-hover transition-all"
-                        >
-                          <Download className="w-4 h-4" />
-                          Sujet
-                        </a>
-                      ) : null}
-                      {exercise.correctionUrl ? (
-                        <a
-                          href={exercise.correctionUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-4 py-2 bg-surface border border-border text-text-primary rounded-xl text-xs font-bold inline-flex items-center gap-2 hover:bg-surface-strong transition-all"
-                        >
-                          <ExternalLink className="w-4 h-4" />
-                          Corrigé
-                        </a>
-                      ) : null}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="bg-surface p-8 md:p-12 rounded-[48px] border border-border shadow-sm prose max-w-none">
-            <h2 className="text-2xl font-bold mb-8">Contenu du cours</h2>
-            <div className="markdown-body">
-              <ReactMarkdown
-                remarkPlugins={[remarkMath]}
-                rehypePlugins={[rehypeKatex]}
-              >
-                {course.content}
-              </ReactMarkdown>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-8">
-          <div className="bg-surface p-8 rounded-[40px] border border-border shadow-sm space-y-8 sticky top-32">
-            <div className="space-y-4">
-              <h3 className="text-xl font-bold text-text-primary">Résumé du cours</h3>
-              <p className="text-sm text-text-secondary leading-relaxed">
-                {course.description}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 bg-surface-muted rounded-2xl">
-                <div className="text-[10px] font-bold text-text-tertiary uppercase tracking-widest mb-1">Difficulté</div>
-                <div className="text-sm font-bold text-text-primary flex items-center gap-2">
-                  <BarChart className="w-4 h-4 text-text-tertiary" /> {course.difficulty}
-                </div>
-              </div>
-              <div className="p-4 bg-surface-muted rounded-2xl">
-                <div className="text-[10px] font-bold text-text-tertiary uppercase tracking-widest mb-1">Durée</div>
-                <div className="text-sm font-bold text-text-primary flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-text-tertiary" /> {course.duration}
-                </div>
-              </div>
-            </div>
-
-            {course.objectives?.length > 0 && (
-              <div className="space-y-4">
-                <h4 className="font-bold text-text-primary">Objectifs pédagogiques</h4>
-                <ul className="space-y-3">
-                  {course.objectives.map((obj: string, i: number) => (
-                    <li key={i} className="flex items-start gap-3 text-sm text-text-secondary leading-relaxed">
-                      <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
-                      {obj}
-                    </li>
+                      <Download className="w-5 h-5 text-text-secondary" />
+                    </a>
                   ))}
-                </ul>
-              </div>
-            )}
 
-            <div className="pt-8 border-t border-border-light space-y-3">
-              {course.pdfUrl && (
-                <a
-                  href={course.pdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-4 bg-primary text-white rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary-hover transition-all shadow-xl shadow-primary/10"
-                >
-                  <Download className="w-4 h-4" /> Télécharger le PDF
-                </a>
-              )}
-              {course.youtubeUrl && (
-                <a
-                  href={course.youtubeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-4 bg-surface border border-border text-text-primary rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-surface-muted transition-all"
-                >
-                  <Youtube className="w-4 h-4 text-accent" /> Voir sur YouTube
-                </a>
-              )}
-            </div>
+                  {exercises.map((exercise) => (
+                    <div key={exercise.id} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-surface-muted transition-all group">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-surface-strong rounded-xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
+                          <FileText className="w-6 h-6" />
+                        </div>
+                        <div>
+                          <div className="font-bold text-text-primary">{exercise.title}</div>
+                          <div className="text-xs text-text-tertiary mt-1">
+                            Devoir • {exercise.difficulty} • {exercise.count || 0} exercice(s)
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 md:justify-end">
+                        {exercise.fileUrl ? (
+                          <a
+                            href={exercise.fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold inline-flex items-center gap-2 hover:bg-primary-hover transition-all"
+                          >
+                            <Download className="w-4 h-4" />
+                            Sujet
+                          </a>
+                        ) : null}
+                        {exercise.correctionUrl ? (
+                          <a
+                            href={exercise.correctionUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-4 py-2 bg-surface border border-border text-text-primary rounded-xl text-xs font-bold inline-flex items-center gap-2 hover:bg-surface-strong transition-all"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                            Corrigé
+                          </a>
+                        ) : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
-        </div>
+        ) : null}
       </div>
     </div>
   );

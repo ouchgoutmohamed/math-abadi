@@ -1,16 +1,23 @@
 import {
+  type DocumentData,
   type QueryConstraint,
+  type QueryDocumentSnapshot,
   Timestamp,
   collection,
   deleteDoc,
   doc,
+  documentId,
   getCountFromServer,
   getDoc,
   getDocs,
+  increment,
   limit,
+  orderBy,
   query,
   setDoc,
+  startAfter,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import type {
@@ -513,7 +520,7 @@ export const courseService = {
 };
 
 export const resourceService = {
-  async getResources(filters?: { courseId?: string; includeDrafts?: boolean }) {
+  async getResources(filters?: { courseId?: string; includeDrafts?: boolean; maxResults?: number }) {
     const constraints: QueryConstraint[] = [];
 
     if (!filters?.includeDrafts) {
@@ -528,7 +535,8 @@ export const resourceService = {
       (await listCollection<Resource>(
         'resources',
         sortByTimestampDesc<Resource>('createdAt'),
-        constraints
+        constraints,
+        filters?.maxResults
       )) || [];
 
     return resources.filter((item) => {
@@ -944,5 +952,91 @@ export const storageService = {
     if (!deleted && lastError) {
       handleFirestoreError(lastError, OperationType.DELETE, path);
     }
+  },
+};
+
+// ---------- Statistiques (compteurs anonymes) ----------
+//
+// Chaque compteur est un document { period, kind, courseId, ..., count }. Les visiteurs ne peuvent
+// qu'ajouter +1 (voir firestore.rules) ; seul l'administrateur peut les lire. Aucune donnée
+// personnelle : ni nom, ni adresse IP, ni identifiant de visiteur.
+// Deux compteurs par événement : celui du jour (« 2026-11-30 ») et celui « depuis le début » (« all »).
+
+export const STATS_COLLECTION = 'statCounters';
+
+export type StatKind = 'visit' | 'download' | 'quiz';
+export type StatFormat = 'pdf' | 'word' | 'latex';
+
+export interface StatCounter {
+  id: string;
+  /** « all » ou un jour « AAAA-MM-JJ ». */
+  period: string;
+  kind: StatKind;
+  courseId: string;
+  resourceId?: string;
+  format?: StatFormat;
+  score?: number;
+  total?: number;
+  count: number;
+}
+
+export type StatCounterInput =
+  | { kind: 'visit'; courseId: string }
+  | { kind: 'download'; courseId: string; resourceId: string; format: StatFormat }
+  | { kind: 'quiz'; courseId: string; resourceId: string; score: number; total: number };
+
+/** L'identifiant est entièrement déterminé par le contenu du compteur (vérifié par les règles). */
+export function buildStatCounterId(period: string, input: StatCounterInput) {
+  const base = `${period}__${input.kind}__${input.courseId}`;
+  if (input.kind === 'download') {
+    return `${base}__${input.resourceId}__${input.format}`;
+  }
+  if (input.kind === 'quiz') {
+    return `${base}__${input.resourceId}__${input.score}-${input.total}`;
+  }
+  return base;
+}
+
+const STATS_PAGE_SIZE = 500;
+const STATS_MAX_PAGES = 20;
+
+export const statsService = {
+  /** +1 sur le compteur du jour et sur le compteur « depuis le début ». */
+  async incrementCounters(input: StatCounterInput, day: string) {
+    const batch = writeBatch(db);
+    for (const period of [day, 'all']) {
+      batch.set(
+        doc(db, STATS_COLLECTION, buildStatCounterId(period, input)),
+        { period, ...input, count: increment(1) },
+        { merge: true }
+      );
+    }
+    await batch.commit();
+  },
+
+  /** Compteurs d'une période (jours « AAAA-MM-JJ » inclus) ou « depuis le début ». Réservé à l'admin. */
+  async getCounters(range: { from: string; to: string } | 'all') {
+    const counters: StatCounter[] = [];
+    let cursor: QueryDocumentSnapshot<DocumentData> | null = null;
+
+    for (let page = 0; page < STATS_MAX_PAGES; page += 1) {
+      const constraints: QueryConstraint[] =
+        range === 'all'
+          ? [where('period', '==', 'all'), orderBy(documentId())]
+          : [where('period', '>=', range.from), where('period', '<=', range.to), orderBy('period')];
+      if (cursor) {
+        constraints.push(startAfter(cursor));
+      }
+
+      const snapshot = await getDocs(query(collection(db, STATS_COLLECTION), ...constraints, limit(STATS_PAGE_SIZE)));
+      snapshot.docs.forEach((item) => counters.push(toEntity<StatCounter>(item.id, item.data() as Record<string, unknown>)));
+
+      if (snapshot.docs.length < STATS_PAGE_SIZE) {
+        break;
+      }
+      cursor = snapshot.docs[snapshot.docs.length - 1];
+    }
+
+    return counters;
   },
 };

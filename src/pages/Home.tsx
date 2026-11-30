@@ -135,7 +135,7 @@ const Home = () => {
   return (
     <div className="space-y-24 pb-20">
       <SEO 
-        title="MathMaroc - Excellence en Mathématiques au Maroc"
+        title="Les maths pour tous, du collège au bac"
         description="Cours, exercices et ressources gratuites de mathématiques pour le collège et le lycée au Maroc."
       />
 
@@ -151,7 +151,7 @@ const Home = () => {
             className="inline-flex items-center gap-2 px-4 py-2 bg-surface/90 border border-primary-soft rounded-full text-xs font-bold uppercase tracking-widest text-text-secondary mb-8 shadow-sm shadow-primary/5"
           >
             <Star className="w-3 h-3 text-accent fill-accent" />
-            <span>Plateforme #1 au Maroc</span>
+            <span>Les maths pour tous, du collège au bac</span>
           </motion.div>
           
           <motion.h1
@@ -301,7 +301,7 @@ const Home = () => {
           <div className="absolute top-0 right-0 w-64 h-64 bg-secondary-soft rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
           <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-8">Prêt à exceller en maths ?</h2>
           <p className="text-xl text-text-secondary max-w-2xl mx-auto mb-12">
-            Rejoignez des milliers d'élèves marocains qui utilisent MathMaroc pour réussir leurs examens.
+            Rejoignez des milliers d'élèves marocains qui utilisent Abadi Maths pour réussir leurs examens.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link to={lyceeStartLink} className="px-10 py-5 bg-primary text-white rounded-2xl font-bold hover:bg-primary-hover transition-all shadow-xl shadow-primary/20">

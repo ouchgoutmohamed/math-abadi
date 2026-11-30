@@ -44,3 +44,14 @@ export function trackPageView(path: string) {
     });
   }, 100);
 }
+
+/**
+ * Événement Google Analytics (téléchargement, visite de leçon, partie de jeu…).
+ * Aucun nom ni identifiant de personne : seulement des identifiants de contenu.
+ */
+export function trackEvent(name: string, params: Record<string, string | number | boolean | undefined> = {}) {
+  if (!isEnabled() || isAdminPath(window.location.pathname)) return;
+  initAnalytics();
+  const cleanParams = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== ''));
+  window.gtag('event', name, cleanParams);
+}

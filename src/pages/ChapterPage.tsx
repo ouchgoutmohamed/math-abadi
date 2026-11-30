@@ -123,7 +123,7 @@ const ChapterPage = () => {
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
       <SEO 
-        title={`${chapter.title} - ${levelName} | MathMaroc`}
+        title={`${chapter.title} - ${levelName}`}
         description={chapter.description}
       />
       {/* Back Link */}

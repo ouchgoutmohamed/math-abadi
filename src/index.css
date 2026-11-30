@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800&family=Outfit:wght@400;600;700&display=swap');
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
@@ -91,6 +91,10 @@
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Outfit", sans-serif;
+  /* Logo « Abadi Maths » : Montserrat 800, couleurs des fiches de cours. */
+  --font-brand: "Montserrat", "Outfit", sans-serif;
+  --color-brand-navy: #283676;
+  --color-brand-orange: #E5580A;
   --color-primary: var(--brand-primary);
   --color-primary-hover: var(--brand-primary-hover);
   --color-primary-active: var(--brand-primary-active);

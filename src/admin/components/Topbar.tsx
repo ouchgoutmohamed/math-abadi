@@ -21,7 +21,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
           <Menu className="w-5 h-5" />
         </button>
         <div>
-          <div className="text-sm font-bold text-text-primary">Administration MathMaroc</div>
+          <div className="text-sm font-bold text-text-primary">Administration Abadi Maths</div>
           <div className="text-xs text-text-secondary">Espace sécurisé connecté à Firebase</div>
         </div>
       </div>
