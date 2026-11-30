@@ -5,7 +5,7 @@ test.describe('public journeys', () => {
   test('home, resources, devoirs and exams pages are reachable', async ({ page }) => {
     await expectPublicNavigation(page);
 
-    const nav = page.getByRole('navigation');
+    const nav = page.getByRole('navigation', { name: 'Navigation principale' });
 
     await nav.getByRole('link', { name: /ressources/i }).click();
     await expect(page).toHaveURL(/\/resources$/);
@@ -14,9 +14,9 @@ test.describe('public journeys', () => {
     await expect(page).toHaveURL(/\/exercises$/);
     await expect(page.getByRole('heading', { name: /devoirs corrigés/i })).toBeVisible();
 
-    await nav.getByRole('link', { name: /examens/i }).click();
+    await nav.getByRole('link', { name: /examens nationaux/i }).click();
     await expect(page).toHaveURL(/\/exams$/);
-    await expect(page.getByRole('heading', { name: /examens publiés/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /examens nationaux/i })).toBeVisible();
   });
 
   test('public content pages keep navigation accessible', async ({ page }) => {

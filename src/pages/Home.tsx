@@ -1,8 +1,17 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
-import { BookOpen, GraduationCap, Youtube, FileText, ChevronRight, Star, Users, Play } from 'lucide-react';
+import { Award, BookOpen, Youtube, FileText, ChevronRight, Landmark, Star, Trophy, Users, Play } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { ProgrammeExplorer } from '../components/ProgrammeExplorer';
+import { EXAM_CATEGORIES } from '../lib/examCategories';
+import type { ExamCategory } from '../admin/types';
+
+const GO_FURTHER: Array<{ category: ExamCategory; icon: typeof Trophy; iconClass: string }> = [
+  { category: 'olympiade', icon: Trophy, iconClass: 'bg-accent-soft text-accent' },
+  { category: 'national', icon: Award, iconClass: 'bg-primary-soft text-primary' },
+  { category: 'concours', icon: Landmark, iconClass: 'bg-secondary-soft text-secondary' },
+];
 import {
   courseService,
   cycleService,
@@ -191,40 +200,39 @@ const Home = () => {
 
       {/* Quick Access Grid */}
       <section className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {groupedCycles.map((cycle, i) => (
+        <ProgrammeExplorer variant="home" />
+      </section>
+
+      {/* Aller plus loin : Olympiades, Examens nationaux, Préparation au concours */}
+      <section className="container mx-auto px-4">
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-text-primary">Aller plus loin</h2>
+          <p className="text-text-secondary mt-2">Sujets corrigés pour se dépasser et préparer les grands rendez-vous.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {GO_FURTHER.map((item, i) => (
             <motion.div
-              key={cycle.id}
-              initial={{ opacity: 0, x: i === 0 ? -20 : 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              key={item.category}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="bg-surface p-8 rounded-[32px] border border-border shadow-sm hover:shadow-xl transition-all group"
+              transition={{ delay: i * 0.08 }}
             >
-              <div className="flex items-center gap-4 mb-8">
-                <div
-                  className={`w-16 h-16 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform ${
-                    isCollegeCycle(cycle) ? 'bg-primary' : 'bg-secondary'
-                  }`}
-                >
-                  {isCollegeCycle(cycle) ? <GraduationCap className="text-white w-8 h-8" /> : <BookOpen className="text-white w-8 h-8" />}
+              <Link
+                to={EXAM_CATEGORIES[item.category].publicPath}
+                className="group flex h-full flex-col rounded-3xl border border-border bg-surface p-6 hover:border-primary hover:shadow-lg transition-all"
+              >
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 ${item.iconClass}`}>
+                  <item.icon className="w-6 h-6" />
                 </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-text-primary">{cycle.name}</h2>
-                  <p className="text-text-secondary text-sm">Programme officiel marocain</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 gap-3">
-                {cycle.levels.map((level) => (
-                  <Link 
-                    key={level.id}
-                    to={`/curriculum/${cycle.id}/${level.id}`}
-                    className="flex items-center justify-between p-4 bg-surface-muted rounded-2xl hover:bg-primary hover:text-white transition-all group/item"
-                  >
-                    <span className="font-bold">{level.name}</span>
-                    <ChevronRight className="w-5 h-5 text-text-faint group-hover/item:text-white transition-colors" />
-                  </Link>
-                ))}
-              </div>
+                <h3 className="text-xl font-bold text-text-primary group-hover:text-primary transition-colors">
+                  {EXAM_CATEGORIES[item.category].label}
+                </h3>
+                <p className="mt-2 text-sm text-text-secondary leading-relaxed flex-grow">{EXAM_CATEGORIES[item.category].description}</p>
+                <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-primary">
+                  Découvrir <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </span>
+              </Link>
             </motion.div>
           ))}
         </div>

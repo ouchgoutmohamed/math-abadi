@@ -72,6 +72,7 @@ export const ACADEMIC_FILIERES = [
   {
     id: 'sm',
     name: 'Sciences Mathématiques',
+    shortName: 'SM',
     description: 'Filière scientifique orientée mathématiques.',
     levelIds: ['1bac', '2bac'],
     isActive: true,
@@ -80,6 +81,7 @@ export const ACADEMIC_FILIERES = [
   {
     id: 'sc-exp',
     name: 'Sciences Expérimentales',
+    shortName: 'SE',
     description: 'Filière sciences expérimentales.',
     levelIds: ['1bac'],
     isActive: true,
@@ -88,6 +90,7 @@ export const ACADEMIC_FILIERES = [
   {
     id: 'lsh',
     name: 'Lettres et Sciences Humaines',
+    shortName: 'LSH',
     description: 'Filière lettres et sciences humaines.',
     levelIds: ['1bac'],
     isActive: true,
@@ -95,8 +98,9 @@ export const ACADEMIC_FILIERES = [
   },
   {
     id: 'sp',
-    name: 'Sciences Physiques',
-    description: 'Filière scientifique orientée physique.',
+    name: 'Sciences Expérimentales (PC/SVT)',
+    shortName: 'PC/SVT',
+    description: 'Filières sciences physiques (PC) et sciences de la vie et de la Terre (SVT).',
     levelIds: ['2bac'],
     isActive: true,
     order: 4,
@@ -104,6 +108,7 @@ export const ACADEMIC_FILIERES = [
   {
     id: 'eco',
     name: 'Sciences Économiques',
+    shortName: 'ÉCO',
     description: 'Filière sciences économiques.',
     levelIds: ['2bac'],
     isActive: true,

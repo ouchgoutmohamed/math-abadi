@@ -5,6 +5,7 @@ import { SEO } from '../components/SEO';
 import { MathText } from '../components/MathText';
 import { QuizGame } from '../components/QuizGame';
 import { courseService, resourceService } from '../lib/firestore';
+import { cachedRead } from '../lib/publicCache';
 import { parseQuizJson, QUIZ_MODE_LABELS, toPlainText, type QuizData } from '../lib/quiz';
 import { trackQuizCompleted } from '../lib/stats';
 import type { Course, Resource } from '../admin/types';
@@ -31,8 +32,8 @@ const QuizPage = () => {
       setState({ status: 'loading' });
       try {
         const [course, resource] = await Promise.all([
-          courseService.getCourse(courseId!),
-          resourceService.getResource(quizId!),
+          cachedRead(`course:${courseId}`, () => courseService.getCourse(courseId!)),
+          cachedRead(`resource:${quizId}`, () => resourceService.getResource(quizId!)),
         ]);
 
         const isAvailable =

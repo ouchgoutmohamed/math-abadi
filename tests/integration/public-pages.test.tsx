@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
@@ -125,10 +125,47 @@ describe('Public pages integration', () => {
       expect(screen.getByText('Bac Sciences Expérimentales')).toBeInTheDocument();
     });
 
-    await userEvent.selectOptions(screen.getByLabelText('Filtrer par filière'), 'sm');
+    const filiereFilter = screen.getByRole('group', { name: 'Filtrer par filière' });
+    await userEvent.click(within(filiereFilter).getByRole('button', { name: /Sciences Mathématiques/ }));
 
     expect(screen.getByText('Bac Sciences Mathématiques')).toBeInTheDocument();
     expect(screen.getByText('Bac Commun')).toBeInTheDocument();
     expect(screen.queryByText('Bac Sciences Expérimentales')).not.toBeInTheDocument();
+  });
+
+  it('separates national exams, olympiads and competitive exams', async () => {
+    services.examService.getExams.mockResolvedValue([
+      makeExam({ id: 'exam-national', title: 'Bac national 2025' }),
+      makeExam({ id: 'exam-olympiade', title: 'Olympiades 2025 – 1er tour', category: 'olympiade', organizer: '1er tour' }),
+      makeExam({ id: 'exam-concours', title: 'Concours ENSA 2024', category: 'concours', organizer: 'ENSA' }),
+    ]);
+
+    const { unmount } = renderPublic(<ExamsPage category="olympiade" />);
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Olympiades' })).toBeInTheDocument();
+      expect(screen.getByText('Olympiades 2025 – 1er tour')).toBeInTheDocument();
+    });
+    expect(screen.getByText('1er tour')).toBeInTheDocument();
+    expect(screen.queryByText('Bac national 2025')).not.toBeInTheDocument();
+    expect(screen.queryByText('Concours ENSA 2024')).not.toBeInTheDocument();
+    unmount();
+
+    renderPublic(<ExamsPage />);
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Examens nationaux' })).toBeInTheDocument();
+      expect(screen.getByText('Bac national 2025')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Olympiades 2025 – 1er tour')).not.toBeInTheDocument();
+  });
+
+  it('shows a « coming soon » message when a section has no subject yet', async () => {
+    services.examService.getExams.mockResolvedValue([makeExam({ id: 'exam-national', title: 'Bac national 2025' })]);
+
+    renderPublic(<ExamsPage category="concours" />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Les sujets de concours seront bientôt disponibles.')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('heading', { name: 'Préparation au concours' })).toBeInTheDocument();
   });
 });

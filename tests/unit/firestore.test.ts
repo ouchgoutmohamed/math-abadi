@@ -249,7 +249,7 @@ describe('firestore services', () => {
     ]);
     await expect(filiereService.getFilieresByLevel('2bac')).resolves.toEqual([
       expect.objectContaining({ id: 'sm', name: 'Sciences Mathématiques' }),
-      expect.objectContaining({ id: 'sp', name: 'Sciences Physiques' }),
+      expect.objectContaining({ id: 'sp', name: 'Sciences Expérimentales (PC/SVT)' }),
       expect.objectContaining({ id: 'eco', name: 'Sciences Économiques' }),
     ]);
     expect(getDocsMock).not.toHaveBeenCalledWith({ __collection: true, name: 'cycles' });

@@ -36,6 +36,7 @@ import type {
 import { DEFAULT_SITE_SETTINGS } from '../admin/types';
 import { getMediaKindFromMimeType } from '../admin/lib/utils';
 import { db, storage } from './firebase';
+import { clearPublicCache } from './publicCache';
 import {
   hasSupabaseStorageConfig,
   supabaseStorageRuntimeInfo,
@@ -153,6 +154,8 @@ async function saveCollectionDocument<T extends Record<string, unknown>>(
   id: string | null,
   data: T
 ) {
+  // Toute modification de l'admin rend les pages publiques en mémoire obsolètes.
+  clearPublicCache();
   try {
     if (id) {
       await setDoc(
@@ -181,6 +184,7 @@ async function saveCollectionDocument<T extends Record<string, unknown>>(
 }
 
 async function deleteCollectionDocument(collectionName: string, id: string) {
+  clearPublicCache();
   try {
     await deleteDoc(doc(db, collectionName, id));
   } catch (error) {

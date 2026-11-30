@@ -60,8 +60,19 @@ describe('admin shell components', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('link', { name: /cours/i })).toHaveClass('bg-surface');
+    expect(screen.getByRole('link', { name: 'Cours' })).toHaveClass('bg-surface');
     expect(screen.queryByRole('link', { name: /chapitres/i })).not.toBeInTheDocument();
+    // « Matières » est remplacée par les Olympiades ; ordre identique au menu public.
+    expect(screen.queryByRole('link', { name: /matières/i })).not.toBeInTheDocument();
+    const labels = screen.getAllByRole('link').map((link) => link.textContent?.trim());
+    expect(labels.slice(2, 8)).toEqual([
+      'Cours',
+      'Devoirs',
+      'Olympiades',
+      'Ressources',
+      'Examens nationaux',
+      'Préparation au concours',
+    ]);
 
     await userEvent.click(screen.getByRole('button', { name: /déconnexion/i }));
 

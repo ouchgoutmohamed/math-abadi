@@ -1,6 +1,7 @@
 import React from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
 import { makeSiteSettings } from '@/src/test/fixtures';
@@ -56,5 +57,34 @@ describe('Layout footer integration', () => {
     expect(screen.getByLabelText('Instagram')).toHaveAttribute('href', 'https://instagram.com/mathmaroc');
     expect(screen.getByLabelText('Facebook')).toHaveAttribute('href', 'https://facebook.com/mathmaroc');
     expect(screen.getByLabelText('X / Twitter')).toHaveAttribute('href', 'https://x.com/mathmaroc');
+  });
+
+  it('shows the main menu in the requested order, with a Collège / Lycée course menu', async () => {
+    render(
+      <MemoryRouter initialEntries={['/olympiades']}>
+        <Layout>
+          <div>Contenu</div>
+        </Layout>
+      </MemoryRouter>
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([
+      'Accueil',
+      'Devoirs',
+      'Olympiades',
+      'Ressources',
+      'Examens nationaux',
+      'Préparation au concours',
+    ]);
+    expect(within(nav).getByRole('link', { name: 'Olympiades' })).toHaveAttribute('aria-current', 'page');
+
+    await userEvent.click(within(nav).getByRole('button', { name: /Cours/ }));
+    const cycles = within(nav).getByRole('group', { name: 'Cycle' });
+    expect(within(cycles).getByRole('button', { name: 'Collège' })).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(within(cycles).getByRole('button', { name: 'Lycée' }));
+    expect(within(nav).getByRole('link', { name: '1ère année baccalauréat' })).toHaveAttribute('href', '/curriculum/lycee/1bac');
+    expect(within(nav).getAllByRole('link', { name: 'SM' })[0]).toHaveAttribute('href', '/curriculum/lycee/1bac?filiere=sm');
   });
 });

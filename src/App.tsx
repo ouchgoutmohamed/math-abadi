@@ -1,20 +1,26 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
+import { MotionConfig } from 'motion/react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Layout } from './components/Layout';
 import { Skeleton } from './components/Skeleton';
 import { AdminLayout } from './admin/components/AdminLayout';
 import { AnalyticsTracker } from './components/AnalyticsTracker';
+import { ScrollToTop } from './components/ScrollToTop';
 
 import { ProtectedRoute } from './admin/components/ProtectedRoute';
 import { AuthProvider } from './admin/context/AuthContext';
 
+const loadLevelPage = () => import('./pages/LevelPage');
+const loadCoursePage = () => import('./pages/CoursePage');
+const loadCurriculumPage = () => import('./pages/CurriculumPage');
+
 const Home = lazy(() => import('./pages/Home'));
-const CurriculumPage = lazy(() => import('./pages/CurriculumPage'));
+const CurriculumPage = lazy(loadCurriculumPage);
 const CyclePage = lazy(() => import('./pages/CyclePage'));
-const LevelPage = lazy(() => import('./pages/LevelPage'));
+const LevelPage = lazy(loadLevelPage);
 const ChapterPage = lazy(() => import('./pages/ChapterPage'));
-const CoursePage = lazy(() => import('./pages/CoursePage'));
+const CoursePage = lazy(loadCoursePage);
 const QuizPage = lazy(() => import('./pages/QuizPage'));
 const ExercisesPage = lazy(() => import('./pages/ExercisesPage'));
 const ExamsPage = lazy(() => import('./pages/ExamsPage'));
@@ -95,6 +101,12 @@ const AppRoutes = () => {
               <Route path="/admin/exams" element={<AdminExamList />} />
               <Route path="/admin/exams/new" element={<AdminExamForm />} />
               <Route path="/admin/exams/edit/:id" element={<AdminExamForm />} />
+              <Route path="/admin/olympiades" element={<AdminExamList category="olympiade" />} />
+              <Route path="/admin/olympiades/new" element={<AdminExamForm category="olympiade" />} />
+              <Route path="/admin/olympiades/edit/:id" element={<AdminExamForm category="olympiade" />} />
+              <Route path="/admin/concours" element={<AdminExamList category="concours" />} />
+              <Route path="/admin/concours/new" element={<AdminExamForm category="concours" />} />
+              <Route path="/admin/concours/edit/:id" element={<AdminExamForm category="concours" />} />
               <Route path="/admin/settings" element={<AdminSettings />} />
               <Route path="/admin/media" element={<AdminMedia />} />
               <Route path="/admin/users" element={<AdminUsers />} />
@@ -120,7 +132,9 @@ const AppRoutes = () => {
           <Route path="/curriculum/:cycleId/:levelId/:chapterId" element={<ChapterPage />} />
           <Route path="/curriculum/:cycleId/:levelId/:chapterId/:courseId" element={<CoursePage />} />
           <Route path="/exercises" element={<ExercisesPage />} />
-          <Route path="/exams" element={<ExamsPage />} />
+          <Route path="/exams" element={<ExamsPage category="national" />} />
+          <Route path="/olympiades" element={<ExamsPage category="olympiade" />} />
+          <Route path="/concours" element={<ExamsPage category="concours" />} />
           <Route path="/resources" element={<ResourcesPage />} />
           <Route path="*" element={<Home />} />
         </Routes>
@@ -129,13 +143,36 @@ const AppRoutes = () => {
   );
 };
 
+/** Charge en arrière-plan les pages les plus visitées : le premier clic est instantané. */
+function usePrefetchMainPages() {
+  useEffect(() => {
+    const prefetch = () => {
+      void loadCurriculumPage();
+      void loadLevelPage();
+      void loadCoursePage();
+    };
+    const idle = (window as Window & { requestIdleCallback?: (callback: () => void) => number }).requestIdleCallback;
+    if (idle) {
+      idle(prefetch);
+    } else {
+      const timer = window.setTimeout(prefetch, 2000);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
+}
+
 export default function App() {
+  usePrefetchMainPages();
+
   return (
     <HelmetProvider>
       <AuthProvider>
         <Router>
-          <AnalyticsTracker />
-          <AppRoutes />
+          <MotionConfig reducedMotion="user">
+            <ScrollToTop />
+            <AnalyticsTracker />
+            <AppRoutes />
+          </MotionConfig>
         </Router>
       </AuthProvider>
     </HelmetProvider>

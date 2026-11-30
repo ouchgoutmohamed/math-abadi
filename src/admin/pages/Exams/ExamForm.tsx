@@ -2,9 +2,10 @@ import React from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
-import { EXAM_SESSION_OPTIONS } from '../../types';
+import { EXAM_SESSION_OPTIONS, type ExamCategory } from '../../types';
+import { EXAM_CATEGORIES } from '../../../lib/examCategories';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
-import { examService, subjectService } from '../../../lib/firestore';
+import { examService } from '../../../lib/firestore';
 import {
   getAcademicCycles,
   getAcademicFilieres,
@@ -14,7 +15,7 @@ import {
   sanitizeAcademicSelection,
   shouldShowFiliereField,
 } from '../../../data/academicConfig';
-import type { Exam, Subject } from '../../types';
+import type { Exam } from '../../types';
 
 const cycles = getAcademicCycles();
 const defaultSelection = sanitizeAcademicSelection({
@@ -23,10 +24,11 @@ const defaultSelection = sanitizeAcademicSelection({
   filiereId: '',
 });
 
-const ExamForm = () => {
+const ExamForm = ({ category = 'national' }: { category?: ExamCategory }) => {
+  const config = EXAM_CATEGORIES[category];
+  const isNational = category === 'national';
   const { id } = useParams();
   const navigate = useNavigate();
-  const [subjects, setSubjects] = React.useState<Subject[]>([]);
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -44,6 +46,8 @@ const ExamForm = () => {
     session: 'normale',
     subject: 'Mathématiques',
     subjectId: '',
+    category,
+    organizer: '',
     fileUrl: '',
     correctionUrl: '',
     filePath: '',
@@ -53,9 +57,6 @@ const ExamForm = () => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const subjectData = await subjectService.getSubjects();
-        setSubjects(subjectData);
-
         if (!id) {
           return;
         }
@@ -85,6 +86,8 @@ const ExamForm = () => {
           year: exam.year || new Date().getFullYear(),
           session: exam.session || 'normale',
           subject: exam.subject || 'Mathématiques',
+          category: exam.category || category,
+          organizer: exam.organizer || '',
           fileUrl: exam.fileUrl || '',
           correctionUrl: exam.correctionUrl || '',
           filePath: exam.filePath || '',
@@ -105,7 +108,8 @@ const ExamForm = () => {
 
   const filteredLevels = React.useMemo(() => getAcademicLevels(formData.cycleId), [formData.cycleId]);
   const filteredFilieres = React.useMemo(() => getAcademicFilieres(formData.levelId), [formData.levelId]);
-  const filiereRequirement = getFiliereRequirement(formData);
+  // Olympiades et concours : la filière est facultative (un concours vise souvent plusieurs filières).
+  const filiereRequirement = isNational ? getFiliereRequirement(formData) : shouldShowFiliereField(formData) ? 'optional' : 'hidden';
   const showFiliereField = shouldShowFiliereField(formData);
   const selectedFiliereIds = React.useMemo(() => getFiliereIds(formData), [formData.filiereId, formData.filiereIds]);
 
@@ -147,15 +151,6 @@ const ExamForm = () => {
     }));
   };
 
-  React.useEffect(() => {
-    if (!formData.subjectId && subjects.length > 0) {
-      const matchedSubject = subjects.find((subject) => subject.name === formData.subject);
-      if (matchedSubject) {
-        setFormData((current) => ({ ...current, subjectId: matchedSubject.id }));
-      }
-    }
-  }, [subjects, formData.subject, formData.subjectId]);
-
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
@@ -191,29 +186,23 @@ const ExamForm = () => {
       return;
     }
 
-    if (!formData.subjectId && subjects.length > 0) {
-      setValidationError('Sélectionne une matière avant d’enregistrer l’examen.');
-      setIsSaving(false);
-      submitLockRef.current = false;
-      return;
-    }
-
     try {
       const fileUrl = normalizeExternalFileUrl(formData.fileUrl || '');
       const correctionUrl = normalizeExternalFileUrl(formData.correctionUrl || '');
-      const selectedSubject = subjects.find((subject) => subject.id === formData.subjectId);
 
       await examService.saveExam(id || null, {
         ...formData,
         filiereId: savedFiliereIds[0] || '',
         filiereIds: savedFiliereIds,
-        subject: selectedSubject?.name || formData.subject,
+        subject: formData.subject || 'Mathématiques',
+        category,
+        organizer: isNational ? '' : (formData.organizer || '').trim(),
         fileUrl,
         filePath: '',
         correctionUrl,
         correctionPath: '',
       });
-      navigate('/admin/exams');
+      navigate(config.adminPath);
     } catch (err) {
       console.error(err);
       setError(parseFirebaseErrorMessage(err) || 'La sauvegarde de l’examen a échoué.');
@@ -232,7 +221,7 @@ const ExamForm = () => {
   }
 
   if (error && id && !formData.title) {
-    return <AdminErrorState message={error} onRetry={() => navigate('/admin/exams')} />;
+    return <AdminErrorState message={error} onRetry={() => navigate(config.adminPath)} />;
   }
 
   return (
@@ -247,7 +236,7 @@ const ExamForm = () => {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-3xl font-bold text-text-primary">{id ? 'Modifier un examen' : 'Ajouter un examen'}</h1>
+            <h1 className="text-3xl font-bold text-text-primary">{id ? `Modifier un ${config.itemLabel}` : config.addLabel}</h1>
             <p className="text-text-secondary mt-1">Publiez sujets et corrections avec les bons rattachements académiques.</p>
           </div>
         </div>
@@ -276,31 +265,35 @@ const ExamForm = () => {
               className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
-          <div className="space-y-2">
-            <label className="text-sm font-bold text-text-primary">Matière</label>
-            <select
-              value={formData.subjectId}
-              onChange={(event) => {
-                const selectedSubject = subjects.find((subject) => subject.id === event.target.value);
-                setFormData((current) => ({
-                  ...current,
-                  subjectId: event.target.value,
-                  subject: selectedSubject?.name || current.subject,
-                }));
-              }}
-              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-            >
-              <option value="">Choisir une matière</option>
-              {subjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {subject.name}
-                </option>
-              ))}
-            </select>
-            {subjects.length === 0 ? (
-              <p className="text-xs text-warning">Crée d’abord une matière dans l’admin pour utiliser ce champ.</p>
-            ) : null}
-          </div>
+          {!isNational ? (
+            <div className="space-y-2">
+              <label htmlFor="exam-organizer" className="text-sm font-bold text-text-primary">{config.organizerLabel}</label>
+              <input
+                id="exam-organizer"
+                type="text"
+                value={formData.organizer || ''}
+                onChange={(event) => setFormData((current) => ({ ...current, organizer: event.target.value }))}
+                placeholder={config.organizerPlaceholder}
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <label htmlFor="exam-session" className="text-sm font-bold text-text-primary">Session</label>
+              <select
+                id="exam-session"
+                value={formData.session}
+                onChange={(event) => setFormData((current) => ({ ...current, session: event.target.value as Exam['session'] }))}
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+              >
+                {EXAM_SESSION_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -390,20 +383,6 @@ const ExamForm = () => {
               onChange={(event) => setFormData((current) => ({ ...current, year: Number(event.target.value) || new Date().getFullYear() }))}
               className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
             />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-bold text-text-primary">Session</label>
-            <select
-              value={formData.session}
-              onChange={(event) => setFormData((current) => ({ ...current, session: event.target.value as Exam['session'] }))}
-              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-            >
-              {EXAM_SESSION_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
 

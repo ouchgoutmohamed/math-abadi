@@ -40,6 +40,8 @@ export interface Chapter extends BaseEntity {
 
 export interface Filiere extends BaseEntity {
   name: string;
+  /** Nom court pour les menus et les filtres (SM, SE, LSH…). */
+  shortName?: string;
   description: string;
   levelIds: string[];
   isActive: boolean;
@@ -179,11 +181,17 @@ export interface Exam extends BaseEntity {
   year: number;
   session: ExamSession;
   subject: string;
+  /** Rubrique : examen national (par défaut), olympiade ou préparation au concours. */
+  category?: ExamCategory;
+  /** Olympiades et concours : organisateur ou concours (ENSA, Médecine, 1er tour…). */
+  organizer?: string;
   fileUrl?: string;
   correctionUrl?: string;
   filePath?: string;
   correctionPath?: string;
 }
+
+export type ExamCategory = 'national' | 'olympiade' | 'concours';
 
 export interface MediaFile extends BaseEntity {
   name: string;

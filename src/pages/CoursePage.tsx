@@ -5,12 +5,13 @@ import {
   Download,
   ExternalLink,
   FileText,
-  Loader2,
   Play,
   Search,
   Tag,
 } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { Skeleton } from '../components/Skeleton';
+import { cachedRead } from '../lib/publicCache';
 import { LessonDocuments } from '../components/LessonDocuments';
 import { PracticeSection, type LessonQuiz } from '../components/PracticeSection';
 import { courseService, cycleService, exerciseService, levelService, resourceService } from '../lib/firestore';
@@ -90,9 +91,13 @@ const CoursePage = () => {
     setError('');
     try {
       const [courseData, resourceData, exerciseData, cycleData, levelData] = await Promise.all([
-        courseService.getCourse(courseId!),
-        resourceService.getResources({ courseId: courseId!, includeDrafts: false }),
-        exerciseService.getExercises({ courseId: courseId!, includeDrafts: false }),
+        cachedRead(`course:${courseId}`, () => courseService.getCourse(courseId!)),
+        cachedRead(`resources:course:${courseId}`, () =>
+          resourceService.getResources({ courseId: courseId!, includeDrafts: false })
+        ),
+        cachedRead(`exercises:course:${courseId}`, () =>
+          exerciseService.getExercises({ courseId: courseId!, includeDrafts: false })
+        ),
         cycleService.getCycles(),
         levelService.getLevels(),
       ]);
@@ -150,8 +155,15 @@ const CoursePage = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-10 h-10 text-text-primary animate-spin" />
+      <div className="container mx-auto px-4 py-12 space-y-10" aria-busy="true" aria-label="Chargement de la leçon">
+        <Skeleton className="h-4 w-32" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-10">
+          <div className="lg:col-span-2 space-y-8">
+            <Skeleton className="h-12 w-3/4 rounded-2xl" />
+            <Skeleton className="h-72 rounded-[40px]" />
+          </div>
+          <Skeleton className="h-56 rounded-[40px]" />
+        </div>
       </div>
     );
   }

@@ -60,7 +60,7 @@ describe('ExamForm integration', () => {
     expect(within(filiereList).getByRole('option', { name: 'Sciences Mathématiques' })).toBeInTheDocument();
     expect(within(filiereList).getByRole('option', { name: 'Sciences Expérimentales' })).toBeInTheDocument();
     expect(within(filiereList).getByRole('option', { name: 'Lettres et Sciences Humaines' })).toBeInTheDocument();
-    expect(within(filiereList).queryByRole('option', { name: 'Sciences Physiques' })).not.toBeInTheDocument();
+    expect(within(filiereList).queryByRole('option', { name: 'Sciences Expérimentales (PC/SVT)' })).not.toBeInTheDocument();
 
     await userEvent.selectOptions(filiereList, ['sm', 'sc-exp']);
     await userEvent.click(screen.getByRole('button', { name: /enregistrer/i }));

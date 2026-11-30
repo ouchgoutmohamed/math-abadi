@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { 
   Facebook,
   Home, 
@@ -17,7 +17,31 @@ import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/src/lib/utils';
 import { BRAND_NAME } from '@/src/lib/brand';
 import { toPlainText } from '@/src/lib/quiz';
+import { cachedRead } from '@/src/lib/publicCache';
 import { BrandLogo } from './BrandLogo';
+import { ProgrammeExplorer } from './ProgrammeExplorer';
+
+/** Menu principal, dans l'ordre voulu (après Accueil et Cours). */
+const MAIN_LINKS = [
+  { to: '/exercises', label: 'Devoirs' },
+  { to: '/olympiades', label: 'Olympiades' },
+  { to: '/resources', label: 'Ressources' },
+  { to: '/exams', label: 'Examens nationaux' },
+  { to: '/concours', label: 'Préparation au concours' },
+];
+
+const desktopLinkClass = (isActive: boolean) =>
+  cn(
+    'relative py-2 text-sm font-bold whitespace-nowrap transition-colors hover:text-primary',
+    'after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:transition-all',
+    isActive ? 'text-primary after:bg-brand-orange' : 'after:bg-transparent'
+  );
+
+const mobileLinkClass = (isActive: boolean) =>
+  cn(
+    'flex items-center justify-between rounded-2xl px-4 py-3 text-base font-bold transition-colors',
+    isActive ? 'bg-primary-soft text-primary' : 'hover:bg-surface-muted'
+  );
 import { courseService, curriculumService, cycleService, levelService, resourceService, settingsService } from '../lib/firestore';
 import type { Cycle, Level, SiteSettings } from '../admin/types';
 
@@ -28,6 +52,8 @@ interface LayoutProps {
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const [activeMegaMenu, setActiveMegaMenu] = React.useState<string | null>(null);
+  const coursesMenuRef = React.useRef<HTMLDivElement>(null);
+  const hoverOpenedAtRef = React.useRef(0);
   const [cycles, setCycles] = React.useState<Cycle[]>([]);
   const [levels, setLevels] = React.useState<Level[]>([]);
   const [breadcrumbLabels, setBreadcrumbLabels] = React.useState<Record<string, string>>({});
@@ -35,11 +61,41 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
 
   const breadcrumbs = location.pathname.split('/').filter(Boolean);
+  const currentCycleId = breadcrumbs[0] === 'curriculum' ? breadcrumbs[1] : undefined;
+  const isCoursesSection = breadcrumbs[0] === 'curriculum';
 
   const closeMenus = () => {
     setIsMenuOpen(false);
     setActiveMegaMenu(null);
   };
+
+  React.useEffect(() => {
+    setIsMenuOpen(false);
+    setActiveMegaMenu(null);
+  }, [location.pathname, location.search]);
+
+  React.useEffect(() => {
+    if (!activeMegaMenu) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (coursesMenuRef.current && !coursesMenuRef.current.contains(event.target as Node)) {
+        setActiveMegaMenu(null);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [activeMegaMenu]);
+
+  React.useEffect(() => {
+    if (!isMenuOpen && !activeMegaMenu) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+        setActiveMegaMenu(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMenuOpen, activeMegaMenu]);
 
   React.useEffect(() => {
     const loadNavigationData = async () => {
@@ -80,14 +136,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
         const courseId = breadcrumbs[3] === 'course' ? breadcrumbs[4] : breadcrumbs[4];
         if (courseId) {
-          const course = await courseService.getCourse(courseId);
+          const course = await cachedRead(`course:${courseId}`, () => courseService.getCourse(courseId));
           if (course) {
             nextLabels[courseId] = course.title;
           }
         }
 
         if (breadcrumbs[5] === 'jeu' && breadcrumbs[6]) {
-          const quiz = await resourceService.getResource(breadcrumbs[6]);
+          const quiz = await cachedRead(`resource:${breadcrumbs[6]}`, () => resourceService.getResource(breadcrumbs[6]));
           if (quiz) {
             nextLabels[breadcrumbs[6]] = toPlainText(quiz.title);
           }
@@ -203,58 +259,69 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-6">
-            <Link to="/" className="text-sm font-bold hover:text-primary transition-colors">Accueil</Link>
-            
-            {groupedCycles.map((cycle) => (
-              <div 
-                key={cycle.id} 
-                className="relative group"
-                onMouseEnter={() => setActiveMegaMenu(cycle.id)}
-                onMouseLeave={() => setActiveMegaMenu(null)}
-              >
-                <button className="flex items-center gap-1 text-sm font-bold hover:text-primary transition-colors py-8">
-                  {cycle.name} <ChevronDown className="w-4 h-4" />
-                </button>
-                
-                <AnimatePresence>
-                  {activeMegaMenu === cycle.id && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      className="absolute top-full left-1/2 -translate-x-1/2 w-[400px] bg-surface border border-border rounded-3xl shadow-2xl p-6 grid grid-cols-1 gap-4"
-                    >
-                      {cycle.levels.map((level) => (
-                        <Link 
-                          key={level.id}
-                          to={`/curriculum/${cycle.id}/${level.id}`}
-                          onClick={closeMenus}
-                          className="flex items-center justify-between p-4 hover:bg-surface-muted rounded-2xl transition-all group/item"
-                        >
-                          <div>
-                            <div className="font-bold text-text-primary">{level.name}</div>
-                            <div className="text-xs text-text-tertiary">Programme disponible</div>
-                          </div>
-                          <ChevronRight className="w-5 h-5 text-text-faint group-hover/item:text-primary transition-colors" />
-                        </Link>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            ))}
+          <nav aria-label="Navigation principale" className="hidden lg:flex items-center gap-4 xl:gap-6">
+            <NavLink to="/" end className={({ isActive }) => desktopLinkClass(isActive)}>
+              Accueil
+            </NavLink>
 
-            <Link to="/exercises" className="text-sm font-bold hover:text-primary transition-colors">Devoirs</Link>
-            <Link to="/resources" className="text-sm font-bold hover:text-primary transition-colors">Ressources</Link>
-            <Link to="/exams" className="text-sm font-bold hover:text-primary transition-colors">Examens</Link>
+            <div
+              ref={coursesMenuRef}
+              className="relative"
+              onMouseEnter={() => {
+                hoverOpenedAtRef.current = Date.now();
+                setActiveMegaMenu('cours');
+              }}
+              onMouseLeave={() => setActiveMegaMenu(null)}
+            >
+              <button
+                type="button"
+                aria-expanded={activeMegaMenu === 'cours'}
+                aria-haspopup="true"
+                onClick={() => {
+                  const justOpenedByHover = Date.now() - hoverOpenedAtRef.current < 600;
+                  setActiveMegaMenu((current) => (current === 'cours' && !justOpenedByHover ? null : 'cours'));
+                }}
+                className={cn(desktopLinkClass(isCoursesSection), 'flex items-center gap-1 py-8')}
+              >
+                Cours
+                <ChevronDown className={cn('w-4 h-4 transition-transform', activeMegaMenu === 'cours' && 'rotate-180')} />
+              </button>
+
+              <AnimatePresence>
+                {activeMegaMenu === 'cours' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full left-0 w-[440px] bg-surface border border-border rounded-3xl shadow-2xl p-5"
+                  >
+                    <ProgrammeExplorer variant="menu" defaultCycleId={currentCycleId} onNavigate={closeMenus} />
+                    <Link
+                      to="/curriculum"
+                      onClick={closeMenus}
+                      className="mt-4 flex items-center justify-center gap-1 rounded-2xl bg-surface-muted py-2.5 text-sm font-bold text-text-secondary hover:text-primary transition-colors"
+                    >
+                      Tout le programme <ChevronRight className="w-4 h-4" />
+                    </Link>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {MAIN_LINKS.map((link) => (
+              <NavLink key={link.to} to={link.to} className={({ isActive }) => desktopLinkClass(isActive)}>
+                {link.label}
+              </NavLink>
+            ))}
           </nav>
 
           <div className="flex items-center gap-4">
             <button 
               className="lg:hidden p-3 hover:bg-surface-strong rounded-2xl transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? <X /> : <Menu />}
             </button>
@@ -286,32 +353,23 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                   <X className="w-6 h-6" />
                 </button>
               </div>
-              <div className="flex-grow overflow-y-auto p-6 space-y-6">
-                <Link to="/" onClick={closeMenus} className="block text-lg font-bold">Accueil</Link>
-                
-                {groupedCycles.map((cycle) => (
-                  <div key={cycle.id} className="space-y-4">
-                    <div className="text-xs font-bold uppercase tracking-widest text-text-tertiary">{cycle.name}</div>
-                    <div className="space-y-2 pl-2">
-                      {cycle.levels.map((level) => (
-                        <Link 
-                          key={level.id} 
-                          to={`/curriculum/${cycle.id}/${level.id}`}
-                          onClick={closeMenus}
-                          className="block text-base font-medium hover:text-primary"
-                        >
-                          {level.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+              <nav aria-label="Menu" className="flex-grow overflow-y-auto p-4 space-y-2">
+                <NavLink to="/" end onClick={closeMenus} className={({ isActive }) => mobileLinkClass(isActive)}>
+                  Accueil
+                </NavLink>
 
-                <div className="h-px bg-surface-strong" />
-                <Link to="/exercises" onClick={closeMenus} className="block text-lg font-bold">Devoirs</Link>
-                <Link to="/resources" onClick={closeMenus} className="block text-lg font-bold">Ressources</Link>
-                <Link to="/exams" onClick={closeMenus} className="block text-lg font-bold">Examens</Link>
-              </div>
+                <div className="rounded-3xl bg-surface-muted p-3 space-y-3">
+                  <div className="px-1 text-xs font-bold uppercase tracking-widest text-text-tertiary">Cours</div>
+                  <ProgrammeExplorer variant="menu" defaultCycleId={currentCycleId} onNavigate={closeMenus} />
+                </div>
+
+                {MAIN_LINKS.map((link) => (
+                  <NavLink key={link.to} to={link.to} onClick={closeMenus} className={({ isActive }) => mobileLinkClass(isActive)}>
+                    {link.label}
+                    <ChevronRight className="w-4 h-4 text-text-faint" />
+                  </NavLink>
+                ))}
+              </nav>
             </motion.div>
           </>
         )}
@@ -427,10 +485,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
           <div className="border-t border-border-light mt-16 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-text-tertiary">
             <p>© {new Date().getFullYear()} {BRAND_NAME}. Tous droits réservés.</p>
-            <div className="flex gap-6">
-              <Link to="/resources" className="hover:text-primary">Ressources</Link>
-              <Link to="/exercises" className="hover:text-primary">Devoirs</Link>
-            </div>
+            <nav aria-label="Liens du pied de page" className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+              {MAIN_LINKS.map((link) => (
+                <Link key={link.to} to={link.to} className="hover:text-primary">
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
       </footer>
