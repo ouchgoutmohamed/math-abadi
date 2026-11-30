@@ -8,6 +8,20 @@
     <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#283676" />
+    <script>
+      // Mode sombre posé avant le premier affichage (choix mémorisé, sinon réglage du système).
+      (function () {
+        try {
+          var saved = localStorage.getItem('abadi-maths:theme');
+          var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0b1220');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>Les maths pour tous, du collège au bac | Abadi Maths</title>
     <meta
       name="description"

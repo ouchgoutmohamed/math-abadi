@@ -2,6 +2,7 @@ import React from 'react';
 import { Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../lib/utils';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 interface TopbarProps {
   onToggleSidebar: () => void;
@@ -26,7 +27,8 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
         </div>
       </div>
 
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-3">
+        <ThemeToggle />
         <div className="flex items-center gap-3 pl-2 pr-1 py-1 rounded-xl">
           <div className="text-right hidden sm:block">
             <div className="text-sm font-bold text-text-primary">{user?.displayName || user?.email || 'Administrateur'}</div>

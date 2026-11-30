@@ -2,6 +2,9 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
+/* Variante dark: de Tailwind pilotée par la classe .dark (et non par le système). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   color-scheme: light;
   /* Palette « Abadi Maths » — reprise des fiches de cours 2026/2027
@@ -12,12 +15,18 @@
   --brand-primary-hover: #0d4f9c;
   --brand-primary-active: #163a6b;
   --brand-primary-soft: #e8f0fb;
-  --brand-secondary: #c2410c;
-  --brand-secondary-hover: #9a3412;
-  --brand-secondary-soft: #fdeee4;
-  --brand-accent: #9a5b00;
-  --brand-accent-hover: #7a4800;
-  --brand-accent-soft: #fff1d6;
+  /* Un seul orange sur tout le site : celui du logo. Secondaire, accent et
+     avertissement en sont des alias, pour qu'aucune autre nuance n'apparaisse. */
+  --brand-navy: #283676;
+  --brand-orange: #E5580A;
+  --brand-orange-hover: #C24A08;
+  --brand-orange-soft: #FDEBDD;
+  --brand-secondary: var(--brand-orange);
+  --brand-secondary-hover: var(--brand-orange-hover);
+  --brand-secondary-soft: var(--brand-orange-soft);
+  --brand-accent: var(--brand-orange);
+  --brand-accent-hover: var(--brand-orange-hover);
+  --brand-accent-soft: var(--brand-orange-soft);
   --brand-background: #f4f7fb;
   --brand-surface: #ffffff;
   --brand-surface-muted: #f7f9fd;
@@ -31,12 +40,42 @@
   --brand-border-strong: #b9cde8;
   --brand-success: #0e7a5f;
   --brand-success-soft: #e3f3ee;
-  --brand-warning: #9a5b00;
-  --brand-warning-soft: #fff1d6;
+  --brand-warning: var(--brand-orange);
+  --brand-warning-soft: var(--brand-orange-soft);
   --brand-error: #c62828;
   --brand-error-soft: #fde4e4;
   --brand-info: #1565c0;
   --brand-info-soft: #e8f0fb;
+}
+
+/* MODE SOMBRE — activé par la classe .dark sur <html> (bouton soleil / lune,
+   ou réglage du système à la première visite). Même orange qu'en clair. */
+:root.dark {
+  color-scheme: dark;
+  --brand-navy: #ffffff;
+  --brand-orange-hover: #F26C21;
+  --brand-orange-soft: #3A2215;
+  --brand-primary: #3b82f6;
+  --brand-primary-hover: #2f6fd6;
+  --brand-primary-active: #172a4d;
+  --brand-primary-soft: #16284a;
+  --brand-background: #0b1220;
+  --brand-surface: #111a2e;
+  --brand-surface-muted: #0e1628;
+  --brand-surface-strong: #1a2640;
+  --brand-text-primary: #e6edf7;
+  --brand-text-secondary: #b4c0d3;
+  --brand-text-tertiary: #8a98ae;
+  --brand-text-faint: #5f6d85;
+  --brand-border: #24324d;
+  --brand-border-light: #1b2740;
+  --brand-border-strong: #33456a;
+  --brand-success: #34c79a;
+  --brand-success-soft: #0f2e26;
+  --brand-error: #f26b6b;
+  --brand-error-soft: #3a1717;
+  --brand-info: #3b82f6;
+  --brand-info-soft: #16284a;
 }
 
 /* PALETTE INDIGO (essai du 06/11/2026) — pour y revenir, remplacer les
@@ -93,8 +132,8 @@
   --font-display: "Outfit", sans-serif;
   /* Logo « Abadi Maths » : Montserrat 800, couleurs des fiches de cours. */
   --font-brand: "Montserrat", "Outfit", sans-serif;
-  --color-brand-navy: #283676;
-  --color-brand-orange: #E5580A;
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-orange: var(--brand-orange);
   --color-primary: var(--brand-primary);
   --color-primary-hover: var(--brand-primary-hover);
   --color-primary-active: var(--brand-primary-active);

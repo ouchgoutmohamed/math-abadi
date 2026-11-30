@@ -1,16 +1,12 @@
 import React from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { 
-  Facebook,
-  Home, 
-  ChevronRight, 
-  Instagram,
-  Menu, 
-  X, 
-  ChevronDown, 
+import {
+  Home,
+  ChevronRight,
+  Menu,
+  X,
+  ChevronDown,
   FileText,
-  Twitter,
-  Youtube,
   Mail
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -20,6 +16,8 @@ import { toPlainText } from '@/src/lib/quiz';
 import { cachedRead } from '@/src/lib/publicCache';
 import { BrandLogo } from './BrandLogo';
 import { ProgrammeExplorer } from './ProgrammeExplorer';
+import { ThemeToggle } from './ThemeToggle';
+import { FacebookIcon, LinkedInIcon, TikTokIcon, XIcon, YouTubeIcon } from './SocialIcons';
 
 /** Menu principal, dans l'ordre voulu (après Accueil et Cours). */
 const MAIN_LINKS = [
@@ -183,10 +181,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   );
   const socialLinks = React.useMemo(
     () => [
-      { label: 'YouTube', href: settings?.youtubeUrl || '', icon: Youtube },
-      { label: 'Instagram', href: settings?.instagramUrl || '', icon: Instagram },
-      { label: 'Facebook', href: settings?.facebookUrl || '', icon: Facebook },
-      { label: 'X / Twitter', href: settings?.twitterUrl || '', icon: Twitter },
+      { label: 'Facebook', href: settings?.facebookUrl || '', icon: FacebookIcon },
+      { label: 'TikTok', href: settings?.tiktokUrl || '', icon: TikTokIcon },
+      { label: 'YouTube', href: settings?.youtubeUrl || '', icon: YouTubeIcon },
+      { label: 'X', href: settings?.twitterUrl || '', icon: XIcon },
+      { label: 'LinkedIn', href: settings?.linkedinUrl || '', icon: LinkedInIcon },
     ],
     [settings]
   );
@@ -316,8 +315,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             ))}
           </nav>
 
-          <div className="flex items-center gap-4">
-            <button 
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <button
               className="lg:hidden p-3 hover:bg-surface-strong rounded-2xl transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
@@ -442,7 +442,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             </div>
             <div>
               <h4 className="font-bold mb-6 text-text-primary">Suivez-nous</h4>
-              <div className="flex gap-4">
+              <div className="flex flex-wrap gap-3">
                 {socialLinks.map((social) =>
                   social.href ? (
                     <a

@@ -6,6 +6,8 @@ export const BRAND_TAGLINE = 'Les maths pour tous, du collège au bac';
 export const BRAND_LOGO_URL = '/logo-abadi-maths.png';
 /** Logo vectoriel (le A bleu et son reflet ∀ orange) : en-tête et administration. */
 export const BRAND_MARK_URL = '/logo-abadi-maths.svg';
+/** Même logo pour le mode sombre : le A passe en blanc. */
+export const BRAND_MARK_DARK_URL = '/logo-abadi-maths-dark.svg';
 
 /** Domaine public du site (balises canonical, Open Graph et schema.org). */
 export const SITE_URL = 'https://www.abdellahabadi.com';

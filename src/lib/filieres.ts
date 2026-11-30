@@ -5,7 +5,7 @@ const FILIERE_DOT_CLASSES: Record<string, string> = {
   'sc-exp': 'bg-emerald-600',
   lsh: 'bg-violet-600',
   sp: 'bg-teal-600',
-  eco: 'bg-amber-600',
+  eco: 'bg-brand-orange',
 };
 
 export function getFiliereDotClass(filiereId: string) {

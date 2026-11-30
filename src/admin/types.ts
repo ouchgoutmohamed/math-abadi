@@ -208,9 +208,13 @@ export interface SiteSettings {
   seoDescription: string;
   contactEmail: string;
   youtubeUrl: string;
+  /** Plus affiché sur le site (remplacé par TikTok et LinkedIn) ; gardé pour les données existantes. */
   instagramUrl: string;
   facebookUrl: string;
+  tiktokUrl: string;
+  /** Lien du compte X (ex-Twitter). */
   twitterUrl: string;
+  linkedinUrl: string;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
@@ -241,7 +245,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   youtubeUrl: '',
   instagramUrl: '',
   facebookUrl: '',
+  tiktokUrl: '',
   twitterUrl: '',
+  linkedinUrl: '',
   primaryColor: '#18181b',
   secondaryColor: '#ffffff',
   accentColor: '#22c55e',

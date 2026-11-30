@@ -34,14 +34,15 @@ describe('Layout footer integration', () => {
     services.settingsService.getSiteSettings.mockResolvedValue(
       makeSiteSettings({
         youtubeUrl: 'https://youtube.com/mathmaroc',
-        instagramUrl: 'https://instagram.com/mathmaroc',
         facebookUrl: 'https://facebook.com/mathmaroc',
+        tiktokUrl: 'https://tiktok.com/@mathmaroc',
         twitterUrl: 'https://x.com/mathmaroc',
+        linkedinUrl: 'https://linkedin.com/in/mathmaroc',
       })
     );
   });
 
-  it('renders four configured social links in the footer', async () => {
+  it('renders the five social links in the footer: Facebook, TikTok, YouTube, X, LinkedIn', async () => {
     render(
       <MemoryRouter>
         <Layout>
@@ -54,9 +55,16 @@ describe('Layout footer integration', () => {
       expect(screen.getByLabelText('YouTube')).toHaveAttribute('href', 'https://youtube.com/mathmaroc');
     });
 
-    expect(screen.getByLabelText('Instagram')).toHaveAttribute('href', 'https://instagram.com/mathmaroc');
     expect(screen.getByLabelText('Facebook')).toHaveAttribute('href', 'https://facebook.com/mathmaroc');
-    expect(screen.getByLabelText('X / Twitter')).toHaveAttribute('href', 'https://x.com/mathmaroc');
+    expect(screen.getByLabelText('TikTok')).toHaveAttribute('href', 'https://tiktok.com/@mathmaroc');
+    expect(screen.getByLabelText('X')).toHaveAttribute('href', 'https://x.com/mathmaroc');
+    expect(screen.getByLabelText('LinkedIn')).toHaveAttribute('href', 'https://linkedin.com/in/mathmaroc');
+
+    const footer = screen.getByRole('contentinfo');
+    expect(
+      within(footer).getAllByRole('link').filter((link) => link.getAttribute('target') === '_blank').map((link) => link.getAttribute('aria-label'))
+    ).toEqual(['Facebook', 'TikTok', 'YouTube', 'X', 'LinkedIn']);
+    expect(screen.queryByLabelText('Instagram')).not.toBeInTheDocument();
   });
 
   it('shows the main menu in the requested order, with a Collège / Lycée course menu', async () => {

@@ -1,8 +1,18 @@
 import React from 'react';
-import { Facebook, Globe, Instagram, Mail, Palette, Save, Share2, Twitter, Youtube } from 'lucide-react';
+import { Globe, Mail, Palette, Save, Share2 } from 'lucide-react';
+import { FacebookIcon, LinkedInIcon, TikTokIcon, XIcon, YouTubeIcon } from '../../components/SocialIcons';
 import { AdminErrorState, AdminLoadingState } from '../components/AdminStates';
 import { settingsService } from '../../lib/firestore';
 import { DEFAULT_SITE_SETTINGS } from '../types';
+
+/** Réseaux affichés en bas du site, dans le même ordre. */
+const SOCIAL_FIELDS = [
+  { key: 'facebookUrl', label: 'Lien Facebook', icon: FacebookIcon },
+  { key: 'tiktokUrl', label: 'Lien TikTok', icon: TikTokIcon },
+  { key: 'youtubeUrl', label: 'Lien YouTube', icon: YouTubeIcon },
+  { key: 'twitterUrl', label: 'Lien X', icon: XIcon },
+  { key: 'linkedinUrl', label: 'Lien LinkedIn', icon: LinkedInIcon },
+] as const;
 import type { SiteSettings } from '../types';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../lib/utils';
 
@@ -198,58 +208,21 @@ const Settings = () => {
                 />
               </div>
             </div>
-            <div className="space-y-2">
-              <label htmlFor="youtubeUrl" className="text-sm font-bold text-text-primary">Lien YouTube</label>
-              <div className="relative">
-                <Youtube className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary" />
-                <input
-                  id="youtubeUrl"
-                  type="url"
-                  value={formData.youtubeUrl}
-                  onChange={(event) => setFormData((current) => ({ ...current, youtubeUrl: event.target.value }))}
-                  className="w-full pl-12 pr-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-                />
+            {SOCIAL_FIELDS.map(({ key, label, icon: Icon }) => (
+              <div key={key} className="space-y-2">
+                <label htmlFor={key} className="text-sm font-bold text-text-primary">{label}</label>
+                <div className="relative">
+                  <Icon className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary" />
+                  <input
+                    id={key}
+                    type="url"
+                    value={formData[key] || ''}
+                    onChange={(event) => setFormData((current) => ({ ...current, [key]: event.target.value }))}
+                    className="w-full pl-12 pr-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
               </div>
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="instagramUrl" className="text-sm font-bold text-text-primary">Lien Instagram</label>
-              <div className="relative">
-                <Instagram className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary" />
-                <input
-                  id="instagramUrl"
-                  type="url"
-                  value={formData.instagramUrl}
-                  onChange={(event) => setFormData((current) => ({ ...current, instagramUrl: event.target.value }))}
-                  className="w-full pl-12 pr-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="facebookUrl" className="text-sm font-bold text-text-primary">Lien Facebook</label>
-              <div className="relative">
-                <Facebook className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary" />
-                <input
-                  id="facebookUrl"
-                  type="url"
-                  value={formData.facebookUrl}
-                  onChange={(event) => setFormData((current) => ({ ...current, facebookUrl: event.target.value }))}
-                  className="w-full pl-12 pr-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="twitterUrl" className="text-sm font-bold text-text-primary">Lien X / Twitter</label>
-              <div className="relative">
-                <Twitter className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary" />
-                <input
-                  id="twitterUrl"
-                  type="url"
-                  value={formData.twitterUrl}
-                  onChange={(event) => setFormData((current) => ({ ...current, twitterUrl: event.target.value }))}
-                  className="w-full pl-12 pr-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-            </div>
+            ))}
           </div>
         </section>
       </div>
