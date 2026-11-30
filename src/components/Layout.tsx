@@ -17,7 +17,7 @@ import { cachedRead } from '@/src/lib/publicCache';
 import { BrandLogo } from './BrandLogo';
 import { ProgrammeExplorer } from './ProgrammeExplorer';
 import { ThemeToggle } from './ThemeToggle';
-import { FacebookIcon, LinkedInIcon, TikTokIcon, XIcon, YouTubeIcon } from './SocialIcons';
+import { FacebookIcon, InstagramIcon, LinkedInIcon, TikTokIcon, XIcon, YouTubeIcon } from './SocialIcons';
 
 /** Menu principal, dans l'ordre voulu (après Accueil et Cours). */
 const MAIN_LINKS = [
@@ -182,6 +182,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const socialLinks = React.useMemo(
     () => [
       { label: 'Facebook', href: settings?.facebookUrl || '', icon: FacebookIcon },
+      { label: 'Instagram', href: settings?.instagramUrl || '', icon: InstagramIcon },
       { label: 'TikTok', href: settings?.tiktokUrl || '', icon: TikTokIcon },
       { label: 'YouTube', href: settings?.youtubeUrl || '', icon: YouTubeIcon },
       { label: 'X', href: settings?.twitterUrl || '', icon: XIcon },

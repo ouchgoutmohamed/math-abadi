@@ -35,6 +35,7 @@ describe('Layout footer integration', () => {
       makeSiteSettings({
         youtubeUrl: 'https://youtube.com/mathmaroc',
         facebookUrl: 'https://facebook.com/mathmaroc',
+        instagramUrl: 'https://instagram.com/mathmaroc',
         tiktokUrl: 'https://tiktok.com/@mathmaroc',
         twitterUrl: 'https://x.com/mathmaroc',
         linkedinUrl: 'https://linkedin.com/in/mathmaroc',
@@ -42,7 +43,7 @@ describe('Layout footer integration', () => {
     );
   });
 
-  it('renders the five social links in the footer: Facebook, TikTok, YouTube, X, LinkedIn', async () => {
+  it('renders the six social links in the footer: Facebook, Instagram, TikTok, YouTube, X, LinkedIn', async () => {
     render(
       <MemoryRouter>
         <Layout>
@@ -56,6 +57,7 @@ describe('Layout footer integration', () => {
     });
 
     expect(screen.getByLabelText('Facebook')).toHaveAttribute('href', 'https://facebook.com/mathmaroc');
+    expect(screen.getByLabelText('Instagram')).toHaveAttribute('href', 'https://instagram.com/mathmaroc');
     expect(screen.getByLabelText('TikTok')).toHaveAttribute('href', 'https://tiktok.com/@mathmaroc');
     expect(screen.getByLabelText('X')).toHaveAttribute('href', 'https://x.com/mathmaroc');
     expect(screen.getByLabelText('LinkedIn')).toHaveAttribute('href', 'https://linkedin.com/in/mathmaroc');
@@ -63,8 +65,7 @@ describe('Layout footer integration', () => {
     const footer = screen.getByRole('contentinfo');
     expect(
       within(footer).getAllByRole('link').filter((link) => link.getAttribute('target') === '_blank').map((link) => link.getAttribute('aria-label'))
-    ).toEqual(['Facebook', 'TikTok', 'YouTube', 'X', 'LinkedIn']);
-    expect(screen.queryByLabelText('Instagram')).not.toBeInTheDocument();
+    ).toEqual(['Facebook', 'Instagram', 'TikTok', 'YouTube', 'X', 'LinkedIn']);
   });
 
   it('shows the main menu in the requested order, with a Collège / Lycée course menu', async () => {

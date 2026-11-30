@@ -1,19 +1,20 @@
 import React from 'react';
 import { Globe, Mail, Palette, Save, Share2 } from 'lucide-react';
-import { FacebookIcon, LinkedInIcon, TikTokIcon, XIcon, YouTubeIcon } from '../../components/SocialIcons';
+import { FacebookIcon, InstagramIcon, LinkedInIcon, TikTokIcon, XIcon, YouTubeIcon } from '../../components/SocialIcons';
 import { AdminErrorState, AdminLoadingState } from '../components/AdminStates';
 import { settingsService } from '../../lib/firestore';
 import { DEFAULT_SITE_SETTINGS } from '../types';
+import type { SiteSettings } from '../types';
 
 /** Réseaux affichés en bas du site, dans le même ordre. */
 const SOCIAL_FIELDS = [
   { key: 'facebookUrl', label: 'Lien Facebook', icon: FacebookIcon },
+  { key: 'instagramUrl', label: 'Lien Instagram', icon: InstagramIcon },
   { key: 'tiktokUrl', label: 'Lien TikTok', icon: TikTokIcon },
   { key: 'youtubeUrl', label: 'Lien YouTube', icon: YouTubeIcon },
   { key: 'twitterUrl', label: 'Lien X', icon: XIcon },
   { key: 'linkedinUrl', label: 'Lien LinkedIn', icon: LinkedInIcon },
 ] as const;
-import type { SiteSettings } from '../types';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../lib/utils';
 
 const Settings = () => {

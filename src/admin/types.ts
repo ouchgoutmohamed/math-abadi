@@ -208,7 +208,6 @@ export interface SiteSettings {
   seoDescription: string;
   contactEmail: string;
   youtubeUrl: string;
-  /** Plus affiché sur le site (remplacé par TikTok et LinkedIn) ; gardé pour les données existantes. */
   instagramUrl: string;
   facebookUrl: string;
   tiktokUrl: string;
