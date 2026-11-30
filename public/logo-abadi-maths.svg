@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8.5 1.5 83 97" role="img" aria-label="Abadi Maths">
+  <!-- A (Abadi) en bleu nuit, et son reflet ∀ (« pour tout ») en orange -->
+  <g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#283676" d="M14 50 L50 7 L86 50 M28 34 H72"/>
+    <path stroke="#E5580A" d="M14 50 L50 93 L86 50 M28 66 H72"/>
+  </g>
+</svg>

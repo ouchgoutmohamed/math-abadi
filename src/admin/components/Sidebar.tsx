@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { useAuth } from '../context/AuthContext';
-import { BRAND_LOGO_URL, BRAND_NAME } from '../../lib/brand';
+import { BRAND_MARK_URL, BRAND_NAME } from '../../lib/brand';
 
 const MENU_ITEMS = [
   { label: 'Tableau de bord', icon: LayoutDashboard, path: '/admin' },
@@ -61,7 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       >
       <div className="p-6 flex items-center gap-3 border-b border-primary-hover">
         <div className="w-10 h-10 bg-surface rounded-xl flex items-center justify-center p-1 shrink-0">
-          <img src={BRAND_LOGO_URL} alt="" width={187} height={160} className="w-full h-auto" />
+          <img src={BRAND_MARK_URL} alt="" width={83} height={97} className="h-full w-auto" />
         </div>
         <div className="flex flex-col leading-none">
           <span className="font-brand font-extrabold text-lg tracking-tight">{BRAND_NAME}</span>
