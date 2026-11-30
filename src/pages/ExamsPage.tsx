@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, Award, Download, FileText, Landmark, RotateCcw, Search, Trophy } from 'lucide-react';
+import { AlertCircle, Award, Download, FileText, GraduationCap, Landmark, RotateCcw, Search, Trophy } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { SegmentedFilter } from '../components/SegmentedFilter';
 import { Skeleton } from '../components/Skeleton';
-import { cycleService, examService, filiereService, levelService } from '../lib/firestore';
+import { AcademicFilter, matchesAcademicSelection, resolveCycleId, useAcademicSelection } from '../components/AcademicFilter';
+import { examService } from '../lib/firestore';
 import { cachedRead } from '../lib/publicCache';
 import { EXAM_CATEGORIES, isExamInCategory } from '../lib/examCategories';
 import { getFiliereDotClass } from '../lib/filieres';
-import { getFiliereIds } from '../data/academicConfig';
-import { EXAM_SESSION_OPTIONS, type Cycle, type Exam, type ExamCategory, type Filiere, type Level } from '../admin/types';
+import { getAcademicCycle, getAcademicFiliere, getAcademicLevel, getFiliereIds } from '../data/academicConfig';
+import { EXAM_SESSION_OPTIONS, type Exam, type ExamCategory } from '../admin/types';
 
 const ALL = 'tous';
 
@@ -30,17 +31,11 @@ const ExamsPage = ({ category = 'national' }: ExamsPageProps) => {
   const [exams, setExams] = useState<Exam[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedLevelId, setSelectedLevelId] = useState(ALL);
-  const [selectedFiliereId, setSelectedFiliereId] = useState(ALL);
   const [selectedOrganizer, setSelectedOrganizer] = useState(ALL);
   const [error, setError] = useState('');
-  const [cycles, setCycles] = useState<Cycle[]>([]);
-  const [levels, setLevels] = useState<Level[]>([]);
-  const [filieres, setFilieres] = useState<Filiere[]>([]);
+  const [selection, setSelection] = useAcademicSelection();
 
   useEffect(() => {
-    setSelectedLevelId(ALL);
-    setSelectedFiliereId(ALL);
     setSelectedOrganizer(ALL);
     setSearchQuery('');
     void fetchExams();
@@ -51,17 +46,8 @@ const ExamsPage = ({ category = 'national' }: ExamsPageProps) => {
     setError('');
 
     try {
-      const [examData, cycleData, levelData, filiereData] = await Promise.all([
-        cachedRead('exams:published', () => examService.getExams()),
-        cycleService.getCycles(),
-        levelService.getLevels(),
-        filiereService.getFilieres(),
-      ]);
-
+      const examData = await cachedRead('exams:published', () => examService.getExams());
       setExams((examData || []).filter((exam) => isExamInCategory(exam, category)));
-      setCycles((cycleData || []).filter((cycle) => cycle.isActive));
-      setLevels((levelData || []).filter((level) => level.isActive));
-      setFilieres((filiereData || []).filter((filiere) => filiere.isActive));
     } catch (err) {
       console.error(err);
       setError('Impossible de charger les sujets publiés.');
@@ -70,49 +56,37 @@ const ExamsPage = ({ category = 'national' }: ExamsPageProps) => {
     }
   };
 
-  const cycleMap = useMemo(() => new Map(cycles.map((cycle) => [cycle.id, cycle.name])), [cycles]);
-  const levelMap = useMemo(() => new Map(levels.map((level) => [level.id, level])), [levels]);
-  const filiereMap = useMemo(() => new Map(filieres.map((filiere) => [filiere.id, filiere])), [filieres]);
   const sessionLabels = useMemo(() => new Map(EXAM_SESSION_OPTIONS.map((option) => [option.value, option.label])), []);
 
-  // Filtres en cascade : niveau, puis filière (ou concours), puis recherche.
-  const levelOptions = levels
-    .filter((level) => exams.some((exam) => exam.levelId === level.id))
-    .sort((left, right) => (left.order || 0) - (right.order || 0));
-  const examsOfLevel = exams.filter((exam) => selectedLevelId === ALL || exam.levelId === selectedLevelId);
-  const filiereOptions = filieres
-    .filter((filiere) => examsOfLevel.some((exam) => getFiliereIds(exam).includes(filiere.id)))
-    .sort((left, right) => (left.order || 0) - (right.order || 0));
-  const organizerOptions = [...new Set(examsOfLevel.map((exam) => exam.organizer?.trim()).filter((value): value is string => Boolean(value)))].sort(
-    (left, right) => left.localeCompare(right, 'fr')
-  );
+  // Filtres en cascade : cycle, niveau, filière, puis concours (olympiades et concours) et recherche.
+  const examsInSelection = exams.filter((exam) => matchesAcademicSelection(exam, selection));
+  const organizerOptions = [
+    ...new Set(examsInSelection.map((exam) => exam.organizer?.trim()).filter((value): value is string => Boolean(value))),
+  ].sort((left, right) => left.localeCompare(right, 'fr'));
   const useOrganizerFilter = category !== 'national' && organizerOptions.length > 1;
+  const searchValue = searchQuery.trim().toLowerCase();
 
-  const filteredExams = examsOfLevel
+  const filteredExams = examsInSelection
     .filter((exam) => {
-      const level = levelMap.get(exam.levelId);
-      const cycleLabel = cycleMap.get(exam.cycleId) || (level ? cycleMap.get(level.cycleId) : '') || '';
-      const levelLabel = level?.name || exam.levelId || '';
-      const examFiliereIds = getFiliereIds(exam);
-      const filiereLabel = examFiliereIds.map((filiereId) => filiereMap.get(filiereId)?.name || '').join(', ');
-      const matchesFiliere = useOrganizerFilter || selectedFiliereId === ALL || examFiliereIds.includes(selectedFiliereId);
       const matchesOrganizer = !useOrganizerFilter || selectedOrganizer === ALL || exam.organizer?.trim() === selectedOrganizer;
-      const matchesSearch = [exam.title, exam.description, exam.organizer, String(exam.year), cycleLabel, levelLabel, filiereLabel]
+      if (!matchesOrganizer) return false;
+      if (!searchValue) return true;
+      const level = getAcademicLevel(exam.levelId);
+      const cycle = getAcademicCycle(resolveCycleId(exam));
+      const filiereLabels = getFiliereIds(exam).map((id) => getAcademicFiliere(id)?.name || '');
+      return [exam.title, exam.description, exam.organizer, String(exam.year), cycle?.name, level?.name, ...filiereLabels]
         .join(' ')
         .toLowerCase()
-        .includes(searchQuery.toLowerCase());
-
-      return matchesSearch && matchesFiliere && matchesOrganizer;
+        .includes(searchValue);
     })
     .sort((left, right) => (right.year || 0) - (left.year || 0) || left.title.localeCompare(right.title, 'fr'));
 
   const resetFilters = () => {
     setSearchQuery('');
-    setSelectedLevelId(ALL);
-    setSelectedFiliereId(ALL);
     setSelectedOrganizer(ALL);
+    setSelection({ cycleId: '', levelId: '', filiereId: '' });
   };
-  const hasActiveFilter = searchQuery !== '' || selectedLevelId !== ALL || selectedFiliereId !== ALL || selectedOrganizer !== ALL;
+  const hasActiveFilter = searchValue !== '' || selection.cycleId !== '' || selectedOrganizer !== ALL;
 
   return (
     <div className="container mx-auto px-4 py-12 space-y-10">
@@ -139,63 +113,32 @@ const ExamsPage = ({ category = 'national' }: ExamsPageProps) => {
               className="pl-10 pr-4 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-72 outline-none shadow-sm"
             />
           </div>
-          {hasActiveFilter ? (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="px-5 py-3 bg-surface border border-border rounded-2xl text-sm font-bold hover:bg-surface-muted transition-all shadow-sm inline-flex items-center justify-center gap-2"
-            >
-              <RotateCcw className="w-4 h-4" />
-              Réinitialiser
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={resetFilters}
+            disabled={!hasActiveFilter}
+            className="px-5 py-3 bg-surface border border-border rounded-2xl text-sm font-bold hover:bg-surface-muted transition-all shadow-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-default"
+          >
+            <RotateCcw className="w-4 h-4" />
+            Réinitialiser
+          </button>
         </div>
       </div>
 
-      {!isLoading && !error && exams.length > 0 && (levelOptions.length > 1 || filiereOptions.length > 0 || useOrganizerFilter) ? (
-        <div className="space-y-3">
-          {levelOptions.length > 1 ? (
-            <SegmentedFilter
-              label="Filtrer par niveau"
-              value={selectedLevelId}
-              onChange={(value) => {
-                setSelectedLevelId(value);
-                setSelectedFiliereId(ALL);
-                setSelectedOrganizer(ALL);
-              }}
-              options={[
-                { value: ALL, label: 'Tous les niveaux' },
-                ...levelOptions.map((level) => ({
-                  value: level.id,
-                  label: level.name,
-                  count: exams.filter((exam) => exam.levelId === level.id).length,
-                })),
-              ]}
-            />
-          ) : null}
+      {!isLoading && !error && exams.length > 0 ? (
+        <div className="space-y-4">
+          <AcademicFilter items={exams} selection={selection} onChange={setSelection} />
           {useOrganizerFilter ? (
-            <SegmentedFilter
-              label="Filtrer par concours"
-              size="sm"
-              value={selectedOrganizer}
-              onChange={setSelectedOrganizer}
-              options={[{ value: ALL, label: 'Tous' }, ...organizerOptions.map((organizer) => ({ value: organizer, label: organizer }))]}
-            />
-          ) : filiereOptions.length > 0 ? (
-            <SegmentedFilter
-              label="Filtrer par filière"
-              size="sm"
-              value={selectedFiliereId}
-              onChange={setSelectedFiliereId}
-              options={[
-                { value: ALL, label: 'Toutes les filières' },
-                ...filiereOptions.map((filiere) => ({
-                  value: filiere.id,
-                  label: filiere.name,
-                  dotClass: getFiliereDotClass(filiere.id),
-                })),
-              ]}
-            />
+            <div className="space-y-2">
+              <div className="text-xs font-bold uppercase tracking-widest text-text-tertiary">{config.organizerLabel}</div>
+              <SegmentedFilter
+                label="Filtrer par concours"
+                size="sm"
+                value={selectedOrganizer}
+                onChange={setSelectedOrganizer}
+                options={[{ value: ALL, label: 'Tous' }, ...organizerOptions.map((organizer) => ({ value: organizer, label: organizer }))]}
+              />
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -225,78 +168,86 @@ const ExamsPage = ({ category = 'national' }: ExamsPageProps) => {
           <p className="text-sm text-text-secondary">Revenez bientôt : les sujets et leurs corrigés sont en préparation.</p>
         </div>
       ) : filteredExams.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredExams.map((exam, index) => {
-            const level = levelMap.get(exam.levelId);
-            const levelLabel = level?.name || exam.levelId || '';
-            const examFilieres = getFiliereIds(exam)
-              .map((filiereId) => filiereMap.get(filiereId))
-              .filter((filiere): filiere is Filiere => Boolean(filiere));
-            const badge = category === 'national' ? sessionLabels.get(exam.session) || exam.session : exam.organizer;
+        <>
+          <p className="text-sm font-bold text-text-tertiary">
+            {filteredExams.length} sujet{filteredExams.length > 1 ? 's' : ''}
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredExams.map((exam, index) => {
+              const level = getAcademicLevel(exam.levelId);
+              const cycle = getAcademicCycle(resolveCycleId(exam));
+              const examFilieres = getFiliereIds(exam)
+                .map((id) => getAcademicFiliere(id))
+                .filter((filiere): filiere is NonNullable<typeof filiere> => Boolean(filiere));
+              const badge = category === 'national' ? sessionLabels.get(exam.session) || exam.session : exam.organizer;
 
-            return (
-              <motion.article
-                key={exam.id}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(index, 8) * 0.04 }}
-                className="bg-surface p-6 rounded-[32px] border border-border hover:border-primary hover:shadow-lg transition-all flex flex-col"
-              >
-                <div className="flex items-start justify-between gap-3 mb-5">
-                  <div className="text-3xl font-bold text-text-primary leading-none">{exam.year}</div>
-                  {badge ? (
-                    <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-surface-strong text-text-secondary text-right">
-                      {badge}
-                    </span>
-                  ) : null}
-                </div>
-                <h3 className="text-lg font-bold text-text-primary leading-snug mb-2">{exam.title}</h3>
-                <div className="text-sm text-text-secondary mb-4">{levelLabel}</div>
-                {examFilieres.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5 mb-4">
-                    {examFilieres.map((filiere) => (
-                      <span
-                        key={filiere.id}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-bold text-text-secondary"
-                      >
-                        <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${getFiliereDotClass(filiere.id)}`} />
-                        {filiere.shortName || filiere.name}
+              return (
+                <motion.article
+                  key={exam.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(index, 8) * 0.04 }}
+                  className="bg-surface p-6 rounded-[32px] border border-border hover:border-primary hover:shadow-lg transition-all flex flex-col"
+                >
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className="text-3xl font-bold text-text-primary leading-none">{exam.year}</div>
+                    {badge ? (
+                      <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-surface-strong text-text-secondary text-right">
+                        {badge}
                       </span>
-                    ))}
+                    ) : null}
                   </div>
-                ) : null}
+                  <h3 className="text-lg font-bold text-text-primary leading-snug mb-2">{exam.title}</h3>
+                  <div className="flex items-center gap-2 text-sm text-text-secondary mb-4">
+                    <GraduationCap className="w-4 h-4 shrink-0" />
+                    {[cycle?.name, level?.name || exam.levelId].filter(Boolean).join(' • ') || 'Niveau non défini'}
+                  </div>
+                  {examFilieres.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {examFilieres.map((filiere) => (
+                        <span
+                          key={filiere.id}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-bold text-text-secondary"
+                        >
+                          <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${getFiliereDotClass(filiere.id)}`} />
+                          {filiere.shortName || filiere.name}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
 
-                <div className="mt-auto pt-5 border-t border-border-light flex items-center gap-2">
-                  {exam.fileUrl ? (
-                    <a
-                      href={exam.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${exam.title} : télécharger le sujet`}
-                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover transition-all"
-                    >
-                      <Download className="w-4 h-4" /> Sujet
-                    </a>
-                  ) : null}
-                  {exam.correctionUrl ? (
-                    <a
-                      href={exam.correctionUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${exam.title} : télécharger le corrigé`}
-                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl border border-border px-4 py-2.5 text-sm font-bold text-text-primary hover:border-primary hover:text-primary transition-all"
-                    >
-                      <Download className="w-4 h-4" /> Corrigé
-                    </a>
-                  ) : null}
-                  {!exam.fileUrl && !exam.correctionUrl ? (
-                    <span className="text-xs text-text-tertiary">Aucun PDF pour le moment</span>
-                  ) : null}
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
+                  <div className="mt-auto pt-5 border-t border-border-light flex items-center gap-2">
+                    {exam.fileUrl ? (
+                      <a
+                        href={exam.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${exam.title} : télécharger le sujet`}
+                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover transition-all"
+                      >
+                        <Download className="w-4 h-4" /> Sujet
+                      </a>
+                    ) : null}
+                    {exam.correctionUrl ? (
+                      <a
+                        href={exam.correctionUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${exam.title} : télécharger le corrigé`}
+                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl border border-border px-4 py-2.5 text-sm font-bold text-text-primary hover:border-primary hover:text-primary transition-all"
+                      >
+                        <Download className="w-4 h-4" /> Corrigé
+                      </a>
+                    ) : null}
+                    {!exam.fileUrl && !exam.correctionUrl ? (
+                      <span className="text-xs text-text-tertiary">Aucun PDF pour le moment</span>
+                    ) : null}
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        </>
       ) : (
         <div className="py-20 text-center">
           <p className="text-text-secondary italic">Aucun {config.itemLabel} trouvé pour votre recherche.</p>

@@ -1,41 +1,39 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Search, FileText, ChevronRight, Download, GraduationCap, Loader2, AlertCircle } from 'lucide-react';
+import { motion } from 'motion/react';
+import { AlertCircle, Download, FileText, GraduationCap, RotateCcw, Search } from 'lucide-react';
 import { SEO } from '../components/SEO';
-import { cycleService, exerciseService, filiereService, levelService } from '../lib/firestore';
-import { getFiliereIds, getFiliereRequirement } from '../data/academicConfig';
-import type { Cycle, Exercise, Filiere, Level } from '../admin/types';
+import { Skeleton } from '../components/Skeleton';
+import { AcademicFilter, matchesAcademicSelection, resolveCycleId, useAcademicSelection } from '../components/AcademicFilter';
+import { exerciseService } from '../lib/firestore';
+import { cachedRead } from '../lib/publicCache';
+import { getFiliereDotClass } from '../lib/filieres';
+import { getAcademicCycle, getAcademicFiliere, getAcademicLevel, getFiliereIds } from '../data/academicConfig';
+import type { Exercise } from '../admin/types';
+
+const DIFFICULTY_CLASSES: Record<string, string> = {
+  Débutant: 'bg-success-soft text-success',
+  Intermédiaire: 'bg-info-soft text-info',
+  Avancé: 'bg-accent-soft text-accent',
+  Expert: 'bg-error-soft text-error',
+};
 
 const ExercisesPage = () => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCycleId, setSelectedCycleId] = useState('');
-  const [selectedLevelId, setSelectedLevelId] = useState('');
-  const [selectedFiliereId, setSelectedFiliereId] = useState('');
   const [error, setError] = useState('');
-  const [cycles, setCycles] = useState<Cycle[]>([]);
-  const [levels, setLevels] = useState<Level[]>([]);
-  const [filieres, setFilieres] = useState<Filiere[]>([]);
+  const [selection, setSelection] = useAcademicSelection();
 
   useEffect(() => {
-    fetchExercises();
+    void fetchExercises();
   }, []);
 
   const fetchExercises = async () => {
     setIsLoading(true);
     setError('');
     try {
-      const [data, cycleData, levelData, filiereData] = await Promise.all([
-        exerciseService.getExercises(),
-        cycleService.getCycles(),
-        levelService.getLevels(),
-        filiereService.getFilieres(),
-      ]);
+      const data = await cachedRead('exercises:published', () => exerciseService.getExercises());
       setExercises(data || []);
-      setCycles((cycleData || []).filter((cycle) => cycle.isActive));
-      setLevels((levelData || []).filter((level) => level.isActive));
-      setFilieres((filiereData || []).filter((filiere) => filiere.isActive));
     } catch (error) {
       console.error('Error fetching exercises:', error);
       setError('Impossible de charger les devoirs publiés.');
@@ -44,197 +42,80 @@ const ExercisesPage = () => {
     }
   };
 
-  const levelMap = new Map(levels.map((level) => [level.id, level]));
-  const cycleMap = new Map(cycles.map((cycle) => [cycle.id, cycle]));
-  const filiereMap = new Map(filieres.map((filiere) => [filiere.id, filiere]));
+  const searchValue = searchQuery.trim().toLowerCase();
+  const filteredExercises = exercises
+    .filter((exercise) => {
+      if (!matchesAcademicSelection(exercise, selection)) return false;
+      if (!searchValue) return true;
+      const level = getAcademicLevel(exercise.levelId);
+      const filiereLabels = getFiliereIds(exercise).map((id) => getAcademicFiliere(id)?.name || '');
+      return [exercise.title, exercise.description, level?.name || exercise.level, exercise.difficulty, ...filiereLabels]
+        .join(' ')
+        .toLowerCase()
+        .includes(searchValue);
+    })
+    .sort((left, right) => {
+      const levelOrder = (getAcademicLevel(left.levelId)?.order || 99) - (getAcademicLevel(right.levelId)?.order || 99);
+      return levelOrder || left.title.localeCompare(right.title, 'fr');
+    });
 
-  const sortedCycles = [...cycles].sort((left, right) => (left.order || 0) - (right.order || 0));
-  const levelOptions = (selectedCycleId ? levels.filter((level) => level.cycleId === selectedCycleId) : [])
-    .sort((left, right) => (left.order || 0) - (right.order || 0));
-  const showFiliereRow =
-    !!selectedLevelId && getFiliereRequirement({ cycleId: selectedCycleId, levelId: selectedLevelId }) !== 'hidden';
-  const filiereOptions = filieres
-    .filter((filiere) => !selectedLevelId || filiere.levelIds.includes(selectedLevelId))
-    .sort((left, right) => (left.order || 0) - (right.order || 0));
-
-  const filteredExercises = exercises.filter((ex) => {
-    const level = ex.levelId ? levelMap.get(ex.levelId) : undefined;
-    const resolvedCycleId = ex.cycleId || level?.cycleId || '';
-    const resolvedCycle = cycleMap.get(resolvedCycleId);
-    const displayFiliere = getFiliereIds(ex)
-      .map((filiereId) => filiereMap.get(filiereId)?.name || '')
-      .filter(Boolean)
-      .join(', ');
-    const displayLevel = level?.name || ex.level || '';
-    const displayCycle = resolvedCycle?.name || '';
-
-    const searchableText = [
-      ex.title,
-      ex.description,
-      displayLevel,
-      displayCycle,
-      displayFiliere,
-      ex.difficulty,
-    ]
-      .join(' ')
-      .toLowerCase();
-    const matchesSearch = searchableText.includes(searchQuery.toLowerCase());
-
-    const matchesCycle = !selectedCycleId || resolvedCycleId === selectedCycleId;
-    const matchesLevel = !selectedLevelId || ex.levelId === selectedLevelId;
-    const matchesFiliere = !selectedFiliereId || getFiliereIds(ex).includes(selectedFiliereId);
-
-    return matchesSearch && matchesCycle && matchesLevel && matchesFiliere;
-  });
-
-  const handleCycleClick = (cycleId: string) => {
-    setSelectedCycleId((current) => (current === cycleId ? '' : cycleId));
-    setSelectedLevelId('');
-    setSelectedFiliereId('');
-  };
-
-  const handleLevelClick = (levelId: string) => {
-    setSelectedLevelId((current) => (current === levelId ? '' : levelId));
-    setSelectedFiliereId('');
-  };
-
+  const hasActiveFilter = Boolean(searchValue || selection.cycleId);
   const resetFilters = () => {
     setSearchQuery('');
-    setSelectedCycleId('');
-    setSelectedLevelId('');
-    setSelectedFiliereId('');
+    setSelection({ cycleId: '', levelId: '', filiereId: '' });
   };
 
   return (
-    <div className="container mx-auto px-4 py-12 space-y-12">
-      <SEO 
+    <div className="container mx-auto px-4 py-12 space-y-10">
+      <SEO
         title="Devoirs de Mathématiques"
         description="Banque de devoirs de mathématiques corrigés pour tous les niveaux du collège et du lycée au Maroc."
       />
 
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
-          <h1 className="text-4xl md:text-5xl font-bold text-text-primary">Devoirs Corrigés</h1>
+          <div className="flex items-center gap-2 text-secondary font-bold uppercase tracking-widest text-xs mb-4">
+            <FileText className="w-4 h-4" />
+            <span>Devoirs</span>
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold text-text-primary">Devoirs corrigés</h1>
           <p className="text-text-secondary mt-4 max-w-xl leading-relaxed">
-            Retrouvez des devoirs rattachés aux cours et classés par niveau de difficulté.
-            Chaque devoir est accompagné de son sujet et de son corrigé détaillé.
+            Choisis ton cycle, ton niveau et ta filière : chaque devoir est accompagné de son sujet et de son corrigé détaillé.
           </p>
         </div>
-        
-        <div className="flex flex-col sm:flex-row gap-4">
+
+        <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-            <input 
-              type="text" 
-              placeholder="Rechercher un devoir..." 
+            <input
+              type="text"
+              placeholder="Rechercher un devoir..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-4 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-64 outline-none shadow-sm"
+              onChange={(event) => setSearchQuery(event.target.value)}
+              className="pl-10 pr-4 py-3 bg-surface border border-border rounded-2xl text-sm focus:ring-2 focus:ring-primary transition-all w-full sm:w-72 outline-none shadow-sm"
             />
           </div>
           <button
             type="button"
             onClick={resetFilters}
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-surface border border-border rounded-2xl text-sm font-bold hover:bg-surface-muted transition-all shadow-sm"
+            disabled={!hasActiveFilter}
+            className="px-5 py-3 bg-surface border border-border rounded-2xl text-sm font-bold hover:bg-surface-muted transition-all shadow-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-default"
           >
+            <RotateCcw className="w-4 h-4" />
             Réinitialiser
           </button>
         </div>
       </div>
 
-      {/* Cycle → Niveau → Filière */}
-      <div className="space-y-3">
-        <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
-          <button
-            onClick={() => handleCycleClick('')}
-            className={`px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all ${
-              !selectedCycleId
-                ? 'bg-primary text-white'
-                : 'bg-surface border border-border text-text-secondary hover:border-primary'
-            }`}
-          >
-            Tous
-          </button>
-          {sortedCycles.map((cycle) => (
-            <button
-              key={cycle.id}
-              onClick={() => handleCycleClick(cycle.id)}
-              className={`px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all ${
-                selectedCycleId === cycle.id
-                  ? 'bg-primary text-white'
-                  : 'bg-surface border border-border text-text-secondary hover:border-primary'
-              }`}
-            >
-              {cycle.name}
-            </button>
-          ))}
-        </div>
+      {!isLoading && !error && exercises.length > 0 ? (
+        <AcademicFilter items={exercises} selection={selection} onChange={setSelection} />
+      ) : null}
 
-        <AnimatePresence initial={false}>
-          {selectedCycleId && levelOptions.length > 0 ? (
-            <motion.div
-              key="level-row"
-              initial={{ opacity: 0, y: -6, height: 0 }}
-              animate={{ opacity: 1, y: 0, height: 'auto' }}
-              exit={{ opacity: 0, y: -6, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide"
-            >
-              <span className="text-xs font-bold uppercase tracking-wider text-text-tertiary shrink-0 pr-1">
-                Niveau :
-              </span>
-              {levelOptions.map((level) => (
-                <button
-                  key={level.id}
-                  onClick={() => handleLevelClick(level.id)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
-                    selectedLevelId === level.id
-                      ? 'bg-primary text-white'
-                      : 'bg-surface border border-border text-text-secondary hover:border-primary'
-                  }`}
-                >
-                  {level.name}
-                </button>
-              ))}
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-
-        <AnimatePresence initial={false}>
-          {showFiliereRow && filiereOptions.length > 0 ? (
-            <motion.div
-              key="filiere-row"
-              initial={{ opacity: 0, y: -6, height: 0 }}
-              animate={{ opacity: 1, y: 0, height: 'auto' }}
-              exit={{ opacity: 0, y: -6, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide"
-            >
-              <span className="text-xs font-bold uppercase tracking-wider text-text-tertiary shrink-0 pr-1">
-                Filière :
-              </span>
-              {filiereOptions.map((filiere) => (
-                <button
-                  key={filiere.id}
-                  onClick={() => setSelectedFiliereId((current) => (current === filiere.id ? '' : filiere.id))}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
-                    selectedFiliereId === filiere.id
-                      ? 'bg-primary text-white'
-                      : 'bg-surface border border-border text-text-secondary hover:border-primary'
-                  }`}
-                >
-                  {filiere.name}
-                </button>
-              ))}
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </div>
-
-      {/* Exercises Grid */}
       {isLoading ? (
-        <div className="py-20 flex justify-center">
-          <Loader2 className="w-10 h-10 text-text-primary animate-spin" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true" aria-label="Chargement des devoirs">
+          {[0, 1, 2].map((item) => (
+            <Skeleton key={item} className="h-56 rounded-[32px]" />
+          ))}
         </div>
       ) : error ? (
         <div className="py-20 text-center space-y-4">
@@ -246,80 +127,102 @@ const ExercisesPage = () => {
             Réessayer
           </button>
         </div>
+      ) : exercises.length === 0 ? (
+        <div className="py-16 px-6 text-center bg-surface rounded-[32px] border border-dashed border-border space-y-3">
+          <p className="text-lg font-bold text-text-primary">Les devoirs corrigés seront bientôt disponibles.</p>
+          <p className="text-sm text-text-secondary">Revenez bientôt : les sujets et leurs corrigés sont en préparation.</p>
+        </div>
       ) : filteredExercises.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredExercises.map((ex, i) => (
-            <motion.div
-              key={ex.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              className="bg-surface p-6 rounded-[32px] border border-border hover:border-primary transition-all group"
-            >
-              <div className="flex items-start justify-between mb-6">
-                <div className="w-12 h-12 bg-surface-muted rounded-2xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
-                  <FileText className="w-6 h-6" />
-                </div>
-                <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                  ex.difficulty === 'Débutant' ? 'bg-success-soft text-success' :
-                  ex.difficulty === 'Intermédiaire' ? 'bg-info-soft text-info' :
-                  ex.difficulty === 'Avancé' ? 'bg-accent-soft text-accent' : 'bg-error-soft text-error'
-                }`}>
-                  {ex.difficulty}
-                </span>
-              </div>
-              <h3 className="text-xl font-bold text-text-primary mb-2">{ex.title}</h3>
-              <div className="flex items-center gap-2 text-xs font-bold text-text-tertiary mb-6">
-                <GraduationCap className="w-3.5 h-3.5" />
-                {(() => {
-                  const level = ex.levelId ? levelMap.get(ex.levelId) : undefined;
-                  const resolvedCycle = ex.cycleId
-                    ? cycleMap.get(ex.cycleId)
-                    : level?.cycleId
-                      ? cycleMap.get(level.cycleId)
-                      : undefined;
-                  const levelLabel = level?.name || ex.level || 'Niveau non défini';
-                  const cycleLabel = resolvedCycle?.name || '';
-                  const filiereLabel = getFiliereIds(ex)
-                    .map((filiereId) => filiereMap.get(filiereId)?.name || '')
-                    .filter(Boolean)
-                    .join(', ');
-                  const parts = [cycleLabel, levelLabel, filiereLabel].filter(Boolean);
-                  return parts.join(' • ');
-                })()}
-              </div>
-              <div className="flex items-center justify-between pt-6 border-t border-border-light">
-                <span className="text-xs font-bold text-text-tertiary">{ex.count || 0} exercices</span>
-                {ex.fileUrl || ex.correctionUrl ? (
-                  <div className="flex items-center gap-3">
-                    {ex.fileUrl ? (
-                      <a 
-                        href={ex.fileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-sm font-bold text-text-primary hover:gap-2 transition-all"
+        <>
+          <p className="text-sm font-bold text-text-tertiary">
+            {filteredExercises.length} devoir{filteredExercises.length > 1 ? 's' : ''}
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredExercises.map((exercise, index) => {
+              const level = getAcademicLevel(exercise.levelId);
+              const cycle = getAcademicCycle(resolveCycleId(exercise));
+              const filieres = getFiliereIds(exercise)
+                .map((id) => getAcademicFiliere(id))
+                .filter((filiere): filiere is NonNullable<typeof filiere> => Boolean(filiere));
+
+              return (
+                <motion.article
+                  key={exercise.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(index, 8) * 0.04 }}
+                  className="bg-surface p-6 rounded-[32px] border border-border hover:border-primary hover:shadow-lg transition-all flex flex-col"
+                >
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className="w-12 h-12 bg-primary-soft text-primary rounded-2xl flex items-center justify-center">
+                      <FileText className="w-6 h-6" />
+                    </div>
+                    {exercise.difficulty ? (
+                      <span
+                        className={`px-3 py-1 rounded-full text-[11px] font-bold ${DIFFICULTY_CLASSES[exercise.difficulty] || 'bg-surface-strong text-text-secondary'}`}
                       >
-                        Sujet <ChevronRight className="w-4 h-4" />
-                      </a>
-                    ) : null}
-                    {ex.correctionUrl ? (
-                      <a
-                        href={ex.correctionUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-sm font-bold text-text-secondary hover:text-primary transition-all"
-                      >
-                        Corrigé <Download className="w-4 h-4" />
-                      </a>
+                        {exercise.difficulty}
+                      </span>
                     ) : null}
                   </div>
-                ) : (
-                  <span className="text-xs font-bold text-text-tertiary">Aucun fichier publié</span>
-                )}
-              </div>
-            </motion.div>
-          ))}
-        </div>
+                  <h3 className="text-lg font-bold text-text-primary leading-snug mb-2">{exercise.title}</h3>
+                  <div className="flex items-center gap-2 text-sm text-text-secondary mb-4">
+                    <GraduationCap className="w-4 h-4 shrink-0" />
+                    {[cycle?.name, level?.name || exercise.level].filter(Boolean).join(' • ') || 'Niveau non défini'}
+                  </div>
+                  {filieres.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {filieres.map((filiere) => (
+                        <span
+                          key={filiere.id}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-bold text-text-secondary"
+                        >
+                          <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${getFiliereDotClass(filiere.id)}`} />
+                          {filiere.shortName || filiere.name}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  <div className="mt-auto pt-5 border-t border-border-light space-y-3">
+                    {exercise.count ? (
+                      <div className="text-xs font-bold text-text-tertiary">
+                        {exercise.count} exercice{exercise.count > 1 ? 's' : ''}
+                      </div>
+                    ) : null}
+                    <div className="flex items-center gap-2">
+                      {exercise.fileUrl ? (
+                        <a
+                          href={exercise.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${exercise.title} : télécharger le sujet`}
+                          className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover transition-all"
+                        >
+                          <Download className="w-4 h-4" /> Sujet
+                        </a>
+                      ) : null}
+                      {exercise.correctionUrl ? (
+                        <a
+                          href={exercise.correctionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${exercise.title} : télécharger le corrigé`}
+                          className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl border border-border px-4 py-2.5 text-sm font-bold text-text-primary hover:border-primary hover:text-primary transition-all"
+                        >
+                          <Download className="w-4 h-4" /> Corrigé
+                        </a>
+                      ) : null}
+                      {!exercise.fileUrl && !exercise.correctionUrl ? (
+                        <span className="text-xs text-text-tertiary">Aucun fichier publié</span>
+                      ) : null}
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        </>
       ) : (
         <div className="py-20 text-center">
           <p className="text-text-secondary italic">Aucun devoir trouvé pour votre recherche.</p>

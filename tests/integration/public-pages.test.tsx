@@ -107,30 +107,67 @@ describe('Public pages integration', () => {
     expect(screen.getByText('Aucun examen trouvé pour votre recherche.')).toBeInTheDocument();
   });
 
-  it('filters exams by filiere', async () => {
-    services.filiereService.getFilieres.mockResolvedValue([
-      makeFiliere({ id: 'sm', name: 'Sciences Mathématiques' }),
-      makeFiliere({ id: 'sc-exp', name: 'Sciences Expérimentales' }),
-    ]);
+  it('filters exams by cycle, level and filière, like the course pages', async () => {
+    const lycee1bac = { cycleId: 'lycee', levelId: '1bac' };
     services.examService.getExams.mockResolvedValue([
-      makeExam({ id: 'exam-sm', title: 'Bac Sciences Mathématiques', filiereIds: ['sm'] }),
-      makeExam({ id: 'exam-shared', title: 'Bac Commun', filiereIds: ['sm', 'sc-exp'] }),
-      makeExam({ id: 'exam-sc-exp', title: 'Bac Sciences Expérimentales', filiereIds: ['sc-exp'] }),
+      makeExam({ id: 'exam-3apic', title: 'Examen régional 3APIC', cycleId: 'college', levelId: '3apic' }),
+      makeExam({ id: 'exam-sm', title: 'Bac Sciences Mathématiques', ...lycee1bac, filiereIds: ['sm'] }),
+      makeExam({ id: 'exam-shared', title: 'Bac Commun', ...lycee1bac, filiereIds: ['sm', 'sc-exp'] }),
+      makeExam({ id: 'exam-sc-exp', title: 'Bac Sciences Expérimentales', ...lycee1bac, filiereIds: ['sc-exp'] }),
     ]);
 
     renderPublic(<ExamsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Bac Sciences Mathématiques')).toBeInTheDocument();
-      expect(screen.getByText('Bac Sciences Expérimentales')).toBeInTheDocument();
+      expect(screen.getByText('Examen régional 3APIC')).toBeInTheDocument();
     });
 
-    const filiereFilter = screen.getByRole('group', { name: 'Filtrer par filière' });
-    await userEvent.click(within(filiereFilter).getByRole('button', { name: /Sciences Mathématiques/ }));
+    await userEvent.click(within(screen.getByRole('group', { name: 'Cycle' })).getByRole('button', { name: /Lycée/ }));
+    expect(screen.queryByText('Examen régional 3APIC')).not.toBeInTheDocument();
+
+    const levels = screen.getByRole('group', { name: 'Niveau' });
+    // Pas encore de sujet en Tronc commun : niveau grisé.
+    expect(within(levels).getByText('Tronc commun').closest('[aria-disabled="true"]')).not.toBeNull();
+    await userEvent.click(within(levels).getByRole('button', { name: /1ère année baccalauréat/ }));
+
+    const filieres = screen.getByRole('group', { name: 'Filière' });
+    expect(within(filieres).getByText('Lettres et Sciences Humaines').closest('[aria-disabled="true"]')).not.toBeNull();
+    await userEvent.click(within(filieres).getByRole('button', { name: /Sciences Mathématiques/ }));
 
     expect(screen.getByText('Bac Sciences Mathématiques')).toBeInTheDocument();
     expect(screen.getByText('Bac Commun')).toBeInTheDocument();
     expect(screen.queryByText('Bac Sciences Expérimentales')).not.toBeInTheDocument();
+    expect(localStorage.getItem('abadi-maths:filiere:1bac')).toBe('sm');
+  });
+
+  it('filters devoirs with the same cycle, level and filière filter', async () => {
+    localStorage.setItem('abadi-maths:filiere:2bac', 'sp');
+    services.exerciseService.getExercises.mockResolvedValue([
+      makeExercise({ id: 'ex-1apic', title: 'Devoir 1APIC' }),
+      makeExercise({ id: 'ex-2bac-sm', title: 'Devoir 2BAC SM', cycleId: 'lycee', levelId: '2bac', filiereIds: ['sm'] }),
+      makeExercise({ id: 'ex-2bac-pc', title: 'Devoir 2BAC PC/SVT', cycleId: 'lycee', levelId: '2bac', filiereIds: ['sp'] }),
+    ]);
+
+    renderPublic(<ExercisesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Devoir 1APIC')).toBeInTheDocument();
+    });
+
+    const cycles = screen.getByRole('group', { name: 'Cycle' });
+    await userEvent.click(within(cycles).getByRole('button', { name: /Collège/ }));
+    expect(screen.queryByText('Devoir 2BAC SM')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: 'Niveau' })).getByRole('button', { name: /1ère année collège/ })).toBeInTheDocument();
+
+    await userEvent.click(within(cycles).getByRole('button', { name: /Lycée/ }));
+    await userEvent.click(within(screen.getByRole('group', { name: 'Niveau' })).getByRole('button', { name: /2ème année baccalauréat/ }));
+
+    // La filière choisie lors de la dernière visite (PC/SVT) est reprise automatiquement.
+    const filieres = screen.getByRole('group', { name: 'Filière' });
+    expect(within(filieres).getByRole('button', { name: /PC\/SVT/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Devoir 2BAC PC/SVT')).toBeInTheDocument();
+    expect(screen.queryByText('Devoir 2BAC SM')).not.toBeInTheDocument();
+    expect(screen.queryByText('Devoir 1APIC')).not.toBeInTheDocument();
   });
 
   it('separates national exams, olympiads and competitive exams', async () => {
