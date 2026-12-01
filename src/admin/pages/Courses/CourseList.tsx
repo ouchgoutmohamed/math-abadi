@@ -3,14 +3,25 @@ import { Download, Edit2, Eye, Plus, Search, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../../components/AdminStates';
+import {
+  AcademicSelects,
+  EMPTY_ACADEMIC_SELECTION,
+  FilterResult,
+  filterSelectClass,
+  matchesAdminSelection,
+  usePersistentFilter,
+} from '../../components/AdminFilters';
 import { courseService } from '../../../lib/firestore';
 import { getFiliereLabels, getLevelLabel, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
 import type { Course } from '../../types';
 
+const INITIAL_FILTERS = { ...EMPTY_ACADEMIC_SELECTION, searchQuery: '', statusFilter: 'all' };
+
 const CourseList = () => {
   const [courses, setCourses] = React.useState<Course[]>([]);
-  const [searchQuery, setSearchQuery] = React.useState('');
-  const [statusFilter, setStatusFilter] = React.useState('all');
+  const [filters, setFilters] = usePersistentFilter('courses', INITIAL_FILTERS);
+  const { searchQuery, statusFilter } = filters;
+  const isFiltered = JSON.stringify(filters) !== JSON.stringify(INITIAL_FILTERS);
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState('');
 
@@ -52,7 +63,7 @@ const CourseList = () => {
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || course.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    return matchesSearch && matchesStatus && matchesAdminSelection(course, filters);
   });
 
   return (
@@ -70,27 +81,41 @@ const CourseList = () => {
         }
       />
 
-      <div className="bg-surface p-4 rounded-2xl border border-border shadow-sm flex flex-col md:flex-row gap-4">
-        <div className="relative w-full md:w-96">
+      <div className="bg-surface p-4 rounded-2xl border border-border shadow-sm flex flex-col md:flex-row md:flex-wrap md:items-center gap-4">
+        <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
           <input
             type="text"
             placeholder="Rechercher par titre..."
             value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
+            onChange={(event) => setFilters({ ...filters, searchQuery: event.target.value })}
             className="w-full pl-10 pr-4 py-2 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
 
         <select
           value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
-          className="px-4 py-2 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+          aria-label="Statut"
+          onChange={(event) => setFilters({ ...filters, statusFilter: event.target.value })}
+          className={filterSelectClass}
         >
           <option value="all">Tous les statuts</option>
           <option value="published">Publiés</option>
           <option value="draft">Brouillons</option>
         </select>
+
+        <AcademicSelects
+          items={courses}
+          selection={filters}
+          onChange={(selection) => setFilters({ ...filters, ...selection })}
+        />
+
+        <FilterResult
+          shown={filteredCourses.length}
+          total={courses.length}
+          isFiltered={isFiltered}
+          onReset={() => setFilters(INITIAL_FILTERS)}
+        />
       </div>
 
       <div className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden">
