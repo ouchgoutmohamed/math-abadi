@@ -20,7 +20,7 @@ import { getAcademicFilieres, matchesFiliere } from '../data/academicConfig';
 import { getPrimaryResourceLink, hasResourceLink, isLessonDocument, type Course, type Exercise, type Resource } from '../admin/types';
 import { getLessonDocuments } from '../lib/lessonDocuments';
 import { parseQuizJson } from '../lib/quiz';
-import { trackDocumentDownload, trackLessonVisit } from '../lib/stats';
+import { trackDocumentDownload, trackDocumentPreview, trackLessonVisit } from '../lib/stats';
 
 function getYouTubeVideoId(value?: string) {
   if (!value) {
@@ -231,6 +231,7 @@ const CoursePage = () => {
           <LessonDocuments
             resources={lessonDocuments}
             onDownload={(resource, format, url) => trackDocumentDownload(course, resource, format, url)}
+            onPreview={(resource, format, url) => trackDocumentPreview(course, resource, format, url)}
           />
         </div>
 

@@ -269,6 +269,7 @@ service cloud.firestore {
     // ---------- Statistiques anonymes (compteurs) ----------
     //
     // Un document par compteur : { period, kind, courseId, [resourceId, format | score, total], count }.
+    // kind : visit (visite de lecon), preview (apercu PDF/Word), download (telechargement), quiz.
     // Aucune donnee personnelle (ni nom, ni adresse IP, ni identifiant de visiteur).
     // - Un visiteur peut seulement CREER un compteur a 1 ou AJOUTER +1 a un compteur existant.
     // - L'identifiant du document est entierement determine par son contenu : un compteur ne
@@ -291,6 +292,11 @@ service cloud.firestore {
           (d.kind == 'visit'
             && d.keys().hasOnly(['period', 'kind', 'courseId', 'count'])
             && counterId == base)
+          || (d.kind == 'preview'
+            && d.keys().hasOnly(['period', 'kind', 'courseId', 'resourceId', 'format', 'count'])
+            && statId(d.resourceId)
+            && d.format in ['pdf', 'word']
+            && counterId == base + '__' + d.resourceId + '__' + d.format)
           || (d.kind == 'download'
             && d.keys().hasOnly(['period', 'kind', 'courseId', 'resourceId', 'format', 'count'])
             && statId(d.resourceId)

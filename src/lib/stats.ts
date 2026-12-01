@@ -1,6 +1,6 @@
 import type { Course, DocumentAudience, DocumentCategory, Resource } from '../admin/types';
 import { trackEvent } from './analytics';
-import { statsService, type StatCounterInput } from './firestore';
+import { statsService, type StatCounterInput, type StatPreviewFormat } from './firestore';
 import { getDocumentLabel, inferDocumentFromTitle, COURSE_PDF_RESOURCE_ID, type DownloadFormat } from './lessonDocuments';
 import { scoreToTwenty } from './quiz';
 
@@ -37,13 +37,31 @@ export function trackLessonVisit(course: LessonRef) {
 
 const FILE_EXTENSIONS: Record<DownloadFormat, string> = { pdf: 'pdf', word: 'docx', latex: 'tex' };
 
-export function trackDocumentDownload(course: LessonRef, resource: Resource, format: DownloadFormat, url: string) {
-  sendCounters({ kind: 'download', courseId: course.id, resourceId: resource.id, format });
-
+function getDocumentType(course: LessonRef, resource: Resource) {
   const kind: { category: DocumentCategory | ''; audience: DocumentAudience | '' } =
     resource.id === COURSE_PDF_RESOURCE_ID
       ? inferDocumentFromTitle(course.title)
       : { category: resource.category || '', audience: resource.audience || '' };
+  return getDocumentLabel(kind.category, kind.audience);
+}
+
+/** Ouverture de l'aperçu d'un document (compté à part des téléchargements). */
+export function trackDocumentPreview(course: LessonRef, resource: Resource, format: StatPreviewFormat, url: string) {
+  sendCounters({ kind: 'preview', courseId: course.id, resourceId: resource.id, format });
+  trackEvent('document_preview', {
+    file_extension: FILE_EXTENSIONS[format],
+    file_name: resource.title,
+    link_url: url,
+    lesson_id: course.id,
+    lesson_title: course.title,
+    level_id: course.levelId,
+    document_type: getDocumentType(course, resource),
+    document_format: format,
+  });
+}
+
+export function trackDocumentDownload(course: LessonRef, resource: Resource, format: DownloadFormat, url: string) {
+  sendCounters({ kind: 'download', courseId: course.id, resourceId: resource.id, format });
   trackEvent('file_download', {
     file_extension: FILE_EXTENSIONS[format],
     file_name: resource.title,
@@ -51,7 +69,7 @@ export function trackDocumentDownload(course: LessonRef, resource: Resource, for
     lesson_id: course.id,
     lesson_title: course.title,
     level_id: course.levelId,
-    document_type: getDocumentLabel(kind.category, kind.audience),
+    document_type: getDocumentType(course, resource),
     document_format: format,
   });
 }

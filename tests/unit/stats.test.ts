@@ -22,6 +22,9 @@ describe('buildStatCounterId', () => {
     expect(buildStatCounterId('all', { kind: 'download', courseId: 'c1', resourceId: 'r1', format: 'pdf' })).toBe(
       'all__download__c1__r1__pdf'
     );
+    expect(buildStatCounterId('2026-12-01', { kind: 'preview', courseId: 'c1', resourceId: 'r1', format: 'word' })).toBe(
+      '2026-12-01__preview__c1__r1__word'
+    );
     expect(buildStatCounterId('all', { kind: 'quiz', courseId: 'c1', resourceId: 'q1', score: 12, total: 15 })).toBe(
       'all__quiz__c1__q1__12-15'
     );
@@ -45,6 +48,9 @@ describe('aggregateStats', () => {
     counter({ kind: 'download', courseId: 'c1', resourceId: 'r1', format: 'latex', count: 2 }),
     counter({ kind: 'download', courseId: 'c1', resourceId: 'r2', format: 'word', count: 3 }),
     counter({ kind: 'download', courseId: 'c2', resourceId: 'course-pdf', format: 'pdf', count: 6 }),
+    counter({ kind: 'preview', courseId: 'c1', resourceId: 'r1', format: 'pdf', count: 8 }),
+    counter({ kind: 'preview', courseId: 'c1', resourceId: 'r1', format: 'word', count: 1 }),
+    counter({ kind: 'preview', courseId: 'c1', resourceId: 'r3', format: 'pdf', count: 4 }),
     counter({ kind: 'quiz', courseId: 'c1', resourceId: 'q1', score: 12, total: 15, count: 2 }),
     counter({ kind: 'quiz', courseId: 'c1', resourceId: 'q1', score: 15, total: 15, count: 1 }),
   ];
@@ -52,12 +58,14 @@ describe('aggregateStats', () => {
   it('computes totals, lessons, top documents and quizzes', () => {
     const summary = aggregateStats(counters, { courses, resources });
 
-    expect(summary.totals).toEqual({ downloads: 16, visits: 14, plays: 3, averageNote: 17.3 });
+    // Les aperçus sont comptés à part : ils ne gonflent pas les téléchargements.
+    expect(summary.totals).toEqual({ previews: 13, downloads: 16, visits: 14, plays: 3, averageNote: 17.3 });
     const lesson = summary.lessons.find((item) => item.courseId === 'c1')!;
-    expect(lesson).toMatchObject({ visits: 10, downloads: 10, plays: 3, formats: { pdf: 5, word: 3, latex: 2 } });
-    expect(lesson.documents.map((document) => [document.label, document.total])).toEqual([
-      ['Cours élève', 7],
-      ['Résumé professeur', 3],
+    expect(lesson).toMatchObject({ visits: 10, previews: 13, downloads: 10, plays: 3, formats: { pdf: 5, word: 3, latex: 2 } });
+    expect(lesson.documents.map((document) => [document.label, document.previews, document.total])).toEqual([
+      ['Cours élève', 9, 7],
+      ['Résumé professeur', 0, 3],
+      ['Document supprimé', 4, 0],
     ]);
     expect(summary.topDocuments[0]).toMatchObject({ label: 'Cours élève', total: 7 });
     expect(summary.topDocuments[1]).toMatchObject({ label: 'Cours élève', total: 6, courseTitle: 'Barycentre – Cours (version élève)' });
@@ -68,7 +76,7 @@ describe('aggregateStats', () => {
 
   it('filters by level', () => {
     const summary = aggregateStats(counters, { courses, resources, levelId: '1bac' });
-    expect(summary.totals).toEqual({ downloads: 6, visits: 4, plays: 0, averageNote: null });
+    expect(summary.totals).toEqual({ previews: 0, downloads: 6, visits: 4, plays: 0, averageNote: null });
     expect(summary.lessons.map((lesson) => lesson.courseId)).toEqual(['c2']);
   });
 });

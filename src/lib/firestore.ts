@@ -968,8 +968,10 @@ export const storageService = {
 
 export const STATS_COLLECTION = 'statCounters';
 
-export type StatKind = 'visit' | 'download' | 'quiz';
+export type StatKind = 'visit' | 'preview' | 'download' | 'quiz';
 export type StatFormat = 'pdf' | 'word' | 'latex';
+/** Seuls le PDF et le Word s'ouvrent en aperçu. */
+export type StatPreviewFormat = Exclude<StatFormat, 'latex'>;
 
 export interface StatCounter {
   id: string;
@@ -986,13 +988,14 @@ export interface StatCounter {
 
 export type StatCounterInput =
   | { kind: 'visit'; courseId: string }
+  | { kind: 'preview'; courseId: string; resourceId: string; format: StatPreviewFormat }
   | { kind: 'download'; courseId: string; resourceId: string; format: StatFormat }
   | { kind: 'quiz'; courseId: string; resourceId: string; score: number; total: number };
 
 /** L'identifiant est entièrement déterminé par le contenu du compteur (vérifié par les règles). */
 export function buildStatCounterId(period: string, input: StatCounterInput) {
   const base = `${period}__${input.kind}__${input.courseId}`;
-  if (input.kind === 'download') {
+  if (input.kind === 'download' || input.kind === 'preview') {
     return `${base}__${input.resourceId}__${input.format}`;
   }
   if (input.kind === 'quiz') {

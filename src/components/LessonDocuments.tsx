@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { FileCode2, FileText, FileType2, FolderOpen, GraduationCap, UserRound } from 'lucide-react';
 import { DOCUMENT_CATEGORY_OPTIONS, type DocumentAudience, type Resource } from '../admin/types';
 import { COURSE_PDF_RESOURCE_ID, inferDocumentFromTitle, type DownloadFormat } from '../lib/lessonDocuments';
+import { getDrivePreviewUrl, getDriveThumbnailUrl } from '../lib/driveFiles';
 import { cn } from '../lib/utils';
+import { DocumentPreview, type PreviewDocument } from './DocumentPreview';
 
 type Version = Exclude<DocumentAudience, 'tous'>;
 
@@ -30,10 +32,57 @@ function isCommon(resource: Resource) {
   return resource.audience === 'tous';
 }
 
+type PreviewFormat = PreviewDocument['format'];
+
+/** PDF et Word s'ouvrent en aperçu quand ce sont des fichiers Google Drive ; LaTeX se télécharge directement. */
+function getPreviewUrl(format: DownloadFormat, url?: string) {
+  return format === 'latex' ? null : getDrivePreviewUrl(url);
+}
+
+/** Miniature de la première page (le PDF de préférence, sinon le Word). */
+function DocumentThumbnail({ resource, onOpen }: { resource: Resource; onOpen: (format: PreviewFormat) => void }) {
+  const [failed, setFailed] = useState(false);
+  const source = (['pdf', 'word'] as const)
+    .map((format) => ({ format, src: getDriveThumbnailUrl(format === 'pdf' ? resource.pdfUrl : resource.wordUrl) }))
+    .find((item) => item.src);
+
+  const frame = 'w-12 h-16 sm:w-14 sm:h-[74px] shrink-0 rounded-lg border border-border-light overflow-hidden';
+  if (!source?.src || failed) {
+    return (
+      <div aria-hidden="true" className={cn(frame, 'bg-surface-muted flex items-center justify-center text-text-faint')}>
+        <FileText className="w-5 h-5" />
+      </div>
+    );
+  }
+
+  // Raccourci à la souris : le bouton « PDF » ou « Word » fait la même chose au clavier.
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-hidden="true"
+      onClick={() => onOpen(source.format)}
+      className={cn(frame, 'bg-white hover:ring-2 hover:ring-primary transition-all')}
+    >
+      <img
+        src={source.src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="w-full h-full object-cover object-top"
+      />
+    </button>
+  );
+}
+
 interface LessonDocumentsProps {
   resources: Resource[];
-  /** Appelé à chaque clic sur un bouton PDF, Word ou LaTeX (statistiques). */
+  /** Appelé à chaque téléchargement : lien direct, ou bouton « Télécharger » de l'aperçu (statistiques). */
   onDownload?: (resource: Resource, format: DownloadFormat, url: string) => void;
+  /** Appelé à chaque ouverture de l'aperçu d'un PDF ou d'un Word (statistiques). */
+  onPreview?: (resource: Resource, format: PreviewFormat, url: string) => void;
 }
 
 /**
@@ -42,7 +91,7 @@ interface LessonDocumentsProps {
  * bascule Élève / Professeur quand les deux versions existent.
  * Les documents communs (version « tous ») sont en bleu, avec le badge « Élève + Professeur ».
  */
-export function LessonDocuments({ resources, onDownload }: LessonDocumentsProps) {
+export function LessonDocuments({ resources, onDownload, onPreview }: LessonDocumentsProps) {
   const availableVersions = useMemo(
     () => VERSIONS.filter((version) => resources.some((resource) => resource.audience === version.value)),
     [resources]
@@ -68,6 +117,15 @@ export function LessonDocuments({ resources, onDownload }: LessonDocumentsProps)
     [resources, version]
   );
   const hasCommonRows = rows.some(({ resource }) => isCommon(resource));
+  const [preview, setPreview] = useState<{ document: PreviewDocument; resource: Resource } | null>(null);
+
+  const openPreview = (resource: Resource, title: string, format: PreviewFormat) => {
+    const url = format === 'pdf' ? resource.pdfUrl : resource.wordUrl;
+    const previewUrl = getPreviewUrl(format, url);
+    if (!url || !previewUrl) return;
+    setPreview({ resource, document: { title, format, previewUrl, downloadUrl: url } });
+    onPreview?.(resource, format, url);
+  };
 
   return (
     <section
@@ -121,6 +179,7 @@ export function LessonDocuments({ resources, onDownload }: LessonDocumentsProps)
         <ul className="divide-y divide-border-light">
           {rows.map(({ resource, label, detail }) => {
             const common = isCommon(resource);
+            const fullLabel = `${label}${detail ? ` – ${detail}` : ''}`;
             return (
               <li
                 key={resource.id}
@@ -130,33 +189,55 @@ export function LessonDocuments({ resources, onDownload }: LessonDocumentsProps)
                   common ? 'bg-info-soft border-l-info' : 'border-l-transparent'
                 )}
               >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-text-primary">{label}</span>
-                    {common ? (
-                      <span className="inline-flex items-center rounded-full border border-info/30 bg-surface px-2 py-0.5 text-[11px] font-bold text-info">
-                        Élève + Professeur
-                      </span>
-                    ) : null}
+                <div className="flex items-center gap-4 min-w-0">
+                  <DocumentThumbnail resource={resource} onOpen={(format) => openPreview(resource, fullLabel, format)} />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-text-primary">{label}</span>
+                      {common ? (
+                        <span className="inline-flex items-center rounded-full border border-info/30 bg-surface px-2 py-0.5 text-[11px] font-bold text-info">
+                          Élève + Professeur
+                        </span>
+                      ) : null}
+                    </div>
+                    {detail ? <div className="text-xs text-text-tertiary mt-0.5 truncate">{detail}</div> : null}
                   </div>
-                  {detail ? <div className="text-xs text-text-tertiary mt-0.5 truncate">{detail}</div> : null}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {FORMATS.map((format) => {
                     const Icon = format.icon;
                     const url = resource[format.key];
+                    const buttonClass =
+                      'min-w-[88px] px-3 py-2 rounded-xl border border-border bg-surface text-sm font-bold text-text-primary inline-flex items-center justify-center gap-1.5 hover:border-primary hover:bg-surface-muted transition-all';
+                    const previewFormat = format.format === 'latex' ? null : format.format;
+                    if (url && previewFormat && getPreviewUrl(previewFormat, url)) {
+                      return (
+                        <button
+                          key={format.key}
+                          type="button"
+                          aria-haspopup="dialog"
+                          aria-label={`${fullLabel} : aperçu en ${format.label}`}
+                          title="Aperçu avant téléchargement"
+                          onClick={() => openPreview(resource, fullLabel, previewFormat)}
+                          className={buttonClass}
+                        >
+                          <Icon className={cn('w-4 h-4', format.className)} />
+                          {format.label}
+                        </button>
+                      );
+                    }
                     return url ? (
                       <a
                         key={format.key}
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${label}${detail ? ` – ${detail}` : ''} : télécharger en ${format.label}`}
+                        aria-label={`${fullLabel} : télécharger en ${format.label}`}
                         onClick={() => onDownload?.(resource, format.format, url)}
                         onAuxClick={(event) => {
                           if (event.button === 1) onDownload?.(resource, format.format, url);
                         }}
-                        className="min-w-[88px] px-3 py-2 rounded-xl border border-border bg-surface text-sm font-bold text-text-primary inline-flex items-center justify-center gap-1.5 hover:border-primary hover:bg-surface-muted transition-all"
+                        className={buttonClass}
                       >
                         <Icon className={cn('w-4 h-4', format.className)} />
                         {format.label}
@@ -185,6 +266,14 @@ export function LessonDocuments({ resources, onDownload }: LessonDocumentsProps)
             : 'Les documents de cette leçon seront bientôt disponibles.'}
         </p>
       )}
+
+      <DocumentPreview
+        document={preview?.document || null}
+        onClose={() => setPreview(null)}
+        onDownload={(document) => {
+          if (preview) onDownload?.(preview.resource, document.format, document.downloadUrl);
+        }}
+      />
     </section>
   );
 }

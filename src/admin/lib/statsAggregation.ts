@@ -15,6 +15,9 @@ export interface DocumentStats {
   title: string;
   courseTitle: string;
   levelId: string;
+  /** Ouvertures de l'aperçu (PDF ou Word). */
+  previews: number;
+  /** Téléchargements. */
   total: number;
   formats: FormatCounts;
 }
@@ -25,6 +28,7 @@ export interface LessonStats {
   levelId: string;
   levelLabel: string;
   visits: number;
+  previews: number;
   downloads: number;
   plays: number;
   formats: FormatCounts;
@@ -43,7 +47,7 @@ export interface QuizStats {
 }
 
 export interface StatsSummary {
-  totals: { downloads: number; visits: number; plays: number; averageNote: number | null };
+  totals: { previews: number; downloads: number; visits: number; plays: number; averageNote: number | null };
   lessons: LessonStats[];
   topDocuments: DocumentStats[];
   quizzes: QuizStats[];
@@ -67,7 +71,7 @@ export function aggregateStats(
   const resourceMap = new Map(options.resources.map((resource) => [resource.id, resource]));
   const lessons = new Map<string, LessonStats & { documentMap: Map<string, DocumentStats> }>();
   const quizzes = new Map<string, QuizStats & { noteSum: number }>();
-  const totals = { downloads: 0, visits: 0, plays: 0, noteSum: 0 };
+  const totals = { previews: 0, downloads: 0, visits: 0, plays: 0, noteSum: 0 };
 
   for (const counter of counters) {
     const count = typeof counter.count === 'number' && counter.count > 0 ? counter.count : 0;
@@ -85,6 +89,7 @@ export function aggregateStats(
         levelId,
         levelLabel: levelId ? getLevelLabel(levelId) : '—',
         visits: 0,
+        previews: 0,
         downloads: 0,
         plays: 0,
         formats: emptyFormats(),
@@ -100,11 +105,12 @@ export function aggregateStats(
       continue;
     }
 
-    if (counter.kind === 'download' && counter.resourceId && counter.format && counter.format in lesson.formats) {
-      lesson.downloads += count;
-      lesson.formats[counter.format] += count;
-      totals.downloads += count;
-
+    const isDocumentCounter =
+      (counter.kind === 'download' || counter.kind === 'preview') &&
+      counter.resourceId &&
+      counter.format &&
+      counter.format in lesson.formats;
+    if (isDocumentCounter) {
       let document = lesson.documentMap.get(counter.resourceId);
       if (!document) {
         const resource = resourceMap.get(counter.resourceId);
@@ -126,13 +132,25 @@ export function aggregateStats(
           title,
           courseTitle: lesson.title,
           levelId,
+          previews: 0,
           total: 0,
           formats: emptyFormats(),
         };
         lesson.documentMap.set(counter.resourceId, document);
       }
-      document.total += count;
-      document.formats[counter.format] += count;
+
+      if (counter.kind === 'preview') {
+        // Un aperçu n'est pas un téléchargement : compté à part.
+        lesson.previews += count;
+        totals.previews += count;
+        document.previews += count;
+      } else {
+        lesson.downloads += count;
+        lesson.formats[counter.format] += count;
+        totals.downloads += count;
+        document.total += count;
+        document.formats[counter.format] += count;
+      }
       continue;
     }
 
@@ -166,9 +184,14 @@ export function aggregateStats(
   const lessonList: LessonStats[] = [...lessons.values()]
     .map(({ documentMap, ...lesson }) => ({
       ...lesson,
-      documents: [...documentMap.values()].sort((a, b) => b.total - a.total || a.label.localeCompare(b.label, 'fr')),
+      documents: [...documentMap.values()].sort(
+        (a, b) => b.total - a.total || b.previews - a.previews || a.label.localeCompare(b.label, 'fr')
+      ),
     }))
-    .sort((a, b) => b.visits + b.downloads - (a.visits + a.downloads) || a.title.localeCompare(b.title, 'fr'));
+    .sort(
+      (a, b) =>
+        b.visits + b.previews + b.downloads - (a.visits + a.previews + a.downloads) || a.title.localeCompare(b.title, 'fr')
+    );
 
   const topDocuments = lessonList
     .flatMap((lesson) => lesson.documents)
@@ -182,6 +205,7 @@ export function aggregateStats(
 
   return {
     totals: {
+      previews: totals.previews,
       downloads: totals.downloads,
       visits: totals.visits,
       plays: totals.plays,

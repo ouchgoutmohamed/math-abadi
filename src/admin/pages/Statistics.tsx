@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronRight, Download, Eye, Gamepad2, Trophy } from 'lucide-react';
+import { ChevronDown, ChevronRight, Download, Eye, FileSearch, Gamepad2, Trophy } from 'lucide-react';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { AdminEmptyState, AdminErrorState, AdminLoadingState } from '../components/AdminStates';
 import { courseService, resourceService, statsService, type StatCounter } from '../../lib/firestore';
@@ -92,6 +92,7 @@ const Statistics = () => {
   );
 
   const totals = [
+    { label: 'Aperçus', value: formatCount(summary.totals.previews), icon: FileSearch },
     { label: 'Téléchargements', value: formatCount(summary.totals.downloads), icon: Download },
     { label: 'Visites de leçons', value: formatCount(summary.totals.visits), icon: Eye },
     { label: 'Parties de jeu', value: formatCount(summary.totals.plays), icon: Gamepad2 },
@@ -107,7 +108,7 @@ const Statistics = () => {
     <div className="space-y-8">
       <AdminPageHeader
         title="Statistiques"
-        description="Téléchargements, visites et parties de jeu, comptés sans aucune donnée personnelle (ni nom, ni adresse IP)."
+        description="Aperçus, téléchargements, visites et parties de jeu, comptés sans aucune donnée personnelle (ni nom, ni adresse IP). Un aperçu (document ouvert sur le site) n'est compté comme téléchargement que si l'élève clique ensuite sur « Télécharger »."
       />
 
       <div className="bg-surface p-4 rounded-3xl border border-border shadow-sm flex flex-col md:flex-row md:items-center gap-4">
@@ -152,7 +153,7 @@ const Statistics = () => {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
             {totals.map((item) => (
               <div key={item.label} className="bg-surface p-5 rounded-3xl border border-border shadow-sm">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-tertiary">
@@ -182,6 +183,7 @@ const Statistics = () => {
                         <th className={TH}>Leçon</th>
                         <th className={TH}>Niveau</th>
                         <th className={cn(TH, 'text-right')}>Visites</th>
+                        <th className={cn(TH, 'text-right')}>Aperçus</th>
                         <th className={cn(TH, 'text-right')}>Téléchargements</th>
                         <th className={cn(TH, 'text-right')}>PDF</th>
                         <th className={cn(TH, 'text-right')}>Word</th>
@@ -217,18 +219,20 @@ const Statistics = () => {
                               </td>
                               <td className={TD}>{lesson.levelLabel}</td>
                               <td className={cn(TD, 'text-right font-bold text-text-primary')}>{formatCount(lesson.visits)}</td>
+                              <td className={cn(TD, 'text-right font-bold text-text-primary')}>{formatCount(lesson.previews)}</td>
                               <td className={cn(TD, 'text-right font-bold text-text-primary')}>{formatCount(lesson.downloads)}</td>
                               <FormatCells formats={lesson.formats} />
                               <td className={cn(TD, 'text-right')}>{formatCount(lesson.plays)}</td>
                             </tr>
                             {isExpanded ? (
                               <tr className="bg-surface-muted">
-                                <td colSpan={8} className="px-4 pb-4">
+                                <td colSpan={9} className="px-4 pb-4">
                                   <table className="w-full text-left bg-surface rounded-2xl border border-border-light">
                                     <thead>
                                       <tr>
                                         <th className={TH}>Document</th>
-                                        <th className={cn(TH, 'text-right')}>Total</th>
+                                        <th className={cn(TH, 'text-right')}>Aperçus</th>
+                                        <th className={cn(TH, 'text-right')}>Téléchargements</th>
                                         <th className={cn(TH, 'text-right')}>PDF</th>
                                         <th className={cn(TH, 'text-right')}>Word</th>
                                         <th className={cn(TH, 'text-right')}>LaTeX</th>
@@ -241,6 +245,7 @@ const Statistics = () => {
                                             <div className="font-bold text-text-primary">{document.label}</div>
                                             {document.title ? <div className="text-xs text-text-tertiary">{document.title}</div> : null}
                                           </td>
+                                          <td className={cn(TD, 'text-right')}>{formatCount(document.previews)}</td>
                                           <td className={cn(TD, 'text-right font-bold text-text-primary')}>{formatCount(document.total)}</td>
                                           <FormatCells formats={document.formats} />
                                         </tr>
@@ -270,7 +275,8 @@ const Statistics = () => {
                           <tr>
                             <th className={TH}>#</th>
                             <th className={TH}>Document</th>
-                            <th className={cn(TH, 'text-right')}>Total</th>
+                            <th className={cn(TH, 'text-right')}>Aperçus</th>
+                            <th className={cn(TH, 'text-right')}>Téléch.</th>
                             <th className={cn(TH, 'text-right')}>PDF</th>
                             <th className={cn(TH, 'text-right')}>Word</th>
                             <th className={cn(TH, 'text-right')}>LaTeX</th>
@@ -284,6 +290,7 @@ const Statistics = () => {
                                 <div className="font-bold text-text-primary">{document.label}</div>
                                 <div className="text-xs text-text-tertiary">{document.courseTitle}</div>
                               </td>
+                              <td className={cn(TD, 'text-right')}>{formatCount(document.previews)}</td>
                               <td className={cn(TD, 'text-right font-bold text-text-primary')}>{formatCount(document.total)}</td>
                               <FormatCells formats={document.formats} />
                             </tr>
