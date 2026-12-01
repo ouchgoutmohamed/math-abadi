@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, Download, FileText, GraduationCap, RotateCcw, Search } from 'lucide-react';
+import { AlertCircle, FileCheck2, FileText, GraduationCap, RotateCcw, Search } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { Skeleton } from '../components/Skeleton';
 import { AcademicFilter, matchesAcademicSelection, resolveCycleId, useAcademicSelection } from '../components/AcademicFilter';
+import { DocumentLink, useDocumentPreview } from '../components/DocumentLink';
+import { DocumentThumbnail } from '../components/DocumentThumbnail';
+import { getDrivePreviewUrl } from '../lib/driveFiles';
 import { exerciseService } from '../lib/firestore';
 import { cachedRead } from '../lib/publicCache';
 import { getFiliereDotClass } from '../lib/filieres';
@@ -23,6 +26,7 @@ const ExercisesPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
   const [selection, setSelection] = useAcademicSelection();
+  const preview = useDocumentPreview('devoirs');
 
   useEffect(() => {
     void fetchExercises();
@@ -154,9 +158,23 @@ const ExercisesPage = () => {
                   className="bg-surface p-6 rounded-[32px] border border-border hover:border-primary hover:shadow-lg transition-all flex flex-col"
                 >
                   <div className="flex items-start justify-between gap-3 mb-5">
-                    <div className="w-12 h-12 bg-primary-soft text-primary rounded-2xl flex items-center justify-center">
-                      <FileText className="w-6 h-6" />
-                    </div>
+                    {getDrivePreviewUrl(exercise.fileUrl) ? (
+                      <DocumentThumbnail
+                        url={exercise.fileUrl}
+                        onOpen={() =>
+                          preview.open({
+                            title: exercise.title,
+                            subtitle: 'Sujet',
+                            previewUrl: getDrivePreviewUrl(exercise.fileUrl) as string,
+                            downloadUrl: exercise.fileUrl as string,
+                          })
+                        }
+                      />
+                    ) : (
+                      <div className="w-12 h-12 bg-primary-soft text-primary rounded-2xl flex items-center justify-center">
+                        <FileText className="w-6 h-6" />
+                      </div>
+                    )}
                     {exercise.difficulty ? (
                       <span
                         className={`px-3 py-1 rounded-full text-[11px] font-bold ${DIFFICULTY_CLASSES[exercise.difficulty] || 'bg-surface-strong text-text-secondary'}`}
@@ -192,26 +210,30 @@ const ExercisesPage = () => {
                     ) : null}
                     <div className="flex items-center gap-2">
                       {exercise.fileUrl ? (
-                        <a
-                          href={exercise.fileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`${exercise.title} : télécharger le sujet`}
+                        <DocumentLink
+                          url={exercise.fileUrl}
+                          title={exercise.title}
+                          subtitle="Sujet"
+                          onOpen={preview.open}
+                          previewLabel={`${exercise.title} : aperçu du sujet`}
+                          downloadLabel={`${exercise.title} : télécharger le sujet`}
                           className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover transition-all"
                         >
-                          <Download className="w-4 h-4" /> Sujet
-                        </a>
+                          <FileText className="w-4 h-4" /> Sujet
+                        </DocumentLink>
                       ) : null}
                       {exercise.correctionUrl ? (
-                        <a
-                          href={exercise.correctionUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`${exercise.title} : télécharger le corrigé`}
+                        <DocumentLink
+                          url={exercise.correctionUrl}
+                          title={exercise.title}
+                          subtitle="Corrigé"
+                          onOpen={preview.open}
+                          previewLabel={`${exercise.title} : aperçu du corrigé`}
+                          downloadLabel={`${exercise.title} : télécharger le corrigé`}
                           className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl border border-border px-4 py-2.5 text-sm font-bold text-text-primary hover:border-primary hover:text-primary transition-all"
                         >
-                          <Download className="w-4 h-4" /> Corrigé
-                        </a>
+                          <FileCheck2 className="w-4 h-4" /> Corrigé
+                        </DocumentLink>
                       ) : null}
                       {!exercise.fileUrl && !exercise.correctionUrl ? (
                         <span className="text-xs text-text-tertiary">Aucun fichier publié</span>
@@ -228,6 +250,8 @@ const ExercisesPage = () => {
           <p className="text-text-secondary italic">Aucun devoir trouvé pour votre recherche.</p>
         </div>
       )}
+
+      {preview.element}
     </div>
   );
 };

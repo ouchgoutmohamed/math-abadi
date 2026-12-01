@@ -74,6 +74,31 @@ export function trackDocumentDownload(course: LessonRef, resource: Resource, for
   });
 }
 
+/** Document hors leçon (devoir, examen, ressource) : compté dans Google Analytics. */
+interface SectionDocument {
+  title: string;
+  subtitle?: string;
+  downloadUrl: string;
+}
+
+export function trackFilePreview(section: string, document: SectionDocument) {
+  trackEvent('document_preview', {
+    file_name: document.title,
+    link_url: document.downloadUrl,
+    document_type: document.subtitle || '',
+    site_section: section,
+  });
+}
+
+export function trackFileDownload(section: string, document: SectionDocument) {
+  trackEvent('file_download', {
+    file_name: document.title,
+    link_url: document.downloadUrl,
+    document_type: document.subtitle || '',
+    site_section: section,
+  });
+}
+
 export function trackQuizCompleted(course: LessonRef, quizId: string, quizTitle: string, score: number, total: number) {
   sendCounters({ kind: 'quiz', courseId: course.id, resourceId: quizId, score, total });
   trackEvent('quiz_complete', {

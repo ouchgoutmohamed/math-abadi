@@ -13,9 +13,12 @@ import {
   Loader2,
   Search,
   AlertCircle,
-  Download
+  Download,
+  Eye
 } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { DocumentLink, useDocumentPreview } from '../components/DocumentLink';
+import { getDrivePreviewUrl } from '../lib/driveFiles';
 import { curriculumService, courseService, cycleService, levelService, resourceService } from '../lib/firestore';
 import { getPrimaryResourceLink, hasResourceLink, type Chapter, type Course, type Cycle, type Level, type Resource } from '../admin/types';
 
@@ -28,6 +31,7 @@ const ChapterPage = () => {
   const [levels, setLevels] = useState<Level[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const preview = useDocumentPreview('chapitre');
 
   useEffect(() => {
     if (chapterId) {
@@ -228,21 +232,28 @@ const ChapterPage = () => {
             <h3 className="text-xl font-bold text-text-primary">Ressources liées</h3>
             {resources.length > 0 ? (
               <div className="space-y-3">
-                {resources.slice(0, 5).map((resource) => (
-                  <a
-                    key={resource.id}
-                    href={getPrimaryResourceLink(resource)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 p-3 bg-surface rounded-2xl hover:bg-surface-muted transition-all"
-                  >
-                    <div>
-                      <div className="text-sm font-bold text-text-primary">{resource.title}</div>
-                      <div className="text-xs text-text-secondary uppercase">{resource.type}</div>
-                    </div>
-                    <Download className="w-4 h-4 text-text-tertiary" />
-                  </a>
-                ))}
+                {resources.slice(0, 5).map((resource) => {
+                  const link = getPrimaryResourceLink(resource);
+                  return (
+                    <DocumentLink
+                      key={resource.id}
+                      url={link}
+                      title={resource.title}
+                      onOpen={preview.open}
+                      className="w-full text-left flex items-center justify-between gap-3 p-3 bg-surface rounded-2xl hover:bg-surface-muted transition-all"
+                    >
+                      <div>
+                        <div className="text-sm font-bold text-text-primary">{resource.title}</div>
+                        <div className="text-xs text-text-secondary uppercase">{resource.type}</div>
+                      </div>
+                      {getDrivePreviewUrl(link) ? (
+                        <Eye className="w-4 h-4 text-text-tertiary" />
+                      ) : (
+                        <Download className="w-4 h-4 text-text-tertiary" />
+                      )}
+                    </DocumentLink>
+                  );
+                })}
               </div>
             ) : (
               <p className="text-sm text-text-secondary italic">Aucune ressource publiée pour ce chapitre.</p>
@@ -250,6 +261,8 @@ const ChapterPage = () => {
           </div>
         </div>
       </div>
+
+      {preview.element}
     </div>
   );
 };

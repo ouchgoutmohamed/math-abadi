@@ -2,9 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { FileCode2, FileText, FileType2, FolderOpen, GraduationCap, UserRound } from 'lucide-react';
 import { DOCUMENT_CATEGORY_OPTIONS, type DocumentAudience, type Resource } from '../admin/types';
 import { COURSE_PDF_RESOURCE_ID, inferDocumentFromTitle, type DownloadFormat } from '../lib/lessonDocuments';
-import { getDrivePreviewUrl, getDriveThumbnailUrl } from '../lib/driveFiles';
+import { getDrivePreviewUrl } from '../lib/driveFiles';
 import { cn } from '../lib/utils';
 import { DocumentPreview, type PreviewDocument } from './DocumentPreview';
+import { DocumentThumbnail } from './DocumentThumbnail';
 
 type Version = Exclude<DocumentAudience, 'tous'>;
 
@@ -32,49 +33,17 @@ function isCommon(resource: Resource) {
   return resource.audience === 'tous';
 }
 
-type PreviewFormat = PreviewDocument['format'];
+type PreviewFormat = NonNullable<PreviewDocument['format']>;
 
 /** PDF et Word s'ouvrent en aperçu quand ce sont des fichiers Google Drive ; LaTeX se télécharge directement. */
 function getPreviewUrl(format: DownloadFormat, url?: string) {
   return format === 'latex' ? null : getDrivePreviewUrl(url);
 }
 
-/** Miniature de la première page (le PDF de préférence, sinon le Word). */
-function DocumentThumbnail({ resource, onOpen }: { resource: Resource; onOpen: (format: PreviewFormat) => void }) {
-  const [failed, setFailed] = useState(false);
-  const source = (['pdf', 'word'] as const)
-    .map((format) => ({ format, src: getDriveThumbnailUrl(format === 'pdf' ? resource.pdfUrl : resource.wordUrl) }))
-    .find((item) => item.src);
-
-  const frame = 'w-12 h-16 sm:w-14 sm:h-[74px] shrink-0 rounded-lg border border-border-light overflow-hidden';
-  if (!source?.src || failed) {
-    return (
-      <div aria-hidden="true" className={cn(frame, 'bg-surface-muted flex items-center justify-center text-text-faint')}>
-        <FileText className="w-5 h-5" />
-      </div>
-    );
-  }
-
-  // Raccourci à la souris : le bouton « PDF » ou « Word » fait la même chose au clavier.
-  return (
-    <button
-      type="button"
-      tabIndex={-1}
-      aria-hidden="true"
-      onClick={() => onOpen(source.format)}
-      className={cn(frame, 'bg-white hover:ring-2 hover:ring-primary transition-all')}
-    >
-      <img
-        src={source.src}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
-        className="w-full h-full object-cover object-top"
-      />
-    </button>
-  );
+/** Miniature de la première page : le PDF de préférence, sinon le Word. */
+function LessonDocumentThumbnail({ resource, onOpen }: { resource: Resource; onOpen: (format: PreviewFormat) => void }) {
+  const format: PreviewFormat = getDrivePreviewUrl(resource.pdfUrl) ? 'pdf' : 'word';
+  return <DocumentThumbnail url={format === 'pdf' ? resource.pdfUrl : resource.wordUrl} onOpen={() => onOpen(format)} />;
 }
 
 interface LessonDocumentsProps {
@@ -190,7 +159,7 @@ export function LessonDocuments({ resources, onDownload, onPreview }: LessonDocu
                 )}
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <DocumentThumbnail resource={resource} onOpen={(format) => openPreview(resource, fullLabel, format)} />
+                  <LessonDocumentThumbnail resource={resource} onOpen={(format) => openPreview(resource, fullLabel, format)} />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-text-primary">{label}</span>

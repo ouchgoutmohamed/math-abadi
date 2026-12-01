@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, Award, Download, FileText, GraduationCap, Landmark, RotateCcw, Search, Trophy } from 'lucide-react';
+import { AlertCircle, Award, FileCheck2, FileText, GraduationCap, Landmark, RotateCcw, Search, Trophy } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { SegmentedFilter } from '../components/SegmentedFilter';
 import { Skeleton } from '../components/Skeleton';
 import { AcademicFilter, matchesAcademicSelection, resolveCycleId, useAcademicSelection } from '../components/AcademicFilter';
+import { DocumentLink, useDocumentPreview } from '../components/DocumentLink';
+import { DocumentThumbnail } from '../components/DocumentThumbnail';
+import { getDrivePreviewUrl } from '../lib/driveFiles';
 import { examService } from '../lib/firestore';
 import { cachedRead } from '../lib/publicCache';
 import { EXAM_CATEGORIES, isExamInCategory } from '../lib/examCategories';
@@ -34,6 +37,7 @@ const ExamsPage = ({ category = 'national' }: ExamsPageProps) => {
   const [selectedOrganizer, setSelectedOrganizer] = useState(ALL);
   const [error, setError] = useState('');
   const [selection, setSelection] = useAcademicSelection();
+  const preview = useDocumentPreview(category === 'national' ? 'examens' : category === 'olympiade' ? 'olympiades' : 'concours');
 
   useEffect(() => {
     setSelectedOrganizer(ALL);
@@ -190,7 +194,22 @@ const ExamsPage = ({ category = 'national' }: ExamsPageProps) => {
                   className="bg-surface p-6 rounded-[32px] border border-border hover:border-primary hover:shadow-lg transition-all flex flex-col"
                 >
                   <div className="flex items-start justify-between gap-3 mb-5">
-                    <div className="text-3xl font-bold text-text-primary leading-none">{exam.year}</div>
+                    <div className="flex items-center gap-4">
+                      {getDrivePreviewUrl(exam.fileUrl) ? (
+                        <DocumentThumbnail
+                          url={exam.fileUrl}
+                          onOpen={() =>
+                            preview.open({
+                              title: exam.title,
+                              subtitle: 'Sujet',
+                              previewUrl: getDrivePreviewUrl(exam.fileUrl) as string,
+                              downloadUrl: exam.fileUrl as string,
+                            })
+                          }
+                        />
+                      ) : null}
+                      <div className="text-3xl font-bold text-text-primary leading-none">{exam.year}</div>
+                    </div>
                     {badge ? (
                       <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-surface-strong text-text-secondary text-right">
                         {badge}
@@ -218,26 +237,30 @@ const ExamsPage = ({ category = 'national' }: ExamsPageProps) => {
 
                   <div className="mt-auto pt-5 border-t border-border-light flex items-center gap-2">
                     {exam.fileUrl ? (
-                      <a
-                        href={exam.fileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${exam.title} : télécharger le sujet`}
+                      <DocumentLink
+                        url={exam.fileUrl}
+                        title={exam.title}
+                        subtitle="Sujet"
+                        onOpen={preview.open}
+                        previewLabel={`${exam.title} : aperçu du sujet`}
+                        downloadLabel={`${exam.title} : télécharger le sujet`}
                         className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover transition-all"
                       >
-                        <Download className="w-4 h-4" /> Sujet
-                      </a>
+                        <FileText className="w-4 h-4" /> Sujet
+                      </DocumentLink>
                     ) : null}
                     {exam.correctionUrl ? (
-                      <a
-                        href={exam.correctionUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${exam.title} : télécharger le corrigé`}
+                      <DocumentLink
+                        url={exam.correctionUrl}
+                        title={exam.title}
+                        subtitle="Corrigé"
+                        onOpen={preview.open}
+                        previewLabel={`${exam.title} : aperçu du corrigé`}
+                        downloadLabel={`${exam.title} : télécharger le corrigé`}
                         className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl border border-border px-4 py-2.5 text-sm font-bold text-text-primary hover:border-primary hover:text-primary transition-all"
                       >
-                        <Download className="w-4 h-4" /> Corrigé
-                      </a>
+                        <FileCheck2 className="w-4 h-4" /> Corrigé
+                      </DocumentLink>
                     ) : null}
                     {!exam.fileUrl && !exam.correctionUrl ? (
                       <span className="text-xs text-text-tertiary">Aucun PDF pour le moment</span>
@@ -253,6 +276,8 @@ const ExamsPage = ({ category = 'national' }: ExamsPageProps) => {
           <p className="text-text-secondary italic">Aucun {config.itemLabel} trouvé pour votre recherche.</p>
         </div>
       )}
+
+      {preview.element}
     </div>
   );
 };

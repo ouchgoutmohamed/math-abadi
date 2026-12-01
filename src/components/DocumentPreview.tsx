@@ -4,9 +4,12 @@ import { Download, FileText, FileType2, Loader2, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export interface PreviewDocument {
-  /** « Cours », « Résumé – Série 2 »… */
+  /** « Cours », « Résumé – Série 2 », « Devoir n°1 »… */
   title: string;
-  format: 'pdf' | 'word';
+  /** Format connu (documents de la leçon) ; sinon on affiche `subtitle`. */
+  format?: 'pdf' | 'word';
+  /** « Sujet », « Corrigé »… */
+  subtitle?: string;
   /** Page d'aperçu (Google Drive /preview) affichée dans l'iframe. */
   previewUrl: string;
   /** Lien de téléchargement habituel. */
@@ -80,8 +83,8 @@ export function DocumentPreview({ document: previewed, onClose, onDownload }: Do
 
   if (!previewed) return null;
 
-  const formatLabel = FORMAT_LABELS[previewed.format];
-  const FormatIcon = previewed.format === 'pdf' ? FileText : FileType2;
+  const formatLabel = previewed.subtitle || (previewed.format ? FORMAT_LABELS[previewed.format] : 'Document');
+  const FormatIcon = previewed.format === 'word' ? FileType2 : FileText;
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-stretch sm:items-center justify-center sm:p-6 lg:p-10">
@@ -94,7 +97,7 @@ export function DocumentPreview({ document: previewed, onClose, onDownload }: Do
         className="relative flex flex-col w-full h-full sm:max-w-5xl bg-surface sm:rounded-[32px] shadow-2xl overflow-hidden"
       >
         <div className="flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-border-light">
-          <FormatIcon className={cn('w-5 h-5 shrink-0', previewed.format === 'pdf' ? 'text-error' : 'text-primary')} />
+          <FormatIcon className={cn('w-5 h-5 shrink-0', previewed.format === 'word' ? 'text-primary' : 'text-error')} />
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="font-bold text-text-primary truncate">
               {previewed.title}

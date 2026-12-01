@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
-import { Download, FileText, ExternalLink, Search, Database, Calculator, Book, Loader2, AlertCircle } from 'lucide-react';
+import { Download, Eye, FileText, ExternalLink, Search, Database, Calculator, Book, Loader2, AlertCircle } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { DocumentLink, useDocumentPreview } from '../components/DocumentLink';
+import { DocumentThumbnail } from '../components/DocumentThumbnail';
+import { getDrivePreviewUrl } from '../lib/driveFiles';
 import { resourceService } from '../lib/firestore';
 import { getPrimaryResourceLink, hasResourceLink, type Resource } from '../admin/types';
 
@@ -32,6 +35,7 @@ const ResourcesPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
+  const preview = useDocumentPreview('ressources');
 
   useEffect(() => {
     fetchResources();
@@ -134,13 +138,21 @@ const ResourcesPage = () => {
               </button>
             </div>
           ) : filteredResources.length > 0 ? (
-            filteredResources.map((doc) => (
-              <div key={doc.id} className="p-6 flex items-center justify-between hover:bg-surface-muted transition-all group">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-surface-strong rounded-xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
-                    <FileText className="w-6 h-6" />
-                  </div>
-                    <div>
+            filteredResources.map((doc) => {
+              const link = getPrimaryResourceLink(doc);
+              const openDoc = () =>
+                preview.open({ title: doc.title, previewUrl: getDrivePreviewUrl(link) as string, downloadUrl: link });
+              return (
+              <div key={doc.id} className="p-6 flex items-center justify-between gap-4 hover:bg-surface-muted transition-all group">
+                <div className="flex items-center gap-4 min-w-0">
+                  {getDrivePreviewUrl(link) ? (
+                    <DocumentThumbnail url={link} onOpen={openDoc} />
+                  ) : (
+                    <div className="w-12 h-12 shrink-0 bg-surface-strong rounded-xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
+                      <FileText className="w-6 h-6" />
+                    </div>
+                  )}
+                    <div className="min-w-0">
                       <div className="font-bold text-text-primary">{doc.title}</div>
                       <div className="text-xs text-text-tertiary mt-1">
                         {doc.type || 'PDF'} • {doc.size || 'N/A'} • Ajouté {formatResourceDate(doc.createdAt)}
@@ -148,17 +160,24 @@ const ResourcesPage = () => {
                     </div>
                   </div>
                 {hasResourceLink(doc) && (
-                  <a 
-                    href={getPrimaryResourceLink(doc)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3 hover:bg-surface-strong rounded-xl transition-colors"
+                  <DocumentLink
+                    url={link}
+                    title={doc.title}
+                    onOpen={preview.open}
+                    previewLabel={`${doc.title} : aperçu`}
+                    downloadLabel={`${doc.title} : télécharger`}
+                    className="shrink-0 p-3 hover:bg-surface-strong rounded-xl transition-colors"
                   >
-                    <Download className="w-5 h-5 text-text-secondary" />
-                  </a>
+                    {getDrivePreviewUrl(link) ? (
+                      <Eye className="w-5 h-5 text-text-secondary" />
+                    ) : (
+                      <Download className="w-5 h-5 text-text-secondary" />
+                    )}
+                  </DocumentLink>
                 )}
               </div>
-            ))
+              );
+            })
           ) : (
             <div className="p-20 text-center text-text-secondary italic">
               Aucun document trouvé.
@@ -166,6 +185,8 @@ const ResourcesPage = () => {
           )}
         </div>
       </div>
+
+      {preview.element}
     </div>
   );
 };

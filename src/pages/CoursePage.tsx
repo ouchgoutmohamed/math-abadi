@@ -3,12 +3,16 @@ import { useParams, Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Download,
-  ExternalLink,
+  Eye,
+  FileCheck2,
   FileText,
   Play,
   Search,
   Tag,
 } from 'lucide-react';
+import { DocumentLink, useDocumentPreview } from '../components/DocumentLink';
+import { DocumentThumbnail } from '../components/DocumentThumbnail';
+import { getDrivePreviewUrl } from '../lib/driveFiles';
 import { SEO } from '../components/SEO';
 import { Skeleton } from '../components/Skeleton';
 import { cachedRead } from '../lib/publicCache';
@@ -72,6 +76,7 @@ const CoursePage = () => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const preview = useDocumentPreview('lecon');
 
   const selectedFiliere = useMemo(() => {
     const value = searchParams.get('filiere') || '';
@@ -297,35 +302,54 @@ const CoursePage = () => {
                   <h2 className="text-2xl font-bold text-text-primary">Autres ressources et devoirs</h2>
                 </div>
                 <div className="divide-y divide-border-light">
-                  {otherResources.map((resource) => (
-                    <a
-                      key={resource.id}
-                      href={getPrimaryResourceLink(resource)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-6 flex items-center justify-between hover:bg-surface-muted transition-all group"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-surface-strong rounded-xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
-                          <FileText className="w-6 h-6" />
-                        </div>
-                        <div>
-                          <div className="font-bold text-text-primary">{resource.title}</div>
-                          <div className="text-xs text-text-tertiary mt-1 uppercase">
-                            Ressource • {resource.type || 'PDF'} {resource.size ? `• ${resource.size}` : ''}
+                  {otherResources.map((resource) => {
+                    const link = getPrimaryResourceLink(resource);
+                    const canPreview = Boolean(getDrivePreviewUrl(link));
+                    return (
+                      <DocumentLink
+                        key={resource.id}
+                        url={link}
+                        title={resource.title}
+                        onOpen={preview.open}
+                        previewLabel={`${resource.title} : aperçu`}
+                        downloadLabel={`${resource.title} : télécharger`}
+                        className="w-full text-left p-6 flex items-center justify-between gap-4 hover:bg-surface-muted transition-all group"
+                      >
+                        <div className="flex items-center gap-4 min-w-0">
+                          <DocumentThumbnail url={link} />
+                          <div className="min-w-0">
+                            <div className="font-bold text-text-primary">{resource.title}</div>
+                            <div className="text-xs text-text-tertiary mt-1 uppercase">
+                              Ressource • {resource.type || 'PDF'} {resource.size ? `• ${resource.size}` : ''}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <Download className="w-5 h-5 text-text-secondary" />
-                    </a>
-                  ))}
+                        {canPreview ? (
+                          <Eye className="w-5 h-5 shrink-0 text-text-secondary" />
+                        ) : (
+                          <Download className="w-5 h-5 shrink-0 text-text-secondary" />
+                        )}
+                      </DocumentLink>
+                    );
+                  })}
 
                   {exercises.map((exercise) => (
                     <div key={exercise.id} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-surface-muted transition-all group">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-surface-strong rounded-xl flex items-center justify-center text-text-tertiary group-hover:bg-primary group-hover:text-white transition-all">
-                          <FileText className="w-6 h-6" />
-                        </div>
+                        <DocumentThumbnail
+                          url={exercise.fileUrl}
+                          onOpen={
+                            getDrivePreviewUrl(exercise.fileUrl)
+                              ? () =>
+                                  preview.open({
+                                    title: exercise.title,
+                                    subtitle: 'Sujet',
+                                    previewUrl: getDrivePreviewUrl(exercise.fileUrl) as string,
+                                    downloadUrl: exercise.fileUrl as string,
+                                  })
+                              : undefined
+                          }
+                        />
                         <div>
                           <div className="font-bold text-text-primary">{exercise.title}</div>
                           <div className="text-xs text-text-tertiary mt-1">
@@ -335,26 +359,32 @@ const CoursePage = () => {
                       </div>
                       <div className="flex items-center gap-2 md:justify-end">
                         {exercise.fileUrl ? (
-                          <a
-                            href={exercise.fileUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <DocumentLink
+                            url={exercise.fileUrl}
+                            title={exercise.title}
+                            subtitle="Sujet"
+                            onOpen={preview.open}
+                            previewLabel={`${exercise.title} : aperçu du sujet`}
+                            downloadLabel={`${exercise.title} : télécharger le sujet`}
                             className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold inline-flex items-center gap-2 hover:bg-primary-hover transition-all"
                           >
-                            <Download className="w-4 h-4" />
+                            <FileText className="w-4 h-4" />
                             Sujet
-                          </a>
+                          </DocumentLink>
                         ) : null}
                         {exercise.correctionUrl ? (
-                          <a
-                            href={exercise.correctionUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <DocumentLink
+                            url={exercise.correctionUrl}
+                            title={exercise.title}
+                            subtitle="Corrigé"
+                            onOpen={preview.open}
+                            previewLabel={`${exercise.title} : aperçu du corrigé`}
+                            downloadLabel={`${exercise.title} : télécharger le corrigé`}
                             className="px-4 py-2 bg-surface border border-border text-text-primary rounded-xl text-xs font-bold inline-flex items-center gap-2 hover:bg-surface-strong transition-all"
                           >
-                            <ExternalLink className="w-4 h-4" />
+                            <FileCheck2 className="w-4 h-4" />
                             Corrigé
-                          </a>
+                          </DocumentLink>
                         ) : null}
                       </div>
                     </div>
@@ -365,6 +395,8 @@ const CoursePage = () => {
           </div>
         ) : null}
       </div>
+
+      {preview.element}
     </div>
   );
 };
