@@ -48,6 +48,8 @@ export const SEO: React.FC<SEOProps> = ({
     "founder": { "@type": "Person", "name": BRAND_AUTHOR }
   };
 
+  // Le nom du site (og:site_name) et les données WebSite / Organization sont écrits en dur
+  // dans index.html, pour que Google les lise sans exécuter JavaScript. Ici, seulement les cours.
   const jsonLd = courseData ? {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -55,14 +57,7 @@ export const SEO: React.FC<SEOProps> = ({
     "description": courseData.description,
     "inLanguage": "fr",
     "provider": { ...publisher, "name": courseData.provider || BRAND_NAME, "sameAs": SITE_URL }
-  } : {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": BRAND_NAME,
-    "url": SITE_URL,
-    "inLanguage": "fr",
-    "publisher": publisher
-  };
+  } : null;
 
   return (
     <Helmet>
@@ -72,7 +67,6 @@ export const SEO: React.FC<SEOProps> = ({
       <link rel="canonical" href={canonicalUrl} />
 
       {/* Open Graph */}
-      <meta property="og:site_name" content={BRAND_NAME} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content={type} />
@@ -86,9 +80,11 @@ export const SEO: React.FC<SEOProps> = ({
       <meta name="twitter:image" content={shareImage} />
 
       {/* Structured Data */}
-      <script type="application/ld+json">
-        {JSON.stringify(jsonLd)}
-      </script>
+      {jsonLd ? (
+        <script type="application/ld+json">
+          {JSON.stringify(jsonLd)}
+        </script>
+      ) : null}
     </Helmet>
   );
 };

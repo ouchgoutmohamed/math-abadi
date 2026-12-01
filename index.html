@@ -27,6 +27,33 @@
       name="description"
       content="Plateforme éducative dédiée au programme marocain de mathématiques : cours, exercices corrigés, examens et ressources gratuites pour le collège et le lycée."
     />
+    <!-- Nom du site écrit en dur (sans attendre JavaScript) : Google s'en sert pour le nom affiché dans les résultats. -->
+    <meta name="application-name" content="Abadi Maths" />
+    <meta property="og:site_name" content="Abadi Maths" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://www.abdellahabadi.com/#website",
+            "name": "Abadi Maths",
+            "alternateName": ["AbadiMaths", "abdellahabadi.com"],
+            "url": "https://www.abdellahabadi.com/",
+            "inLanguage": "fr",
+            "publisher": { "@id": "https://www.abdellahabadi.com/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.abdellahabadi.com/#organization",
+            "name": "Abadi Maths",
+            "url": "https://www.abdellahabadi.com/",
+            "logo": "https://www.abdellahabadi.com/logo-abadi-maths.png",
+            "founder": { "@type": "Person", "name": "Abdellah Abadi" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
