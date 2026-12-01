@@ -39,6 +39,8 @@ interface DocumentLinkProps {
   title: string;
   /** « Sujet », « Corrigé »… */
   subtitle?: string;
+  /** Format affiché dans la fenêtre (« Aperçu · PDF »). */
+  format?: PreviewDocument['format'];
   onOpen: OpenPreview;
   /** Nom accessible quand le document s'ouvre en aperçu (« Devoir 1 : aperçu du sujet »). */
   previewLabel?: string;
@@ -52,7 +54,7 @@ interface DocumentLinkProps {
  * Bouton d'un document : un fichier Google Drive s'ouvre en aperçu dans le site
  * (avec « Télécharger » et « Fermer ») ; les autres liens se téléchargent directement.
  */
-export function DocumentLink({ url, title, subtitle, onOpen, previewLabel, downloadLabel, className, children }: DocumentLinkProps) {
+export function DocumentLink({ url, title, subtitle, format, onOpen, previewLabel, downloadLabel, className, children }: DocumentLinkProps) {
   const previewUrl = getDrivePreviewUrl(url);
 
   if (previewUrl) {
@@ -62,7 +64,7 @@ export function DocumentLink({ url, title, subtitle, onOpen, previewLabel, downl
         aria-haspopup="dialog"
         aria-label={previewLabel}
         title="Aperçu avant téléchargement"
-        onClick={() => onOpen({ title, subtitle, previewUrl, downloadUrl: url })}
+        onClick={() => onOpen({ title, subtitle, format, previewUrl, downloadUrl: url })}
         className={className}
       >
         {children}

@@ -68,26 +68,31 @@ describe('Document previews outside the lesson table', () => {
     services.levelService.getLevels.mockResolvedValue([]);
   });
 
-  it('previews the sujet and the corrigé of a devoir, with the first page as thumbnail', async () => {
+  it('lists each devoir as a card that opens its page, with its versions and the first page', async () => {
     services.exerciseService.getExercises.mockResolvedValue([
-      makeExercise({ id: 'ex-1', title: 'Devoir n°1', fileUrl: drive(SUJET_ID), correctionUrl: drive(CORRIGE_ID) }),
-      makeExercise({ id: 'ex-2', title: 'Devoir hors Drive', fileUrl: 'https://example.com/devoir.pdf', correctionUrl: '' }),
+      makeExercise({
+        id: 'ex-1',
+        title: 'Devoir n°1',
+        documents: [
+          { kind: 'maison', version: 1, part: 'enonce', pdfUrl: drive(SUJET_ID) },
+          { kind: 'surveille', version: 1, part: 'enonce', pdfUrl: drive(SUJET_ID), latexUrl: 'https://example.com/ds1.tex' },
+          { kind: 'surveille', version: 2, part: 'enonce', wordUrl: drive(CORRIGE_ID) },
+        ],
+      }),
     ]);
 
     renderPage(<ExercisesPage />);
-    await screen.findByText('Devoir n°1');
 
-    await expectPreview('Devoir n°1 : aperçu du sujet', 'Devoir n°1', 'Sujet', SUJET_ID);
-    await expectPreview('Devoir n°1 : aperçu du corrigé', 'Devoir n°1', 'Corrigé', CORRIGE_ID);
-
-    const card = screen.getByText('Devoir n°1').closest('article')!;
+    const link = await screen.findByRole('link', { name: 'Devoir n°1' });
+    expect(link).toHaveAttribute('href', '/exercises/ex-1');
+    const card = link.closest('article')!;
+    expect(within(within(card).getByRole('list', { name: 'Contenu du devoir' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Devoir maison',
+      'Devoir surveillé – Version 1',
+      'Devoir surveillé – Version 2',
+    ]);
+    expect(within(card).getByText(/PDF · Word · LaTeX/)).toBeInTheDocument();
     expect(card.querySelector('img')).toHaveAttribute('src', `https://drive.google.com/thumbnail?id=${SUJET_ID}&sz=w400`);
-
-    // Un lien qui n'est pas sur Google Drive se télécharge directement.
-    expect(screen.getByRole('link', { name: 'Devoir hors Drive : télécharger le sujet' })).toHaveAttribute(
-      'href',
-      'https://example.com/devoir.pdf'
-    );
   });
 
   it('previews national exams and olympiads the same way', async () => {
@@ -120,7 +125,7 @@ describe('Document previews outside the lesson table', () => {
     expect(within(dialog).getByTitle('Aperçu : Fiche méthode (Document)')).toHaveAttribute('src', previewOf(SUJET_ID));
   });
 
-  it('previews the devoirs listed on a lesson page', async () => {
+  it('links the devoirs listed on a lesson page to their own page', async () => {
     services.courseService.getCourse.mockResolvedValue(makeCourse({ id: 'course-1', title: 'Arithmétique' }));
     services.cycleService.getCycles.mockResolvedValue([makeCycle()]);
     services.levelService.getLevels.mockResolvedValue([makeLevel()]);
@@ -138,7 +143,6 @@ describe('Document previews outside the lesson table', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Autres ressources et devoirs' })).toBeInTheDocument();
     });
-    await expectPreview('Devoir de la leçon : aperçu du sujet', 'Devoir de la leçon', 'Sujet', SUJET_ID);
-    await expectPreview('Devoir de la leçon : aperçu du corrigé', 'Devoir de la leçon', 'Corrigé', CORRIGE_ID);
+    expect(screen.getByRole('link', { name: 'Ouvrir le devoir : Devoir de la leçon' })).toHaveAttribute('href', '/exercises/ex-1');
   });
 });

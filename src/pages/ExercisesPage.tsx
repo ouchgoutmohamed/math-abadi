@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { AlertCircle, FileCheck2, FileText, GraduationCap, RotateCcw, Search } from 'lucide-react';
+import { AlertCircle, ArrowRight, FileText, GraduationCap, RotateCcw, Search } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { Skeleton } from '../components/Skeleton';
 import { AcademicFilter, matchesAcademicSelection, resolveCycleId, useAcademicSelection } from '../components/AcademicFilter';
-import { DocumentLink, useDocumentPreview } from '../components/DocumentLink';
 import { DocumentThumbnail } from '../components/DocumentThumbnail';
 import { getDrivePreviewUrl } from '../lib/driveFiles';
+import { getDevoirDocuments, getDevoirFormats, groupDevoirVariants } from '../lib/devoirDocuments';
 import { exerciseService } from '../lib/firestore';
 import { cachedRead } from '../lib/publicCache';
 import { getFiliereDotClass } from '../lib/filieres';
@@ -26,7 +27,6 @@ const ExercisesPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
   const [selection, setSelection] = useAcademicSelection();
-  const preview = useDocumentPreview('devoirs');
 
   useEffect(() => {
     void fetchExercises();
@@ -148,6 +148,12 @@ const ExercisesPage = () => {
               const filieres = getFiliereIds(exercise)
                 .map((id) => getAcademicFiliere(id))
                 .filter((filiere): filiere is NonNullable<typeof filiere> => Boolean(filiere));
+              const documents = getDevoirDocuments(exercise);
+              const variants = groupDevoirVariants(documents);
+              const formats = getDevoirFormats(documents);
+              const thumbnailUrl = documents
+                .flatMap((document) => [document.pdfUrl, document.wordUrl])
+                .find((url) => getDrivePreviewUrl(url));
 
               return (
                 <motion.article
@@ -155,21 +161,11 @@ const ExercisesPage = () => {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(index, 8) * 0.04 }}
-                  className="bg-surface p-6 rounded-[32px] border border-border hover:border-primary hover:shadow-lg transition-all flex flex-col"
+                  className="relative bg-surface p-6 rounded-[32px] border border-border hover:border-primary hover:shadow-lg transition-all flex flex-col"
                 >
                   <div className="flex items-start justify-between gap-3 mb-5">
-                    {getDrivePreviewUrl(exercise.fileUrl) ? (
-                      <DocumentThumbnail
-                        url={exercise.fileUrl}
-                        onOpen={() =>
-                          preview.open({
-                            title: exercise.title,
-                            subtitle: 'Sujet',
-                            previewUrl: getDrivePreviewUrl(exercise.fileUrl) as string,
-                            downloadUrl: exercise.fileUrl as string,
-                          })
-                        }
-                      />
+                    {thumbnailUrl ? (
+                      <DocumentThumbnail url={thumbnailUrl} />
                     ) : (
                       <div className="w-12 h-12 bg-primary-soft text-primary rounded-2xl flex items-center justify-center">
                         <FileText className="w-6 h-6" />
@@ -183,7 +179,15 @@ const ExercisesPage = () => {
                       </span>
                     ) : null}
                   </div>
-                  <h3 className="text-lg font-bold text-text-primary leading-snug mb-2">{exercise.title}</h3>
+                  <h3 className="text-lg font-bold text-text-primary leading-snug mb-2">
+                    {/* Toute la carte ouvre la page du devoir. */}
+                    <Link
+                      to={`/exercises/${exercise.id}`}
+                      className="after:absolute after:inset-0 after:rounded-[32px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary"
+                    >
+                      {exercise.title}
+                    </Link>
+                  </h3>
                   <div className="flex items-center gap-2 text-sm text-text-secondary mb-4">
                     <GraduationCap className="w-4 h-4 shrink-0" />
                     {[cycle?.name, level?.name || exercise.level].filter(Boolean).join(' • ') || 'Niveau non défini'}
@@ -203,41 +207,30 @@ const ExercisesPage = () => {
                   ) : null}
 
                   <div className="mt-auto pt-5 border-t border-border-light space-y-3">
-                    {exercise.count ? (
-                      <div className="text-xs font-bold text-text-tertiary">
-                        {exercise.count} exercice{exercise.count > 1 ? 's' : ''}
-                      </div>
+                    {variants.length > 0 ? (
+                      <ul aria-label="Contenu du devoir" className="flex flex-wrap gap-1.5">
+                        {variants.map((variant) => (
+                          <li
+                            key={variant.key}
+                            className="rounded-full border border-border-light px-2.5 py-1 text-[11px] font-bold text-text-secondary"
+                          >
+                            {variant.label}
+                          </li>
+                        ))}
+                      </ul>
                     ) : null}
-                    <div className="flex items-center gap-2">
-                      {exercise.fileUrl ? (
-                        <DocumentLink
-                          url={exercise.fileUrl}
-                          title={exercise.title}
-                          subtitle="Sujet"
-                          onOpen={preview.open}
-                          previewLabel={`${exercise.title} : aperçu du sujet`}
-                          downloadLabel={`${exercise.title} : télécharger le sujet`}
-                          className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover transition-all"
-                        >
-                          <FileText className="w-4 h-4" /> Sujet
-                        </DocumentLink>
-                      ) : null}
-                      {exercise.correctionUrl ? (
-                        <DocumentLink
-                          url={exercise.correctionUrl}
-                          title={exercise.title}
-                          subtitle="Corrigé"
-                          onOpen={preview.open}
-                          previewLabel={`${exercise.title} : aperçu du corrigé`}
-                          downloadLabel={`${exercise.title} : télécharger le corrigé`}
-                          className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl border border-border px-4 py-2.5 text-sm font-bold text-text-primary hover:border-primary hover:text-primary transition-all"
-                        >
-                          <FileCheck2 className="w-4 h-4" /> Corrigé
-                        </DocumentLink>
-                      ) : null}
-                      {!exercise.fileUrl && !exercise.correctionUrl ? (
-                        <span className="text-xs text-text-tertiary">Aucun fichier publié</span>
-                      ) : null}
+                    <div className="flex items-center justify-between gap-3 text-xs font-bold text-text-tertiary">
+                      <span>
+                        {[
+                          exercise.count ? `${exercise.count} exercice${exercise.count > 1 ? 's' : ''}` : '',
+                          formats.join(' · '),
+                        ]
+                          .filter(Boolean)
+                          .join(' — ') || 'Bientôt disponible'}
+                      </span>
+                      <span aria-hidden="true" className="inline-flex items-center gap-1 text-primary">
+                        Ouvrir <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
                     </div>
                   </div>
                 </motion.article>
@@ -250,8 +243,6 @@ const ExercisesPage = () => {
           <p className="text-text-secondary italic">Aucun devoir trouvé pour votre recherche.</p>
         </div>
       )}
-
-      {preview.element}
     </div>
   );
 };

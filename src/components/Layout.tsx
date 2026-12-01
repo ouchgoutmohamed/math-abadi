@@ -40,7 +40,7 @@ const mobileLinkClass = (isActive: boolean) =>
     'flex items-center justify-between rounded-2xl px-4 py-3 text-base font-bold transition-colors',
     isActive ? 'bg-primary-soft text-primary' : 'hover:bg-surface-muted'
   );
-import { courseService, curriculumService, cycleService, levelService, resourceService, settingsService } from '../lib/firestore';
+import { courseService, curriculumService, cycleService, exerciseService, levelService, resourceService, settingsService } from '../lib/firestore';
 import type { Cycle, Level, SiteSettings } from '../admin/types';
 
 interface LayoutProps {
@@ -117,6 +117,18 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   React.useEffect(() => {
     const loadBreadcrumbLabels = async () => {
+      // Page d'un devoir : son titre à la place de son identifiant.
+      if (breadcrumbs[0] === 'exercises' && breadcrumbs[1]) {
+        const exerciseId = breadcrumbs[1];
+        try {
+          const exercise = await cachedRead(`exercise:${exerciseId}`, () => exerciseService.getExercise(exerciseId));
+          setBreadcrumbLabels(exercise?.title ? { [exerciseId]: exercise.title } : {});
+        } catch {
+          setBreadcrumbLabels({});
+        }
+        return;
+      }
+
       if (breadcrumbs[0] !== 'curriculum') {
         setBreadcrumbLabels({});
         return;
@@ -200,6 +212,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           curriculum: 'Programme',
           exercises: 'Devoirs',
           exams: 'Examens',
+          olympiades: 'Olympiades',
+          concours: 'Préparation au concours',
           resources: 'Ressources',
         };
         return rootLabelMap[crumb] || crumb.replace(/-/g, ' ');
@@ -237,6 +251,10 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       if (previousCrumb === 'curriculum') {
         return cycleMap.get(crumb) || crumb;
+      }
+
+      if (breadcrumbs[0] === 'exercises' && index === 1) {
+        return breadcrumbLabels[crumb] || 'Devoir';
       }
 
       return crumb.replace(/-/g, ' ');

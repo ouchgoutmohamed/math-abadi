@@ -167,7 +167,35 @@ export interface Exercise extends BaseEntity {
   correctionUrl?: string;
   filePath?: string;
   correctionPath?: string;
+  /** Documents du devoir : devoir maison, devoir surveillé (versions 1, 2…), énoncé et corrigé, en PDF, Word, LaTeX. */
+  documents?: DevoirDocument[];
 }
+
+export type DevoirKind = 'maison' | 'surveille' | 'autre';
+export type DevoirPart = 'enonce' | 'corrige';
+
+export interface DevoirDocument {
+  kind: DevoirKind;
+  /** 1, 2, 3… */
+  version: number;
+  part: DevoirPart;
+  /** Nom affiché pour le type « Autre » (« Devoir de synthèse », « Bonus »…). */
+  label?: string;
+  pdfUrl?: string;
+  wordUrl?: string;
+  latexUrl?: string;
+}
+
+export const DEVOIR_KIND_OPTIONS: Array<{ value: DevoirKind; label: string }> = [
+  { value: 'maison', label: 'Devoir maison' },
+  { value: 'surveille', label: 'Devoir surveillé' },
+  { value: 'autre', label: 'Autre' },
+];
+
+export const DEVOIR_PART_OPTIONS: Array<{ value: DevoirPart; label: string }> = [
+  { value: 'enonce', label: 'Énoncé' },
+  { value: 'corrige', label: 'Corrigé' },
+];
 
 export interface Exam extends BaseEntity {
   title: string;

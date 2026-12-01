@@ -2,6 +2,8 @@ import React from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
+import { DevoirDocumentsEditor } from '../../components/DevoirDocumentsEditor';
+import { getDevoirDocuments, getLegacyDevoirLinks } from '../../../lib/devoirDocuments';
 import { courseService, exerciseService } from '../../../lib/firestore';
 import { DIFFICULTY_OPTIONS } from '../../types';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
@@ -15,7 +17,7 @@ import {
   matchesFiliere,
   shouldShowFiliereField,
 } from '../../../data/academicConfig';
-import type { Course, Exercise } from '../../types';
+import type { Course, DevoirDocument, Exercise } from '../../types';
 
 const cycles = getAcademicCycles();
 
@@ -45,6 +47,7 @@ const ExerciseForm = () => {
     correctionUrl: '',
     filePath: '',
     correctionPath: '',
+    documents: [],
   });
 
   React.useEffect(() => {
@@ -86,6 +89,8 @@ const ExerciseForm = () => {
           correctionUrl: exercise.correctionUrl || '',
           filePath: exercise.filePath || '',
           correctionPath: exercise.correctionPath || '',
+          // Un ancien devoir (sujet + corrigé) devient deux lignes à compléter (Word, LaTeX, autres versions).
+          documents: getDevoirDocuments(exercise),
           createdAt: exercise.createdAt,
           updatedAt: exercise.updatedAt,
         });
@@ -202,8 +207,19 @@ const ExerciseForm = () => {
     }
 
     try {
-      const fileUrl = normalizeExternalFileUrl(formData.fileUrl || '');
-      const correctionUrl = normalizeExternalFileUrl(formData.correctionUrl || '');
+      const documents: DevoirDocument[] = (formData.documents || [])
+        .map((document) => ({
+          kind: document.kind,
+          version: Math.max(1, Math.floor(Number(document.version) || 1)),
+          part: document.part,
+          label: document.kind === 'autre' ? (document.label || '').trim() : '',
+          pdfUrl: normalizeExternalFileUrl(document.pdfUrl || ''),
+          wordUrl: normalizeExternalFileUrl(document.wordUrl || ''),
+          latexUrl: normalizeExternalFileUrl(document.latexUrl || ''),
+        }))
+        .filter((document) => document.pdfUrl || document.wordUrl || document.latexUrl);
+      // « Sujet » et « Corrigé » restent remplis pour les listes qui n'affichent qu'un bouton.
+      const { fileUrl, correctionUrl } = getLegacyDevoirLinks(documents);
 
       await exerciseService.saveExercise(id || null, {
         ...formData,
@@ -218,6 +234,7 @@ const ExerciseForm = () => {
         filePath: '',
         correctionUrl,
         correctionPath: '',
+        documents,
       });
       navigate('/admin/exercises');
     } catch (err) {
@@ -416,60 +433,10 @@ const ExerciseForm = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-3">
-            <label className="text-sm font-bold text-text-primary">Sujet</label>
-            <input
-              type="url"
-              value={formData.fileUrl}
-              onChange={(event) =>
-                setFormData((current) => ({
-                  ...current,
-                  fileUrl: event.target.value,
-                  filePath: '',
-                }))
-              }
-              onBlur={(event) => {
-                const normalizedUrl = normalizeExternalFileUrl(event.target.value);
-                if (normalizedUrl !== formData.fileUrl) {
-                  setFormData((current) => ({
-                    ...current,
-                    fileUrl: normalizedUrl,
-                    filePath: '',
-                  }));
-                }
-              }}
-              placeholder="Lien public web du sujet ou partage Google Drive"
-              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-          <div className="space-y-3">
-            <label className="text-sm font-bold text-text-primary">Corrigé</label>
-            <input
-              type="url"
-              value={formData.correctionUrl}
-              onChange={(event) =>
-                setFormData((current) => ({
-                  ...current,
-                  correctionUrl: event.target.value,
-                  correctionPath: '',
-                }))
-              }
-              onBlur={(event) => {
-                const normalizedUrl = normalizeExternalFileUrl(event.target.value);
-                if (normalizedUrl !== formData.correctionUrl) {
-                  setFormData((current) => ({
-                    ...current,
-                    correctionUrl: normalizedUrl,
-                    correctionPath: '',
-                  }));
-                }
-              }}
-              placeholder="Lien public web du corrigé ou partage Google Drive"
-              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-        </div>
+        <DevoirDocumentsEditor
+          documents={formData.documents || []}
+          onChange={(documents) => setFormData((current) => ({ ...current, documents }))}
+        />
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-text-primary">Statut</label>

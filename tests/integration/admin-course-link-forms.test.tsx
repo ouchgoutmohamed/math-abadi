@@ -35,6 +35,11 @@ vi.mock('@/src/lib/firebase', () => ({
 import ResourceForm from '@/src/admin/pages/Resources/ResourceForm';
 import ExerciseForm from '@/src/admin/pages/Exercises/ExerciseForm';
 
+async function pasteInto(field: HTMLElement, text: string) {
+  await userEvent.click(field);
+  await userEvent.paste(text);
+}
+
 describe('Admin course-linked forms integration', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -260,4 +265,53 @@ describe('Admin course-linked forms integration', () => {
       );
     });
   });
+
+  it('ExerciseForm saves the devoir versions with their énoncé, corrigé and formats', async () => {
+    render(
+      <MemoryRouter>
+        <ExerciseForm />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(screen.getByText('Ajouter un devoir')).toBeInTheDocument());
+
+    await userEvent.type(screen.getAllByRole('textbox')[0], 'Devoir n°1 – Semestre 1');
+    const selects = screen.getAllByRole('combobox');
+    await userEvent.selectOptions(selects[1], 'college');
+    await userEvent.selectOptions(selects[2], '1apic');
+    await waitFor(() => expect(screen.getByText('Cours fonctions')).toBeInTheDocument());
+    await userEvent.selectOptions(screen.getByRole('option', { name: 'Cours fonctions' }).closest('select')!, 'course-1');
+
+    // Une version = un énoncé + un corrigé.
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter une version (énoncé + corrigé)' }));
+    expect(screen.getByLabelText('Document 1 : partie')).toHaveValue('enonce');
+    expect(screen.getByLabelText('Document 2 : partie')).toHaveValue('corrige');
+    await pasteInto(screen.getByLabelText('Document 1 : lien PDF'), 'https://example.com/ds1.pdf');
+    await pasteInto(screen.getByLabelText('Document 1 : lien LaTeX'), 'https://example.com/ds1.tex');
+    await pasteInto(screen.getByLabelText('Document 2 : lien Word'), 'https://example.com/ds1-corrige.docx');
+
+    // Puis le devoir maison, ajouté comme un document seul.
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter un document' }));
+    expect(screen.getByLabelText('Document 3 : type')).toHaveValue('maison');
+    await pasteInto(screen.getByLabelText('Document 3 : lien PDF'), 'https://example.com/dm.pdf');
+
+    await userEvent.click(screen.getByRole('button', { name: /enregistrer/i }));
+
+    await waitFor(() => {
+      expect(services.exerciseService.saveExercise).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({
+          title: 'Devoir n°1 – Semestre 1',
+          documents: [
+            { kind: 'surveille', version: 1, part: 'enonce', label: '', pdfUrl: 'https://example.com/ds1.pdf', wordUrl: '', latexUrl: 'https://example.com/ds1.tex' },
+            { kind: 'surveille', version: 1, part: 'corrige', label: '', pdfUrl: '', wordUrl: 'https://example.com/ds1-corrige.docx', latexUrl: '' },
+            { kind: 'maison', version: 1, part: 'enonce', label: '', pdfUrl: 'https://example.com/dm.pdf', wordUrl: '', latexUrl: '' },
+          ],
+          // Les anciens champs suivent le premier énoncé (devoir maison) et le premier corrigé.
+          fileUrl: 'https://example.com/dm.pdf',
+          correctionUrl: 'https://example.com/ds1-corrige.docx',
+        })
+      );
+    });
+  }, 15000);
 });

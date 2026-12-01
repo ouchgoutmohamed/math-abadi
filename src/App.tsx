@@ -23,6 +23,7 @@ const ChapterPage = lazy(() => import('./pages/ChapterPage'));
 const CoursePage = lazy(loadCoursePage);
 const QuizPage = lazy(() => import('./pages/QuizPage'));
 const ExercisesPage = lazy(() => import('./pages/ExercisesPage'));
+const DevoirPage = lazy(() => import('./pages/DevoirPage'));
 const ExamsPage = lazy(() => import('./pages/ExamsPage'));
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
 
@@ -132,6 +133,7 @@ const AppRoutes = () => {
           <Route path="/curriculum/:cycleId/:levelId/:chapterId" element={<ChapterPage />} />
           <Route path="/curriculum/:cycleId/:levelId/:chapterId/:courseId" element={<CoursePage />} />
           <Route path="/exercises" element={<ExercisesPage />} />
+          <Route path="/exercises/:exerciseId" element={<DevoirPage />} />
           <Route path="/exams" element={<ExamsPage category="national" />} />
           <Route path="/olympiades" element={<ExamsPage category="olympiade" />} />
           <Route path="/concours" element={<ExamsPage category="concours" />} />
