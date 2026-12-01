@@ -6,6 +6,8 @@ import {
   buildQuizRound,
   formatNote,
   getEncouragement,
+  markQuestionsSeen,
+  readSeenQuestions,
   saveBestScore,
   scoreToTwenty,
   type QuizBestScore,
@@ -38,7 +40,7 @@ function correctChoiceText(item: QuizRoundQuestion) {
 }
 
 export function QuizGame({ quizId, quiz, onComplete, backLink, random }: QuizGameProps) {
-  const [round, setRound] = useState(() => buildQuizRound(quiz, random));
+  const [round, setRound] = useState(() => buildQuizRound(quiz, random, readSeenQuestions(quizId)));
   const [position, setPosition] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
   const [answers, setAnswers] = useState<AnswerRecord[]>([]);
@@ -56,6 +58,11 @@ export function QuizGame({ quizId, quiz, onComplete, backLink, random }: QuizGam
   const score = answers.filter((answer) => answer.correct).length;
   const lastAnswer = answers[answers.length - 1];
   const isTrueFalse = current.question.type === 'vrai_faux';
+
+  // Les questions de la partie sont notées comme vues : la partie suivante tirera d'abord les autres.
+  useEffect(() => {
+    markQuestionsSeen(quizId, quiz, round);
+  }, [quizId, quiz, round]);
 
   useEffect(() => {
     if (answered) nextButtonRef.current?.focus();
@@ -92,7 +99,7 @@ export function QuizGame({ quizId, quiz, onComplete, backLink, random }: QuizGam
   };
 
   const replay = () => {
-    setRound(buildQuizRound(quiz, random));
+    setRound(buildQuizRound(quiz, random, readSeenQuestions(quizId)));
     setPosition(0);
     setChosen(null);
     setAnswers([]);

@@ -8,6 +8,8 @@
  *    {"type": "qcm2", "question": "...", "choices": ["bonne réponse", "piège"], ...},
  *    {"type": "vrai_faux", "question": "affirmation", "answer": true, ...}]}
  * Le premier choix est toujours la bonne réponse : l'ordre est mélangé à l'affichage.
+ * Au-delà de QUIZ_ROUND_SIZE questions, le jeu est une banque : chaque partie en tire 15, d'abord parmi celles
+ * que l'élève n'a pas encore vues (mémorisées dans le navigateur).
  * Un seul jeu par ressource. Les balises ```json et le texte autour du bloc sont ignorés ;
  * deux jeux collés ensemble donnent un message clair. Le prompt qui produit ce format est dans quizPrompt.ts.
  */
@@ -399,7 +401,8 @@ export function describeQuizContent(quiz: QuizData) {
     counts.vrai_faux ? `${counts.vrai_faux} vrai/faux` : '',
   ].filter(Boolean);
 
-  return `${quiz.questions.length} question${quiz.questions.length > 1 ? 's' : ''} (${parts.join(', ')})`;
+  const bank = quiz.questions.length > QUIZ_ROUND_SIZE ? `, ${QUIZ_ROUND_SIZE} tirées au hasard à chaque partie` : '';
+  return `${quiz.questions.length} question${quiz.questions.length > 1 ? 's' : ''} (${parts.join(', ')})${bank}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -426,8 +429,69 @@ export function shuffle<T>(items: T[], random: () => number = Math.random) {
   return copy;
 }
 
-export function buildQuizRound(quiz: QuizData, random: () => number = Math.random): QuizRoundQuestion[] {
-  const ordered = quiz.questions.map((question, index) => ({ question, index }));
+/** Nombre de questions d'une partie : un jeu plus long sert de banque où l'on tire ces questions. */
+export const QUIZ_ROUND_SIZE = 15;
+
+/** Questions déjà vues : texte de la question → moment de la dernière partie où elle est sortie. */
+export type QuizSeenMap = Record<string, number>;
+
+export function getRoundSize(quiz: QuizData) {
+  return Math.min(quiz.questions.length, QUIZ_ROUND_SIZE);
+}
+
+/**
+ * Choisit les questions d'une partie. Si la banque dépasse QUIZ_ROUND_SIZE, on prend d'abord les questions
+ * jamais vues, puis les plus anciennes, en gardant à peu près la part de chaque difficulté et de chaque type
+ * de la banque. Renvoie les positions des questions dans le JSON.
+ */
+export function pickRoundIndexes(quiz: QuizData, seen: QuizSeenMap = {}, random: () => number = Math.random) {
+  const all = quiz.questions.map((_, index) => index);
+  const size = getRoundSize(quiz);
+  if (size === all.length) return all;
+
+  // Ordre de priorité : jamais vue d'abord, puis la plus anciennement vue ; le hasard départage.
+  const priority = shuffle(all, random).sort(
+    (a, b) => (seen[quiz.questions[a].question] ?? -1) - (seen[quiz.questions[b].question] ?? -1)
+  );
+
+  // Quotas proportionnels à la banque, pour la difficulté et pour le type.
+  const quotas = (keyOf: (index: number) => string) => {
+    const counts = new Map<string, number>();
+    all.forEach((index) => counts.set(keyOf(index), (counts.get(keyOf(index)) || 0) + 1));
+    const result = new Map<string, number>();
+    counts.forEach((count, key) => result.set(key, Math.ceil((count * size) / all.length)));
+    return result;
+  };
+  const difficultyOf = (index: number) => String(quiz.questions[index].difficulty ?? '');
+  const typeOf = (index: number) => quiz.questions[index].type;
+  const byDifficulty = quotas(difficultyOf);
+  const byType = quotas(typeOf);
+
+  const picked: number[] = [];
+  for (const index of priority) {
+    if (picked.length === size) break;
+    const difficultyLeft = byDifficulty.get(difficultyOf(index)) || 0;
+    const typeLeft = byType.get(typeOf(index)) || 0;
+    if (difficultyLeft > 0 && typeLeft > 0) {
+      picked.push(index);
+      byDifficulty.set(difficultyOf(index), difficultyLeft - 1);
+      byType.set(typeOf(index), typeLeft - 1);
+    }
+  }
+  // Les quotas peuvent bloquer quelques places : on complète dans l'ordre de priorité.
+  for (const index of priority) {
+    if (picked.length === size) break;
+    if (!picked.includes(index)) picked.push(index);
+  }
+  return picked;
+}
+
+export function buildQuizRound(
+  quiz: QuizData,
+  random: () => number = Math.random,
+  seen: QuizSeenMap = {}
+): QuizRoundQuestion[] {
+  const ordered = pickRoundIndexes(quiz, seen, random).map((index) => ({ question: quiz.questions[index], index }));
 
   return shuffle(ordered, random).map(({ question, index }) => {
     if (question.type === 'vrai_faux') {
@@ -508,6 +572,38 @@ export function saveBestScore(quizId: string, score: number, total: number) {
   }
 
   return { best: isNewRecord ? { score, total } : previous!, isNewRecord: isNewRecord && Boolean(previous) };
+}
+
+// ---------------------------------------------------------------------------
+// Questions déjà vues, gardées dans le navigateur : la partie suivante tire d'abord les autres.
+
+const seenKey = (quizId: string) => `abadi-maths:quiz-seen:${quizId}`;
+
+export function readSeenQuestions(quizId: string): QuizSeenMap {
+  try {
+    const raw = window.localStorage.getItem(seenKey(quizId));
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as QuizSeenMap) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Note les questions d'une partie comme vues. Les questions retirées du jeu sont oubliées. */
+export function markQuestionsSeen(quizId: string, quiz: QuizData, round: QuizRoundQuestion[], now = Date.now()) {
+  const previous = readSeenQuestions(quizId);
+  const kept: QuizSeenMap = {};
+  quiz.questions.forEach(({ question }) => {
+    if (typeof previous[question] === 'number') kept[question] = previous[question];
+  });
+  round.forEach(({ question }) => {
+    kept[question.question] = now;
+  });
+  try {
+    window.localStorage.setItem(seenKey(quizId), JSON.stringify(kept));
+  } catch {
+    // Stockage indisponible : les parties restent tirées au hasard.
+  }
 }
 
 /** Texte sans LaTeX ni Markdown, pour les titres d'onglet, le SEO et les libellés : « Arithmétique dans N ». */

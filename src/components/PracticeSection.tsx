@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Gamepad2, Play, Trophy } from 'lucide-react';
 import type { Resource } from '../admin/types';
-import { QUIZ_MODE_LABELS, readBestScore, toPlainText, type QuizData } from '../lib/quiz';
+import { QUIZ_MODE_LABELS, QUIZ_ROUND_SIZE, readBestScore, toPlainText, type QuizData } from '../lib/quiz';
 import { MathText } from './MathText';
 import { cn } from '../lib/utils';
 
@@ -57,7 +57,9 @@ export function PracticeSection({ quizzes, getQuizLink }: PracticeSectionProps) 
                   </h3>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-secondary">
                     <span>
-                      {count} question{count > 1 ? 's' : ''}
+                      {count > QUIZ_ROUND_SIZE
+                        ? `${QUIZ_ROUND_SIZE} questions par partie, tirées parmi ${count}`
+                        : `${count} question${count > 1 ? 's' : ''}`}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <Trophy className="w-4 h-4 text-accent" />

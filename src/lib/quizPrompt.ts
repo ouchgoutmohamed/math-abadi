@@ -4,12 +4,14 @@
  * car le site gère un jeu par ressource. Le format est celui que lit parseQuizJson (src/lib/quiz.ts).
  */
 
-export const QUIZ_PROMPT_COUNTS = [10, 15] as const;
+// Chaque jeu est une banque : le site en tire 15 questions par partie (QUIZ_ROUND_SIZE dans quiz.ts).
+export const QUIZ_PROMPT_COUNTS = [30, 25] as const;
 export type QuizPromptCount = (typeof QUIZ_PROMPT_COUNTS)[number];
 
 // String.raw garde les antislashs tels quels : « $\\frac{a}{b}$ » reste écrit avec deux antislashs.
 export const QUIZ_PROMPT_TEMPLATE = String.raw`Tu es professeur de mathématiques au Maroc (programme officiel, BIOF). À partir du cours et de la série d'exercices joints, crée les deux jeux QCM de cette leçon pour mon site abdellahabadi.com.
-Leçon : [LEÇON] — Niveau : [NIVEAU] — [10 ou 15] questions par jeu.
+Leçon : [LEÇON] — Niveau : [NIVEAU] — [25 ou 30] questions par jeu.
+Chaque jeu est une banque : à chaque partie, le site tire 15 questions au hasard, d'abord parmi celles que l'élève n'a pas encore vues. Chaque question doit donc se comprendre seule (aucun renvoi à une autre question) et ne pas ressembler à une autre du même jeu.
 
 Jeu 1 « Réviser le cours »
 - Questions sur le cours seulement : définitions, propriétés, théorèmes et leurs conditions, méthodes, notations, contre-exemples. Pas de long calcul : 30 secondes par question au plus.
@@ -21,7 +23,7 @@ Jeu 1 « Réviser le cours »
 Jeu 2 « S'exercer »
 - Exercices courts d'application : calculer, simplifier, résoudre, choisir la bonne méthode, repérer une erreur. 1 à 3 minutes par question, avec un brouillon.
 - Inspirés de la série, avec d'autres nombres, sans reprendre les questions du jeu 1. Difficulté progressive : 1/3 facile, 1/3 moyen, 1/3 exigeant.
-- Formats : pour 15 questions, 7 « qcm4 », 4 « qcm2 », 4 « vrai_faux » ; pour 10 questions, 5, 2 et 3.
+- Formats : pour 30 questions, 14 « qcm4 », 8 « qcm2 », 8 « vrai_faux » ; pour 25 questions, 12, 6 et 7.
 - Pièges : chaque mauvais choix est le résultat d'une vraie erreur d'élève (signe, priorité, cas oublié, mauvaise formule). En qcm2, deux résultats ou deux méthodes proches.
 - explanation : la solution courte (2 à 4 lignes) et l'erreur qui mène au piège principal.
 
@@ -46,7 +48,7 @@ function forPrompt(value: string | undefined) {
 }
 
 /**
- * Prompt prêt à copier. Les valeurs absentes gardent leur marque ([LEÇON], [NIVEAU], [10 ou 15])
+ * Prompt prêt à copier. Les valeurs absentes gardent leur marque ([LEÇON], [NIVEAU], [25 ou 30])
  * pour être complétées à la main.
  */
 export function buildQuizPrompt(options: { lesson?: string; level?: string; count?: QuizPromptCount } = {}) {
@@ -56,5 +58,5 @@ export function buildQuizPrompt(options: { lesson?: string; level?: string; coun
   // Remplacement par fonction : un « $ » du titre (LaTeX) ne doit pas être lu comme un motif spécial.
   return QUIZ_PROMPT_TEMPLATE.replaceAll('[LEÇON]', () => lesson || '[LEÇON]')
     .replaceAll('[NIVEAU]', () => level || '[NIVEAU]')
-    .replace('[10 ou 15]', () => (options.count ? String(options.count) : '[10 ou 15]'));
+    .replace('[25 ou 30]', () => (options.count ? String(options.count) : '[25 ou 30]'));
 }

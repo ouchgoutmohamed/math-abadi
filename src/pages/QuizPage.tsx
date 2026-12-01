@@ -6,7 +6,7 @@ import { MathText } from '../components/MathText';
 import { QuizGame } from '../components/QuizGame';
 import { courseService, resourceService } from '../lib/firestore';
 import { cachedRead } from '../lib/publicCache';
-import { parseQuizJson, QUIZ_MODE_LABELS, toPlainText, type QuizData } from '../lib/quiz';
+import { getRoundSize, parseQuizJson, QUIZ_MODE_LABELS, toPlainText, type QuizData } from '../lib/quiz';
 import { trackQuizCompleted } from '../lib/stats';
 import type { Course, Resource } from '../admin/types';
 
@@ -105,7 +105,7 @@ const QuizPage = () => {
     <div className="container mx-auto px-4 py-8 md:py-12 space-y-8">
       <SEO
         title={`${plainTitle} – Jeu QCM`}
-        description={`Jeu QCM « ${plainTitle} » : ${quiz.questions.length} questions pour réviser « ${course.title} ».`}
+        description={`Jeu QCM « ${plainTitle} » : ${getRoundSize(quiz)} questions pour réviser « ${course.title} ».`}
       />
 
       <div className="max-w-2xl mx-auto space-y-4">

@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   buildQuizRound,
   describeQuizContent,
+  markQuestionsSeen,
   parseQuizJson,
+  pickRoundIndexes,
+  QUIZ_ROUND_SIZE,
+  readSeenQuestions,
+  type QuizData,
   readBestScore,
   saveBestScore,
   scoreToTwenty,
@@ -112,10 +117,10 @@ describe('parseQuizJson', () => {
 
 describe('buildQuizPrompt', () => {
   it('fills the lesson, the level and the number of questions', () => {
-    const prompt = buildQuizPrompt({ lesson: 'Arithmétique dans N', level: 'Tronc commun', count: 10 });
-    expect(prompt).toContain('Leçon : Arithmétique dans N — Niveau : Tronc commun — 10 questions par jeu.');
+    const prompt = buildQuizPrompt({ lesson: 'Arithmétique dans N', level: 'Tronc commun', count: 30 });
+    expect(prompt).toContain('Leçon : Arithmétique dans N — Niveau : Tronc commun — 30 questions par jeu.');
     expect(prompt).toContain('{"title": "Arithmétique dans N — Réviser le cours", "mode": "revision", "lesson": "Arithmétique dans N", "level": "Tronc commun"');
-    expect(prompt).not.toMatch(/\[LEÇON\]|\[NIVEAU\]|\[10 ou 15\]/);
+    expect(prompt).not.toMatch(/\[LEÇON\]|\[NIVEAU\]|\[25 ou 30\]/);
   });
 
   it('keeps the placeholders when nothing is chosen, and the doubled backslashes', () => {
@@ -152,6 +157,52 @@ describe('buildQuizRound', () => {
     if (!parsed.ok) throw new Error('quiz invalide');
     const reversed = buildQuizRound(parsed.quiz, () => 0);
     expect(reversed.map((item) => item.index)).not.toEqual([0, 1, 2]);
+  });
+});
+
+describe('pickRoundIndexes (banque de questions)', () => {
+  const bank: QuizData = {
+    title: 'Banque',
+    mode: 'exercices',
+    questions: Array.from({ length: 30 }, (_, index) =>
+      index % 3 === 2
+        ? { type: 'vrai_faux' as const, question: `Affirmation ${index}`, answer: index % 2 === 0, difficulty: (index % 3) + 1 }
+        : { type: 'qcm2' as const, question: `Question ${index}`, choices: ['oui', 'non'], difficulty: (index % 3) + 1 }
+    ),
+  };
+
+  it('draws 15 distinct questions from a bank of 30, with a mix of difficulties', () => {
+    const picked = pickRoundIndexes(bank);
+    expect(picked).toHaveLength(QUIZ_ROUND_SIZE);
+    expect(new Set(picked).size).toBe(QUIZ_ROUND_SIZE);
+    const difficulties = picked.map((index) => bank.questions[index].difficulty);
+    [1, 2, 3].forEach((level) => expect(difficulties.filter((value) => value === level)).toHaveLength(5));
+  });
+
+  it('gives questions not yet seen first: two rounds in a row share nothing', () => {
+    const first = buildQuizRound(bank);
+    const seen = Object.fromEntries(first.map((item) => [item.question.question, 1]));
+    const second = pickRoundIndexes(bank, seen);
+    expect(second.filter((index) => first.some((item) => item.index === index))).toHaveLength(0);
+  });
+
+  it('keeps every question when the game has 15 questions or fewer', () => {
+    const small = { ...bank, questions: bank.questions.slice(0, 12) };
+    expect(buildQuizRound(small)).toHaveLength(12);
+  });
+
+  it('remembers the questions seen in the browser and forgets removed ones', () => {
+    window.localStorage.clear();
+    const round = buildQuizRound(bank);
+    markQuestionsSeen('banque', bank, round, 5);
+    const seen = readSeenQuestions('banque');
+    expect(Object.keys(seen)).toHaveLength(QUIZ_ROUND_SIZE);
+    markQuestionsSeen('banque', { ...bank, questions: [] }, [], 6);
+    expect(readSeenQuestions('banque')).toEqual({});
+  });
+
+  it('announces the bank in the admin summary', () => {
+    expect(describeQuizContent(bank)).toContain('15 tirées au hasard à chaque partie');
   });
 });
 

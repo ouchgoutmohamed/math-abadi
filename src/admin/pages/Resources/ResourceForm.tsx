@@ -133,7 +133,7 @@ const ResourceForm = () => {
     () => (isQuiz && formData.quizJson?.trim() ? parseQuizJson(formData.quizJson) : null),
     [isQuiz, formData.quizJson]
   );
-  const [promptCount, setPromptCount] = React.useState<QuizPromptCount>(15);
+  const [promptCount, setPromptCount] = React.useState<QuizPromptCount>(30);
   const [promptCopied, setPromptCopied] = React.useState(false);
   const promptRef = React.useRef<HTMLTextAreaElement>(null);
   const quizCourse = courses.find((course) => course.id === formData.courseId);
@@ -519,7 +519,8 @@ const ResourceForm = () => {
             <div className="mt-3 space-y-3">
               <p className="text-xs text-text-tertiary">
                 Donne ce prompt à l’IA avec le cours et la série d’exercices. Elle répond par deux blocs JSON (« Réviser le cours »,
-                puis « S’exercer ») : colle chaque bloc dans une ressource « Jeu QCM » à part, car le site gère un jeu par ressource.{' '}
+                puis « S’exercer ») : colle chaque bloc dans une ressource « Jeu QCM » à part, car le site gère un jeu par ressource.
+                Chaque jeu est une banque : l’élève reçoit 15 questions par partie, d’abord celles qu’il n’a pas encore vues.{' '}
                 {quizCourse
                   ? 'La leçon et le niveau sont repris du cours choisi.'
                   : 'Choisis le cours ci-dessus pour remplir la leçon et le niveau.'}
