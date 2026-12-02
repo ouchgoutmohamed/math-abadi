@@ -63,8 +63,8 @@ const Statistics = () => {
         const range = period === 'all' ? 'all' : getPeriodRange(period === '7d' ? 7 : 30);
         const [counterData, courseData, resourceData] = await Promise.all([
           statsService.getCounters(range),
-          courses.length ? Promise.resolve(courses) : courseService.getCourses({ includeDrafts: true, maxResults: 500 }),
-          resources.length ? Promise.resolve(resources) : resourceService.getResources({ includeDrafts: true, maxResults: 500 }),
+          courses.length ? Promise.resolve(courses) : courseService.getCourses({ includeDrafts: true }),
+          resources.length ? Promise.resolve(resources) : resourceService.getResources({ includeDrafts: true }),
         ]);
         if (cancelled) return;
         setCounters(counterData);

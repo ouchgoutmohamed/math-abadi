@@ -192,15 +192,15 @@ describe('Admin course-linked forms integration', () => {
     await user.selectOptions(selects[0], 'quiz');
 
     const promptField = screen.getByLabelText('Prompt pour créer les jeux QCM') as HTMLTextAreaElement;
-    expect(promptField.value).toContain('Leçon : [LEÇON] — Niveau : [NIVEAU] — 15 questions par jeu.');
+    expect(promptField.value).toContain('Leçon : [LEÇON] — Niveau : [NIVEAU] — 30 questions par jeu.');
 
     await user.selectOptions(selects[1], 'college');
     await user.selectOptions(selects[2], '1apic');
     await waitFor(() => expect(screen.getByText('Cours fonctions')).toBeInTheDocument());
     await user.selectOptions(screen.getByRole('option', { name: 'Cours fonctions' }).closest('select')!, 'course-1');
-    await user.selectOptions(screen.getByLabelText('Questions par jeu'), '10');
+    await user.selectOptions(screen.getByLabelText('Questions par jeu'), '25');
 
-    expect(promptField.value).toContain('Leçon : Cours fonctions — Niveau : 1ère année collège — 10 questions par jeu.');
+    expect(promptField.value).toContain('Leçon : Cours fonctions — Niveau : 1ère année collège — 25 questions par jeu.');
     expect(promptField.value).toContain('{"title": "Cours fonctions — S\'exercer", "mode": "exercices"');
 
     await user.click(screen.getByRole('button', { name: 'Copier le prompt' }));

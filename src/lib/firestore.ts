@@ -101,20 +101,53 @@ function toEntity<T>(id: string, data: Record<string, unknown>) {
 // `exercises` et `resources` a chaque visite anonyme. Firestore facturant par document lu,
 // une simple boucle de rafraichissement suffisait a epuiser le quota et a faire exploser
 // la facture.
-export const DEFAULT_QUERY_LIMIT = 200;
+//
+// Une lecture bornee a N documents ne renvoie pas les N plus recents mais les N premiers
+// identifiants : des qu'une collection depasse N, des documents (souvent les derniers ajouts)
+// disparaissent des listes. Sans `maxResults`, les listes lisent donc toute la collection,
+// page par page, dans la limite de LIST_ALL_PAGE_SIZE x LIST_ALL_MAX_PAGES documents.
+// Le tri par identifiant (`documentId`) ne demande aucun index composite, meme combine a des
+// filtres d'egalite comme `status == 'published'`.
 export const MAX_QUERY_LIMIT = 500;
+export const LIST_ALL_PAGE_SIZE = 500;
+export const LIST_ALL_MAX_PAGES = 20;
 
 async function listCollection<T extends { id: string }>(
   collectionName: string,
   sorter?: (a: T, b: T) => number,
   constraints: QueryConstraint[] = [],
-  maxResults: number = DEFAULT_QUERY_LIMIT
+  maxResults?: number
 ) {
   try {
-    const effectiveLimit = Math.min(Math.max(1, maxResults), MAX_QUERY_LIMIT);
     const collectionRef = collection(db, collectionName);
-    const snapshot = await getDocs(query(collectionRef, ...constraints, limit(effectiveLimit)));
-    const items = snapshot.docs.map((item) => toEntity<T>(item.id, item.data() as Record<string, unknown>));
+    const items: T[] = [];
+    const addDocs = (docs: QueryDocumentSnapshot<DocumentData>[]) =>
+      docs.forEach((item) => items.push(toEntity<T>(item.id, item.data() as Record<string, unknown>)));
+
+    if (maxResults !== undefined) {
+      // Lecture volontairement partielle (ex. quelques cours mis en avant) : une seule page.
+      const effectiveLimit = Math.min(Math.max(1, maxResults), MAX_QUERY_LIMIT);
+      const snapshot = await getDocs(query(collectionRef, ...constraints, limit(effectiveLimit)));
+      addDocs(snapshot.docs);
+    } else {
+      let cursor: QueryDocumentSnapshot<DocumentData> | null = null;
+
+      for (let page = 0; page < LIST_ALL_MAX_PAGES; page += 1) {
+        const pageConstraints: QueryConstraint[] = [...constraints, orderBy(documentId())];
+        if (cursor) {
+          pageConstraints.push(startAfter(cursor));
+        }
+
+        const snapshot = await getDocs(query(collectionRef, ...pageConstraints, limit(LIST_ALL_PAGE_SIZE)));
+        addDocs(snapshot.docs);
+
+        if (snapshot.docs.length < LIST_ALL_PAGE_SIZE) {
+          break;
+        }
+        cursor = snapshot.docs[snapshot.docs.length - 1];
+      }
+    }
+
     return sorter ? items.sort(sorter) : items;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, collectionName);

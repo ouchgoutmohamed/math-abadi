@@ -23,22 +23,50 @@ const deleteDocMock = vi.fn(async (ref: { collectionName: string; id: string }) 
   delete store[ref.collectionName]?.[ref.id];
 });
 
-const getDocsMock = vi.fn(async (ref: { name: string; constraints?: WhereConstraint[] }) => ({
-  docs: Object.entries(store[ref.name] || {})
-    .filter(([, data]) =>
-      (ref.constraints || []).every((constraint) => {
+type PagingConstraint =
+  | { type: 'orderBy'; field: unknown }
+  | { type: 'startAfter'; cursor: { id: string } }
+  | { type: 'limit'; value: number };
+
+const getDocsMock = vi.fn(
+  async (ref: { name: string; constraints?: Array<WhereConstraint | PagingConstraint> }) => {
+    const constraints = ref.constraints || [];
+    let entries = Object.entries(store[ref.name] || {}).filter(([, data]) =>
+      constraints.every((constraint) => {
         if (constraint.type === 'where' && constraint.operator === '==') {
           return data[constraint.field] === constraint.value;
         }
 
         return true;
       })
-    )
-    .map(([id, data]) => ({
-      id,
-      data: () => data,
-    })),
-}));
+    );
+
+    if (constraints.some((constraint) => constraint.type === 'orderBy')) {
+      entries = entries.sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+    }
+
+    const cursor = constraints.find((constraint) => constraint.type === 'startAfter') as
+      | { cursor: { id: string } }
+      | undefined;
+    if (cursor) {
+      entries = entries.filter(([id]) => id > cursor.cursor.id);
+    }
+
+    const limitConstraint = constraints.find((constraint) => constraint.type === 'limit') as
+      | { value: number }
+      | undefined;
+    if (limitConstraint) {
+      entries = entries.slice(0, limitConstraint.value);
+    }
+
+    return {
+      docs: entries.map(([id, data]) => ({
+        id,
+        data: () => data,
+      })),
+    };
+  }
+);
 
 const getDocMock = vi.fn(async (ref: { collectionName: string; id: string }) => {
   const data = store[ref.collectionName]?.[ref.id];
@@ -91,6 +119,9 @@ vi.mock('firebase/firestore', () => {
     }),
     // Securite (audit E-02) : toute lecture de collection est desormais bornee.
     limit: (value: number) => ({ type: 'limit', value }),
+    orderBy: (field: unknown) => ({ type: 'orderBy', field }),
+    documentId: () => '__name__',
+    startAfter: (cursor: unknown) => ({ type: 'startAfter', cursor }),
     getCountFromServer: getCountFromServerMock,
     doc: (arg1: unknown, arg2?: string, arg3?: string) => {
       if (typeof arg2 === 'string' && typeof arg3 === 'string') {
@@ -459,6 +490,51 @@ describe('firestore services', () => {
       expect(target.__query).toBe(true);
       expect((target.constraints || []).some((constraint) => constraint.type === 'limit')).toBe(true);
     }
+  });
+
+  it('lists every resource, page by page, so the newest ones are never cut off', async () => {
+    const { resourceService } = await import('@/src/lib/firestore');
+
+    store.resources = {};
+    for (let index = 0; index < 650; index += 1) {
+      const id = `res-${String(index).padStart(4, '0')}`;
+      store.resources[id] = makeResource({
+        id,
+        status: 'published',
+        createdAt: { toMillis: () => index, toDate: () => new Date(index) },
+      } as never);
+    }
+    // Dernier identifiant mais ressource la plus recente : une lecture bornee a 200 la perdait.
+    store.resources['zzz-newest'] = makeResource({
+      id: 'zzz-newest',
+      status: 'published',
+      createdAt: { toMillis: () => 10_000, toDate: () => new Date(10_000) },
+    } as never);
+    getDocsMock.mockClear();
+
+    const resources = await resourceService.getResources();
+
+    expect(resources).toHaveLength(651);
+    expect(resources[0].id).toBe('zzz-newest');
+    expect(getDocsMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads every page for each part of the site, up to the safety cap', async () => {
+    const { courseService, exerciseService, LIST_ALL_MAX_PAGES, LIST_ALL_PAGE_SIZE } = await import(
+      '@/src/lib/firestore'
+    );
+
+    store.courses = {};
+    store.exercises = {};
+    for (let index = 0; index < 1200; index += 1) {
+      const id = `doc-${String(index).padStart(5, '0')}`;
+      store.courses[id] = makeCourse({ id, status: 'published' });
+      store.exercises[id] = makeExercise({ id, status: 'published' });
+    }
+
+    expect(await courseService.getCourses()).toHaveLength(1200);
+    expect(await exerciseService.getExercises()).toHaveLength(1200);
+    expect(LIST_ALL_PAGE_SIZE * LIST_ALL_MAX_PAGES).toBe(10_000);
   });
 
   it('E-02: the limit is capped even when a caller asks for more', async () => {
