@@ -109,8 +109,12 @@ export interface Resource extends BaseEntity {
 export type DocumentCategory =
   | 'cours'
   | 'resume'
+  | 'exercices-depart'
+  | 'exercices-depart-corriges'
   | 'exercices'
   | 'exercices-corriges'
+  | 'exercices-plus-loin'
+  | 'exercices-plus-loin-corriges'
   | 'ardoise'
   | 'evaluation'
   | 'autre';
@@ -120,8 +124,12 @@ export type DocumentAudience = 'eleve' | 'professeur' | 'tous';
 export const DOCUMENT_CATEGORY_OPTIONS: Array<{ value: DocumentCategory; label: string }> = [
   { value: 'cours', label: 'Cours' },
   { value: 'resume', label: 'Résumé' },
+  { value: 'exercices-depart', label: 'Exercices pour un bon départ' },
+  { value: 'exercices-depart-corriges', label: 'Exercices pour un bon départ – corrigés' },
   { value: 'exercices', label: 'Exercices' },
   { value: 'exercices-corriges', label: 'Exercices corrigés' },
+  { value: 'exercices-plus-loin', label: 'Exercices pour aller plus loin' },
+  { value: 'exercices-plus-loin-corriges', label: 'Exercices pour aller plus loin – corrigés' },
   { value: 'ardoise', label: 'Exercices type ardoise' },
   { value: 'evaluation', label: 'Évaluation' },
   { value: 'autre', label: 'Autre document' },

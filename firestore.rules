@@ -116,7 +116,7 @@ service cloud.firestore {
         && safeUrl(d, 'pdfUrl')
         && safeUrl(d, 'wordUrl')
         && safeUrl(d, 'latexUrl')
-        && (!('category' in d) || d.category in ['', 'cours', 'resume', 'exercices', 'exercices-corriges', 'ardoise', 'evaluation', 'autre'])
+        && (!('category' in d) || d.category in ['', 'cours', 'resume', 'exercices-depart', 'exercices-depart-corriges', 'exercices', 'exercices-corriges', 'exercices-plus-loin', 'exercices-plus-loin-corriges', 'ardoise', 'evaluation', 'autre'])
         && (!('audience' in d) || d.audience in ['', 'eleve', 'professeur', 'tous'])
         && optionalStr(d, 'quizJson', 300000);
     }

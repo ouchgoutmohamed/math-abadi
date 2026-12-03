@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { FileCode2, FileText, FileType2, FolderOpen, GraduationCap, UserRound } from 'lucide-react';
-import { DOCUMENT_CATEGORY_OPTIONS, type DocumentAudience, type Resource } from '../admin/types';
+import { CheckCircle2, FileCode2, FileText, FileType2, FolderOpen, GraduationCap, PenLine, UserRound } from 'lucide-react';
+import { DOCUMENT_CATEGORY_OPTIONS, type DocumentAudience, type DocumentCategory, type Resource } from '../admin/types';
 import { COURSE_PDF_RESOURCE_ID, inferDocumentFromTitle, type DownloadFormat } from '../lib/lessonDocuments';
 import { getDrivePreviewUrl } from '../lib/driveFiles';
 import { cn } from '../lib/utils';
@@ -46,6 +46,123 @@ function LessonDocumentThumbnail({ resource, onOpen }: { resource: Resource; onO
   return <DocumentThumbnail url={format === 'pdf' ? resource.pdfUrl : resource.wordUrl} onOpen={() => onOpen(format)} />;
 }
 
+/**
+ * Les exercices s'affichent par série, l'énoncé et son corrigé côte à côte
+ * (comme les devoirs) : une catégorie d'énoncés et sa catégorie de corrigés.
+ */
+const EXERCISE_GROUPS: Array<{ label: string; enonce: DocumentCategory; corrige: DocumentCategory }> = [
+  { label: 'Exercices pour un bon départ', enonce: 'exercices-depart', corrige: 'exercices-depart-corriges' },
+  { label: 'Exercices', enonce: 'exercices', corrige: 'exercices-corriges' },
+  { label: 'Exercices pour aller plus loin', enonce: 'exercices-plus-loin', corrige: 'exercices-plus-loin-corriges' },
+];
+
+const PART_SUFFIX = /\s*[–—-]\s*(?:énoncés?|enonces?|corrigés?|corriges?|corrections?)\s*$/i;
+
+/** « Continuité – Série 1 – Énoncés » et « Continuité – Série 1 – Corrigé » → même série. */
+function getSeriesStem(title: string) {
+  return title.replace(PART_SUFFIX, '').trim();
+}
+
+type Entry =
+  | { type: 'single'; key: string; resource: Resource; label: string; detail: string }
+  | { type: 'pair'; key: string; label: string; detail: string; enonce?: Resource; corrige?: Resource };
+
+function buildExerciseEntries(group: (typeof EXERCISE_GROUPS)[number], resources: Resource[]): Entry[] {
+  const series = new Map<string, { stem: string; enonce?: Resource; corrige?: Resource }>();
+  for (const resource of resources) {
+    const isCorrige = resource.category === group.corrige;
+    if (!isCorrige && resource.category !== group.enonce) continue;
+    const stem = getSeriesStem(resource.title || '');
+    const key = stem.toLowerCase();
+    const item = series.get(key) || { stem };
+    if (isCorrige) item.corrige ||= resource;
+    else item.enonce ||= resource;
+    series.set(key, item);
+  }
+
+  const list = [...series.values()];
+  // Si toutes les séries commencent par le même nom de leçon, on ne garde que « Série 1 », « Série 2 »…
+  const prefixes = new Set(list.map((item) => item.stem.split(/\s+[–—]\s+/)[0]));
+  const stripPrefix = prefixes.size === 1 && list.every((item) => /\s+[–—]\s+/.test(item.stem));
+
+  return list
+    .map((item) => ({
+      ...item,
+      detail: stripPrefix ? item.stem.split(/\s+[–—]\s+/).slice(1).join(' – ') : item.stem,
+    }))
+    .sort((left, right) => left.detail.localeCompare(right.detail, 'fr', { numeric: true }))
+    .map((item) => ({
+      type: 'pair' as const,
+      key: `${group.enonce}:${item.stem}`,
+      label: group.label,
+      detail: list.length > 1 || item.detail ? item.detail : '',
+      enonce: item.enonce,
+      corrige: item.corrige,
+    }));
+}
+
+const BUTTON_CLASS =
+  'sm:min-w-[88px] px-2.5 sm:px-3 py-2 rounded-xl border border-border bg-surface text-sm font-bold text-text-primary inline-flex items-center justify-center gap-1 sm:gap-1.5 hover:border-primary hover:bg-surface-muted transition-all';
+const EMPTY_CLASS =
+  'sm:min-w-[88px] px-2.5 sm:px-3 py-2 rounded-xl border border-dashed border-border-light text-sm font-bold text-text-faint inline-flex items-center justify-center gap-1 sm:gap-1.5';
+
+interface FormatButtonsProps {
+  resource: Resource;
+  label: string;
+  onOpen: (resource: Resource, title: string, format: PreviewFormat) => void;
+  onDownload?: (resource: Resource, format: DownloadFormat, url: string) => void;
+}
+
+function FormatButtons({ resource, label, onOpen, onDownload }: FormatButtonsProps) {
+  return (
+    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      {FORMATS.map((format) => {
+        const Icon = format.icon;
+        const url = resource[format.key];
+        const previewFormat = format.format === 'latex' ? null : format.format;
+        if (url && previewFormat && getPreviewUrl(previewFormat, url)) {
+          return (
+            <button
+              key={format.key}
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={`${label} : aperçu en ${format.label}`}
+              title="Aperçu avant téléchargement"
+              onClick={() => onOpen(resource, label, previewFormat)}
+              className={BUTTON_CLASS}
+            >
+              <Icon className={cn('w-4 h-4', format.className)} />
+              {format.label}
+            </button>
+          );
+        }
+        return url ? (
+          <a
+            key={format.key}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${label} : télécharger en ${format.label}`}
+            onClick={() => onDownload?.(resource, format.format, url)}
+            onAuxClick={(event) => {
+              if (event.button === 1) onDownload?.(resource, format.format, url);
+            }}
+            className={BUTTON_CLASS}
+          >
+            <Icon className={cn('w-4 h-4', format.className)} />
+            {format.label}
+          </a>
+        ) : (
+          <span key={format.key} aria-hidden="true" className={EMPTY_CLASS}>
+            <Icon className="w-4 h-4" />
+            {format.label}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 interface LessonDocumentsProps {
   resources: Resource[];
   /** Appelé à chaque téléchargement : lien direct, ou bouton « Télécharger » de l'aperçu (statistiques). */
@@ -68,24 +185,36 @@ export function LessonDocuments({ resources, onDownload, onPreview }: LessonDocu
   const [version, setVersion] = useState<Version>(availableVersions[0]?.value || 'eleve');
   const showToggle = availableVersions.length > 1;
 
-  const rows = useMemo(
-    () =>
-      DOCUMENT_CATEGORY_OPTIONS.flatMap((category) => {
-        const items = resources.filter(
-          (resource) => resource.category === category.value && matchesVersion(resource, version)
-        );
-        return items.map((resource) => {
-          let detail = items.length > 1 || category.value === 'autre' ? resource.title : '';
-          if (resource.id === COURSE_PDF_RESOURCE_ID) {
-            const { audience } = inferDocumentFromTitle(resource.title);
-            detail = audience === 'eleve' || audience === 'professeur' ? VERSION_DETAILS[audience] : '';
-          }
-          return { resource, label: category.label, detail };
-        });
-      }),
-    [resources, version]
-  );
-  const hasCommonRows = rows.some(({ resource }) => isCommon(resource));
+  const entries = useMemo(() => {
+    const visible = resources.filter((resource) => matchesVersion(resource, version));
+    const handled = new Set<DocumentCategory>();
+    const list: Entry[] = [];
+
+    for (const category of DOCUMENT_CATEGORY_OPTIONS) {
+      if (handled.has(category.value)) continue;
+      const group = EXERCISE_GROUPS.find((item) => item.enonce === category.value || item.corrige === category.value);
+      if (group) {
+        handled.add(group.enonce);
+        handled.add(group.corrige);
+        list.push(...buildExerciseEntries(group, visible));
+        continue;
+      }
+
+      const items = visible.filter((resource) => resource.category === category.value);
+      for (const resource of items) {
+        let detail = items.length > 1 || category.value === 'autre' ? resource.title : '';
+        if (resource.id === COURSE_PDF_RESOURCE_ID) {
+          const { audience } = inferDocumentFromTitle(resource.title);
+          detail = audience === 'eleve' || audience === 'professeur' ? VERSION_DETAILS[audience] : '';
+        }
+        list.push({ type: 'single', key: resource.id, resource, label: category.label, detail });
+      }
+    }
+    return list;
+  }, [resources, version]);
+  const entryResources = (entry: Entry) =>
+    entry.type === 'single' ? [entry.resource] : [entry.enonce, entry.corrige].filter((item): item is Resource => Boolean(item));
+  const hasCommonRows = entries.some((entry) => entryResources(entry).some(isCommon));
   const [preview, setPreview] = useState<{ document: PreviewDocument; resource: Resource } | null>(null);
 
   const openPreview = (resource: Resource, title: string, format: PreviewFormat) => {
@@ -144,85 +273,75 @@ export function LessonDocuments({ resources, onDownload, onPreview }: LessonDocu
         ) : null}
       </div>
 
-      {rows.length > 0 ? (
+      {entries.length > 0 ? (
         <ul className="divide-y divide-border-light">
-          {rows.map(({ resource, label, detail }) => {
-            const common = isCommon(resource);
-            const fullLabel = `${label}${detail ? ` – ${detail}` : ''}`;
+          {entries.map((entry) => {
+            const common = entryResources(entry).some(isCommon);
+            const fullLabel = `${entry.label}${entry.detail ? ` – ${entry.detail}` : ''}`;
+            const thumbnailResource = entry.type === 'single' ? entry.resource : entry.enonce || entry.corrige;
             return (
               <li
-                key={resource.id}
+                key={entry.key}
                 data-common={common ? 'true' : undefined}
+                aria-label={entry.type === 'pair' ? fullLabel : undefined}
                 className={cn(
-                  'px-6 md:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4',
+                  'px-6 md:px-8 py-4 flex flex-col sm:flex-row justify-between gap-3 border-l-4',
+                  entry.type === 'single' ? 'sm:items-center' : 'sm:items-start',
                   common ? 'bg-info-soft border-l-info' : 'border-l-transparent'
                 )}
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <LessonDocumentThumbnail resource={resource} onOpen={(format) => openPreview(resource, fullLabel, format)} />
+                  {thumbnailResource ? (
+                    <LessonDocumentThumbnail
+                      resource={thumbnailResource}
+                      onOpen={(format) =>
+                        openPreview(
+                          thumbnailResource,
+                          entry.type === 'pair' ? `${fullLabel} – ${thumbnailResource === entry.enonce ? 'Énoncé' : 'Corrigé'}` : fullLabel,
+                          format
+                        )
+                      }
+                    />
+                  ) : null}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-text-primary">{label}</span>
+                      <span className="font-bold text-text-primary">{entry.label}</span>
                       {common ? (
                         <span className="inline-flex items-center rounded-full border border-info/30 bg-surface px-2 py-0.5 text-[11px] font-bold text-info">
                           Élève + Professeur
                         </span>
                       ) : null}
                     </div>
-                    {detail ? <div className="text-xs text-text-tertiary mt-0.5 truncate">{detail}</div> : null}
+                    {entry.detail ? <div className="text-xs text-text-tertiary mt-0.5 truncate">{entry.detail}</div> : null}
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {FORMATS.map((format) => {
-                    const Icon = format.icon;
-                    const url = resource[format.key];
-                    const buttonClass =
-                      'min-w-[88px] px-3 py-2 rounded-xl border border-border bg-surface text-sm font-bold text-text-primary inline-flex items-center justify-center gap-1.5 hover:border-primary hover:bg-surface-muted transition-all';
-                    const previewFormat = format.format === 'latex' ? null : format.format;
-                    if (url && previewFormat && getPreviewUrl(previewFormat, url)) {
-                      return (
-                        <button
-                          key={format.key}
-                          type="button"
-                          aria-haspopup="dialog"
-                          aria-label={`${fullLabel} : aperçu en ${format.label}`}
-                          title="Aperçu avant téléchargement"
-                          onClick={() => openPreview(resource, fullLabel, previewFormat)}
-                          className={buttonClass}
-                        >
-                          <Icon className={cn('w-4 h-4', format.className)} />
-                          {format.label}
-                        </button>
-                      );
-                    }
-                    return url ? (
-                      <a
-                        key={format.key}
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${fullLabel} : télécharger en ${format.label}`}
-                        onClick={() => onDownload?.(resource, format.format, url)}
-                        onAuxClick={(event) => {
-                          if (event.button === 1) onDownload?.(resource, format.format, url);
-                        }}
-                        className={buttonClass}
-                      >
-                        <Icon className={cn('w-4 h-4', format.className)} />
-                        {format.label}
-                      </a>
-                    ) : (
-                      <span
-                        key={format.key}
-                        aria-hidden="true"
-                        className="min-w-[88px] px-3 py-2 rounded-xl border border-dashed border-border-light text-sm font-bold text-text-faint inline-flex items-center justify-center gap-1.5"
-                      >
-                        <Icon className="w-4 h-4" />
-                        {format.label}
-                      </span>
-                    );
-                  })}
-                </div>
+                {entry.type === 'single' ? (
+                  <FormatButtons resource={entry.resource} label={fullLabel} onOpen={openPreview} onDownload={onDownload} />
+                ) : (
+                  <div className="space-y-2 shrink-0">
+                    {([
+                      { part: 'Énoncé', resource: entry.enonce, icon: PenLine, className: 'text-text-primary' },
+                      { part: 'Corrigé', resource: entry.corrige, icon: CheckCircle2, className: 'text-success' },
+                    ] as const).map(({ part, resource, icon: PartIcon, className }) => (
+                      <div key={part} className="flex flex-col sm:flex-row sm:items-center justify-end gap-2">
+                        <span className={cn('inline-flex items-center gap-1.5 text-sm font-bold sm:w-24', className)}>
+                          <PartIcon className="w-4 h-4" />
+                          {part}
+                        </span>
+                        {resource ? (
+                          <FormatButtons
+                            resource={resource}
+                            label={`${fullLabel} – ${part}`}
+                            onOpen={openPreview}
+                            onDownload={onDownload}
+                          />
+                        ) : (
+                          <span className="text-xs text-text-tertiary italic sm:w-[280px]">Bientôt disponible</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </li>
             );
           })}

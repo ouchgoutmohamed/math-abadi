@@ -596,6 +596,10 @@ const ResourceForm = () => {
             <p className="text-xs text-text-tertiary mt-1">
               Choisis une catégorie pour afficher ce document dans le tableau de la leçon, avec ses liens PDF, Word et LaTeX.
             </p>
+            <p className="text-xs text-text-tertiary mt-1">
+              Exercices : mets l’énoncé dans « Exercices… » et le corrigé dans « …corrigés », avec le même titre terminé par
+              « – Énoncés » et « – Corrigé » (ex. « Continuité – Série 1 – Énoncés »). Le site les affiche côte à côte.
+            </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
