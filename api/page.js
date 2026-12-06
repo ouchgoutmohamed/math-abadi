@@ -832,7 +832,7 @@ async function handler(req, res) {
   }
   if (result.kind === "redirect") {
     const rest = url.searchParams;
-    rest.delete("filiere");
+    for (const key of ["filiere", "cycle", "level", "id", "section", "rest", "category"]) rest.delete(key);
     const search = rest.toString();
     res.statusCode = 301;
     res.setHeader("Location", `${result.location}${search ? `?${search}` : ""}`);

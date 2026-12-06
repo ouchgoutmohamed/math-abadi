@@ -117,8 +117,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   if (result.kind === 'redirect') {
+    // Vercel ajoute les morceaux de l'adresse (cycle, level, id…) à la requête : on ne les recopie pas.
     const rest = url.searchParams;
-    rest.delete('filiere');
+    for (const key of ['filiere', 'cycle', 'level', 'id', 'section', 'rest', 'category']) rest.delete(key);
     const search = rest.toString();
     res.statusCode = 301;
     res.setHeader('Location', `${result.location}${search ? `?${search}` : ''}`);
