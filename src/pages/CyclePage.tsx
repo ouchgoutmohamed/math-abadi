@@ -4,6 +4,7 @@ import { BookOpen, ChevronRight, GraduationCap, Loader2, Search } from 'lucide-r
 import { SEO } from '../components/SEO';
 import { cycleService, levelService } from '../lib/firestore';
 import type { Cycle, Level } from '../admin/types';
+import { lessonPath, levelPath as sectionPath } from '../lib/seoRoutes';
 
 const CyclePage = () => {
   const { cycleId } = useParams();
@@ -96,7 +97,7 @@ const CyclePage = () => {
           levels.map((level) => (
             <Link
               key={level.id}
-              to={`/curriculum/${cycleId}/${level.id}`}
+              to={sectionPath(level.id)}
               className="bg-surface p-8 rounded-[32px] border border-border hover:border-primary transition-all group flex items-start justify-between gap-4"
             >
               <div>

@@ -2,6 +2,34 @@
   "installCommand": "npm ci --include=optional",
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/curriculum/:cycle/:level/course/:id",
+      "destination": "/api/page?path=/curriculum/:cycle/:level/course/:id"
+    },
+    {
+      "source": "/curriculum/:cycle/:level",
+      "destination": "/api/page?path=/curriculum/:cycle/:level"
+    },
+    {
+      "source": "/exercises/:id",
+      "destination": "/api/page?path=/exercises/:id"
+    },
+    {
+      "source": "/:category(exams|olympiades|concours)",
+      "destination": "/api/page?path=/:category"
+    },
+    {
+      "source": "/:section(1ere-annee-college|2eme-annee-college|3eme-annee-college|tronc-commun|1ere-bac|1ere-bac-sm|1ere-bac-se|1ere-bac-lsh|2eme-bac|2eme-bac-sm|2eme-bac-pc-svt|2eme-bac-eco)",
+      "destination": "/api/page?path=/:section"
+    },
+    {
+      "source": "/:section(1ere-annee-college|2eme-annee-college|3eme-annee-college|tronc-commun|1ere-bac|1ere-bac-sm|1ere-bac-se|1ere-bac-lsh|2eme-bac|2eme-bac-sm|2eme-bac-pc-svt|2eme-bac-eco)/:rest*",
+      "destination": "/api/page?path=/:section/:rest*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -10,9 +38,18 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=(), payment=()"

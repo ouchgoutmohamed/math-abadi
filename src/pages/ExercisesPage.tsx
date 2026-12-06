@@ -7,6 +7,7 @@ import { Skeleton } from '../components/Skeleton';
 import { AcademicFilter, matchesAcademicSelection, resolveCycleId, useAcademicSelection } from '../components/AcademicFilter';
 import { DocumentThumbnail } from '../components/DocumentThumbnail';
 import { getDrivePreviewUrl } from '../lib/driveFiles';
+import { devoirPath } from '../lib/seoRoutes';
 import { getDevoirDocuments, getDevoirFormats, groupDevoirVariants } from '../lib/devoirDocuments';
 import { exerciseService } from '../lib/firestore';
 import { cachedRead } from '../lib/publicCache';
@@ -182,7 +183,7 @@ const ExercisesPage = () => {
                   <h3 className="text-lg font-bold text-text-primary leading-snug mb-2">
                     {/* Toute la carte ouvre la page du devoir. */}
                     <Link
-                      to={`/exercises/${exercise.id}`}
+                      to={devoirPath(exercise)}
                       className="after:absolute after:inset-0 after:rounded-[32px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary"
                     >
                       {exercise.title}

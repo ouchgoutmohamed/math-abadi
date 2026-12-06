@@ -93,7 +93,7 @@ describe('Layout footer integration', () => {
     expect(within(cycles).getByRole('button', { name: 'Collège' })).toHaveAttribute('aria-pressed', 'true');
 
     await userEvent.click(within(cycles).getByRole('button', { name: 'Lycée' }));
-    expect(within(nav).getByRole('link', { name: '1ère année baccalauréat' })).toHaveAttribute('href', '/curriculum/lycee/1bac');
-    expect(within(nav).getAllByRole('link', { name: 'SM' })[0]).toHaveAttribute('href', '/curriculum/lycee/1bac?filiere=sm');
+    expect(within(nav).getByRole('link', { name: '1ère année baccalauréat' })).toHaveAttribute('href', '/1ere-bac');
+    expect(within(nav).getAllByRole('link', { name: 'SM' })[0]).toHaveAttribute('href', '/1ere-bac-sm');
   });
 });

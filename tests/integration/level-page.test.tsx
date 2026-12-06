@@ -86,8 +86,8 @@ describe('LevelPage integration', () => {
 
     const links = within(screen.getByRole('list')).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/curriculum/college/1apic/course/course-2',
-      '/curriculum/college/1apic/course/course-1',
+      '/1ere-annee-college/geometrie',
+      '/1ere-annee-college/algebre',
     ]);
     expect(links[0]).toHaveTextContent('Chapitre 1 : Géométrie');
     expect(links[1]).toHaveTextContent('Au programme : équations');
@@ -105,8 +105,8 @@ describe('LevelPage integration', () => {
 
     const links = within(screen.getByRole('list')).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/curriculum/lycee/1bac/course/logique-sm?filiere=sm',
-      '/curriculum/lycee/1bac/course/barycentre-sm?filiere=sm',
+      '/1ere-bac-sm/notions-de-logique',
+      '/1ere-bac-sm/barycentre',
     ]);
 
     const filter = screen.getByRole('group', { name: 'Filière' });
@@ -128,11 +128,11 @@ describe('LevelPage integration', () => {
     const se = screen.getByRole('region', { name: 'Sciences Expérimentales' });
     expect(within(sm).getAllByRole('link', { name: /Barycentre/ })[0]).toHaveAttribute(
       'href',
-      '/curriculum/lycee/1bac/course/barycentre-sm?filiere=sm'
+      '/1ere-bac-sm/barycentre'
     );
     expect(within(se).getByRole('link', { name: /Barycentre/ })).toHaveAttribute(
       'href',
-      '/curriculum/lycee/1bac/course/barycentre-se?filiere=sc-exp'
+      '/1ere-bac-se/barycentre'
     );
   });
 

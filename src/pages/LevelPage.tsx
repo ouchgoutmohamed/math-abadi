@@ -11,6 +11,7 @@ import { getAcademicFilieres, getFiliereIds } from '../data/academicConfig';
 import { ALL_FILIERES, getFiliereDotClass, readRememberedFiliere, rememberFiliere } from '../lib/filieres';
 import { getChapterNumber, getLessonSummary, sortLessons } from '../lib/lessons';
 import { cn } from '../lib/utils';
+import { getSectionLabel, lessonPath, levelPath as sectionPath } from '../lib/seoRoutes';
 import type { Course, Cycle, Filiere, Level } from '../admin/types';
 
 function LessonList({ lessons, linkFor }: { lessons: Course[]; linkFor: (course: Course) => string }) {
@@ -64,8 +65,17 @@ function LessonList({ lessons, linkFor }: { lessons: Course[]; linkFor: (course:
   );
 }
 
-const LevelPage = () => {
-  const { cycleId, levelId } = useParams();
+interface LevelPageProps {
+  /** Adresse lisible (/tronc-commun, /2eme-bac-sm) : niveau et filière viennent de l'adresse. */
+  cycleId?: string;
+  levelId?: string;
+  sectionFiliere?: string;
+}
+
+const LevelPage = ({ cycleId: cycleProp, levelId: levelProp, sectionFiliere = '' }: LevelPageProps = {}) => {
+  const params = useParams();
+  const cycleId = cycleProp ?? params.cycleId;
+  const levelId = levelProp ?? params.levelId;
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [cycles, setCycles] = useState<Cycle[]>([]);
@@ -82,7 +92,7 @@ const LevelPage = () => {
     [levelId]
   );
   const hasFilieres = filieres.length > 0;
-  const filiereParam = searchParams.get('filiere') || '';
+  const filiereParam = searchParams.get('filiere') || sectionFiliere;
   const selectedFiliere = filieres.some((filiere) => filiere.id === filiereParam) ? filiereParam : '';
   const showAllFilieres = hasFilieres && !selectedFiliere;
 
@@ -158,9 +168,8 @@ const LevelPage = () => {
     .filter((item) => item.cycleId === cycleId)
     .sort((left, right) => (left.order || 0) - (right.order || 0));
   const selectedFiliereData = filieres.find((filiere) => filiere.id === selectedFiliere);
-  const levelPath = `/curriculum/${cycleId}/${levelId}`;
-  const linkFor = (filiereId?: string) => (course: Course) =>
-    `${levelPath}/course/${course.id}${filiereId ? `?filiere=${filiereId}` : ''}`;
+  const levelPath = sectionPath(levelId || '');
+  const linkFor = (_filiereId?: string) => (course: Course) => lessonPath(course);
 
   // Toutes les filières : une section par filière, pour ne pas mélanger les leçons homonymes.
   const groups: Array<{ filiere: Filiere | null; lessons: Course[] }> = showAllFilieres
@@ -189,7 +198,7 @@ const LevelPage = () => {
   return (
     <div className="container mx-auto px-4 py-10 md:py-12 space-y-8">
       <SEO
-        title={`${levelName}${selectedFiliereData ? ` ${selectedFiliereData.name}` : ''} - ${cycleName}`}
+        title={`Mathématiques ${getSectionLabel({ levelId: levelId || '', filiereId: selectedFiliere })}`}
         description={`Les leçons de mathématiques de ${levelName}${selectedFiliereData ? ` (${selectedFiliereData.name})` : ''}, dans l’ordre du programme marocain.`}
       />
 
@@ -203,7 +212,7 @@ const LevelPage = () => {
             options={siblingLevels.map((item) => ({
               value: item.id,
               label: item.name,
-              to: `/curriculum/${cycleId}/${item.id}`,
+              to: sectionPath(item.id),
             }))}
           />
         </div>
@@ -255,7 +264,7 @@ const LevelPage = () => {
                   count: isLoading ? undefined : count,
                   disabled: isEmpty,
                   hint: isEmpty ? 'Leçons bientôt disponibles' : undefined,
-                  to: `${levelPath}?filiere=${filiere.id}`,
+                  to: sectionPath(levelId || '', filiere.id),
                 };
               }),
             ]}
@@ -291,7 +300,7 @@ const LevelPage = () => {
                   </h2>
                   {group.filiere ? (
                     <Link
-                      to={`${levelPath}?filiere=${group.filiere.id}`}
+                      to={sectionPath(levelId || '', group.filiere.id)}
                       className="text-sm font-bold text-text-tertiary hover:text-primary transition-colors inline-flex items-center gap-1"
                     >
                       Choisir cette filière <ChevronRight className="w-4 h-4" />

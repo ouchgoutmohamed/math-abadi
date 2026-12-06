@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "build": "node scripts/build-api.mjs && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
@@ -19,7 +19,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "test:perf": "npm run build && playwright install chromium && playwright test --config=playwright.perf.config.ts"
+    "test:perf": "npm run build && playwright install chromium && playwright test --config=playwright.perf.config.ts",
+    "build:api": "node scripts/build-api.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",

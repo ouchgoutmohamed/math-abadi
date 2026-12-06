@@ -84,7 +84,7 @@ describe('Document previews outside the lesson table', () => {
     renderPage(<ExercisesPage />);
 
     const link = await screen.findByRole('link', { name: 'Devoir n°1' });
-    expect(link).toHaveAttribute('href', '/exercises/ex-1');
+    expect(link).toHaveAttribute('href', '/1ere-annee-college/devoirs/devoir-1');
     const card = link.closest('article')!;
     expect(within(within(card).getByRole('list', { name: 'Contenu du devoir' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'Devoir maison',
@@ -136,6 +136,7 @@ describe('Document previews outside the lesson table', () => {
     renderPage(
       <Routes>
         <Route path="/curriculum/:cycleId/:levelId/course/:courseId" element={<CoursePage />} />
+        <Route path="/:sectionSlug/:lessonSlug" element={<CoursePage cycleId="college" levelId="1apic" courseId="course-1" />} />
       </Routes>,
       '/curriculum/college/1apic/course/course-1'
     );
@@ -143,6 +144,6 @@ describe('Document previews outside the lesson table', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Autres ressources et devoirs' })).toBeInTheDocument();
     });
-    expect(screen.getByRole('link', { name: 'Ouvrir le devoir : Devoir de la leçon' })).toHaveAttribute('href', '/exercises/ex-1');
+    expect(screen.getByRole('link', { name: 'Ouvrir le devoir : Devoir de la leçon' })).toHaveAttribute('href', '/1ere-annee-college/devoirs/devoir-de-la-lecon');
   });
 });

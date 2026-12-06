@@ -21,6 +21,7 @@ import {
   resourceService,
 } from '../lib/firestore';
 import type { Course, Cycle, Level } from '../admin/types';
+import { lessonPath, levelPath as sectionPath } from '../lib/seoRoutes';
 
 function isCollegeCycle(cycle: Cycle) {
   const value = `${cycle.id} ${cycle.name}`.toLowerCase();
@@ -136,9 +137,9 @@ const Home = () => {
   const collegeStartLevel = collegeCycle?.levels[0] || groupedCycles[0]?.levels[0];
   const lyceeStartLevel = lyceeCycle?.levels[0] || groupedCycles[0]?.levels[0];
   const collegeStartLink =
-    collegeCycle && collegeStartLevel ? `/curriculum/${collegeCycle.id}/${collegeStartLevel.id}` : '/resources';
+    collegeCycle && collegeStartLevel ? sectionPath(collegeStartLevel.id) : '/resources';
   const lyceeStartLink =
-    lyceeCycle && lyceeStartLevel ? `/curriculum/${lyceeCycle.id}/${lyceeStartLevel.id}` : '/resources';
+    lyceeCycle && lyceeStartLevel ? sectionPath(lyceeStartLevel.id) : '/resources';
   const allCoursesLink = collegeStartLink;
 
   return (
@@ -254,7 +255,7 @@ const Home = () => {
           {popularCourses.map((course, i) => (
             <Link
               key={course.id}
-              to={`/curriculum/${course.cycleId}/${course.levelId}/course/${course.id}`}
+              to={lessonPath(course)}
               className="block"
             >
               <motion.div

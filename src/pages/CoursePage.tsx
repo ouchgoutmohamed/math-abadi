@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,6 +13,7 @@ import {
 import { DocumentLink, useDocumentPreview } from '../components/DocumentLink';
 import { DocumentThumbnail } from '../components/DocumentThumbnail';
 import { getDrivePreviewUrl } from '../lib/driveFiles';
+import { devoirPath, lessonDescription, lessonPageTitle, lessonPath, levelPath } from '../lib/seoRoutes';
 import { SEO } from '../components/SEO';
 import { Skeleton } from '../components/Skeleton';
 import { cachedRead } from '../lib/publicCache';
@@ -67,8 +68,21 @@ function getLessonQuizzes(resources: Resource[]): LessonQuiz[] {
   });
 }
 
-const CoursePage = () => {
-  const { cycleId, levelId, courseId } = useParams();
+interface CoursePageProps {
+  /** Adresse lisible (/tronc-commun/arithmetique-dans-n) : la leçon vient de l'adresse. */
+  cycleId?: string;
+  levelId?: string;
+  courseId?: string;
+  sectionFiliere?: string;
+}
+
+const CoursePage = ({ cycleId: cycleProp, levelId: levelProp, courseId: courseProp, sectionFiliere = '' }: CoursePageProps = {}) => {
+  const params = useParams();
+  const cycleId = cycleProp ?? params.cycleId;
+  const levelId = levelProp ?? params.levelId;
+  const courseId = courseProp ?? params.courseId;
+  const isOldAddress = !courseProp;
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [course, setCourse] = useState<Course | null>(null);
   const [resources, setResources] = useState<Resource[]>([]);
@@ -79,11 +93,17 @@ const CoursePage = () => {
   const preview = useDocumentPreview('lecon');
 
   const selectedFiliere = useMemo(() => {
-    const value = searchParams.get('filiere') || '';
+    const value = searchParams.get('filiere') || sectionFiliere;
     const availableFilieres = getAcademicFilieres(levelId).filter((filiere) => filiere.isActive);
     return availableFilieres.some((filiere) => filiere.id === value) ? value : '';
-  }, [levelId, searchParams]);
-  const levelBackLink = `/curriculum/${cycleId}/${levelId}${selectedFiliere ? `?filiere=${selectedFiliere}` : ''}`;
+  }, [levelId, searchParams, sectionFiliere]);
+  const levelBackLink = levelPath(levelId || '', selectedFiliere);
+
+  // Ancienne adresse (/curriculum/…/course/ID) : on passe à l'adresse lisible de la leçon.
+  useEffect(() => {
+    if (isOldAddress && course) navigate(lessonPath(course), { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOldAddress, course]);
 
   useEffect(() => {
     if (courseId) {
@@ -203,8 +223,8 @@ const CoursePage = () => {
   return (
     <div className="container mx-auto px-4 py-12 space-y-10">
       <SEO
-        title={course.title}
-        description={course.description}
+        title={lessonPageTitle(course)}
+        description={lessonDescription(course)}
         keywords={keywords}
       />
 
@@ -360,7 +380,7 @@ const CoursePage = () => {
                       <div className="flex items-center gap-2 md:justify-end">
                         {/* Le devoir a sa page : toutes ses versions, énoncé et corrigé, en PDF, Word, LaTeX. */}
                         <Link
-                          to={`/exercises/${exercise.id}`}
+                          to={devoirPath(exercise)}
                           aria-label={`Ouvrir le devoir : ${exercise.title}`}
                           className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold inline-flex items-center gap-2 hover:bg-primary-hover transition-all"
                         >

@@ -42,6 +42,8 @@ const mobileLinkClass = (isActive: boolean) =>
   );
 import { courseService, curriculumService, cycleService, exerciseService, levelService, resourceService, settingsService } from '../lib/firestore';
 import type { Cycle, Level, SiteSettings } from '../admin/types';
+import { findBySlug, getSectionLabel, levelPath as sectionPath, parseSectionSlug } from '../lib/seoRoutes';
+import { getAcademicLevel } from '../data/academicConfig';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -117,6 +119,29 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   React.useEffect(() => {
     const loadBreadcrumbLabels = async () => {
+      // Adresses lisibles : /tronc-commun/arithmetique-dans-n, /tronc-commun/devoirs/devoir-1-semestre-1
+      const section = parseSectionSlug(breadcrumbs[0]);
+      if (section) {
+        try {
+          if (breadcrumbs[1] === 'devoirs' && breadcrumbs[2]) {
+            const exercises = await cachedRead('exercises:published', () => exerciseService.getExercises());
+            const exercise = findBySlug(exercises || [], breadcrumbs[0], breadcrumbs[2]);
+            setBreadcrumbLabels(exercise ? { [breadcrumbs[2]]: exercise.title } : {});
+          } else if (breadcrumbs[1]) {
+            const courses = await cachedRead(`courses:level:${section.levelId}`, () =>
+              courseService.getCourses({ levelId: section.levelId, includeDrafts: false })
+            );
+            const course = findBySlug(courses || [], breadcrumbs[0], breadcrumbs[1]);
+            setBreadcrumbLabels(course ? { [breadcrumbs[1]]: course.title } : {});
+          } else {
+            setBreadcrumbLabels({});
+          }
+        } catch {
+          setBreadcrumbLabels({});
+        }
+        return;
+      }
+
       // Page d'un devoir : son titre à la place de son identifiant.
       if (breadcrumbs[0] === 'exercises' && breadcrumbs[1]) {
         const exerciseId = breadcrumbs[1];
@@ -206,6 +231,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const getBreadcrumbLabel = React.useCallback(
     (crumb: string, index: number) => {
       const previousCrumb = breadcrumbs[index - 1] || '';
+
+      const section = parseSectionSlug(breadcrumbs[0]);
+      if (section) {
+        if (index === 0) return getSectionLabel(section);
+        if (index === 1 && crumb === 'devoirs') return 'Devoirs';
+        return breadcrumbLabels[crumb] || crumb.replace(/-/g, ' ');
+      }
 
       if (index === 0) {
         const rootLabelMap: Record<string, string> = {
@@ -405,7 +437,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <React.Fragment key={`${crumb}-${i}`}>
               <ChevronRight className="w-3.5 h-3.5 shrink-0" />
               <Link 
-                to={`/${breadcrumbs.slice(0, i + 1).join('/')}`}
+                to={
+                  parseSectionSlug(breadcrumbs[0]) && i === 1 && crumb === 'devoirs'
+                    ? `/exercises?cycle=${getAcademicLevel(parseSectionSlug(breadcrumbs[0])!.levelId)?.cycleId}&niveau=${parseSectionSlug(breadcrumbs[0])!.levelId}`
+                    : `/${breadcrumbs.slice(0, i + 1).join('/')}`
+                }
                 className={cn(
                   'capitalize hover:text-primary shrink-0',
                   i === breadcrumbs.length - 1 && "text-text-primary font-bold pointer-events-none"
@@ -440,7 +476,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <ul className="space-y-3 text-sm text-text-secondary">
                 {collegeCycle?.levels?.map((level) => (
                     <li key={level.id}>
-                      <Link to={`/curriculum/${collegeCycle.id}/${level.id}`} className="hover:text-primary">
+                      <Link to={sectionPath(level.id)} className="hover:text-primary">
                         {level.name}
                       </Link>
                     </li>
@@ -452,7 +488,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <ul className="space-y-3 text-sm text-text-secondary">
                 {lyceeCycle?.levels?.map((level) => (
                     <li key={level.id}>
-                      <Link to={`/curriculum/${lyceeCycle.id}/${level.id}`} className="hover:text-primary">
+                      <Link to={sectionPath(level.id)} className="hover:text-primary">
                         {level.name}
                       </Link>
                     </li>

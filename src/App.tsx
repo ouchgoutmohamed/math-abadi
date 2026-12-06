@@ -26,6 +26,9 @@ const ExercisesPage = lazy(() => import('./pages/ExercisesPage'));
 const DevoirPage = lazy(() => import('./pages/DevoirPage'));
 const ExamsPage = lazy(() => import('./pages/ExamsPage'));
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
+const SectionRoute = lazy(() => import('./pages/SlugRoutes').then((module) => ({ default: module.SectionRoute })));
+const LessonRoute = lazy(() => import('./pages/SlugRoutes').then((module) => ({ default: module.LessonRoute })));
+const DevoirRoute = lazy(() => import('./pages/SlugRoutes').then((module) => ({ default: module.DevoirRoute })));
 
 // Admin Pages
 const AdminLogin = lazy(() => import('./admin/pages/Login'));
@@ -138,6 +141,10 @@ const AppRoutes = () => {
           <Route path="/olympiades" element={<ExamsPage category="olympiade" />} />
           <Route path="/concours" element={<ExamsPage category="concours" />} />
           <Route path="/resources" element={<ResourcesPage />} />
+          {/* Adresses lisibles : /tronc-commun, /tronc-commun/arithmetique-dans-n, /tronc-commun/devoirs/devoir-1-semestre-1 */}
+          <Route path="/:sectionSlug" element={<SectionRoute />} />
+          <Route path="/:sectionSlug/:lessonSlug" element={<LessonRoute />} />
+          <Route path="/:sectionSlug/devoirs/:devoirSlug" element={<DevoirRoute />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </Suspense>

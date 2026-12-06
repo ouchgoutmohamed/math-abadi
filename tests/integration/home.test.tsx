@@ -84,7 +84,7 @@ describe('Home page integration', () => {
     expect(screen.queryByText('2+')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /fonctions publiées/i })).toHaveAttribute(
       'href',
-      '/curriculum/college/1apic/course/course-1'
+      '/1ere-annee-college/fonctions-publiees'
     );
   });
 

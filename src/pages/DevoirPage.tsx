@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, FileText, GraduationCap, ListChecks } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { Skeleton } from '../components/Skeleton';
@@ -7,6 +7,7 @@ import { DevoirDocuments } from '../components/DevoirDocuments';
 import { useDocumentPreview } from '../components/DocumentLink';
 import { courseService, exerciseService } from '../lib/firestore';
 import { cachedRead } from '../lib/publicCache';
+import { devoirDescription, devoirPageTitle, devoirPath, lessonPath } from '../lib/seoRoutes';
 import { getDevoirDocuments } from '../lib/devoirDocuments';
 import { getFiliereDotClass } from '../lib/filieres';
 import { getAcademicCycle, getAcademicFiliere, getAcademicLevel, getFiliereIds } from '../data/academicConfig';
@@ -20,8 +21,10 @@ const DIFFICULTY_CLASSES: Record<string, string> = {
 };
 
 /** Page d'un devoir : toutes ses versions (maison, surveillé 1, 2…), énoncé et corrigé, en PDF, Word, LaTeX. */
-const DevoirPage = () => {
-  const { exerciseId } = useParams();
+const DevoirPage = ({ exerciseId: exerciseProp }: { exerciseId?: string } = {}) => {
+  const params = useParams();
+  const exerciseId = exerciseProp ?? params.exerciseId;
+  const navigate = useNavigate();
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,6 +74,12 @@ const DevoirPage = () => {
     };
   }, [exerciseId]);
 
+  // Ancienne adresse (/exercises/ID) : on passe à l'adresse lisible du devoir.
+  useEffect(() => {
+    if (!exerciseProp && exercise) navigate(devoirPath(exercise), { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exerciseProp, exercise]);
+
   const level = getAcademicLevel(exercise?.levelId);
   const cycleId = exercise?.cycleId || level?.cycleId || '';
   const cycle = getAcademicCycle(cycleId);
@@ -105,17 +114,11 @@ const DevoirPage = () => {
     .map((id) => getAcademicFiliere(id))
     .filter((filiere): filiere is NonNullable<typeof filiere> => Boolean(filiere));
   const documents = getDevoirDocuments(exercise);
-  const courseLink = course ? `/curriculum/${course.cycleId}/${course.levelId}/course/${course.id}` : '';
+  const courseLink = course ? lessonPath(course) : '';
 
   return (
     <div className="container mx-auto px-4 py-12 space-y-10">
-      <SEO
-        title={exercise.title}
-        description={
-          exercise.description ||
-          `${exercise.title} : énoncé et corrigé en PDF, Word et LaTeX${level ? ` (${level.name})` : ''}.`
-        }
-      />
+      <SEO title={devoirPageTitle(exercise)} description={devoirDescription(exercise)} />
 
       <Link to={backLink} className="inline-flex items-center gap-2 text-sm font-bold text-text-secondary hover:text-primary">
         <ArrowLeft className="w-4 h-4" />

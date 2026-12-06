@@ -5,6 +5,7 @@ import { getAcademicCycles, getAcademicFilieres, getAcademicLevels } from '../da
 import { getFiliereDotClass } from '../lib/filieres';
 import { cn } from '../lib/utils';
 import { SegmentedFilter } from './SegmentedFilter';
+import { lessonPath, levelPath as sectionPath } from '../lib/seoRoutes';
 
 interface ProgrammeExplorerProps {
   /**
@@ -47,7 +48,7 @@ function LevelEntry({
   compact: boolean;
   onNavigate?: () => void;
 }) {
-  const levelPath = `/curriculum/${cycleId}/${levelId}`;
+  const levelPath = sectionPath(levelId);
   const filieres = filieresOf(levelId);
 
   return (
@@ -73,7 +74,7 @@ function LevelEntry({
           {filieres.map((filiere) => (
             <Link
               key={filiere.id}
-              to={`${levelPath}?filiere=${filiere.id}`}
+              to={sectionPath(levelId, filiere.id)}
               onClick={onNavigate}
               title={filiere.name}
               className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 py-1 text-xs font-bold text-text-secondary hover:border-primary hover:text-primary transition-colors"

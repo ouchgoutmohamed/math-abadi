@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { BRAND_AUTHOR, BRAND_LOGO_URL, BRAND_NAME, SITE_URL } from '../lib/brand';
 
@@ -58,6 +58,16 @@ export const SEO: React.FC<SEOProps> = ({
     "inLanguage": "fr",
     "provider": { ...publisher, "name": courseData.provider || BRAND_NAME, "sameAs": SITE_URL }
   } : null;
+
+  // Les balises écrites par le serveur (data-prerender) font doublon avec celles de React :
+  // on les retire, sauf le JSON-LD de la page affichée (React ne l'écrit pas).
+  useEffect(() => {
+    document.head.querySelectorAll('[data-prerender]').forEach((element) => {
+      const isCurrentJsonLd =
+        element.tagName === 'SCRIPT' && element.getAttribute('data-prerender') === window.location.pathname;
+      if (!isCurrentJsonLd) element.remove();
+    });
+  }, [canonicalUrl]);
 
   return (
     <Helmet>

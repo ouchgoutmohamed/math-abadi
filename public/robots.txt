@@ -1,8 +1,9 @@
 User-agent: *
 Allow: /
 
-# Disallow admin panel from search engines
+# Espace d'administration et fonctions internes : pas d'indexation.
 Disallow: /admin/
 Disallow: /admin
+Disallow: /api/
 
 Sitemap: https://www.abdellahabadi.com/sitemap.xml

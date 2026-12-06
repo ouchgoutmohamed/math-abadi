@@ -40,6 +40,8 @@ function renderCoursePage() {
       <MemoryRouter initialEntries={['/curriculum/college/1apic/course/course-1']}>
         <Routes>
           <Route path="/curriculum/:cycleId/:levelId/course/:courseId" element={<CoursePage />} />
+          {/* Ancienne adresse : la page passe à l'adresse lisible de la leçon. */}
+          <Route path="/:sectionSlug/:lessonSlug" element={<CoursePage cycleId="college" levelId="1apic" courseId="course-1" />} />
         </Routes>
       </MemoryRouter>
     </HelmetProvider>

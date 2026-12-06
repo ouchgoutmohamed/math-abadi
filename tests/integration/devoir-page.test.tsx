@@ -37,6 +37,8 @@ function renderDevoir(id = 'devoir-1') {
       <MemoryRouter initialEntries={[`/exercises/${id}`]}>
         <Routes>
           <Route path="/exercises/:exerciseId" element={<DevoirPage />} />
+          {/* Ancienne adresse : la page passe à l'adresse lisible du devoir. */}
+          <Route path="/:sectionSlug/devoirs/:devoirSlug" element={<DevoirPage exerciseId={id} />} />
         </Routes>
       </MemoryRouter>
     </HelmetProvider>
@@ -102,7 +104,7 @@ describe('DevoirPage', () => {
     expect(screen.getByRole('link', { name: /Tous les devoirs/ })).toHaveAttribute('href', '/exercises?cycle=lycee&niveau=2bac');
     expect(await screen.findByRole('link', { name: /Leçon associée : Étude des fonctions/ })).toHaveAttribute(
       'href',
-      '/curriculum/lycee/2bac/course/course-1'
+      '/2eme-bac/etude-des-fonctions'
     );
   });
 
