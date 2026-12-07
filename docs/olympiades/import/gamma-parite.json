@@ -1,0 +1,430 @@
+{
+  "theme": {
+    "title": "Parité : pair, impair",
+    "titleAr": "الزوجية: زوجي وفردي",
+    "levelId": "gamma",
+    "domain": "arithmetique",
+    "order": 1,
+    "stars": 1,
+    "sessions": 2,
+    "keywords": [
+      "pair",
+      "impair",
+      "somme",
+      "produit",
+      "parité",
+      "invariant"
+    ],
+    "competitions": [
+      "mmc-junior",
+      "ministere-regional"
+    ],
+    "summary": "Un nombre pair s’écrit $2k$, un impair $2k+1$. La parité d’une somme ne dépend que du nombre de termes impairs."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Pair ou impair ?",
+      "statement": "Sans calculer, dire si $2027 + 2026$ est pair ou impair, puis si $2027 \\times 2026$ est pair ou impair.",
+      "hints": [
+        "Impair + pair = ? ; un produit contenant un facteur pair est… ?"
+      ],
+      "solution": "$2027 + 2026$ : impair + pair = **impair**. $2027 \\times 2026$ : un facteur est pair, le produit est **pair**."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Somme de deux impairs",
+      "statement": "Montrer que la somme de deux nombres impairs est paire.",
+      "hints": [
+        "Écris les deux nombres sous la forme $2a+1$ et $2b+1$."
+      ],
+      "solution": "$(2a+1) + (2b+1) = 2a + 2b + 2 = 2(a+b+1)$ : c’est un nombre pair."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Cinq impairs",
+      "statement": "Peut-on trouver 5 nombres impairs dont la somme vaut 20 ?",
+      "hints": [
+        "Regroupe les nombres impairs deux par deux."
+      ],
+      "solution": "Deux impairs font un pair ; avec 5 impairs, on a 2 paires (somme paire) plus un impair : la somme est **impaire**. Elle ne peut pas valoir 20. **Non.**"
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Un grand produit",
+      "statement": "Le produit $1 \\times 2 \\times 3 \\times \\dots \\times 10$ est-il pair ou impair ?",
+      "hints": [
+        "Y a-t-il un facteur pair ?"
+      ],
+      "solution": "Le facteur $2$ apparaît : le produit est **pair**."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "$37 + 48$ est-il pair ou impair ?",
+      "hints": [],
+      "solution": "Impair (impair + pair)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "La somme de trois nombres impairs est-elle paire ou impaire ?",
+      "hints": [],
+      "solution": "Impaire."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : le produit de deux nombres impairs est impair.",
+      "hints": [],
+      "solution": "Vrai : $(2a+1)(2b+1) = 2(2ab+a+b)+1$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "$1 + 2 + 3 + \\dots + 10$ est-il pair ou impair ?",
+      "hints": [],
+      "solution": "$55$ : impair."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Combien y a-t-il de nombres pairs de 1 à 100 ?",
+      "hints": [],
+      "solution": "50."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : $n$ et $n^2$ ont toujours la même parité.",
+      "hints": [],
+      "solution": "Vrai : pair × pair = pair, impair × impair = impair."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « $7$ est impair, donc $7 \\times 4$ est impair. »",
+      "hints": [],
+      "solution": "$7 \\times 4 = 28$ est pair : il suffit d’un facteur pair."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Si $a + b$ est impair, que dire de $a$ et $b$ ?",
+      "hints": [],
+      "solution": "L’un est pair et l’autre impair."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Au tableau",
+      "statement": "On écrit les nombres de $1$ à $10$ au tableau. On en efface deux et on écrit leur somme à la place. On recommence jusqu’à ce qu’il ne reste qu’un seul nombre. Ce nombre est-il pair ou impair ?",
+      "hints": [
+        "Que devient la somme de tous les nombres écrits après chaque étape ?"
+      ],
+      "solution": "À chaque étape, la somme de tous les nombres écrits ne change pas (on remplace $a$ et $b$ par $a+b$). Au départ elle vaut $1 + 2 + \\dots + 10 = 55$. Le dernier nombre est donc $55$ : **impair**."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Dominos",
+      "statement": "Peut-on recouvrir exactement un damier $5 \\times 5$ avec des dominos de taille $2 \\times 1$ (sans chevauchement ni débordement) ?",
+      "hints": [
+        "Combien de cases recouvre un domino ? Combien le damier en a-t-il ?"
+      ],
+      "solution": "Chaque domino recouvre 2 cases : le nombre de cases recouvertes est pair. Le damier a $25$ cases, nombre impair. **C’est impossible.**"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "n² + n + 1",
+      "statement": "Montrer que pour tout entier $n$, $n^2 + n + 1$ est impair.",
+      "hints": [
+        "$n^2 + n = n(n+1)$."
+      ],
+      "solution": "$n^2 + n = n(n+1)$ est le produit de deux entiers consécutifs, donc pair. Pair $+ 1$ = **impair**."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Entiers consécutifs",
+      "statement": "La somme de $2026$ entiers consécutifs est-elle paire ou impaire ?",
+      "hints": [
+        "Parmi 2026 entiers consécutifs, combien sont impairs ?"
+      ],
+      "solution": "Les entiers consécutifs alternent pair, impair : parmi $2026$ entiers consécutifs, il y a exactement $1013$ impairs. La somme a la parité du nombre de termes impairs : $1013$ est impair, donc la somme est **impaire**."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Poignées de mains",
+      "statement": "Dans une réunion de $2027$ personnes, est-il possible que chacune ait serré la main d’un nombre impair de personnes ?",
+      "hints": [
+        "Additionne le nombre de mains serrées par chaque personne : chaque poignée de mains est comptée combien de fois ?"
+      ],
+      "solution": "Chaque poignée de mains concerne 2 personnes : la somme des nombres de mains serrées vaut $2 \\times$ (nombre de poignées de mains), elle est paire. Or une somme de $2027$ nombres impairs est impaire. **C’est impossible.**"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "La grenouille",
+      "statement": "Une grenouille part d’un point d’une droite et fait $10$ sauts : le 1er de $1$ cm, le 2e de $2$ cm, …, le 10e de $10$ cm, chaque saut vers la gauche ou vers la droite. Peut-elle revenir à son point de départ ?",
+      "hints": [
+        "Sa position finale s’écrit $\\pm 1 \\pm 2 \\pm \\dots \\pm 10$.",
+        "Changer un $+$ en $-$ change la somme d’un nombre pair."
+      ],
+      "solution": "La position finale est $\\pm 1 \\pm 2 \\pm \\dots \\pm 10$. Remplacer $+k$ par $-k$ change la somme de $2k$, un nombre pair : la parité ne change pas. Avec tous les signes $+$, la somme vaut $55$, impaire. La position finale est donc toujours impaire, jamais $0$. **Non.**"
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "Parité — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Parité : pair, impair",
+      "level": "Olympiades — Gamma (1AC, 2AC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Un nombre pair s’écrit :",
+          "choices": [
+            "$2k$",
+            "$2k+1$",
+            "$k+2$",
+            "$k^2$"
+          ],
+          "explanation": "avec $k$ entier.",
+          "topic": "Définition",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pair + impair donne :",
+          "choices": [
+            "impair",
+            "pair",
+            "ça dépend",
+            "zéro"
+          ],
+          "explanation": "$2a + 2b + 1 = 2(a+b) + 1$.",
+          "topic": "Somme",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Impair × impair = impair.",
+          "answer": true,
+          "explanation": "$(2a+1)(2b+1) = 2(\\dots) + 1$.",
+          "topic": "Produit",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Un produit est pair dès qu’un de ses facteurs est pair.",
+          "answer": true,
+          "explanation": "Le facteur 2 apparaît.",
+          "topic": "Produit",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "La parité d’une somme dépend :",
+          "choices": [
+            "du nombre de termes impairs",
+            "du nombre de termes pairs",
+            "du plus grand terme",
+            "de l’ordre des termes"
+          ],
+          "explanation": "Chaque paire d’impairs donne un pair.",
+          "topic": "Somme",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Le produit $n(n+1)$ de deux entiers consécutifs est :",
+          "choices": [
+            "toujours pair",
+            "toujours impair",
+            "pair si $n$ est pair seulement",
+            "jamais divisible par 2"
+          ],
+          "explanation": "L’un des deux est pair.",
+          "topic": "Produit",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Une quantité qui ne change pas au cours d’un jeu s’appelle un invariant.",
+          "answer": true,
+          "explanation": "La parité est souvent un invariant.",
+          "topic": "Invariant",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "La somme de $7$ nombres impairs est :",
+          "choices": [
+            "impaire",
+            "paire",
+            "nulle",
+            "ça dépend"
+          ],
+          "explanation": "7 termes impairs : nombre impair de termes impairs.",
+          "topic": "Somme",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Un damier avec un nombre impair de cases peut être recouvert par des dominos 2 × 1.",
+          "answer": false,
+          "explanation": "Les dominos recouvrent toujours un nombre pair de cases.",
+          "topic": "Pavage",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Changer le signe d’un terme $k$ dans une somme modifie cette somme de :",
+          "choices": [
+            "$2k$, un nombre pair",
+            "$k$",
+            "$1$",
+            "$k^2$"
+          ],
+          "explanation": "On passe de $+k$ à $-k$.",
+          "topic": "Invariant",
+          "difficulty": 3
+        }
+      ]
+    },
+    {
+      "title": "Parité — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Parité : pair, impair",
+      "level": "Olympiades — Gamma (1AC, 2AC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "$1 + 2 + \\dots + 20$ est :",
+          "choices": [
+            "pair",
+            "impair",
+            "premier",
+            "un carré"
+          ],
+          "explanation": "$210$, pair.",
+          "topic": "Somme",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "$2026^2 + 2027^2$ est :",
+          "choices": [
+            "impair",
+            "pair",
+            "divisible par 4",
+            "un carré"
+          ],
+          "explanation": "pair + impair.",
+          "topic": "Somme",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$n^2 - n$ est toujours pair.",
+          "answer": true,
+          "explanation": "$n(n-1)$ : deux consécutifs.",
+          "topic": "Produit",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "Peut-on écrire 100 comme somme de 7 nombres impairs ?",
+          "choices": [
+            "Non",
+            "Oui"
+          ],
+          "explanation": "Une somme de 7 impairs est impaire.",
+          "topic": "Somme",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Parmi $1, 2, \\dots, 99$, combien de nombres impairs ?",
+          "choices": [
+            "$50$",
+            "$49$",
+            "$51$",
+            "$99$"
+          ],
+          "explanation": "$1, 3, \\dots, 99$.",
+          "topic": "Dénombrement",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "On peut paver un rectangle 3 × 7 avec des dominos 2 × 1.",
+          "answer": false,
+          "explanation": "21 cases : impair.",
+          "topic": "Pavage",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Si $a$ est impair, $a^3 + a$ est :",
+          "choices": [
+            "pair",
+            "impair",
+            "premier",
+            "ça dépend"
+          ],
+          "explanation": "impair + impair.",
+          "topic": "Somme",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "Une grenouille fait des sauts de 1, 2, 3, 4 cm à gauche ou à droite. Peut-elle revenir au départ ?",
+          "choices": [
+            "Oui",
+            "Non"
+          ],
+          "explanation": "$1 - 2 - 3 + 4 = 0$ : la somme $1+2+3+4 = 10$ est paire.",
+          "topic": "Invariant",
+          "difficulty": 3
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Dans un groupe de 9 personnes, chacune peut avoir serré la main de exactement 3 autres.",
+          "answer": false,
+          "explanation": "$9 \\times 3 = 27$ est impair, mais la somme doit être paire.",
+          "topic": "Poignées de mains",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "On efface deux nombres et on écrit leur différence ($1$ à $10$ au départ). Le dernier nombre est :",
+          "choices": [
+            "impair",
+            "pair",
+            "toujours 1",
+            "toujours 0"
+          ],
+          "explanation": "$a+b$ et $a-b$ ont la même parité : la parité de la somme (55) est conservée.",
+          "topic": "Invariant",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}

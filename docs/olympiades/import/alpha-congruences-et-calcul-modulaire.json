@@ -1,0 +1,436 @@
+{
+  "theme": {
+    "title": "Congruences et calcul modulaire",
+    "titleAr": "الموافقات والحساب بترديد",
+    "levelId": "alpha",
+    "domain": "arithmetique",
+    "order": 1,
+    "stars": 2,
+    "sessions": 3,
+    "keywords": [
+      "congruence",
+      "modulo",
+      "inverse modulaire",
+      "puissances",
+      "carrés modulo",
+      "divisibilité"
+    ],
+    "competitions": [
+      "mmc-junior",
+      "ministere-national"
+    ],
+    "summary": "Les congruences se comportent comme des égalités pour $+$, $-$, $\\times$ et les puissances. Diviser n’est permis que par un nombre premier avec le module."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "2^10 modulo 11",
+      "statement": "Calculer le reste de $2^{10}$ dans la division par $11$.",
+      "hints": [
+        "$2^{10} = 1024$, ou bien $2^5 = 32 \\equiv -1 \\pmod{11}$."
+      ],
+      "solution": "$2^5 = 32 = 33 - 1 \\equiv -1 \\pmod{11}$, donc $2^{10} \\equiv 1$. **Le reste est 1.**"
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Critère de divisibilité par 9",
+      "statement": "Montrer qu’un entier est congru à la somme de ses chiffres modulo $9$.",
+      "hints": [
+        "$10 \\equiv 1 \\pmod 9$, donc $10^k \\equiv 1$."
+      ],
+      "solution": "Si $n = a_k 10^k + \\dots + a_1 10 + a_0$, comme $10^j \\equiv 1 \\pmod 9$ pour tout $j$, on a $n \\equiv a_k + \\dots + a_1 + a_0 \\pmod 9$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Une équation",
+      "statement": "Résoudre $3x \\equiv 1 \\pmod 7$.",
+      "hints": [
+        "Teste $x = 0, 1, \\dots, 6$, ou cherche l’inverse de $3$ modulo $7$."
+      ],
+      "solution": "$3 \\times 5 = 15 = 14 + 1 \\equiv 1 \\pmod 7$. Les solutions sont les $x \\equiv 5 \\pmod 7$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "5^2026 modulo 4",
+      "statement": "Quel est le reste de $5^{2026}$ dans la division par $4$ ?",
+      "hints": [
+        "$5 \\equiv 1 \\pmod 4$."
+      ],
+      "solution": "$5 \\equiv 1 \\pmod 4$, donc $5^{2026} \\equiv 1$. **Reste 1.**"
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "$23 \\pmod 6$ ?",
+      "hints": [],
+      "solution": "$5$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Reste de $-7$ modulo $5$ ?",
+      "hints": [],
+      "solution": "$3$ ($-7 = 5 \\times (-2) + 3$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : $a \\equiv b \\pmod n \\Rightarrow a^2 \\equiv b^2 \\pmod n$.",
+      "hints": [],
+      "solution": "Vrai."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "$2^6 \\pmod 7$ ?",
+      "hints": [],
+      "solution": "$64 = 63 + 1$ : $1$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Inverse de $2$ modulo $9$ ?",
+      "hints": [],
+      "solution": "$5$ ($2 \\times 5 = 10 \\equiv 1$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Chiffre des unités de $11^{2026}$ ?",
+      "hints": [],
+      "solution": "$1$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « $2x \\equiv 2 \\pmod 6$, donc $x \\equiv 1 \\pmod 6$. »",
+      "hints": [],
+      "solution": "On ne peut pas diviser par $2$ car $\\gcd(2, 6) = 2$ : $x \\equiv 1$ ou $x \\equiv 4 \\pmod 6$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Restes possibles d’un carré modulo 8 ?",
+      "hints": [],
+      "solution": "$0$, $1$ et $4$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "2^(3n) − 1",
+      "statement": "Montrer que pour tout entier naturel $n$, $7$ divise $2^{3n} - 1$.",
+      "hints": [
+        "$2^3 = 8$."
+      ],
+      "solution": "$2^{3n} = 8^n$ et $8 \\equiv 1 \\pmod 7$, donc $8^n \\equiv 1$ et $2^{3n} - 1 \\equiv 0 \\pmod 7$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "3^2026 modulo 13",
+      "statement": "Quel est le reste de $3^{2026}$ dans la division par $13$ ?",
+      "hints": [
+        "Calcule $3^3$ modulo $13$."
+      ],
+      "solution": "$3^3 = 27 = 26 + 1 \\equiv 1 \\pmod{13}$. $2026 = 3 \\times 675 + 1$, donc $3^{2026} = (3^3)^{675} \\times 3 \\equiv 3$. **Reste 3.**"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Trois carrés",
+      "statement": "Montrer qu’aucun entier de la forme $8k + 7$ n’est la somme de trois carrés d’entiers.",
+      "hints": [
+        "Les carrés modulo 8 valent $0$, $1$ ou $4$.",
+        "Liste toutes les sommes possibles de trois de ces valeurs, modulo 8."
+      ],
+      "solution": "Un carré est $\\equiv 0, 1$ ou $4 \\pmod 8$ ($(2k+1)^2 = 4k(k+1) + 1 \\equiv 1$ car $k(k+1)$ est pair). Les sommes de trois valeurs parmi $\\{0, 1, 4\\}$ donnent, modulo 8 : $0, 1, 2, 3, 4, 5, 6$ ($4+4 = 8 \\equiv 0$, $4 + 4 + 1 \\equiv 1$, $4 + 4 + 4 \\equiv 4$). Jamais $7$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Équation linéaire",
+      "statement": "Résoudre $5x \\equiv 3 \\pmod{11}$.",
+      "hints": [
+        "Cherche l’inverse de $5$ modulo $11$."
+      ],
+      "solution": "$5 \\times 9 = 45 = 44 + 1 \\equiv 1 \\pmod{11}$ : l’inverse de $5$ est $9$. En multipliant par $9$ : $x \\equiv 27 \\equiv 5 \\pmod{11}$. Vérification : $5 \\times 5 = 25 \\equiv 3$. ✓"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "n^5 − n",
+      "statement": "Montrer que pour tout entier $n$, $n^5 - n$ est divisible par $30$.",
+      "hints": [
+        "$n^5 - n = (n-1)n(n+1)(n^2 + 1)$.",
+        "Divisibilité par 2 et 3 : trois consécutifs. Par 5 : étudie $n$ modulo 5."
+      ],
+      "solution": "$n^5 - n = (n-1)n(n+1)(n^2+1)$. Le produit de trois consécutifs est divisible par 2 et par 3. Modulo 5 : si $n \\equiv 0, 1, 4$, l’un des facteurs $n$, $n - 1$, $n + 1$ est divisible par 5 ; si $n \\equiv 2$ ou $3$, $n^2 + 1 \\equiv 5 \\equiv 0$. Donc $2$, $3$ et $5$ divisent $n^5 - n$, qui est divisible par $30$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "7 divise 2^n − 1",
+      "statement": "Trouver tous les entiers naturels $n$ tels que $7$ divise $2^n - 1$.",
+      "hints": [
+        "Calcule $2^n$ modulo 7 pour $n = 1, 2, 3$."
+      ],
+      "solution": "$2^1 \\equiv 2$, $2^2 \\equiv 4$, $2^3 \\equiv 1 \\pmod 7$, puis le cycle $2, 4, 1$ recommence. $2^n \\equiv 1$ si et seulement si $n$ est un multiple de $3$. **Les solutions sont les multiples de 3.**"
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "Congruences — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Congruences et calcul modulaire",
+      "level": "Olympiades — Alpha (1BAC, 2BAC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "$a \\equiv b \\pmod n$ signifie :",
+          "choices": [
+            "$n \\mid a - b$",
+            "$a \\mid b$",
+            "$a - b = 1$",
+            "$a = nb$"
+          ],
+          "explanation": "Même reste dans la division par $n$.",
+          "topic": "Définition",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Si $a \\equiv b$ et $c \\equiv d \\pmod n$, alors $ac \\equiv bd \\pmod n$.",
+          "answer": true,
+          "explanation": "On peut multiplier les congruences.",
+          "topic": "Règles",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Si $2a \\equiv 2b \\pmod 6$, alors $a \\equiv b \\pmod 6$.",
+          "answer": false,
+          "explanation": "$a = 1$, $b = 4$ : $2 \\equiv 8$ mais $1 \\not\\equiv 4$.",
+          "topic": "Division",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "On peut « diviser » une congruence modulo $n$ par $k$ quand :",
+          "choices": [
+            "$\\gcd(k, n) = 1$",
+            "$k < n$",
+            "$k$ est pair",
+            "toujours"
+          ],
+          "explanation": "$k$ a alors un inverse modulo $n$.",
+          "topic": "Division",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "L’inverse de $3$ modulo $10$ est :",
+          "choices": [
+            "$7$",
+            "$3$",
+            "$1$",
+            "$9$"
+          ],
+          "explanation": "$21 \\equiv 1$.",
+          "topic": "Inverse",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour calculer $a^N \\pmod n$, on cherche d’abord :",
+          "choices": [
+            "une petite puissance $a^k \\equiv 1$",
+            "les diviseurs de $N$",
+            "$a^N$ en entier",
+            "le pgcd de $a$ et $N$"
+          ],
+          "explanation": "Puis on écrit $N = kq + r$.",
+          "topic": "Méthode",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Les carrés modulo 8 sont :",
+          "choices": [
+            "$0, 1, 4$",
+            "$0, 1, 2, 4$",
+            "$1, 4$",
+            "$0, 2, 4, 6$"
+          ],
+          "explanation": "$(2k+1)^2 \\equiv 1$.",
+          "topic": "Carrés",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Un nombre est congru à la somme de ses chiffres modulo $9$.",
+          "answer": true,
+          "explanation": "$10 \\equiv 1 \\pmod 9$.",
+          "topic": "Chiffres",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour montrer que $30 \\mid N$, il suffit de montrer :",
+          "choices": [
+            "$2 \\mid N$, $3 \\mid N$ et $5 \\mid N$",
+            "$6 \\mid N$",
+            "$10 \\mid N$",
+            "$15 \\mid N$ seulement"
+          ],
+          "explanation": "2, 3, 5 sont premiers entre eux deux à deux.",
+          "topic": "Méthode",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$-1 \\equiv n - 1 \\pmod n$.",
+          "answer": true,
+          "explanation": "Leur différence vaut $n$.",
+          "topic": "Définition",
+          "difficulty": 1
+        }
+      ]
+    },
+    {
+      "title": "Congruences — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Congruences et calcul modulaire",
+      "level": "Olympiades — Alpha (1BAC, 2BAC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Reste de $3^{2026}$ dans la division par $13$ :",
+          "choices": [
+            "$3$",
+            "$1$",
+            "$9$",
+            "$0$"
+          ],
+          "explanation": "$3^3 \\equiv 1$, $2026 \\equiv 1 \\pmod 3$.",
+          "topic": "Puissances",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Solution de $5x \\equiv 3 \\pmod{11}$ :",
+          "choices": [
+            "$x \\equiv 5$",
+            "$x \\equiv 3$",
+            "$x \\equiv 9$",
+            "$x \\equiv 7$"
+          ],
+          "explanation": "$25 \\equiv 3$.",
+          "topic": "Équations",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$2^{3n} - 1$ est divisible par $7$ pour tout $n$.",
+          "answer": true,
+          "explanation": "$8 \\equiv 1$.",
+          "topic": "Divisibilité",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm2",
+          "question": "$2023$ est-il la somme de trois carrés ?",
+          "choices": [
+            "Non",
+            "Oui"
+          ],
+          "explanation": "$2023 = 8 \\times 252 + 7$ : un nombre de la forme $8k+7$ n’est jamais somme de trois carrés.",
+          "topic": "Carrés",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "Reste de $10^{100}$ modulo $9$ :",
+          "choices": [
+            "$1$",
+            "$0$",
+            "$10$",
+            "$9$"
+          ],
+          "explanation": "$10 \\equiv 1$.",
+          "topic": "Puissances",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour quels $n$ a-t-on $7 \\mid 2^n - 1$ ?",
+          "choices": [
+            "les multiples de 3",
+            "les multiples de 7",
+            "les pairs",
+            "aucun"
+          ],
+          "explanation": "Cycle $2, 4, 1$.",
+          "topic": "Ordre",
+          "difficulty": 3
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$n^5 - n$ est divisible par $30$ pour tout $n$.",
+          "answer": true,
+          "explanation": "Voir l’exercice.",
+          "topic": "Divisibilité",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "Reste de $7^{2}$ modulo $8$ :",
+          "choices": [
+            "$1$",
+            "$7$",
+            "$0$",
+            "$6$"
+          ],
+          "explanation": "$49 = 48 + 1$.",
+          "topic": "Carrés",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Le chiffre des unités de $2^{2026}$ est :",
+          "choices": [
+            "$4$",
+            "$2$",
+            "$8$",
+            "$6$"
+          ],
+          "explanation": "Cycle $2, 4, 8, 6$ et $2026 \\equiv 2 \\pmod 4$.",
+          "topic": "Chiffre des unités",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "Peut-on diviser $4x \\equiv 8 \\pmod{12}$ par $4$ en gardant le module 12 ?",
+          "choices": [
+            "Non",
+            "Oui"
+          ],
+          "explanation": "$\\gcd(4, 12) \\neq 1$ : on obtient $x \\equiv 2 \\pmod 3$.",
+          "topic": "Division",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}

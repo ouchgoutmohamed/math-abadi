@@ -1,0 +1,440 @@
+{
+  "theme": {
+    "title": "Inégalités classiques : IAG, Cauchy-Schwarz, Titu",
+    "titleAr": "المتفاوتات الكلاسيكية",
+    "levelId": "elite",
+    "domain": "algebre",
+    "order": 1,
+    "stars": 3,
+    "sessions": 4,
+    "keywords": [
+      "Cauchy-Schwarz",
+      "lemme de Titu",
+      "IAG",
+      "Nesbitt",
+      "homogénéité",
+      "cas d’égalité"
+    ],
+    "competitions": [
+      "pamo",
+      "amo",
+      "ofm",
+      "imo"
+    ],
+    "summary": "Trois outils de base : l’IAG, Cauchy-Schwarz $(\\sum a_i^2)(\\sum b_i^2) \\ge (\\sum a_i b_i)^2$, et sa forme de Titu $\\sum \\frac{x_i^2}{y_i} \\ge \\frac{(\\sum x_i)^2}{\\sum y_i}$."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Cauchy-Schwarz en dimension 2",
+      "statement": "Montrer que pour tous réels $a, b, x, y$ : $(a^2 + b^2)(x^2 + y^2) \\ge (ax + by)^2$. Cas d’égalité ?",
+      "hints": [
+        "Développe la différence : il reste un carré."
+      ],
+      "solution": "$(a^2+b^2)(x^2+y^2) - (ax+by)^2 = a^2y^2 + b^2x^2 - 2abxy = (ay - bx)^2 \\ge 0$. Égalité si $ay = bx$, c’est-à-dire $(a, b)$ et $(x, y)$ proportionnels."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Lemme de Titu",
+      "statement": "Montrer que pour $x, y > 0$ et $a, b$ réels : $\\dfrac{a^2}{x} + \\dfrac{b^2}{y} \\ge \\dfrac{(a+b)^2}{x+y}$.",
+      "hints": [
+        "Applique Cauchy-Schwarz à $\\left(\\frac{a}{\\sqrt x}, \\frac{b}{\\sqrt y}\\right)$ et $(\\sqrt x, \\sqrt y)$."
+      ],
+      "solution": "Par Cauchy-Schwarz : $\\left(\\frac{a^2}{x} + \\frac{b^2}{y}\\right)(x + y) \\ge \\left(\\frac{a}{\\sqrt x}\\sqrt x + \\frac{b}{\\sqrt y}\\sqrt y\\right)^2 = (a + b)^2$. On divise par $x + y > 0$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Quotients cycliques",
+      "statement": "Montrer que pour $a, b, c > 0$ : $\\dfrac ab + \\dfrac bc + \\dfrac ca \\ge 3$.",
+      "hints": [
+        "IAG à trois nombres : leur produit vaut $1$."
+      ],
+      "solution": "Par l’IAG : $\\frac ab + \\frac bc + \\frac ca \\ge 3\\sqrt[3]{\\frac ab \\cdot \\frac bc \\cdot \\frac ca} = 3$. Égalité si $a = b = c$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Somme fixée",
+      "statement": "$x, y, z$ réels avec $x + y + z = 3$. Montrer que $x^2 + y^2 + z^2 \\ge 3$.",
+      "hints": [
+        "Cauchy-Schwarz avec $(1, 1, 1)$."
+      ],
+      "solution": "$(1 + 1 + 1)(x^2 + y^2 + z^2) \\ge (x + y + z)^2 = 9$, donc $x^2 + y^2 + z^2 \\ge 3$. Égalité pour $x = y = z = 1$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Minimum de $a^2 + b^2$ sachant $a + b = 2$ ?",
+      "hints": [],
+      "solution": "$2$ ($2(a^2+b^2) \\ge (a+b)^2$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : $(a+b+c)^2 \\le 3(a^2+b^2+c^2)$.",
+      "hints": [],
+      "solution": "Vrai (Cauchy-Schwarz avec $(1,1,1)$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "$x, y, z > 0$ avec $x + y + z = 1$ : minimum de $\\frac1x + \\frac1y + \\frac1z$ ?",
+      "hints": [],
+      "solution": "$9$ (Titu : $\\ge \\frac{(1+1+1)^2}{x+y+z}$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Cas d’égalité de Cauchy-Schwarz ?",
+      "hints": [],
+      "solution": "Les deux suites sont proportionnelles."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "$a, b, c, d > 0$ de produit $1$ : minimum de $a + b + c + d$ ?",
+      "hints": [],
+      "solution": "$4$ (IAG)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : $a^3 + b^3 \\ge a^2b + ab^2$ pour $a, b \\ge 0$.",
+      "hints": [],
+      "solution": "Vrai : la différence vaut $(a+b)(a-b)^2$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « $x + y \\ge 2\\sqrt{xy}$, donc $x + y \\ge 2$ pour tous réels $x, y$. »",
+      "hints": [],
+      "solution": "Il faut $x, y \\ge 0$ et $xy = 1$ pour conclure $x + y \\ge 2$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Maximum de $3x + 4y$ sur le cercle $x^2 + y^2 = 1$ ?",
+      "hints": [],
+      "solution": "$5$ (Cauchy-Schwarz : $(3x+4y)^2 \\le 25$)."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Inégalité de Nesbitt",
+      "statement": "Montrer que pour $a, b, c > 0$ : $\\dfrac{a}{b+c} + \\dfrac{b}{c+a} + \\dfrac{c}{a+b} \\ge \\dfrac32$.",
+      "hints": [
+        "Écris $\\dfrac{a}{b+c} = \\dfrac{a^2}{a(b+c)}$ et applique Titu.",
+        "Il reste à montrer $(a+b+c)^2 \\ge 3(ab+bc+ca)$."
+      ],
+      "solution": "Par Titu : $\\sum \\dfrac{a^2}{a(b+c)} \\ge \\dfrac{(a+b+c)^2}{2(ab+bc+ca)}$. Or $(a+b+c)^2 \\ge 3(ab+bc+ca)$ (équivaut à $a^2+b^2+c^2 \\ge ab+bc+ca$). Donc la somme est $\\ge \\frac32$. Égalité pour $a = b = c$.",
+      "grading": "Transformation en a²/(a(b+c)) : 2 pts ; Titu : 2 pts ; inégalité finale : 2 pts ; cas d’égalité : 1 pt."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Somme des inverses",
+      "statement": "$a, b, c > 0$ avec $a + b + c = 1$. Montrer que $\\dfrac1a + \\dfrac1b + \\dfrac1c \\ge 9$.",
+      "hints": [
+        "Titu avec des numérateurs égaux à $1^2$."
+      ],
+      "solution": "Titu : $\\frac{1^2}{a} + \\frac{1^2}{b} + \\frac{1^2}{c} \\ge \\frac{(1+1+1)^2}{a+b+c} = 9$. Égalité pour $a = b = c = \\frac13$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Une inégalité cyclique",
+      "statement": "Montrer que pour $a, b, c > 0$ : $\\dfrac{a^2}{b} + \\dfrac{b^2}{c} + \\dfrac{c^2}{a} \\ge a + b + c$.",
+      "hints": [
+        "Titu directement."
+      ],
+      "solution": "Titu : $\\frac{a^2}{b} + \\frac{b^2}{c} + \\frac{c^2}{a} \\ge \\frac{(a+b+c)^2}{a+b+c} = a + b + c$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Produit de sommes",
+      "statement": "Montrer que pour $x, y, z > 0$ : $(x + y + z)\\left(\\dfrac1x + \\dfrac1y + \\dfrac1z\\right) \\ge 9$.",
+      "hints": [
+        "Cauchy-Schwarz avec $(\\sqrt x, \\sqrt y, \\sqrt z)$ et $\\left(\\frac1{\\sqrt x}, \\frac1{\\sqrt y}, \\frac1{\\sqrt z}\\right)$."
+      ],
+      "solution": "Cauchy-Schwarz : $(x+y+z)\\left(\\frac1x+\\frac1y+\\frac1z\\right) \\ge \\left(\\sqrt x \\cdot \\frac1{\\sqrt x} + \\sqrt y \\cdot \\frac1{\\sqrt y} + \\sqrt z \\cdot \\frac1{\\sqrt z}\\right)^2 = 9$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 4,
+      "title": "IMO 1995",
+      "statement": "$a, b, c$ sont des réels strictement positifs avec $abc = 1$. Montrer que\n$$\\frac{1}{a^3(b+c)} + \\frac{1}{b^3(c+a)} + \\frac{1}{c^3(a+b)} \\ge \\frac32.$$",
+      "hints": [
+        "Pose $x = \\frac1a$, $y = \\frac1b$, $z = \\frac1c$ : alors $xyz = 1$.",
+        "Montre que $\\dfrac{1}{a^3(b+c)} = \\dfrac{x^2}{y+z}$.",
+        "Titu, puis IAG : $x + y + z \\ge 3\\sqrt[3]{xyz}$."
+      ],
+      "solution": "Avec $x = \\frac1a$, $y = \\frac1b$, $z = \\frac1c$ ($xyz = 1$) : $\\dfrac{1}{a^3(b+c)} = \\dfrac{x^3}{\\frac1y + \\frac1z} = \\dfrac{x^3 yz}{y+z} = \\dfrac{x^2}{y+z}$ car $xyz = 1$. Par Titu :\n$\\sum \\dfrac{x^2}{y+z} \\ge \\dfrac{(x+y+z)^2}{2(x+y+z)} = \\dfrac{x+y+z}{2} \\ge \\dfrac{3\\sqrt[3]{xyz}}{2} = \\dfrac32$.",
+      "competition": "imo",
+      "year": 1995,
+      "grading": "Changement de variable : 2 pts ; réécriture x²/(y+z) : 2 pts ; Titu : 2 pts ; IAG finale : 1 pt."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 4,
+      "title": "Racines et produits",
+      "statement": "$a, b, c \\ge 0$ avec $a + b + c = 3$. Montrer que $\\sqrt a + \\sqrt b + \\sqrt c \\ge ab + bc + ca$.",
+      "hints": [
+        "$2(ab + bc + ca) = 9 - (a^2 + b^2 + c^2)$.",
+        "Il suffit de montrer $\\sum (a^2 + 2\\sqrt a) \\ge 9$.",
+        "IAG : $a^2 + \\sqrt a + \\sqrt a \\ge 3a$."
+      ],
+      "solution": "Comme $(a+b+c)^2 = 9$, $2(ab+bc+ca) = 9 - (a^2+b^2+c^2)$. L’inégalité équivaut à $\\sum (a^2 + 2\\sqrt a) \\ge 9$. Par l’IAG, $a^2 + \\sqrt a + \\sqrt a \\ge 3\\sqrt[3]{a^2 \\cdot a} = 3a$. En sommant : $\\sum (a^2 + 2\\sqrt a) \\ge 3(a + b + c) = 9$."
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "Inégalités classiques — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Inégalités classiques : IAG, Cauchy-Schwarz, Titu",
+      "level": "Olympiades — Élite (PAMO, AMO, OFM, IMO)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Cauchy-Schwarz s’écrit :",
+          "choices": [
+            "$(\\sum a_i^2)(\\sum b_i^2) \\ge (\\sum a_ib_i)^2$",
+            "$\\sum a_ib_i \\ge \\sum a_i \\sum b_i$",
+            "$(\\sum a_i)^2 \\ge \\sum a_i^2$",
+            "$\\sum a_i^2 \\ge (\\sum a_i)^2$"
+          ],
+          "explanation": "Forme classique.",
+          "topic": "Énoncé",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Le lemme de Titu dit :",
+          "choices": [
+            "$\\sum \\frac{x_i^2}{y_i} \\ge \\frac{(\\sum x_i)^2}{\\sum y_i}$",
+            "$\\sum \\frac{x_i}{y_i} \\ge \\frac{\\sum x_i}{\\sum y_i}$",
+            "$\\sum x_i^2 \\ge \\sum y_i^2$",
+            "$\\frac{x}{y} + \\frac{y}{x} \\le 2$"
+          ],
+          "explanation": "Avec $y_i > 0$.",
+          "topic": "Énoncé",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Le cas d’égalité de Cauchy-Schwarz est la proportionnalité des deux suites.",
+          "answer": true,
+          "explanation": "Par exemple $(a, b) = k(x, y)$.",
+          "topic": "Égalité",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour appliquer Titu à $\\frac{a}{b+c}$, on écrit :",
+          "choices": [
+            "$\\frac{a^2}{a(b+c)}$",
+            "$\\frac{a}{b} + \\frac{a}{c}$",
+            "$\\frac{1}{b+c}$",
+            "$\\frac{a^2}{b^2+c^2}$"
+          ],
+          "explanation": "On fait apparaître un carré au numérateur.",
+          "topic": "Méthode",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$(a+b+c)^2 \\ge 3(ab+bc+ca)$ pour tous réels.",
+          "answer": true,
+          "explanation": "Équivaut à $a^2+b^2+c^2 \\ge ab+bc+ca$.",
+          "topic": "Classique",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Quand $abc = 1$, une substitution fréquente est :",
+          "choices": [
+            "$x = \\frac1a$, $y = \\frac1b$, $z = \\frac1c$",
+            "$a = b = c$",
+            "$a = x^2$",
+            "$a = \\sin x$"
+          ],
+          "explanation": "Elle garde $xyz = 1$ et simplifie les dénominateurs.",
+          "topic": "Méthode",
+          "difficulty": 3
+        },
+        {
+          "type": "vrai_faux",
+          "question": "On peut vérifier un cas d’égalité pour savoir si une inégalité est plausible.",
+          "answer": true,
+          "explanation": "Si l’égalité ne marche pas en $a = b = c$, il faut se méfier.",
+          "topic": "Méthode",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "$(x+y+z)\\left(\\frac1x+\\frac1y+\\frac1z\\right)$ est minorée par :",
+          "choices": [
+            "$9$",
+            "$3$",
+            "$1$",
+            "$6$"
+          ],
+          "explanation": "Cauchy-Schwarz.",
+          "topic": "Application",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "L’inégalité de Nesbitt a pour borne $\\frac32$.",
+          "answer": true,
+          "explanation": "Égalité pour $a = b = c$.",
+          "topic": "Classique",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "IAG pour obtenir $3a$ à partir de $a^2$ et $\\sqrt a$ :",
+          "choices": [
+            "$a^2 + \\sqrt a + \\sqrt a \\ge 3a$",
+            "$a^2 + a \\ge 2a$",
+            "$a^2 + 1 \\ge 2a$",
+            "$\\sqrt a + a \\ge 3a$"
+          ],
+          "explanation": "Produit $a^2 \\cdot \\sqrt a \\cdot \\sqrt a = a^3$.",
+          "topic": "Méthode",
+          "difficulty": 3
+        }
+      ]
+    },
+    {
+      "title": "Inégalités classiques — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Inégalités classiques : IAG, Cauchy-Schwarz, Titu",
+      "level": "Olympiades — Élite (PAMO, AMO, OFM, IMO)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "$a + b + c = 1$, $a, b, c > 0$ : minimum de $\\frac1a + \\frac1b + \\frac1c$ :",
+          "choices": [
+            "$9$",
+            "$3$",
+            "$1$",
+            "$\\frac13$"
+          ],
+          "explanation": "Titu.",
+          "topic": "Application",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Maximum de $x + 2y$ sur $x^2 + y^2 = 5$ :",
+          "choices": [
+            "$5$",
+            "$\\sqrt5$",
+            "$3$",
+            "$10$"
+          ],
+          "explanation": "$(x+2y)^2 \\le (1+4)(x^2+y^2) = 25$.",
+          "topic": "Cauchy-Schwarz",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$\\frac{a^2}{b} + \\frac{b^2}{c} + \\frac{c^2}{a} \\ge a + b + c$ pour $a, b, c > 0$.",
+          "answer": true,
+          "explanation": "Titu.",
+          "topic": "Application",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "Pour $a = b = c = 1$, la somme de Nesbitt vaut-elle $\\frac32$ ?",
+          "choices": [
+            "Oui",
+            "Non"
+          ],
+          "explanation": "$3 \\times \\frac12$.",
+          "topic": "Égalité",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "$x + y + z = 6$ : minimum de $x^2 + y^2 + z^2$ :",
+          "choices": [
+            "$12$",
+            "$36$",
+            "$6$",
+            "$18$"
+          ],
+          "explanation": "$\\ge \\frac{36}{3}$.",
+          "topic": "Application",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$\\frac ab + \\frac bc + \\frac ca \\ge 3$ pour $a, b, c > 0$.",
+          "answer": true,
+          "explanation": "IAG.",
+          "topic": "Application",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Dans IMO 1995, après substitution, chaque terme devient :",
+          "choices": [
+            "$\\frac{x^2}{y+z}$",
+            "$\\frac{x}{y+z}$",
+            "$\\frac{x^3}{y+z}$",
+            "$\\frac{1}{x^2}$"
+          ],
+          "explanation": "$x^3yz/(y+z)$ avec $xyz = 1$.",
+          "topic": "Substitution",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "$a + b + c = 3$ ($a, b, c \\ge 0$) : maximum de $ab + bc + ca$ :",
+          "choices": [
+            "$3$",
+            "$9$",
+            "$\\frac94$",
+            "$1$"
+          ],
+          "explanation": "$(a+b+c)^2 \\ge 3(ab+bc+ca)$.",
+          "topic": "Application",
+          "difficulty": 3
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$a^3 + b^3 \\ge a^2b + ab^2$ pour $a, b \\ge 0$.",
+          "answer": true,
+          "explanation": "$(a+b)(a-b)^2 \\ge 0$.",
+          "topic": "Classique",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "Le minimum de $\\frac{1}{a^3(b+c)} + \\dots$ (IMO 1995) est-il atteint ?",
+          "choices": [
+            "Oui, pour $a = b = c = 1$",
+            "Non"
+          ],
+          "explanation": "$3 \\times \\frac12 = \\frac32$.",
+          "topic": "Égalité",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}

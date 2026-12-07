@@ -1,0 +1,441 @@
+{
+  "theme": {
+    "title": "Chasse aux angles",
+    "titleAr": "تتبع الزوايا",
+    "levelId": "beta",
+    "domain": "geometrie",
+    "order": 1,
+    "stars": 1,
+    "sessions": 2,
+    "keywords": [
+      "angles",
+      "parallèles",
+      "triangle isocèle",
+      "somme des angles",
+      "angle inscrit",
+      "bissectrice"
+    ],
+    "competitions": [
+      "mmc-junior",
+      "ministere-regional",
+      "ministere-national"
+    ],
+    "summary": "Nommer les angles inconnus, écrire toutes les égalités (somme des angles, isocèle, parallèles) et les combiner jusqu’à la réponse."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Troisième angle",
+      "statement": "Dans un triangle $ABC$, $\\widehat{A} = 50^\\circ$ et $\\widehat{B} = 60^\\circ$. Calculer $\\widehat{C}$.",
+      "hints": [
+        "La somme des angles d’un triangle vaut $180^circ$."
+      ],
+      "solution": "$\\widehat{C} = 180^\\circ - 50^\\circ - 60^\\circ = 70^\\circ$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Triangle isocèle",
+      "statement": "Le triangle $ABC$ est isocèle en $A$ avec $\\widehat{A} = 40^\\circ$. Calculer $\\widehat{B}$ et $\\widehat{C}$.",
+      "hints": [
+        "Les angles à la base d’un triangle isocèle sont égaux."
+      ],
+      "solution": "$\\widehat{B} = \\widehat{C}$ et $2\\widehat{B} = 180^\\circ - 40^\\circ = 140^\\circ$, donc $\\widehat{B} = \\widehat{C} = 70^\\circ$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Droites parallèles",
+      "statement": "Deux droites parallèles sont coupées par une sécante. L’un des angles formés mesure $65^\\circ$. Quelles sont les mesures possibles des autres angles ?",
+      "hints": [
+        "Pense aux angles alternes-internes, correspondants et supplémentaires."
+      ],
+      "solution": "Les 8 angles formés mesurent soit $65^\\circ$ (opposés, alternes, correspondants), soit $180^\\circ - 65^\\circ = 115^\\circ$ (supplémentaires)."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Pentagone",
+      "statement": "Quelle est la somme des angles d’un pentagone convexe ?",
+      "hints": [
+        "Découpe le pentagone en triangles à partir d’un sommet."
+      ],
+      "solution": "Depuis un sommet, on découpe le pentagone en $3$ triangles : $3 \\times 180^\\circ = 540^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Supplémentaire d’un angle de $35^\\circ$ ?",
+      "hints": [],
+      "solution": "$145^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Somme des angles d’un quadrilatère convexe ?",
+      "hints": [],
+      "solution": "$360^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Mesure de chaque angle d’un triangle équilatéral ?",
+      "hints": [],
+      "solution": "$60^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Dans un triangle, $\\widehat{A} = 40^\\circ$ et $\\widehat{B} = 75^\\circ$. Mesure de l’angle extérieur en $C$ ?",
+      "hints": [],
+      "solution": "$40^\\circ + 75^\\circ = 115^\\circ$ (somme des deux angles non adjacents)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : un triangle peut avoir deux angles obtus.",
+      "hints": [],
+      "solution": "Faux : leur somme dépasserait $180^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Triangle rectangle avec un angle aigu de $32^\\circ$ : l’autre angle aigu ?",
+      "hints": [],
+      "solution": "$58^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Angle intérieur d’un hexagone régulier ?",
+      "hints": [],
+      "solution": "$120^\\circ$ (somme $720^\\circ$, divisée par 6)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « $ABC$ est isocèle en $A$ avec $\\widehat{B} = 50^\\circ$, donc $\\widehat{A} = 50^\\circ$. »",
+      "hints": [],
+      "solution": "C’est $\\widehat{C}$ qui vaut $50^\\circ$ ; $\\widehat{A} = 180^\\circ - 100^\\circ = 80^\\circ$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Trapèze",
+      "statement": "$ABCD$ est un trapèze de bases $[AB]$ et $[CD]$ (avec $(AB) \\parallel (CD)$) et $\\widehat{DAB} = 70^\\circ$. Calculer $\\widehat{ADC}$.",
+      "hints": [
+        "Les angles $\\widehat{DAB}$ et $\\widehat{ADC}$ sont situés « du même côté » de la sécante $(AD)$."
+      ],
+      "solution": "$(AB) \\parallel (CD)$ et $(AD)$ est une sécante : les angles $\\widehat{DAB}$ et $\\widehat{ADC}$ sont intérieurs du même côté, donc supplémentaires. $\\widehat{ADC} = 180^\\circ - 70^\\circ = 110^\\circ$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Le triangle d’or",
+      "statement": "$ABC$ est isocèle en $A$ avec $\\widehat{A} = 36^\\circ$. La bissectrice de $\\widehat{B}$ coupe $[AC]$ en $D$. Montrer que les triangles $ABD$ et $BCD$ sont isocèles.",
+      "hints": [
+        "Calcule d’abord $\\widehat{B}$ et $\\widehat{C}$, puis $\\widehat{ABD}$ et $\\widehat{DBC}$.",
+        "Dans $BCD$, calcule $\\widehat{BDC}$."
+      ],
+      "solution": "$\\widehat{B} = \\widehat{C} = (180^\\circ - 36^\\circ)/2 = 72^\\circ$, donc $\\widehat{ABD} = \\widehat{DBC} = 36^\\circ$.\n- Dans $ABD$ : $\\widehat{A} = \\widehat{ABD} = 36^\\circ$, donc $ABD$ est isocèle en $D$ ($DA = DB$).\n- Dans $BCD$ : $\\widehat{BDC} = 180^\\circ - 36^\\circ - 72^\\circ = 72^\\circ = \\widehat{C}$, donc $BCD$ est isocèle en $B$ ($BD = BC$)."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Angle dans un demi-cercle",
+      "statement": "$[AB]$ est un diamètre d’un cercle de centre $O$, et $M$ un point du cercle distinct de $A$ et $B$. Montrer que $\\widehat{AMB} = 90^\\circ$.",
+      "hints": [
+        "$OA = OM = OB$ : quels triangles sont isocèles ?",
+        "Note $\\alpha = \\widehat{OAM}$ et $\\beta = \\widehat{OBM}$, puis écris la somme des angles de $AMB$."
+      ],
+      "solution": "$OA = OM$ et $OB = OM$ : les triangles $OAM$ et $OBM$ sont isocèles en $O$, donc $\\widehat{OMA} = \\alpha$ et $\\widehat{OMB} = \\beta$. Dans $AMB$ : $\\alpha + \\beta + (\\alpha + \\beta) = 180^\\circ$, donc $\\widehat{AMB} = \\alpha + \\beta = 90^\\circ$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Médiane égale à la moitié du côté",
+      "statement": "Dans un triangle $ABC$, $M$ est le milieu de $[BC]$ et $MA = MB$. Montrer que le triangle est rectangle en $A$.",
+      "hints": [
+        "Les triangles $MAB$ et $MAC$ sont isocèles en $M$."
+      ],
+      "solution": "$MA = MB = MC$. $MAB$ est isocèle en $M$ : $\\widehat{MAB} = \\widehat{B} = x$. $MAC$ aussi : $\\widehat{MAC} = \\widehat{C} = y$. Dans $ABC$ : $\\widehat{A} + x + y = 180^\\circ$ avec $\\widehat{A} = x + y$, donc $2(x+y) = 180^\\circ$ et $\\widehat{A} = 90^\\circ$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Angle entre deux bissectrices",
+      "statement": "Dans un triangle $ABC$, les bissectrices de $\\widehat{B}$ et $\\widehat{C}$ se coupent en $I$. Montrer que $\\widehat{BIC} = 90^\\circ + \\dfrac{\\widehat{A}}{2}$.",
+      "hints": [
+        "Dans le triangle $BIC$, les angles en $B$ et $C$ valent $\\widehat{B}/2$ et $\\widehat{C}/2$."
+      ],
+      "solution": "$\\widehat{BIC} = 180^\\circ - \\dfrac{\\widehat{B}}{2} - \\dfrac{\\widehat{C}}{2} = 180^\\circ - \\dfrac{180^\\circ - \\widehat{A}}{2} = 90^\\circ + \\dfrac{\\widehat{A}}{2}$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Hauteur et bissectrice",
+      "statement": "$ABC$ est un triangle dont les angles $\\widehat{B}$ et $\\widehat{C}$ sont aigus, avec $\\widehat{B} > \\widehat{C}$. $H$ est le pied de la hauteur issue de $A$ et $D$ le point où la bissectrice de $\\widehat{A}$ coupe $[BC]$. Montrer que $\\widehat{HAD} = \\dfrac{\\widehat{B} - \\widehat{C}}{2}$.",
+      "hints": [
+        "Dans le triangle rectangle $ABH$, $\\widehat{BAH} = 90^\\circ - \\widehat{B}$.",
+        "$\\widehat{BAD} = \\widehat{A}/2$ et $\\widehat{HAD} = \\widehat{BAD} - \\widehat{BAH}$.",
+        "Remplace $\\widehat{A}$ par $180^\\circ - \\widehat{B} - \\widehat{C}$."
+      ],
+      "solution": "$\\widehat{BAH} = 90^\\circ - \\widehat{B}$ et $\\widehat{BAD} = \\dfrac{\\widehat{A}}{2} = 90^\\circ - \\dfrac{\\widehat{B} + \\widehat{C}}{2}$. Comme $\\widehat{B} > \\widehat{C}$, $\\widehat{BAD} > \\widehat{BAH}$ et\n$\\widehat{HAD} = \\widehat{BAD} - \\widehat{BAH} = \\widehat{B} - \\dfrac{\\widehat{B} + \\widehat{C}}{2} = \\dfrac{\\widehat{B} - \\widehat{C}}{2}$."
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "Chasse aux angles — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Chasse aux angles",
+      "level": "Olympiades — Bêta (3AC, TC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "La somme des angles d’un triangle vaut :",
+          "choices": [
+            "$180^\\circ$",
+            "$360^\\circ$",
+            "$90^\\circ$",
+            "$270^\\circ$"
+          ],
+          "explanation": "Résultat de base de la chasse aux angles.",
+          "topic": "Triangle",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "La somme des angles d’un polygone convexe à $n$ côtés vaut :",
+          "choices": [
+            "$(n-2) \\times 180^\\circ$",
+            "$n \\times 180^\\circ$",
+            "$(n-1) \\times 180^\\circ$",
+            "$360^\\circ$"
+          ],
+          "explanation": "On le découpe en $n-2$ triangles depuis un sommet.",
+          "topic": "Polygones",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Deux angles alternes-internes formés par deux parallèles et une sécante sont égaux.",
+          "answer": true,
+          "explanation": "C’est la propriété des parallèles.",
+          "topic": "Parallèles",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "L’angle extérieur d’un triangle est égal :",
+          "choices": [
+            "à la somme des deux angles intérieurs non adjacents",
+            "à l’angle intérieur adjacent",
+            "à la différence des deux autres angles",
+            "à $180^\\circ$"
+          ],
+          "explanation": "$180^\\circ - \\widehat{C} = \\widehat{A} + \\widehat{B}$.",
+          "topic": "Angle extérieur",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Dans un triangle isocèle, les deux angles à la base sont égaux.",
+          "answer": true,
+          "explanation": "Et réciproquement : deux angles égaux donnent un triangle isocèle.",
+          "topic": "Isocèle",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Un angle inscrit dans un demi-cercle (qui intercepte un diamètre) mesure :",
+          "choices": [
+            "$90^\\circ$",
+            "$180^\\circ$",
+            "$45^\\circ$",
+            "$60^\\circ$"
+          ],
+          "explanation": "Voir l’exercice du demi-cercle.",
+          "topic": "Cercle",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Première chose à faire dans un exercice de chasse aux angles :",
+          "choices": [
+            "nommer les angles inconnus et écrire les égalités connues",
+            "mesurer la figure au rapporteur",
+            "calculer des longueurs",
+            "chercher un triangle rectangle"
+          ],
+          "explanation": "On pose des inconnues ($x$, $y$…) puis on écrit les relations.",
+          "topic": "Méthode",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Si $\\widehat{BIC} = 90^\\circ + \\widehat{A}/2$, alors $I$ est forcément le centre du cercle inscrit.",
+          "answer": false,
+          "explanation": "La formule est une conséquence, pas une caractérisation : d’autres points ont cette propriété.",
+          "topic": "Logique",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "Deux angles « du même côté » d’une sécante coupant deux parallèles (intérieurs) sont :",
+          "choices": [
+            "supplémentaires",
+            "égaux",
+            "complémentaires",
+            "quelconques"
+          ],
+          "explanation": "Leur somme vaut $180^\\circ$.",
+          "topic": "Parallèles",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Dans un triangle rectangle, les deux angles aigus sont complémentaires.",
+          "answer": true,
+          "explanation": "Leur somme vaut $90^\\circ$.",
+          "topic": "Triangle",
+          "difficulty": 1
+        }
+      ]
+    },
+    {
+      "title": "Chasse aux angles — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Chasse aux angles",
+      "level": "Olympiades — Bêta (3AC, TC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Triangle isocèle en $A$ avec $\\widehat{B} = 65^\\circ$. $\\widehat{A}$ vaut :",
+          "choices": [
+            "$50^\\circ$",
+            "$65^\\circ$",
+            "$115^\\circ$",
+            "$25^\\circ$"
+          ],
+          "explanation": "$180^\\circ - 2 \\times 65^\\circ = 50^\\circ$.",
+          "topic": "Isocèle",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Angle intérieur d’un octogone régulier :",
+          "choices": [
+            "$135^\\circ$",
+            "$120^\\circ$",
+            "$140^\\circ$",
+            "$150^\\circ$"
+          ],
+          "explanation": "$(8-2) \\times 180^\\circ / 8 = 135^\\circ$.",
+          "topic": "Polygones",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Un polygone régulier a des angles de $150^\\circ$. Nombre de côtés :",
+          "choices": [
+            "$12$",
+            "$10$",
+            "$15$",
+            "$8$"
+          ],
+          "explanation": "Angle extérieur $30^\\circ$ et $360/30 = 12$.",
+          "topic": "Polygones",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Dans un triangle, si $\\widehat{A} = 100^\\circ$, alors $\\widehat{BIC} = 140^\\circ$ ($I$ centre du cercle inscrit).",
+          "answer": true,
+          "explanation": "$90^\\circ + 50^\\circ = 140^\\circ$.",
+          "topic": "Bissectrices",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Angles d’un triangle proportionnels à $1, 2, 3$. Le plus grand vaut :",
+          "choices": [
+            "$90^\\circ$",
+            "$60^\\circ$",
+            "$120^\\circ$",
+            "$100^\\circ$"
+          ],
+          "explanation": "$6k = 180^\\circ$, $k = 30^\\circ$, le plus grand vaut $3k$.",
+          "topic": "Équations",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "Un triangle peut-il avoir des angles $x$, $2x$ et $3x$ avec $x = 40^\\circ$ ?",
+          "choices": [
+            "Non",
+            "Oui"
+          ],
+          "explanation": "$x + 2x + 3x = 240^\\circ \\neq 180^\\circ$.",
+          "topic": "Triangle",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "$ABCD$ trapèze de bases $[AB]$, $[CD]$ : $\\widehat{A} = 75^\\circ$. $\\widehat{D}$ vaut :",
+          "choices": [
+            "$105^\\circ$",
+            "$75^\\circ$",
+            "$95^\\circ$",
+            "$15^\\circ$"
+          ],
+          "explanation": "Supplémentaires : $180^\\circ - 75^\\circ$.",
+          "topic": "Parallèles",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Si $MA = MB = MC$ avec $M$ milieu de $[BC]$, alors $ABC$ est rectangle en $A$.",
+          "answer": true,
+          "explanation": "Voir l’exercice de la médiane.",
+          "topic": "Cercle",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Triangle isocèle en $A$ avec $\\widehat{A} = 36^\\circ$ : $\\widehat{B}$ vaut :",
+          "choices": [
+            "$72^\\circ$",
+            "$36^\\circ$",
+            "$54^\\circ$",
+            "$144^\\circ$"
+          ],
+          "explanation": "$(180^\\circ - 36^\\circ)/2$.",
+          "topic": "Isocèle",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Angle entre la hauteur et la bissectrice issues de $A$, si $\\widehat{B} = 70^\\circ$ et $\\widehat{C} = 40^\\circ$ :",
+          "choices": [
+            "$15^\\circ$",
+            "$30^\\circ$",
+            "$55^\\circ$",
+            "$20^\\circ$"
+          ],
+          "explanation": "$(70^\\circ - 40^\\circ)/2 = 15^\\circ$.",
+          "topic": "Hauteur et bissectrice",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,438 @@
+{
+  "theme": {
+    "title": "Invariants et monovariants",
+    "titleAr": "اللامتغيرات والمتغيرات الرتيبة",
+    "levelId": "alpha",
+    "domain": "combinatoire",
+    "order": 4,
+    "stars": 2,
+    "sessions": 3,
+    "keywords": [
+      "invariant",
+      "monovariant",
+      "parité",
+      "coloriage",
+      "processus",
+      "opérations"
+    ],
+    "competitions": [
+      "mmc-junior",
+      "ministere-national"
+    ],
+    "summary": "Face à un processus (opérations répétées), on cherche une quantité qui ne change pas (invariant) ou qui varie toujours dans le même sens (monovariant)."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Toujours la même somme",
+      "statement": "On écrit $1, 2, \\dots, 20$ au tableau. À chaque étape, on efface deux nombres $a$ et $b$ et on écrit $a + b$. Quel est le dernier nombre ?",
+      "hints": [
+        "Qu’est-ce qui ne change pas d’une étape à l’autre ?"
+      ],
+      "solution": "La somme de tous les nombres écrits est invariante. Elle vaut $\\frac{20 \\times 21}{2} = 210$. Le dernier nombre est **210**."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Avec des différences",
+      "statement": "Même tableau ($1$ à $20$), mais on remplace $a$ et $b$ par $|a - b|$. Le dernier nombre est-il pair ou impair ?",
+      "hints": [
+        "$a + b$ et $|a - b|$ ont la même parité."
+      ],
+      "solution": "Remplacer $a, b$ par $|a - b|$ change la somme de $a + b - |a-b| = 2\\min(a, b)$, un nombre pair : la parité de la somme est invariante. Au départ $210$ est pair, donc le dernier nombre est **pair**."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Échiquier amputé",
+      "statement": "On retire deux coins opposés d’un échiquier $8 \\times 8$. Peut-on recouvrir les 62 cases restantes par 31 dominos $2 \\times 1$ ?",
+      "hints": [
+        "Chaque domino couvre une case blanche et une case noire.",
+        "Deux coins opposés ont-ils la même couleur ?"
+      ],
+      "solution": "Chaque domino couvre une case de chaque couleur. Deux coins opposés ont la même couleur : il reste 30 cases d’une couleur et 32 de l’autre. 31 dominos couvriraient 31 cases de chaque couleur. **Impossible.**"
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Tablette de chocolat",
+      "statement": "Une tablette de chocolat a $4 \\times 6$ carrés. On casse un morceau en deux le long d’une ligne. Combien de cassures faut-il pour obtenir les 24 carrés séparés ?",
+      "hints": [
+        "Que devient le nombre de morceaux à chaque cassure ?"
+      ],
+      "solution": "Chaque cassure augmente le nombre de morceaux de 1. On passe de 1 à 24 morceaux : **23 cassures**, quel que soit l’ordre."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Tablette $3 \\times 5$ : nombre de cassures ?",
+      "hints": [],
+      "solution": "14."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : remplacer $a, b$ par $a + b$ conserve la parité de la somme.",
+      "hints": [],
+      "solution": "Vrai (la somme elle-même est conservée)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "On remplace $a, b$ par $a + b - 1$, en partant de $1, \\dots, 10$. Dernier nombre ?",
+      "hints": [],
+      "solution": "La somme diminue de 1 à chaque étape (9 étapes) : $55 - 9 = 46$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Un invariant est une quantité qui…",
+      "hints": [],
+      "solution": "…ne change pas au cours du processus."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Un monovariant est une quantité qui…",
+      "hints": [],
+      "solution": "…varie toujours dans le même sens (croît ou décroît)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "On a 2026 jetons. On peut retirer 2 jetons ou en ajouter 4. Peut-on arriver à 2027 jetons ?",
+      "hints": [],
+      "solution": "Non : la parité du nombre de jetons ne change jamais."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « Une quantité entière augmente strictement à chaque étape, donc le processus s’arrête. »",
+      "hints": [],
+      "solution": "Il faut aussi qu’elle soit bornée (par exemple, entière et majorée)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Nombre de cases noires d’un échiquier $8 \\times 8$ ?",
+      "hints": [],
+      "solution": "32."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Différences jusqu’à zéro ?",
+      "statement": "On écrit $1, 2, \\dots, 2026$. On remplace deux nombres par leur différence (positive). Peut-on terminer avec le seul nombre $0$ ?",
+      "hints": [
+        "La parité de la somme est-elle conservée ?",
+        "Calcule la parité de $1 + 2 + \\dots + 2026$."
+      ],
+      "solution": "La parité de la somme est invariante (voir le « bon départ »). $1 + \\dots + 2026 = 1013 \\times 2027$, produit de deux impairs : impair. Le dernier nombre est impair, il ne peut pas être $0$. **Non.**"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Les pièces",
+      "statement": "9 pièces sont posées côté pile. Un coup consiste à retourner exactement 2 pièces. Peut-on obtenir les 9 pièces côté face ?",
+      "hints": [
+        "Comment évolue le nombre de pièces côté face à chaque coup ?"
+      ],
+      "solution": "À chaque coup, le nombre de faces change de $+2$, $0$ ou $-2$ : sa parité est invariante. Il vaut $0$ au départ (pair), il ne peut jamais valoir $9$. **Non.**"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Ajouter 3, retirer 6",
+      "statement": "On part du nombre $7$. À chaque étape, on peut ajouter $3$ ou retirer $6$. Peut-on atteindre $2027$ ?",
+      "hints": [
+        "Regarde le reste dans la division par 3."
+      ],
+      "solution": "Ajouter 3 ou retirer 6 ne change pas le reste modulo 3. $7 \\equiv 1 \\pmod 3$ mais $2027 = 2025 + 2 \\equiv 2 \\pmod 3$. **Non.**"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Tétrominos droits",
+      "statement": "Peut-on paver un carré $10 \\times 10$ avec des pièces $1 \\times 4$ (droites, horizontales ou verticales) ?",
+      "hints": [
+        "Numérote les lignes et colonnes de $0$ à $9$ et colorie la case $(i, j)$ avec la couleur $(i + j) \\bmod 4$.",
+        "Une pièce 1 × 4 couvre une case de chaque couleur.",
+        "Compte les cases de chaque couleur."
+      ],
+      "solution": "Avec la couleur $(i + j) \\bmod 4$, une pièce $1 \\times 4$ couvre 4 cases consécutives d’une ligne ou d’une colonne, donc une case de chaque couleur. Un pavage demanderait autant de cases de chaque couleur (25). Or, en comptant (les indices $0..9$ ont 3, 3, 2, 2 représentants de restes $0, 1, 2, 3$), la couleur 0 a $9 + 6 + 4 + 6 = 25$ cases et la couleur 1 en a $9 + 9 + 4 + 4 = 26$. **Impossible.**"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "a + b + ab",
+      "statement": "On écrit $1, 2, \\dots, 10$. On remplace deux nombres $a$ et $b$ par $a + b + ab$. Quel est le dernier nombre ?",
+      "hints": [
+        "$a + b + ab = (1+a)(1+b) - 1$.",
+        "Regarde le produit des $(1 + x)$ pour tous les nombres $x$ écrits."
+      ],
+      "solution": "$1 + (a + b + ab) = (1+a)(1+b)$ : le produit $\\prod (1 + x)$ sur tous les nombres écrits est invariant. Au départ il vaut $2 \\times 3 \\times \\dots \\times 11 = 11!$. À la fin, il reste un nombre $N$ avec $1 + N = 11!$. **Le dernier nombre est $11! - 1 = 39\\,916\\,799$.**"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Ennemis",
+      "statement": "Dans un groupe, chaque personne a au plus 3 ennemis (l’inimitié est réciproque). Montrer qu’on peut répartir le groupe en deux équipes de sorte que chacun ait au plus un ennemi dans sa propre équipe.",
+      "hints": [
+        "Pars d’une répartition quelconque et compte les paires d’ennemis dans une même équipe.",
+        "Si quelqu’un a au moins 2 ennemis dans son équipe, change-le d’équipe : que devient ce nombre ?"
+      ],
+      "solution": "Partons d’une répartition quelconque et notons $E$ le nombre de paires d’ennemis dans une même équipe. Si une personne a au moins 2 ennemis dans son équipe, elle en a au plus 1 dans l’autre : en la changeant d’équipe, $E$ diminue d’au moins 1. Comme $E$ est un entier positif, cela ne peut pas durer indéfiniment : on arrive à une répartition où chacun a au plus un ennemi dans son équipe."
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "Invariants — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Invariants et monovariants",
+      "level": "Olympiades — Alpha (1BAC, 2BAC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Un invariant est :",
+          "choices": [
+            "une quantité qui ne change pas",
+            "une quantité qui augmente",
+            "la réponse du problème",
+            "une opération"
+          ],
+          "explanation": "On le cherche pour prouver une impossibilité.",
+          "topic": "Définition",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Un monovariant sert surtout à prouver :",
+          "choices": [
+            "qu’un processus s’arrête",
+            "qu’un processus est cyclique",
+            "une égalité",
+            "une formule"
+          ],
+          "explanation": "Une quantité entière positive qui décroît finit par s’arrêter.",
+          "topic": "Monovariant",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Pour prouver qu’un état est inatteignable, il suffit d’un invariant qui prend des valeurs différentes au départ et dans cet état.",
+          "answer": true,
+          "explanation": "C’est le schéma classique.",
+          "topic": "Méthode",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Invariants les plus fréquents :",
+          "choices": [
+            "la parité, un reste modulo n, une somme, un coloriage",
+            "les angles",
+            "les dérivées",
+            "les aires seulement"
+          ],
+          "explanation": "À essayer en premier.",
+          "topic": "Méthode",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Remplacer $a, b$ par $|a - b|$ conserve la somme.",
+          "answer": false,
+          "explanation": "Seule sa parité est conservée.",
+          "topic": "Parité",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Un domino 2 × 1 couvre toujours :",
+          "choices": [
+            "une case blanche et une noire",
+            "deux cases blanches",
+            "deux cases noires",
+            "cela dépend"
+          ],
+          "explanation": "Deux cases voisines ont des couleurs différentes.",
+          "topic": "Coloriage",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Un processus dont un entier positif diminue strictement à chaque étape s’arrête.",
+          "answer": true,
+          "explanation": "On ne peut pas descendre indéfiniment dans les entiers positifs.",
+          "topic": "Monovariant",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour $a, b \\mapsto a + b + ab$, l’invariant utile est :",
+          "choices": [
+            "le produit des $(1 + x)$",
+            "la somme",
+            "la parité",
+            "le maximum"
+          ],
+          "explanation": "$(1+a)(1+b) - 1$.",
+          "topic": "Invariant",
+          "difficulty": 3
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Le nombre de cassures d’une tablette dépend de l’ordre des cassures.",
+          "answer": false,
+          "explanation": "Il vaut toujours (nombre de carrés − 1).",
+          "topic": "Monovariant",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour les pièces 1 × 4, le coloriage utile est :",
+          "choices": [
+            "$(i + j) \\bmod 4$",
+            "en damier",
+            "par lignes",
+            "aléatoire"
+          ],
+          "explanation": "Chaque pièce couvre une case de chaque couleur.",
+          "topic": "Coloriage",
+          "difficulty": 3
+        }
+      ]
+    },
+    {
+      "title": "Invariants — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Invariants et monovariants",
+      "level": "Olympiades — Alpha (1BAC, 2BAC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "$1$ à $10$, on remplace $a, b$ par $a + b$ : dernier nombre ?",
+          "choices": [
+            "$55$",
+            "$10$",
+            "$45$",
+            "$100$"
+          ],
+          "explanation": "La somme est invariante.",
+          "topic": "Somme",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm2",
+          "question": "Échiquier 8 × 8 sans deux coins opposés : pavable par des dominos ?",
+          "choices": [
+            "Non",
+            "Oui"
+          ],
+          "explanation": "30 cases d’une couleur, 32 de l’autre.",
+          "topic": "Coloriage",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Tablette $5 \\times 8$ : nombre de cassures ?",
+          "choices": [
+            "$39$",
+            "$40$",
+            "$13$",
+            "$12$"
+          ],
+          "explanation": "$40 - 1$.",
+          "topic": "Monovariant",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "On part de 7, on ajoute 3 ou on retire 6 : on peut atteindre 2026.",
+          "answer": true,
+          "explanation": "$2026 \\equiv 1 \\pmod 3$ comme $7$ (et on y arrive en ajoutant 3).",
+          "topic": "Modulo",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm2",
+          "question": "7 pièces côté pile, on retourne 2 pièces à chaque coup : peut-on avoir 7 faces ?",
+          "choices": [
+            "Non",
+            "Oui"
+          ],
+          "explanation": "Le nombre de faces reste pair.",
+          "topic": "Parité",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "$1, 2, 3$ : on remplace $a, b$ par $a + b + ab$. Dernier nombre ?",
+          "choices": [
+            "$23$",
+            "$11$",
+            "$24$",
+            "$6$"
+          ],
+          "explanation": "$2 \\times 3 \\times 4 - 1$.",
+          "topic": "Invariant",
+          "difficulty": 3
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Un carré $6 \\times 6$ peut être pavé par des pièces $1 \\times 4$.",
+          "answer": false,
+          "explanation": "Avec la couleur $(i+j) \\bmod 4$, on compte 9, 10, 9 et 8 cases de chaque couleur : elles ne sont pas équilibrées.",
+          "topic": "Coloriage",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "$1$ à $2026$, on remplace deux nombres par leur différence : le dernier nombre est :",
+          "choices": [
+            "impair",
+            "pair",
+            "zéro",
+            "toujours 1"
+          ],
+          "explanation": "$1013 \\times 2027$ est impair.",
+          "topic": "Parité",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Un monovariant entier positif qui baisse de 1 au moins à chaque étape, valant 100 au départ, garantit l’arrêt en au plus :",
+          "choices": [
+            "100 étapes",
+            "50 étapes",
+            "1 étape",
+            "aucune limite"
+          ],
+          "explanation": "Il ne peut pas descendre sous 0.",
+          "topic": "Monovariant",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "Dans la répartition des ennemis, changer d’équipe une personne qui a 2 ennemis dans son équipe fait-il baisser le nombre de paires d’ennemis ?",
+          "choices": [
+            "Oui",
+            "Non"
+          ],
+          "explanation": "Elle en a au plus 1 dans l’autre équipe.",
+          "topic": "Monovariant",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}

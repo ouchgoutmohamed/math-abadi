@@ -1,0 +1,444 @@
+{
+  "theme": {
+    "title": "Cocyclicité et chasse aux angles (niveau IMO)",
+    "titleAr": "التداور وتتبع الزوايا",
+    "levelId": "elite",
+    "domain": "geometrie",
+    "order": 1,
+    "stars": 3,
+    "sessions": 4,
+    "keywords": [
+      "points cocycliques",
+      "angle inscrit",
+      "quadrilatère inscriptible",
+      "orthocentre",
+      "tangente",
+      "pôle sud"
+    ],
+    "competitions": [
+      "pamo",
+      "amo",
+      "ofm",
+      "imo"
+    ],
+    "summary": "Deux outils : l’angle inscrit (moitié de l’angle au centre) et le critère de cocyclicité (angles égaux qui interceptent le même segment, ou angles opposés supplémentaires)."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Quadrilatère inscrit",
+      "statement": "Montrer que si un quadrilatère convexe $ABCD$ est inscrit dans un cercle, alors $\\widehat{A} + \\widehat{C} = 180^\\circ$.",
+      "hints": [
+        "Utilise les angles au centre qui interceptent les arcs $BCD$ et $BAD$."
+      ],
+      "solution": "Soit $O$ le centre. $\\widehat{A}$ intercepte l’arc $BCD$ et vaut la moitié de l’angle au centre correspondant ; $\\widehat{C}$ intercepte l’arc $BAD$. Les deux angles au centre ont pour somme $360^\\circ$, donc $\\widehat{A} + \\widehat{C} = \\frac{360^\\circ}{2} = 180^\\circ$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Angle inscrit",
+      "statement": "Un angle au centre mesure $110^\\circ$. Combien mesure un angle inscrit qui intercepte le même arc ?",
+      "hints": [
+        "Angle inscrit = moitié de l’angle au centre."
+      ],
+      "solution": "$55^\\circ$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Pieds de hauteurs",
+      "statement": "Dans un triangle $ABC$, $E$ et $F$ sont les pieds des hauteurs issues de $B$ et de $C$. Montrer que $B$, $C$, $E$, $F$ sont cocycliques.",
+      "hints": [
+        "Que valent $\\widehat{BEC}$ et $\\widehat{BFC}$ ?"
+      ],
+      "solution": "$\\widehat{BEC} = \\widehat{BFC} = 90^\\circ$ : $E$ et $F$ voient le segment $[BC]$ sous un angle droit, ils sont sur le cercle de diamètre $[BC]$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Trapèze isocèle",
+      "statement": "Montrer qu’un trapèze isocèle est inscriptible.",
+      "hints": [
+        "Dans le trapèze isocèle $ABCD$ de bases $[AB]$ et $[CD]$, $\\widehat{A} = \\widehat{B}$. Utilise les parallèles."
+      ],
+      "solution": "$\\widehat{A} = \\widehat{B}$ (trapèze isocèle) et $\\widehat{A} + \\widehat{D} = 180^\\circ$ ($(AB) \\parallel (CD)$). Donc $\\widehat{B} + \\widehat{D} = 180^\\circ$ : les angles opposés sont supplémentaires, le trapèze est inscriptible."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "$ABCD$ inscrit avec $\\widehat{A} = 70^\\circ$ : $\\widehat{C}$ ?",
+      "hints": [],
+      "solution": "$110^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Angle inscrit qui intercepte un diamètre ?",
+      "hints": [],
+      "solution": "$90^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : tout rectangle est inscriptible.",
+      "hints": [],
+      "solution": "Vrai."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : tout losange est inscriptible.",
+      "hints": [],
+      "solution": "Faux (seulement le carré)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "L’angle entre la tangente en $A$ et la corde $[AB]$ vaut $40^\\circ$. Un angle inscrit interceptant l’arc $AB$ situé de ce côté vaut ?",
+      "hints": [],
+      "solution": "$40^\\circ$ (angle tangente-corde)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "$H$ orthocentre d’un triangle acutangle $ABC$ : $\\widehat{BHC}$ en fonction de $\\widehat{A}$ ?",
+      "hints": [],
+      "solution": "$180^\\circ - \\widehat{A}$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « $\\widehat{ABD} = \\widehat{ACD}$, donc $A, B, C, D$ sont cocycliques. »",
+      "hints": [],
+      "solution": "Il faut aussi que $B$ et $C$ soient du même côté de $(AD)$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Deux cordes $[AB]$ et $[CD]$ se coupent en $P$. Vrai ou faux : $PA \\cdot PB = PC \\cdot PD$.",
+      "hints": [],
+      "solution": "Vrai (puissance du point $P$)."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Droite antiparallèle",
+      "statement": "$ABC$ est acutangle, $E$ et $F$ sont les pieds des hauteurs issues de $B$ et $C$. Montrer que $\\widehat{AEF} = \\widehat{ABC}$.",
+      "hints": [
+        "$B, C, E, F$ sont cocycliques.",
+        "Dans un quadrilatère inscrit, un angle extérieur est égal à l’angle intérieur opposé."
+      ],
+      "solution": "$B, C, E, F$ sont cocycliques (cercle de diamètre $[BC]$) et $BCEF$ est un quadrilatère convexe inscrit. Donc $\\widehat{FEC} + \\widehat{FBC} = 180^\\circ$. Comme $A, E, C$ sont alignés, $\\widehat{AEF} = 180^\\circ - \\widehat{FEC} = \\widehat{FBC} = \\widehat{ABC}$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Symétrique de l’orthocentre",
+      "statement": "$ABC$ est acutangle, d’orthocentre $H$. Montrer que le symétrique $H'$ de $H$ par rapport à $(BC)$ est sur le cercle circonscrit à $ABC$.",
+      "hints": [
+        "Montre que $\\widehat{BHC} = 180^\\circ - \\widehat{A}$.",
+        "$\\widehat{BH'C} = \\widehat{BHC}$ par symétrie, et $H'$ est de l’autre côté de $(BC)$ par rapport à $A$."
+      ],
+      "solution": "Dans le quadrilatère $AFHE$ ($E$, $F$ pieds des hauteurs), les angles en $E$ et $F$ sont droits, donc $\\widehat{FHE} = 180^\\circ - \\widehat{A}$, et $\\widehat{BHC} = \\widehat{FHE}$ (opposés par le sommet). Par symétrie, $\\widehat{BH'C} = 180^\\circ - \\widehat{A}$. Comme $H'$ et $A$ sont de part et d’autre de $(BC)$, $\\widehat{BAC} + \\widehat{BH'C} = 180^\\circ$ : $ABH'C$ est inscriptible."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Tangente et sécante",
+      "statement": "La tangente en $A$ au cercle circonscrit à $ABC$ coupe la droite $(BC)$ en $T$. Montrer que $TA^2 = TB \\cdot TC$.",
+      "hints": [
+        "Montre que les triangles $TAB$ et $TCA$ sont semblables.",
+        "Angle tangente-corde."
+      ],
+      "solution": "On suppose $B$ entre $T$ et $C$. L’angle tangente-corde donne $\\widehat{TAB} = \\widehat{ACB} = \\widehat{TCA}$. Les triangles $TAB$ et $TCA$ ont aussi l’angle $\\widehat{T}$ en commun : ils sont semblables. Donc $\\dfrac{TA}{TC} = \\dfrac{TB}{TA}$, soit $TA^2 = TB \\cdot TC$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Deux cercles sécants",
+      "statement": "Deux cercles se coupent en $A$ et $B$. Une droite passant par $A$ recoupe le premier cercle en $M$ et le second en $N$ (avec $A$ entre $M$ et $N$). Montrer que l’angle $\\widehat{MBN}$ ne dépend pas de la droite choisie.",
+      "hints": [
+        "$\\widehat{AMB}$ est un angle inscrit dans le premier cercle qui intercepte la corde $[AB]$.",
+        "Dans le triangle $MBN$, deux angles sont constants."
+      ],
+      "solution": "$\\widehat{BMN} = \\widehat{BMA}$ intercepte la corde fixe $[AB]$ du premier cercle : il est constant. De même $\\widehat{BNM} = \\widehat{BNA}$ est constant dans le second cercle. Donc $\\widehat{MBN} = 180^\\circ - \\widehat{BMN} - \\widehat{BNM}$ est constant."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Lemme du pôle sud",
+      "statement": "Soit $I$ le centre du cercle inscrit de $ABC$. La bissectrice $(AI)$ recoupe le cercle circonscrit en $M$. Montrer que $MB = MC = MI$.",
+      "hints": [
+        "$M$ est le milieu de l’arc $BC$ : $MB = MC$.",
+        "Calcule $\\widehat{MBI}$ et $\\widehat{MIB}$."
+      ],
+      "solution": "$\\widehat{BAM} = \\widehat{MAC}$ : les arcs $BM$ et $MC$ sont égaux, donc $MB = MC$. Ensuite $\\widehat{MBI} = \\widehat{MBC} + \\widehat{CBI} = \\widehat{MAC} + \\frac{\\widehat B}{2} = \\frac{\\widehat A}{2} + \\frac{\\widehat B}{2}$, et $\\widehat{MIB}$ est l’angle extérieur en $I$ du triangle $ABI$ : $\\widehat{MIB} = \\frac{\\widehat A}{2} + \\frac{\\widehat B}{2}$. Le triangle $MBI$ est isocèle en $M$ : $MB = MI$.",
+      "grading": "MB = MC : 2 pts ; calcul de l’angle MBI : 2 pts ; angle MIB : 2 pts ; conclusion : 1 pt."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 4,
+      "title": "Théorème de Brahmagupta",
+      "statement": "$ABCD$ est un quadrilatère convexe inscrit dont les diagonales sont perpendiculaires en $P$. La perpendiculaire à $(AB)$ passant par $P$ coupe $[CD]$ en $M$. Montrer que $M$ est le milieu de $[CD]$.",
+      "hints": [
+        "Soit $H$ le pied de cette perpendiculaire sur $(AB)$. Compare $\\widehat{MPD}$ et $\\widehat{HPB}$.",
+        "$\\widehat{HPB} = 90^\\circ - \\widehat{PBA} = \\widehat{PAB}$ dans le triangle rectangle $APB$.",
+        "$\\widehat{BAC} = \\widehat{BDC}$ (angles inscrits). Déduis $MP = MD$, puis de même $MP = MC$."
+      ],
+      "solution": "Soit $H$ le pied de la perpendiculaire sur $(AB)$. $\\widehat{MPD} = \\widehat{HPB}$ (opposés par le sommet). Dans le triangle $HPB$ rectangle en $H$ : $\\widehat{HPB} = 90^\\circ - \\widehat{ABP}$, et dans $APB$ rectangle en $P$ : $90^\\circ - \\widehat{ABP} = \\widehat{BAP}$. Donc $\\widehat{MPD} = \\widehat{BAC} = \\widehat{BDC} = \\widehat{PDM}$ (angles inscrits). Le triangle $MPD$ est isocèle : $MP = MD$. De même, $\\widehat{MPC} = 90^\\circ - \\widehat{MPD} = 90^\\circ - \\widehat{PDC} = \\widehat{PCD}$ (triangle $PCD$ rectangle en $P$), donc $MP = MC$. Ainsi $MC = MD$ : $M$ est le milieu de $[CD]$."
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "Cocyclicité — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Cocyclicité et chasse aux angles (niveau IMO)",
+      "level": "Olympiades — Élite (PAMO, AMO, OFM, IMO)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Un angle inscrit vaut :",
+          "choices": [
+            "la moitié de l’angle au centre qui intercepte le même arc",
+            "l’angle au centre",
+            "le double de l’angle au centre",
+            "$90^\\circ$"
+          ],
+          "explanation": "Théorème de l’angle inscrit.",
+          "topic": "Angle inscrit",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Un quadrilatère convexe est inscriptible si et seulement si :",
+          "choices": [
+            "ses angles opposés sont supplémentaires",
+            "ses côtés opposés sont égaux",
+            "ses diagonales sont perpendiculaires",
+            "il a un angle droit"
+          ],
+          "explanation": "$\\widehat A + \\widehat C = 180^\\circ$.",
+          "topic": "Critère",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Si $\\widehat{AMB} = \\widehat{ANB}$ avec $M$, $N$ du même côté de $(AB)$, alors $A, B, M, N$ sont cocycliques.",
+          "answer": true,
+          "explanation": "Critère des angles égaux.",
+          "topic": "Critère",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "L’angle entre une tangente et une corde est égal :",
+          "choices": [
+            "à l’angle inscrit qui intercepte l’arc compris",
+            "à l’angle au centre",
+            "à $90^\\circ$",
+            "à la moitié de la corde"
+          ],
+          "explanation": "Cas limite de l’angle inscrit.",
+          "topic": "Tangente",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Un point qui voit un segment sous un angle droit est sur le cercle de diamètre ce segment.",
+          "answer": true,
+          "explanation": "Réciproque de l’angle droit inscrit.",
+          "topic": "Critère",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour $H$ orthocentre (triangle acutangle), $\\widehat{BHC}$ vaut :",
+          "choices": [
+            "$180^\\circ - \\widehat A$",
+            "$\\widehat A$",
+            "$90^\\circ + \\frac{\\widehat A}{2}$",
+            "$2\\widehat A$"
+          ],
+          "explanation": "Via le quadrilatère $AFHE$.",
+          "topic": "Orthocentre",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Le « pôle sud » $M$ (milieu de l’arc $BC$) vérifie :",
+          "choices": [
+            "$MB = MC = MI$",
+            "$MA = MB$",
+            "$MI = MA$",
+            "$M = I$"
+          ],
+          "explanation": "Lemme classique.",
+          "topic": "Pôle sud",
+          "difficulty": 3
+        },
+        {
+          "type": "vrai_faux",
+          "question": "La puissance d’un point P donne PA · PB = PC · PD pour deux cordes passant par P.",
+          "answer": true,
+          "explanation": "Par triangles semblables.",
+          "topic": "Puissance",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Première étape dans une chasse aux angles avec cercles :",
+          "choices": [
+            "repérer les quadrilatères inscrits et les angles inscrits égaux",
+            "calculer les longueurs",
+            "prendre des coordonnées",
+            "tracer des médianes"
+          ],
+          "explanation": "Ce sont les égalités les plus utiles.",
+          "topic": "Méthode",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Dans une configuration, il faut vérifier la position des points (même côté ou non) avant d’utiliser un critère.",
+          "answer": true,
+          "explanation": "Sinon on obtient des angles supplémentaires.",
+          "topic": "Méthode",
+          "difficulty": 3
+        }
+      ]
+    },
+    {
+      "title": "Cocyclicité — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Cocyclicité et chasse aux angles (niveau IMO)",
+      "level": "Olympiades — Élite (PAMO, AMO, OFM, IMO)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "$ABCD$ inscrit, $\\widehat B = 95^\\circ$ : $\\widehat D$ vaut :",
+          "choices": [
+            "$85^\\circ$",
+            "$95^\\circ$",
+            "$90^\\circ$",
+            "$265^\\circ$"
+          ],
+          "explanation": "$180 - 95$.",
+          "topic": "Critère",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Angle au centre $140^\\circ$ : angle inscrit sur le même arc :",
+          "choices": [
+            "$70^\\circ$",
+            "$140^\\circ$",
+            "$280^\\circ$",
+            "$40^\\circ$"
+          ],
+          "explanation": "Moitié.",
+          "topic": "Angle inscrit",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Un parallélogramme inscriptible est un rectangle.",
+          "answer": true,
+          "explanation": "Angles opposés égaux et supplémentaires : $90^\\circ$.",
+          "topic": "Critère",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "$\\widehat A = 60^\\circ$ dans un triangle acutangle d’orthocentre $H$ : $\\widehat{BHC}$ vaut :",
+          "choices": [
+            "$120^\\circ$",
+            "$60^\\circ$",
+            "$90^\\circ$",
+            "$150^\\circ$"
+          ],
+          "explanation": "$180 - 60$.",
+          "topic": "Orthocentre",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "Le symétrique de l’orthocentre par rapport à $(BC)$ est-il sur le cercle circonscrit ?",
+          "choices": [
+            "Oui",
+            "Non"
+          ],
+          "explanation": "Voir l’exercice.",
+          "topic": "Orthocentre",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "$TB = 4$, $TC = 9$ et $(TA)$ tangente : $TA$ vaut :",
+          "choices": [
+            "$6$",
+            "$\\sqrt{13}$",
+            "$36$",
+            "$5$"
+          ],
+          "explanation": "$TA^2 = 36$.",
+          "topic": "Puissance",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$\\widehat{AEF} = \\widehat{ABC}$ quand $E$, $F$ sont les pieds des hauteurs issues de $B$ et $C$.",
+          "answer": true,
+          "explanation": "Antiparallèle.",
+          "topic": "Antiparallèle",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "Avec $\\widehat A = 50^\\circ$ et $\\widehat B = 70^\\circ$, l’angle $\\widehat{MBI}$ (lemme du pôle sud) vaut :",
+          "choices": [
+            "$60^\\circ$",
+            "$50^\\circ$",
+            "$70^\\circ$",
+            "$120^\\circ$"
+          ],
+          "explanation": "$25 + 35$.",
+          "topic": "Pôle sud",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm2",
+          "question": "Tout losange qui n’est pas un carré est-il inscriptible ?",
+          "choices": [
+            "Non",
+            "Oui"
+          ],
+          "explanation": "Ses angles opposés sont égaux mais pas supplémentaires.",
+          "topic": "Critère",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Dans le théorème de Brahmagupta, $M$ est :",
+          "choices": [
+            "le milieu de $[CD]$",
+            "le pied de la hauteur",
+            "le centre du cercle",
+            "l’intersection des diagonales"
+          ],
+          "explanation": "Voir l’exercice.",
+          "topic": "Brahmagupta",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}

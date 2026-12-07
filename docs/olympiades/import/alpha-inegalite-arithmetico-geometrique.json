@@ -1,0 +1,437 @@
+{
+  "theme": {
+    "title": "Inégalité arithmético-géométrique (IAG)",
+    "titleAr": "متفاوتة الوسطين الحسابي والهندسي",
+    "levelId": "alpha",
+    "domain": "algebre",
+    "order": 1,
+    "stars": 2,
+    "sessions": 3,
+    "keywords": [
+      "IAG",
+      "inégalité",
+      "moyenne arithmétique",
+      "moyenne géométrique",
+      "cas d’égalité",
+      "carré positif"
+    ],
+    "competitions": [
+      "mmc-junior",
+      "ministere-national"
+    ],
+    "summary": "Pour $a, b \\ge 0$ : $\\dfrac{a+b}{2} \\ge \\sqrt{ab}$, avec égalité si et seulement si $a = b$. Tout vient de $(\\sqrt a - \\sqrt b)^2 \\ge 0$."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Le carré positif",
+      "statement": "Montrer que pour tous réels $a$ et $b$, $a^2 + b^2 \\ge 2ab$. Quand y a-t-il égalité ?",
+      "hints": [
+        "Que vaut $a^2 + b^2 - 2ab$ ?"
+      ],
+      "solution": "$a^2 + b^2 - 2ab = (a - b)^2 \\ge 0$. Égalité si et seulement si $a = b$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "x + 1/x",
+      "statement": "Montrer que pour tout réel $x > 0$, $x + \\dfrac1x \\ge 2$. Quand y a-t-il égalité ?",
+      "hints": [
+        "Multiplie par $x > 0$ et fais apparaître un carré."
+      ],
+      "solution": "$x + \\frac1x - 2 = \\dfrac{x^2 - 2x + 1}{x} = \\dfrac{(x-1)^2}{x} \\ge 0$ car $x > 0$. Égalité si et seulement si $x = 1$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "IAG à deux nombres",
+      "statement": "Montrer que pour $a, b \\ge 0$, $\\dfrac{a+b}{2} \\ge \\sqrt{ab}$.",
+      "hints": [
+        "Utilise $(\\sqrt a - \\sqrt b)^2 \\ge 0$."
+      ],
+      "solution": "$(\\sqrt a - \\sqrt b)^2 = a + b - 2\\sqrt{ab} \\ge 0$, donc $a + b \\ge 2\\sqrt{ab}$. Égalité si et seulement si $a = b$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Le meilleur rectangle",
+      "statement": "Parmi les rectangles de périmètre $20$, lequel a la plus grande aire ?",
+      "hints": [
+        "Les côtés $x$ et $y$ vérifient $x + y = 10$. Applique l’IAG à $x$ et $y$."
+      ],
+      "solution": "$x + y = 10$ et $\\sqrt{xy} \\le \\frac{x+y}{2} = 5$, donc $xy \\le 25$, avec égalité pour $x = y = 5$. **Le carré de côté 5**, d’aire 25."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Minimum de $x + \\dfrac4x$ pour $x > 0$ ?",
+      "hints": [],
+      "solution": "$4$, atteint pour $x = 2$ ($x + \\frac4x \\ge 2\\sqrt4$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : $a^2 + b^2 \\ge 2ab$ pour tous réels $a, b$.",
+      "hints": [],
+      "solution": "Vrai : $(a-b)^2 \\ge 0$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Produit maximal de deux nombres positifs de somme 10 ?",
+      "hints": [],
+      "solution": "$25$ ($5 \\times 5$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Moyenne géométrique de $2$ et $8$ ?",
+      "hints": [],
+      "solution": "$\\sqrt{16} = 4$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Cas d’égalité de $\\frac{a+b}{2} \\ge \\sqrt{ab}$ ?",
+      "hints": [],
+      "solution": "$a = b$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Minimum de $x^2 + \\dfrac1{x^2}$ pour $x \\ne 0$ ?",
+      "hints": [],
+      "solution": "$2$, pour $x = \\pm 1$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « $x + \\frac1x \\ge 2$ pour tout réel $x \\ne 0$. »",
+      "hints": [],
+      "solution": "Faux pour $x < 0$ : $x = -1$ donne $-2$. L’IAG demande des nombres positifs."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : pour $a, b, c \\ge 0$, $a + b + c \\ge 3\\sqrt[3]{abc}$.",
+      "hints": [],
+      "solution": "Vrai : IAG à trois nombres."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Somme des carrés",
+      "statement": "Montrer que pour tous réels $a, b, c$ : $a^2 + b^2 + c^2 \\ge ab + bc + ca$.",
+      "hints": [
+        "Additionne $a^2 + b^2 \\ge 2ab$, $b^2 + c^2 \\ge 2bc$ et $c^2 + a^2 \\ge 2ca$."
+      ],
+      "solution": "En additionnant les trois inégalités : $2(a^2 + b^2 + c^2) \\ge 2(ab + bc + ca)$. Autrement : $2(a^2+b^2+c^2) - 2(ab+bc+ca) = (a-b)^2 + (b-c)^2 + (c-a)^2 \\ge 0$. Égalité si $a = b = c$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Somme fixée",
+      "statement": "$x$ et $y$ sont deux réels strictement positifs tels que $x + y = 1$. Montrer que $xy \\le \\dfrac14$, puis que $\\dfrac1x + \\dfrac1y \\ge 4$.",
+      "hints": [
+        "IAG : $\\sqrt{xy} \\le \\frac{x+y}{2}$.",
+        "$\\frac1x + \\frac1y = \\dfrac{x+y}{xy}$."
+      ],
+      "solution": "$\\sqrt{xy} \\le \\frac{x+y}{2} = \\frac12$, donc $xy \\le \\frac14$. Puis $\\frac1x + \\frac1y = \\dfrac{x+y}{xy} = \\dfrac1{xy} \\ge 4$. Égalité pour $x = y = \\frac12$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Produit et inverses",
+      "statement": "Montrer que pour $a, b > 0$ : $(a + b)\\left(\\dfrac1a + \\dfrac1b\\right) \\ge 4$.",
+      "hints": [
+        "Développe : il apparaît $\\frac ab + \\frac ba$."
+      ],
+      "solution": "$(a+b)\\left(\\frac1a + \\frac1b\\right) = 2 + \\frac ab + \\frac ba$. Avec $t = \\frac ab > 0$, $t + \\frac1t \\ge 2$. Donc le produit est $\\ge 4$, égalité pour $a = b$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Trois facteurs",
+      "statement": "Montrer que pour $a, b, c > 0$ : $(a+b)(b+c)(c+a) \\ge 8abc$.",
+      "hints": [
+        "Applique l’IAG à chaque facteur : $a + b \\ge 2\\sqrt{ab}$."
+      ],
+      "solution": "$a + b \\ge 2\\sqrt{ab}$, $b + c \\ge 2\\sqrt{bc}$, $c + a \\ge 2\\sqrt{ca}$. Tous les termes sont positifs, on peut multiplier : $(a+b)(b+c)(c+a) \\ge 8\\sqrt{a^2b^2c^2} = 8abc$. Égalité si $a = b = c$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Un minimum",
+      "statement": "Trouver le minimum de $f(x) = x^2 + \\dfrac2x$ pour $x > 0$.",
+      "hints": [
+        "Coupe $\\frac2x$ en $\\frac1x + \\frac1x$.",
+        "IAG à trois nombres : $u + v + w \\ge 3\\sqrt[3]{uvw}$."
+      ],
+      "solution": "$x^2 + \\frac1x + \\frac1x \\ge 3\\sqrt[3]{x^2 \\cdot \\frac1x \\cdot \\frac1x} = 3$. Égalité quand $x^2 = \\frac1x$, c’est-à-dire $x = 1$ : $f(1) = 3$. **Le minimum vaut 3.**",
+      "commonMistakes": "Appliquer l’IAG à $x^2$ et $\\frac2x$ : on obtient $2\\sqrt{2x}$, qui dépend encore de $x$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Produit égal à 1",
+      "statement": "$a, b, c$ sont des réels strictement positifs tels que $abc = 1$. Montrer que $(1 + a)(1 + b)(1 + c) \\ge 8$.",
+      "hints": [
+        "$1 + a \\ge 2\\sqrt a$."
+      ],
+      "solution": "$1 + a \\ge 2\\sqrt a$, $1 + b \\ge 2\\sqrt b$, $1 + c \\ge 2\\sqrt c$. En multipliant : $(1+a)(1+b)(1+c) \\ge 8\\sqrt{abc} = 8$. Égalité pour $a = b = c = 1$."
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "IAG — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Inégalité arithmético-géométrique (IAG)",
+      "level": "Olympiades — Alpha (1BAC, 2BAC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Pour $a, b \\ge 0$, l’IAG dit :",
+          "choices": [
+            "$\\frac{a+b}{2} \\ge \\sqrt{ab}$",
+            "$\\frac{a+b}{2} \\le \\sqrt{ab}$",
+            "$a + b \\ge ab$",
+            "$a^2 + b^2 \\le 2ab$"
+          ],
+          "explanation": "Moyenne arithmétique ≥ moyenne géométrique.",
+          "topic": "Énoncé",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Le cas d’égalité de l’IAG à deux nombres est :",
+          "choices": [
+            "$a = b$",
+            "$a = 0$",
+            "$a = -b$",
+            "$ab = 1$"
+          ],
+          "explanation": "$(\\sqrt a - \\sqrt b)^2 = 0$.",
+          "topic": "Égalité",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "L’IAG s’applique à des nombres négatifs.",
+          "answer": false,
+          "explanation": "Elle demande des nombres positifs ou nuls.",
+          "topic": "Hypothèses",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "La preuve de $a^2 + b^2 \\ge 2ab$ repose sur :",
+          "choices": [
+            "$(a-b)^2 \\ge 0$",
+            "$(a+b)^2 \\ge 0$",
+            "$ab \\ge 0$",
+            "$a \\ge b$"
+          ],
+          "explanation": "Un carré est positif.",
+          "topic": "Démonstration",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour minimiser $x + \\frac9x$ ($x > 0$), on obtient :",
+          "choices": [
+            "$6$, pour $x = 3$",
+            "$9$, pour $x = 1$",
+            "$3$, pour $x = 3$",
+            "$10$, pour $x = 1$"
+          ],
+          "explanation": "$x + \\frac9x \\ge 2\\sqrt9 = 6$.",
+          "topic": "Minimum",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Pour trouver un minimum avec l’IAG, il faut vérifier que le cas d’égalité est atteint.",
+          "answer": true,
+          "explanation": "Sinon la borne n’est pas le minimum.",
+          "topic": "Méthode",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "IAG à trois nombres positifs :",
+          "choices": [
+            "$\\frac{a+b+c}{3} \\ge \\sqrt[3]{abc}$",
+            "$a + b + c \\ge abc$",
+            "$\\frac{a+b+c}{3} \\ge \\sqrt{abc}$",
+            "$a^3 + b^3 + c^3 \\le 3abc$"
+          ],
+          "explanation": "Moyenne arithmétique ≥ moyenne géométrique.",
+          "topic": "Énoncé",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Si la somme $x + y$ est fixée, le produit $xy$ est maximal quand $x = y$.",
+          "answer": true,
+          "explanation": "Conséquence de l’IAG.",
+          "topic": "Optimisation",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour minimiser $x^2 + \\frac2x$, une bonne astuce est :",
+          "choices": [
+            "écrire $\\frac2x = \\frac1x + \\frac1x$",
+            "développer $(x + \\frac1x)^2$",
+            "dériver deux fois",
+            "poser $x = 2$"
+          ],
+          "explanation": "On rend le produit constant.",
+          "topic": "Méthode",
+          "difficulty": 3
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$(a+b)(b+c)(c+a) \\ge 8abc$ pour $a, b, c > 0$.",
+          "answer": true,
+          "explanation": "IAG sur chaque facteur.",
+          "topic": "Application",
+          "difficulty": 2
+        }
+      ]
+    },
+    {
+      "title": "IAG — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Inégalité arithmético-géométrique (IAG)",
+      "level": "Olympiades — Alpha (1BAC, 2BAC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Minimum de $2x + \\frac8x$ pour $x > 0$ :",
+          "choices": [
+            "$8$",
+            "$4$",
+            "$16$",
+            "$10$"
+          ],
+          "explanation": "$2\\sqrt{16} = 8$, pour $x = 2$.",
+          "topic": "Minimum",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Aire maximale d’un rectangle de périmètre $16$ :",
+          "choices": [
+            "$16$",
+            "$64$",
+            "$32$",
+            "$8$"
+          ],
+          "explanation": "Carré de côté 4.",
+          "topic": "Optimisation",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Pour $x, y > 0$ avec $xy = 4$, on a $x + y \\ge 4$.",
+          "answer": true,
+          "explanation": "$x + y \\ge 2\\sqrt{xy} = 4$.",
+          "topic": "Application",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Si $a, b, c > 0$ et $a + b + c = 3$, alors le maximum de $abc$ vaut :",
+          "choices": [
+            "$1$",
+            "$3$",
+            "$27$",
+            "$\\frac13$"
+          ],
+          "explanation": "$\\sqrt[3]{abc} \\le 1$.",
+          "topic": "IAG à 3 nombres",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "Le minimum de $x + \\frac1x$ sur $x > 0$ est-il atteint ?",
+          "choices": [
+            "Oui, en $x = 1$",
+            "Non"
+          ],
+          "explanation": "Égalité pour $x = 1$.",
+          "topic": "Égalité",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Minimum de $x^2 + \\frac2x$ pour $x > 0$ :",
+          "choices": [
+            "$3$",
+            "$2\\sqrt2$",
+            "$2$",
+            "$4$"
+          ],
+          "explanation": "IAG à trois nombres, égalité en $x = 1$.",
+          "topic": "Minimum",
+          "difficulty": 3
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$a^2 + b^2 + c^2 \\ge ab + bc + ca$ pour tous réels.",
+          "answer": true,
+          "explanation": "Somme de carrés.",
+          "topic": "Application",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "$(a+b)\\left(\\frac1a + \\frac1b\\right)$ pour $a, b > 0$ est toujours :",
+          "choices": [
+            "$\\ge 4$",
+            "$\\le 4$",
+            "$= 4$",
+            "$\\ge 2$ seulement"
+          ],
+          "explanation": "$2 + \\frac ab + \\frac ba \\ge 4$.",
+          "topic": "Application",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "$x = -2$ vérifie-t-il $x + \\frac1x \\ge 2$ ?",
+          "choices": [
+            "Non",
+            "Oui"
+          ],
+          "explanation": "$-2 - \\frac12 = -2{,}5$.",
+          "topic": "Hypothèses",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Si $abc = 1$ ($a, b, c > 0$), $(1+a)(1+b)(1+c)$ est au moins :",
+          "choices": [
+            "$8$",
+            "$1$",
+            "$3$",
+            "$27$"
+          ],
+          "explanation": "$1 + a \\ge 2\\sqrt a$.",
+          "topic": "Application",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}

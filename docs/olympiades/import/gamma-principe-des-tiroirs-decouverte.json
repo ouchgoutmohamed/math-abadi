@@ -1,0 +1,429 @@
+{
+  "theme": {
+    "title": "Principe des tiroirs (découverte)",
+    "titleAr": "مبدأ الأدراج (اكتشاف)",
+    "levelId": "gamma",
+    "domain": "combinatoire",
+    "order": 3,
+    "stars": 1,
+    "sessions": 2,
+    "keywords": [
+      "principe des tiroirs",
+      "pigeonhole",
+      "pire des cas",
+      "existence"
+    ],
+    "competitions": [
+      "mmc-junior",
+      "ministere-regional"
+    ],
+    "summary": "Si l’on range plus d’objets que de tiroirs, un tiroir contient au moins deux objets. Pour un « nombre minimum », on imagine le pire des cas."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Mois de naissance",
+      "statement": "Montrer que dans un groupe de 13 élèves, deux sont nés le même mois.",
+      "hints": [
+        "Combien y a-t-il de mois ?"
+      ],
+      "solution": "13 élèves (objets), 12 mois (tiroirs). Comme $13 > 12$, deux élèves sont nés le même mois."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Chaussettes rouges et bleues",
+      "statement": "Un tiroir contient des chaussettes rouges et bleues mélangées. Combien faut-il en prendre dans le noir pour être sûr d’avoir une paire de la même couleur ?",
+      "hints": [
+        "Pire des cas : combien peux-tu en prendre toutes de couleurs différentes ?"
+      ],
+      "solution": "Avec 2 chaussettes, elles peuvent être de couleurs différentes. Avec 3 chaussettes et 2 couleurs, deux ont la même couleur. **Réponse : 3.**"
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Crayons et boîtes",
+      "statement": "On range 5 crayons dans 4 boîtes. Montrer qu’une boîte contient au moins 2 crayons.",
+      "hints": [
+        "Et si chaque boîte contenait au plus 1 crayon ?"
+      ],
+      "solution": "Si chaque boîte contenait au plus 1 crayon, il y aurait au plus 4 crayons. Or il y en a 5 : une boîte en contient au moins 2."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Jours de la semaine",
+      "statement": "Une classe compte 32 élèves. Combien d’élèves, au moins, fêtent leur anniversaire le même jour de la semaine cette année ?",
+      "hints": [
+        "$4 \\times 7 = 28$. Compare avec $32$."
+      ],
+      "solution": "Il y a 7 jours. $4 \\times 7 = 28 < 32$ : on ne peut pas avoir au plus 4 élèves par jour. Un jour est partagé par **au moins 5 élèves**."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "8 pigeons, 7 nids : un nid contient au moins combien de pigeons ?",
+      "hints": [],
+      "solution": "2."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "15 billes dans 7 boîtes : une boîte contient au moins combien de billes ?",
+      "hints": [],
+      "solution": "3 ($2 \\times 7 = 14 < 15$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : dans une classe de 30 élèves, 3 sont nés le même mois.",
+      "hints": [],
+      "solution": "Vrai : $2 \\times 12 = 24 < 30$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Un tiroir contient des gants de 5 couleurs. Combien en prendre pour être sûr d’en avoir deux de la même couleur ?",
+      "hints": [],
+      "solution": "6."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Combien d’élèves faut-il pour être sûr que deux aient un prénom commençant par la même lettre (26 lettres) ?",
+      "hints": [],
+      "solution": "27."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Boules de 3 couleurs : combien en tirer pour être sûr d’en avoir 3 de la même couleur ?",
+      "hints": [],
+      "solution": "7 ($2 \\times 3 + 1$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « 10 objets dans 3 tiroirs, donc un tiroir contient exactement 4 objets. »",
+      "hints": [],
+      "solution": "On sait seulement qu’un tiroir en contient **au moins** 4 (il peut y en avoir 10 dans un seul)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : 366 personnes suffisent toujours pour que deux aient la même date d’anniversaire.",
+      "hints": [],
+      "solution": "Faux : il y a 366 dates avec le 29 février, il en faut 367."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Même reste",
+      "statement": "Montrer que parmi 6 nombres entiers, on peut en trouver deux dont la différence est divisible par 5.",
+      "hints": [
+        "Regarde le reste de chaque nombre dans la division par 5."
+      ],
+      "solution": "Il y a 5 restes possibles ($0, 1, 2, 3, 4$) et 6 nombres : deux nombres ont le même reste. Leur différence est alors un multiple de 5."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Deux boules rouges",
+      "statement": "Un sac contient 10 boules rouges, 10 vertes et 10 jaunes. Combien faut-il en tirer, sans regarder, pour être sûr d’avoir 2 boules rouges ?",
+      "hints": [
+        "Pire des cas : on tire d’abord toutes les boules qui ne sont pas rouges."
+      ],
+      "solution": "Dans le pire des cas, on tire les 10 vertes et les 10 jaunes, puis 2 rouges : **22 boules**. Avec 21, on peut n’avoir qu’une seule rouge."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Points dans un carré",
+      "statement": "On place 5 points dans un carré de côté 2. Montrer que deux d’entre eux sont à une distance au plus $\\sqrt{2}$.",
+      "hints": [
+        "Partage le carré en 4 petits carrés.",
+        "Quelle est la plus grande distance entre deux points d’un carré de côté 1 ?"
+      ],
+      "solution": "On partage le carré en 4 carrés de côté 1. Deux des 5 points sont dans le même petit carré. La plus grande distance dans un carré de côté 1 est sa diagonale : $\\sqrt{1^2 + 1^2} = \\sqrt{2}$ (Pythagore)."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Somme 11",
+      "statement": "On choisit 6 nombres différents parmi $1, 2, \\dots, 10$. Montrer que deux d’entre eux ont pour somme 11.",
+      "hints": [
+        "Forme des paires de somme 11 : $\\{1, 10\\}$, …"
+      ],
+      "solution": "Les paires $\\{1,10\\}, \\{2,9\\}, \\{3,8\\}, \\{4,7\\}, \\{5,6\\}$ sont 5 tiroirs. Avec 6 nombres, deux sont dans la même paire : leur somme vaut 11."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Somme paire",
+      "statement": "Montrer que parmi 3 nombres entiers quelconques, on peut toujours en choisir deux dont la somme est paire.",
+      "hints": [
+        "Les tiroirs sont « pair » et « impair »."
+      ],
+      "solution": "Deux tiroirs (pair, impair) et 3 nombres : deux ont la même parité. La somme de deux nombres de même parité est paire."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Le tournoi",
+      "statement": "Dans un tournoi de 8 équipes, chaque équipe rencontre au plus une fois chaque autre équipe. Montrer que deux équipes ont joué le même nombre de matchs.",
+      "hints": [
+        "Chaque équipe a joué entre 0 et 7 matchs : 8 valeurs pour 8 équipes…",
+        "Une équipe peut-elle avoir joué 0 match pendant qu’une autre en a joué 7 ?"
+      ],
+      "solution": "Le nombre de matchs d’une équipe est entre 0 et 7. Si une équipe a joué 7 matchs, elle a rencontré toutes les autres : aucune n’a joué 0 match. Donc les valeurs 0 et 7 ne sont pas toutes les deux possibles : il reste au plus 7 valeurs pour 8 équipes, et deux équipes ont joué le même nombre de matchs."
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "Principe des tiroirs (découverte) — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Principe des tiroirs (découverte)",
+      "level": "Olympiades — Gamma (1AC, 2AC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "On range 5 objets dans 4 tiroirs. On est sûr que :",
+          "choices": [
+            "un tiroir contient au moins 2 objets",
+            "chaque tiroir contient un objet",
+            "un tiroir est vide",
+            "un tiroir contient exactement 2 objets"
+          ],
+          "explanation": "Sinon il y aurait au plus 4 objets.",
+          "topic": "Principe",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Le principe des tiroirs dit quel tiroir contient deux objets.",
+          "answer": false,
+          "explanation": "Il prouve seulement qu’un tel tiroir existe.",
+          "topic": "Principe",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour trouver un « nombre minimum » d’objets, on imagine :",
+          "choices": [
+            "le pire des cas",
+            "le meilleur des cas",
+            "un cas au hasard",
+            "le cas moyen"
+          ],
+          "explanation": "On cherche jusqu’où on peut éviter la situation voulue.",
+          "topic": "Méthode",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour avoir deux nombres de même reste dans la division par 5, les tiroirs sont :",
+          "choices": [
+            "les 5 restes 0, 1, 2, 3, 4",
+            "les nombres pairs et impairs",
+            "les chiffres des unités",
+            "les multiples de 5"
+          ],
+          "explanation": "Même reste ⇒ différence multiple de 5.",
+          "topic": "Choisir les tiroirs",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Avec 13 élèves, on est sûr que deux sont nés le même mois.",
+          "answer": true,
+          "explanation": "13 > 12.",
+          "topic": "Principe",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "20 objets dans 6 tiroirs : un tiroir contient au moins :",
+          "choices": [
+            "4 objets",
+            "3 objets",
+            "5 objets",
+            "6 objets"
+          ],
+          "explanation": "$3 \\times 6 = 18 < 20$.",
+          "topic": "Forme générale",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour deux nombres de somme 11 parmi 1 à 10, les tiroirs sont :",
+          "choices": [
+            "les paires {1,10}, {2,9}, …, {5,6}",
+            "les pairs et les impairs",
+            "les multiples de 11",
+            "les nombres premiers"
+          ],
+          "explanation": "Deux nombres d’une même paire ont pour somme 11.",
+          "topic": "Choisir les tiroirs",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Pour être sûr d’avoir une paire de chaussettes de même couleur avec 4 couleurs, il en faut 5.",
+          "answer": true,
+          "explanation": "4 couleurs différentes possibles, la 5e répète une couleur.",
+          "topic": "Pire des cas",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Si chaque tiroir contient au plus 2 objets et qu’il y a 7 tiroirs, il y a au plus :",
+          "choices": [
+            "14 objets",
+            "9 objets",
+            "7 objets",
+            "21 objets"
+          ],
+          "explanation": "$2 \\times 7$.",
+          "topic": "Forme générale",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Les tiroirs doivent être choisis pour que chaque objet tombe dans un tiroir.",
+          "answer": true,
+          "explanation": "Sinon le comptage ne marche plus.",
+          "topic": "Méthode",
+          "difficulty": 2
+        }
+      ]
+    },
+    {
+      "title": "Principe des tiroirs (découverte) — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Principe des tiroirs (découverte)",
+      "level": "Olympiades — Gamma (1AC, 2AC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Combien de personnes pour être sûr que deux sont nées le même jour de la semaine ?",
+          "choices": [
+            "8",
+            "7",
+            "14",
+            "2"
+          ],
+          "explanation": "7 jours, donc 8.",
+          "topic": "Principe",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Un sac a 5 boules blanches et 5 noires. Combien en tirer pour être sûr d’avoir 2 blanches ?",
+          "choices": [
+            "7",
+            "3",
+            "6",
+            "2"
+          ],
+          "explanation": "Pire des cas : 5 noires puis 2 blanches.",
+          "topic": "Pire des cas",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Parmi 4 entiers, deux ont toujours le même reste dans la division par 3.",
+          "answer": true,
+          "explanation": "3 restes, 4 nombres.",
+          "topic": "Restes",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Dans un carré de côté 3, combien de points faut-il pour être sûr que deux soient à distance au plus √2 ?",
+          "choices": [
+            "10",
+            "9",
+            "5",
+            "4"
+          ],
+          "explanation": "9 carrés de côté 1, donc 10 points.",
+          "topic": "Géométrie",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm2",
+          "question": "Avec 50 élèves, est-on sûr que 5 sont nés le même mois ?",
+          "choices": [
+            "Oui",
+            "Non"
+          ],
+          "explanation": "$4 \\times 12 = 48 < 50$.",
+          "topic": "Forme générale",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Combien de nombres choisir parmi 1 à 20 pour être sûr que deux aient pour somme 21 ?",
+          "choices": [
+            "11",
+            "10",
+            "20",
+            "21"
+          ],
+          "explanation": "10 paires de somme 21.",
+          "topic": "Paires",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Avec 3 entiers, deux ont toujours une somme paire.",
+          "answer": true,
+          "explanation": "Deux ont la même parité.",
+          "topic": "Parité",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Gants de 4 couleurs : combien en prendre pour être sûr d’en avoir 3 de la même couleur ?",
+          "choices": [
+            "9",
+            "5",
+            "8",
+            "12"
+          ],
+          "explanation": "$2 \\times 4 + 1$.",
+          "topic": "Pire des cas",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm2",
+          "question": "Dans un tournoi de 10 équipes (au plus un match entre deux équipes), deux équipes ont-elles toujours joué le même nombre de matchs ?",
+          "choices": [
+            "Oui",
+            "Non"
+          ],
+          "explanation": "Les valeurs 0 et 9 ne peuvent pas apparaître ensemble.",
+          "topic": "Tournoi",
+          "difficulty": 3
+        },
+        {
+          "type": "vrai_faux",
+          "question": "367 personnes suffisent pour que deux aient la même date d’anniversaire.",
+          "answer": true,
+          "explanation": "366 dates possibles.",
+          "topic": "Principe",
+          "difficulty": 1
+        }
+      ]
+    }
+  ]
+}

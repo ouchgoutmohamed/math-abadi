@@ -1,0 +1,437 @@
+{
+  "theme": {
+    "title": "Somme des angles d’un triangle et d’un polygone",
+    "titleAr": "مجموع زوايا مثلث ومضلع",
+    "levelId": "gamma",
+    "domain": "geometrie",
+    "order": 2,
+    "stars": 1,
+    "sessions": 2,
+    "keywords": [
+      "somme des angles",
+      "triangle",
+      "polygone",
+      "angle extérieur",
+      "triangle isocèle"
+    ],
+    "competitions": [
+      "mmc-junior",
+      "ministere-regional"
+    ],
+    "summary": "La somme des angles d’un triangle vaut $180^\\circ$, celle d’un polygone à $n$ côtés $(n-2) \\times 180^\\circ$."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Troisième angle",
+      "statement": "Dans un triangle, deux angles mesurent $45^\\circ$ et $65^\\circ$. Combien mesure le troisième ?",
+      "hints": [
+        "La somme des angles vaut $180^\\circ$."
+      ],
+      "solution": "$180^\\circ - 45^\\circ - 65^\\circ = 70^\\circ$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Triangle rectangle",
+      "statement": "Un triangle rectangle a un angle de $30^\\circ$. Combien mesure son troisième angle ?",
+      "hints": [
+        "Un angle mesure déjà $90^\\circ$."
+      ],
+      "solution": "$180^\\circ - 90^\\circ - 30^\\circ = 60^\\circ$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Quadrilatère",
+      "statement": "Trois angles d’un quadrilatère convexe mesurent $90^\\circ$, $80^\\circ$ et $100^\\circ$. Combien mesure le quatrième ?",
+      "hints": [
+        "Une diagonale partage le quadrilatère en 2 triangles."
+      ],
+      "solution": "La somme vaut $2 \\times 180^\\circ = 360^\\circ$, donc le quatrième angle mesure $360^\\circ - 270^\\circ = 90^\\circ$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Pourquoi 180° ?",
+      "statement": "Soit $ABC$ un triangle. On trace la droite passant par $A$ et parallèle à $(BC)$. Démontrer que $\\widehat{A} + \\widehat{B} + \\widehat{C} = 180^\\circ$.",
+      "hints": [
+        "Repère deux paires d’angles alternes-internes."
+      ],
+      "solution": "La parallèle à $(BC)$ en $A$ forme avec $(AB)$ un angle égal à $\\widehat{B}$ et avec $(AC)$ un angle égal à $\\widehat{C}$ (angles alternes-internes). Avec $\\widehat{A}$, ces trois angles forment un angle plat en $A$ : leur somme vaut $180^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Triangle isocèle avec un angle au sommet de $100^\\circ$ : angles à la base ?",
+      "hints": [],
+      "solution": "$40^\\circ$ chacun."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Somme des angles d’un hexagone ?",
+      "hints": [],
+      "solution": "$720^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Angle d’un triangle équilatéral ?",
+      "hints": [],
+      "solution": "$60^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : un triangle peut avoir deux angles droits.",
+      "hints": [],
+      "solution": "Faux : il resterait $0^\\circ$ pour le troisième."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Angle intérieur d’un octogone régulier ?",
+      "hints": [],
+      "solution": "$135^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Les angles d’un triangle sont $2x$, $3x$ et $4x$. Que vaut $x$ ?",
+      "hints": [],
+      "solution": "$9x = 180^\\circ$ : $x = 20^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « Un pentagone a 5 angles, donc la somme de ses angles vaut $5 \\times 180^\\circ = 900^\\circ$. »",
+      "hints": [],
+      "solution": "C’est $(5 - 2) \\times 180^\\circ = 540^\\circ$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Angle extérieur d’un triangle équilatéral ?",
+      "hints": [],
+      "solution": "$120^\\circ$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Trois angles en progression",
+      "statement": "Les angles d’un triangle mesurent $x$, $x + 20^\\circ$ et $x + 40^\\circ$. Calculer ces trois angles.",
+      "hints": [
+        "Écris l’équation donnée par la somme des angles."
+      ],
+      "solution": "$3x + 60^\\circ = 180^\\circ$, donc $x = 40^\\circ$. Les angles mesurent $40^\\circ$, $60^\\circ$ et $80^\\circ$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Formule des polygones",
+      "statement": "Montrer que la somme des angles d’un polygone convexe à $n$ côtés vaut $(n-2) \\times 180^\\circ$.",
+      "hints": [
+        "Trace toutes les diagonales issues d’un même sommet : combien de triangles obtiens-tu ?"
+      ],
+      "solution": "Depuis un sommet, on trace les diagonales vers les $n - 3$ sommets non voisins : on obtient $n - 2$ triangles, dont les angles forment exactement les angles du polygone. La somme vaut donc $(n-2) \\times 180^\\circ$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Polygone régulier",
+      "statement": "Un polygone régulier a des angles intérieurs de $140^\\circ$. Combien a-t-il de côtés ?",
+      "hints": [
+        "Chaque angle extérieur mesure $180^\\circ - 140^\\circ$. La somme des angles extérieurs vaut $360^\\circ$."
+      ],
+      "solution": "Chaque angle extérieur mesure $40^\\circ$ et leur somme vaut $360^\\circ$ : $360 \\div 40 = 9$. **9 côtés.** (Vérification : $(9-2) \\times 180 / 9 = 140$.)"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Angles proportionnels",
+      "statement": "Les angles d’un pentagone convexe sont proportionnels à $2, 3, 4, 5, 6$. Calculer le plus grand angle.",
+      "hints": [
+        "Écris les angles $2k, 3k, 4k, 5k, 6k$."
+      ],
+      "solution": "$2k + 3k + 4k + 5k + 6k = 20k = 540^\\circ$, donc $k = 27^\\circ$. Le plus grand angle mesure $6k = 162^\\circ$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Angle extérieur",
+      "statement": "Montrer que dans un triangle $ABC$, l’angle extérieur en $C$ est égal à $\\widehat{A} + \\widehat{B}$.",
+      "hints": [
+        "L’angle extérieur en $C$ et $\\widehat{C}$ forment un angle plat."
+      ],
+      "solution": "L’angle extérieur vaut $180^\\circ - \\widehat{C}$. Comme $\\widehat{A} + \\widehat{B} + \\widehat{C} = 180^\\circ$, on a $180^\\circ - \\widehat{C} = \\widehat{A} + \\widehat{B}$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Le triangle 36°",
+      "statement": "$ABC$ est isocèle en $A$. Le point $D$ est sur $[AC]$ et $AD = BD = BC$. Calculer $\\widehat{A}$.",
+      "hints": [
+        "Pose $x = \\widehat{A}$. Le triangle $ABD$ est isocèle en $D$.",
+        "$\\widehat{BDC}$ est un angle extérieur du triangle $ABD$.",
+        "Le triangle $BDC$ est isocèle en $B$, et $ABC$ est isocèle en $A$."
+      ],
+      "solution": "Soit $x = \\widehat{A}$. $DA = DB$ : $\\widehat{ABD} = x$. L’angle extérieur $\\widehat{BDC} = x + x = 2x$. $BD = BC$ : $\\widehat{BCD} = \\widehat{BDC} = 2x$. $ABC$ isocèle en $A$ : $\\widehat{ABC} = \\widehat{ACB} = 2x$. Somme : $x + 2x + 2x = 180^\\circ$, donc $\\widehat{A} = 36^\\circ$."
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "Somme des angles — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Somme des angles d’un triangle et d’un polygone",
+      "level": "Olympiades — Gamma (1AC, 2AC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Somme des angles d’un triangle :",
+          "choices": [
+            "$180^\\circ$",
+            "$360^\\circ$",
+            "$90^\\circ$",
+            "$540^\\circ$"
+          ],
+          "explanation": "Résultat fondamental.",
+          "topic": "Triangle",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Somme des angles d’un quadrilatère convexe :",
+          "choices": [
+            "$360^\\circ$",
+            "$180^\\circ$",
+            "$540^\\circ$",
+            "$400^\\circ$"
+          ],
+          "explanation": "2 triangles.",
+          "topic": "Quadrilatère",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Somme des angles d’un polygone à $n$ côtés :",
+          "choices": [
+            "$(n-2) \\times 180^\\circ$",
+            "$n \\times 180^\\circ$",
+            "$(n-1) \\times 180^\\circ$",
+            "$n \\times 90^\\circ$"
+          ],
+          "explanation": "$n-2$ triangles.",
+          "topic": "Polygones",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Les angles à la base d’un triangle isocèle sont égaux.",
+          "answer": true,
+          "explanation": "Propriété du triangle isocèle.",
+          "topic": "Isocèle",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "L’angle extérieur d’un triangle est égal :",
+          "choices": [
+            "à la somme des deux angles non adjacents",
+            "à l’angle adjacent",
+            "à $90^\\circ$",
+            "à la moitié du troisième angle"
+          ],
+          "explanation": "$180^\\circ - \\widehat{C} = \\widehat{A} + \\widehat{B}$.",
+          "topic": "Angle extérieur",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "La somme des angles extérieurs d’un polygone convexe vaut 360°.",
+          "answer": true,
+          "explanation": "Quel que soit le nombre de côtés.",
+          "topic": "Polygones",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour démontrer que la somme vaut 180°, on trace :",
+          "choices": [
+            "la parallèle au côté opposé passant par un sommet",
+            "une hauteur",
+            "une médiane",
+            "le cercle circonscrit"
+          ],
+          "explanation": "Puis on utilise les angles alternes-internes.",
+          "topic": "Démonstration",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Un triangle peut avoir un angle obtus et un angle droit.",
+          "answer": false,
+          "explanation": "Leur somme dépasserait $180^\\circ$.",
+          "topic": "Triangle",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Dans un triangle équilatéral, chaque angle mesure :",
+          "choices": [
+            "$60^\\circ$",
+            "$90^\\circ$",
+            "$45^\\circ$",
+            "$120^\\circ$"
+          ],
+          "explanation": "$180^\\circ / 3$.",
+          "topic": "Triangle",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Pour trouver un angle inconnu, on peut le noter x et écrire une équation.",
+          "answer": true,
+          "explanation": "C’est la méthode de base.",
+          "topic": "Méthode",
+          "difficulty": 1
+        }
+      ]
+    },
+    {
+      "title": "Somme des angles — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Somme des angles d’un triangle et d’un polygone",
+      "level": "Olympiades — Gamma (1AC, 2AC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Triangle avec angles $50^\\circ$ et $70^\\circ$ : troisième angle ?",
+          "choices": [
+            "$60^\\circ$",
+            "$70^\\circ$",
+            "$50^\\circ$",
+            "$120^\\circ$"
+          ],
+          "explanation": "$180 - 120$.",
+          "topic": "Triangle",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Somme des angles d’un décagone (10 côtés) :",
+          "choices": [
+            "$1440^\\circ$",
+            "$1800^\\circ$",
+            "$1620^\\circ$",
+            "$1260^\\circ$"
+          ],
+          "explanation": "$8 \\times 180^\\circ$.",
+          "topic": "Polygones",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Polygone régulier d’angle $120^\\circ$ : nombre de côtés ?",
+          "choices": [
+            "6",
+            "5",
+            "8",
+            "12"
+          ],
+          "explanation": "Extérieur $60^\\circ$ : $360/60$.",
+          "topic": "Polygones",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Un triangle isocèle peut avoir un angle à la base de $95^\\circ$.",
+          "answer": false,
+          "explanation": "Deux angles de $95^\\circ$ dépasseraient $180^\\circ$.",
+          "topic": "Isocèle",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Angles d’un triangle : $x$, $2x$, $3x$. Le plus petit vaut :",
+          "choices": [
+            "$30^\\circ$",
+            "$20^\\circ$",
+            "$60^\\circ$",
+            "$45^\\circ$"
+          ],
+          "explanation": "$6x = 180^\\circ$.",
+          "topic": "Équations",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm2",
+          "question": "Un quadrilatère peut-il avoir quatre angles de $100^\\circ$ ?",
+          "choices": [
+            "Non",
+            "Oui"
+          ],
+          "explanation": "$400^\\circ \\neq 360^\\circ$.",
+          "topic": "Quadrilatère",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Angle extérieur en $C$ si $\\widehat{A} = 55^\\circ$ et $\\widehat{B} = 45^\\circ$ :",
+          "choices": [
+            "$100^\\circ$",
+            "$80^\\circ$",
+            "$10^\\circ$",
+            "$135^\\circ$"
+          ],
+          "explanation": "$55 + 45$.",
+          "topic": "Angle extérieur",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Dans un pentagone régulier, chaque angle mesure $108^\\circ$.",
+          "answer": true,
+          "explanation": "$540^\\circ / 5$.",
+          "topic": "Polygones",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Triangle isocèle en $A$, $D$ sur $[AC]$ avec $AD = BD = BC$ : $\\widehat{A}$ vaut :",
+          "choices": [
+            "$36^\\circ$",
+            "$45^\\circ$",
+            "$30^\\circ$",
+            "$72^\\circ$"
+          ],
+          "explanation": "Voir l’exercice du triangle 36°.",
+          "topic": "Chasse aux angles",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "Angles d’un quadrilatère proportionnels à $1, 2, 3, 4$ : le plus grand vaut :",
+          "choices": [
+            "$144^\\circ$",
+            "$120^\\circ$",
+            "$160^\\circ$",
+            "$90^\\circ$"
+          ],
+          "explanation": "$10k = 360^\\circ$, $4k = 144^\\circ$.",
+          "topic": "Équations",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}

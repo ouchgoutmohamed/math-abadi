@@ -1,0 +1,438 @@
+{
+  "theme": {
+    "title": "Restes et congruences (introduction)",
+    "titleAr": "البواقي والموافقات (مدخل)",
+    "levelId": "beta",
+    "domain": "arithmetique",
+    "order": 4,
+    "stars": 2,
+    "sessions": 2,
+    "keywords": [
+      "reste",
+      "division euclidienne",
+      "congruence",
+      "modulo",
+      "chiffre des unités",
+      "cycle"
+    ],
+    "competitions": [
+      "mmc-junior",
+      "ministere-regional",
+      "ministere-national"
+    ],
+    "summary": "On ne garde que le reste dans la division par $n$ : les calculs deviennent petits, et les restes se répètent en cycles."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Un reste",
+      "statement": "Quel est le reste de la division euclidienne de $2026$ par $7$ ?",
+      "hints": [
+        "Cherche le plus grand multiple de $7$ inférieur ou égal à $2026$."
+      ],
+      "solution": "$7 \\times 289 = 2023$ et $2026 = 7 \\times 289 + 3$ avec $0 \\le 3 < 7$. **Le reste est 3.**"
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Dans 100 jours",
+      "statement": "Aujourd’hui, c’est lundi. Quel jour de la semaine serons-nous dans $100$ jours ?",
+      "hints": [
+        "Les jours se répètent tous les $7$ jours : seul le reste de $100$ par $7$ compte."
+      ],
+      "solution": "$100 = 7 \\times 14 + 2$. Dans 98 jours on sera encore lundi, puis 2 jours plus tard : **mercredi**."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Restes d’une somme et d’un produit",
+      "statement": "Dans la division par $5$, l’entier $a$ a pour reste $2$ et l’entier $b$ a pour reste $4$. Quel est le reste de $a+b$ ? de $a \\times b$ ?",
+      "hints": [
+        "Écris $a = 5k+2$ et $b = 5l+4$, puis développe."
+      ],
+      "solution": "$a + b = 5(k+l) + 6 = 5(k+l+1) + 1$ : reste **1**. $ab = (5k+2)(5l+4) = 5(5kl + 4k + 2l) + 8 = 5(\\dots + 1) + 3$ : reste **3**. On peut calculer directement sur les restes : $2+4 = 6 \\to 1$ et $2 \\times 4 = 8 \\to 3$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Deux consécutifs",
+      "statement": "Montrer que le produit de deux entiers consécutifs est toujours pair.",
+      "hints": [
+        "Parmi deux entiers consécutifs, l’un est pair."
+      ],
+      "solution": "Parmi $n$ et $n+1$, l’un est pair (si $n$ est impair, $n+1$ est pair). Un produit dont un facteur est pair est pair. Donc $n(n+1)$ est pair."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Quel est le reste de $100$ dans la division par $7$ ?",
+      "hints": [],
+      "solution": "$100 = 98 + 2$ : reste **2**."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Compléter : $17 \\equiv \\ ? \\pmod 5$ (avec un reste entre 0 et 4).",
+      "hints": [],
+      "solution": "$17 = 15 + 2$ : $17 \\equiv 2 \\pmod 5$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : $-1 \\equiv 4 \\pmod 5$.",
+      "hints": [],
+      "solution": "Vrai : $4 - (-1) = 5$ est divisible par $5$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Quel est le chiffre des unités de $3^4$ ?",
+      "hints": [],
+      "solution": "$3^4 = 81$ : **1**."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Quel est le reste de $10^5$ dans la division par $9$ ?",
+      "hints": [],
+      "solution": "$10 \\equiv 1 \\pmod 9$ donc $10^5 \\equiv 1$ : reste **1**."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Si $n \\equiv 3 \\pmod 4$, quel est le reste de $n^2$ dans la division par $4$ ?",
+      "hints": [],
+      "solution": "$n^2 \\equiv 9 \\equiv 1 \\pmod 4$ : reste **1**."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « $a \\equiv 2$ et $b \\equiv 5 \\pmod 6$, donc $ab \\equiv 10 \\pmod 6$ : le reste de $ab$ est $10$. »",
+      "hints": [],
+      "solution": "Un reste par $6$ est entre $0$ et $5$ : $10 \\equiv 4 \\pmod 6$, le reste est **4**."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : un carré parfait peut avoir pour reste $2$ dans la division par $4$.",
+      "hints": [],
+      "solution": "Faux : un carré est $\\equiv 0$ ou $1 \\pmod 4$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Chiffre des unités de 7^2026",
+      "statement": "Quel est le chiffre des unités de $7^{2026}$ ?",
+      "hints": [
+        "Calcule les chiffres des unités de $7^1, 7^2, 7^3, 7^4, 7^5$ : que remarques-tu ?"
+      ],
+      "solution": "Les chiffres des unités de $7^1, 7^2, 7^3, 7^4$ sont $7, 9, 3, 1$, puis le cycle recommence (on multiplie seulement le chiffre des unités par 7). La période est 4. $2026 = 4 \\times 506 + 2$, donc $7^{2026}$ a le même chiffre des unités que $7^2$ : **9**.",
+      "commonMistakes": "Se tromper de position dans le cycle (reste 2 → deuxième terme, ici 9)."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "n³ − n",
+      "statement": "Montrer que pour tout entier $n$, $n^3 - n$ est divisible par $6$.",
+      "hints": [
+        "Factorise : $n^3 - n = (n-1)\\,n\\,(n+1)$.",
+        "Parmi trois entiers consécutifs, il y a un multiple de 2 et un multiple de 3."
+      ],
+      "solution": "$n^3 - n = (n-1)n(n+1)$ est le produit de trois entiers consécutifs. L’un d’eux est pair, et l’un d’eux est multiple de 3 (les restes par 3 de trois consécutifs sont $0, 1, 2$ dans un certain ordre). Le produit est divisible par 2 et par 3, qui sont premiers entre eux, donc par $6$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Reste de 2^100 par 7",
+      "statement": "Quel est le reste de $2^{100}$ dans la division par $7$ ?",
+      "hints": [
+        "Calcule $2^3$ modulo $7$."
+      ],
+      "solution": "$2^3 = 8 \\equiv 1 \\pmod 7$. Comme $100 = 3 \\times 33 + 1$, $2^{100} = (2^3)^{33} \\times 2 \\equiv 1^{33} \\times 2 = 2 \\pmod 7$. **Le reste est 2.**"
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Carrés modulo 4",
+      "statement": "a) Montrer qu’un carré parfait a pour reste $0$ ou $1$ dans la division par $4$.\n\nb) En déduire que $2027$ n’est pas la somme de deux carrés parfaits.",
+      "hints": [
+        "a) Distingue $n$ pair ($n = 2k$) et $n$ impair ($n = 2k+1$).",
+        "b) Quels restes peut avoir une somme de deux carrés ? Et $2027$ ?"
+      ],
+      "solution": "a) Si $n = 2k$, $n^2 = 4k^2 \\equiv 0$. Si $n = 2k+1$, $n^2 = 4k^2 + 4k + 1 \\equiv 1 \\pmod 4$.\n\nb) Une somme de deux carrés a pour reste $0+0$, $0+1$ ou $1+1$, soit $0$, $1$ ou $2$. Or $2027 = 4 \\times 506 + 3 \\equiv 3 \\pmod 4$. Donc $2027$ n’est pas une somme de deux carrés."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "3^(2n) − 2^n",
+      "statement": "Montrer que pour tout entier naturel $n$, $3^{2n} - 2^n$ est divisible par $7$.",
+      "hints": [
+        "$3^{2n} = 9^n$. Que vaut $9$ modulo $7$ ?"
+      ],
+      "solution": "$3^{2n} = 9^n$ et $9 \\equiv 2 \\pmod 7$, donc $9^n \\equiv 2^n \\pmod 7$. Ainsi $3^{2n} - 2^n \\equiv 0 \\pmod 7$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "n² + 1 et 3",
+      "statement": "Existe-t-il un entier $n$ tel que $n^2 + 1$ soit divisible par $3$ ?",
+      "hints": [
+        "Étudie les trois cas $n \\equiv 0, 1, 2 \\pmod 3$."
+      ],
+      "solution": "Si $n \\equiv 0$, $n^2 \\equiv 0$ ; si $n \\equiv 1$ ou $2$, $n^2 \\equiv 1 \\pmod 3$. Donc $n^2 + 1 \\equiv 1$ ou $2 \\pmod 3$, jamais $0$. **Aucun entier ne convient.**"
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "Restes et congruences — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Restes et congruences (introduction)",
+      "level": "Olympiades — Bêta (3AC, TC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Dans la division euclidienne de $a$ par $n$, le reste $r$ vérifie :",
+          "choices": [
+            "$0 \\le r < n$",
+            "$0 < r \\le n$",
+            "$0 \\le r \\le n$",
+            "$r < a$ seulement"
+          ],
+          "explanation": "Par définition, $a = nq + r$ avec $0 \\le r < n$.",
+          "topic": "Division euclidienne",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "$a \\equiv b \\pmod n$ signifie :",
+          "choices": [
+            "$n$ divise $a - b$",
+            "$a$ divise $b$",
+            "$a = b + n$",
+            "$a$ et $b$ sont multiples de $n$"
+          ],
+          "explanation": "Deux entiers sont congrus modulo $n$ quand leur différence est un multiple de $n$ (ils ont le même reste).",
+          "topic": "Définition",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Si $a \\equiv 2$ et $b \\equiv 3 \\pmod 7$, alors $a + b \\equiv 5 \\pmod 7$.",
+          "answer": true,
+          "explanation": "On peut additionner les congruences.",
+          "topic": "Calcul",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Si $a \\equiv 2 \\pmod 7$, alors $a^3 \\equiv 8 \\pmod 7$, donc $a^3 \\equiv 1 \\pmod 7$.",
+          "answer": true,
+          "explanation": "On peut élever à une puissance : $2^3 = 8 \\equiv 1$.",
+          "topic": "Calcul",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Le reste de $-3$ dans la division par $5$ est :",
+          "choices": [
+            "$2$",
+            "$3$",
+            "$-3$",
+            "$0$"
+          ],
+          "explanation": "$-3 = 5 \\times (-1) + 2$ : le reste est $2$, toujours positif.",
+          "topic": "Restes négatifs",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour trouver le chiffre des unités de $3^{2026}$, on travaille modulo :",
+          "choices": [
+            "$10$",
+            "$3$",
+            "$2026$",
+            "$9$"
+          ],
+          "explanation": "Le chiffre des unités est le reste dans la division par 10.",
+          "topic": "Chiffre des unités",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Les chiffres des unités des puissances de $2$ forment le cycle :",
+          "choices": [
+            "$2, 4, 8, 6$",
+            "$2, 4, 6, 8$",
+            "$2, 4, 8, 16$",
+            "$1, 2, 4, 8$"
+          ],
+          "explanation": "$2, 4, 8, 16 \\to 6, 32 \\to 2$… période 4.",
+          "topic": "Cycles",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Parmi trois entiers consécutifs, l’un est toujours un multiple de 3.",
+          "answer": true,
+          "explanation": "Leurs restes par 3 sont $0, 1, 2$ dans un certain ordre.",
+          "topic": "Raisonnement",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Un carré parfait, modulo 4, ne peut valoir que :",
+          "choices": [
+            "$0$ ou $1$",
+            "$0$ ou $2$",
+            "$1$ ou $3$",
+            "$0, 1, 2$ ou $3$"
+          ],
+          "explanation": "$(2k)^2 = 4k^2$ et $(2k+1)^2 = 4(k^2+k)+1$.",
+          "topic": "Carrés",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "Pour montrer qu’une équation n’a pas de solution entière, on peut regarder les deux membres modulo un entier bien choisi.",
+          "answer": true,
+          "explanation": "Si les restes possibles des deux côtés ne coïncident jamais, il n’y a pas de solution.",
+          "topic": "Méthode",
+          "difficulty": 2
+        }
+      ]
+    },
+    {
+      "title": "Restes et congruences — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Restes et congruences (introduction)",
+      "level": "Olympiades — Bêta (3AC, TC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Reste de $2026$ dans la division par $9$ :",
+          "choices": [
+            "$1$",
+            "$2$",
+            "$0$",
+            "$8$"
+          ],
+          "explanation": "Somme des chiffres : $2+0+2+6 = 10 \\equiv 1 \\pmod 9$.",
+          "topic": "Restes",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Chiffre des unités de $9^{2025}$ :",
+          "choices": [
+            "$9$",
+            "$1$",
+            "$3$",
+            "$7$"
+          ],
+          "explanation": "Cycle $9, 1$ de période 2 ; $2025$ est impair : $9$.",
+          "topic": "Chiffre des unités",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Reste de $5^{100}$ dans la division par $4$ :",
+          "choices": [
+            "$1$",
+            "$0$",
+            "$2$",
+            "$3$"
+          ],
+          "explanation": "$5 \\equiv 1 \\pmod 4$ donc $5^{100} \\equiv 1$.",
+          "topic": "Puissances",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$2^{30} - 1$ est divisible par $7$.",
+          "answer": true,
+          "explanation": "$2^3 \\equiv 1 \\pmod 7$ donc $2^{30} = (2^3)^{10} \\equiv 1$.",
+          "topic": "Puissances",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Si aujourd’hui est mardi, quel jour serons-nous dans $30$ jours ?",
+          "choices": [
+            "jeudi",
+            "mardi",
+            "mercredi",
+            "vendredi"
+          ],
+          "explanation": "$30 = 28 + 2$ : deux jours après mardi.",
+          "topic": "Calendrier",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm2",
+          "question": "$4n + 3$ peut-il être un carré parfait ?",
+          "choices": [
+            "Non, jamais",
+            "Oui, pour certains $n$"
+          ],
+          "explanation": "Un carré est $\\equiv 0$ ou $1 \\pmod 4$, jamais $3$.",
+          "topic": "Carrés",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Reste de $3^{100}$ dans la division par $8$ :",
+          "choices": [
+            "$1$",
+            "$3$",
+            "$5$",
+            "$7$"
+          ],
+          "explanation": "$3^2 = 9 \\equiv 1 \\pmod 8$ donc $3^{100} = (3^2)^{50} \\equiv 1$.",
+          "topic": "Puissances",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$n^3 - n$ est divisible par $6$ pour tout entier $n$.",
+          "answer": true,
+          "explanation": "$(n-1)n(n+1)$ : produit de trois consécutifs.",
+          "topic": "Divisibilité",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour combien d’entiers $n$ entre $1$ et $20$ a-t-on $n \\equiv 2 \\pmod 5$ ?",
+          "choices": [
+            "$4$",
+            "$5$",
+            "$3$",
+            "$2$"
+          ],
+          "explanation": "$2, 7, 12, 17$.",
+          "topic": "Restes",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm2",
+          "question": "$n^2 + 1$ peut-il être divisible par $3$ ?",
+          "choices": [
+            "Non, jamais",
+            "Oui, si $n$ est multiple de 3"
+          ],
+          "explanation": "$n^2 \\equiv 0$ ou $1$, donc $n^2+1 \\equiv 1$ ou $2 \\pmod 3$.",
+          "topic": "Divisibilité",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}
