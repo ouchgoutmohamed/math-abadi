@@ -171,6 +171,9 @@ export const OLYMPIAD_COMPETITIONS: Record<OlympiadCompetition, string> = {
 
 export const OLYMPIAD_STARS: OlympiadStars[] = [1, 2, 3, 4];
 
+/** Les deux jeux QCM d'un thème (mode « revision » puis « exercices » du moteur de QCM). */
+export const OLYMPIAD_QUIZ_LABELS = { revision: 'Je vérifie la méthode', exercices: 'Je m’entraîne' } as const;
+
 export function starsLabel(stars?: number) {
   const value = Math.min(Math.max(Math.round(stars || 1), 1), 4);
   return '★'.repeat(value);

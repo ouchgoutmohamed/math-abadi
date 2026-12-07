@@ -4,8 +4,8 @@ import { Gamepad2 } from 'lucide-react';
 import { MathText } from '../../components/MathText';
 import { QuizGame } from '../../components/QuizGame';
 import { SEO } from '../../components/SEO';
-import { getOlympiadLevel, olympiadThemePath } from '../../data/olympiadConfig';
-import { getRoundSize, parseQuizJson, QUIZ_MODE_LABELS, toPlainText } from '../../lib/quiz';
+import { OLYMPIAD_QUIZ_LABELS, getOlympiadLevel, olympiadThemePath } from '../../data/olympiadConfig';
+import { getRoundSize, parseQuizJson, toPlainText } from '../../lib/quiz';
 import { trackQuizCompleted } from '../../lib/stats';
 import { BackLink, OlympiadLoading, OlympiadNotFound } from './OlympiadStates';
 import { themeStatsRef, useThemeContent } from './useOlympiadData';
@@ -52,7 +52,7 @@ const OlympiadQuizPage = () => {
       <div className="max-w-2xl mx-auto space-y-4">
         {backLink}
         <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-widest text-secondary">Jeu QCM · {QUIZ_MODE_LABELS[quiz.mode]}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-secondary">Jeu QCM · {OLYMPIAD_QUIZ_LABELS[quiz.mode]}</p>
           <h1 className="text-3xl md:text-4xl font-bold text-text-primary leading-tight">
             <MathText inline>{title}</MathText>
           </h1>

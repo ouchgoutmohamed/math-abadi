@@ -10,6 +10,7 @@ import { ThemeDocuments } from '../../components/olympiades/ThemeDocuments';
 import {
   OLYMPIAD_COMPETITIONS,
   OLYMPIAD_DOMAINS,
+  OLYMPIAD_QUIZ_LABELS,
   getOlympiadLevel,
   olympiadQuizPath,
   olympiadSeriesPath,
@@ -61,7 +62,9 @@ const OlympiadThemePage = () => {
         if (resource.type !== 'quiz') return [];
         const parsed = parseQuizJson(resource.quizJson);
         return parsed.ok ? [{ resource, quiz: parsed.quiz }] : [];
-      }),
+      })
+        // « Je vérifie la méthode » avant « Je m’entraîne ».
+        .sort((left, right) => (left.quiz.mode === right.quiz.mode ? 0 : left.quiz.mode === 'revision' ? -1 : 1)),
     [content]
   );
   const exerciseCounts = useMemo(() => {
@@ -172,7 +175,7 @@ const OlympiadThemePage = () => {
 
         <aside className="lg:col-start-3 lg:row-start-1 lg:row-span-3 min-w-0">
           <div className="lg:sticky lg:top-28">
-            <PracticeSection quizzes={quizzes} getQuizLink={(quizId) => olympiadQuizPath(theme, quizId)} />
+            <PracticeSection quizzes={quizzes} getQuizLink={(quizId) => olympiadQuizPath(theme, quizId)} modeLabels={OLYMPIAD_QUIZ_LABELS} />
           </div>
         </aside>
 

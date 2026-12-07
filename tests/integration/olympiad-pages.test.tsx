@@ -152,6 +152,22 @@ describe('Olympiades — public pages', () => {
     expect(screen.getByText('Corrigé professeur')).toBeInTheDocument();
   });
 
+  it('shows the two QCM games with the olympiad labels, « Je vérifie la méthode » first', async () => {
+    const game = (mode: string, title: string) =>
+      JSON.stringify({ title, mode, questions: [{ type: 'vrai_faux', question: 'Vrai ?', answer: true }] });
+    services.resourceService.getResources.mockResolvedValue([
+      resource({ id: 'q-exo', type: 'quiz', seriesType: '', title: 'Tiroirs — Je m’entraîne', quizJson: game('exercices', 'A') }),
+      resource({ id: 'q-rev', type: 'quiz', seriesType: '', title: 'Tiroirs — Je vérifie la méthode', quizJson: game('revision', 'B') }),
+    ]);
+    renderAt('/olympiades/beta/combinatoire/principe-des-tiroirs');
+    const practice = await screen.findByRole('region', { name: 'S\'entraîner' });
+    const labels = within(practice)
+      .getAllByText(/^(Je vérifie la méthode|Je m’entraîne)$/)
+      .map((element) => element.textContent);
+    expect(labels).toEqual(['Je vérifie la méthode', 'Je m’entraîne']);
+    expect(within(practice).queryByText('Réviser le cours')).not.toBeInTheDocument();
+  });
+
   it('opens hints one by one, then the solution after a confirmation', async () => {
     renderAt('/olympiades/beta/combinatoire/principe-des-tiroirs/entrainement');
     expect(await screen.findByText(/On choisit 51 nombres/)).toBeInTheDocument();

@@ -397,7 +397,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       if (breadcrumbs[0] === 'olympiades') {
         if (index === 1) return crumb === 'annales' ? 'Annales' : getOlympiadLevel(crumb)?.name || crumb;
         if (index === 2 && isOlympiadDomain(crumb)) return OLYMPIAD_DOMAINS[crumb].label;
-        if (index === 3) return breadcrumbLabels[crumb] || crumb.replace(/-/g, ' ');
+        if (index === 3) {
+          // En attendant le titre du thème : l'adresse, avec une majuscule initiale.
+          const fallback = crumb.replace(/-/g, ' ');
+          return breadcrumbLabels[crumb] || fallback.charAt(0).toUpperCase() + fallback.slice(1);
+        }
         if (index === 4) return crumb === 'jeu' ? 'Jeu QCM' : isOlympiadSeriesType(crumb) ? OLYMPIAD_DOCUMENT_TYPES[crumb].label : crumb;
         if (index === 5) return breadcrumbLabels[crumb] || 'Partie';
       }
@@ -559,7 +563,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                       : `/${breadcrumbs.slice(0, i + 1).join('/')}`
                 }
                 className={cn(
-                  'capitalize hover:text-primary shrink-0',
+                  // Olympiades : les libellés sont déjà écrits correctement (« Principe des tiroirs »).
+                  breadcrumbs[0] === 'olympiades' ? 'hover:text-primary shrink-0' : 'capitalize hover:text-primary shrink-0',
                   i === breadcrumbs.length - 1 && "text-text-primary font-bold pointer-events-none"
                 )}
               >

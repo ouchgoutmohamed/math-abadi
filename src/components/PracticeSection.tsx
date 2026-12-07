@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Gamepad2, Play, Trophy } from 'lucide-react';
 import type { Resource } from '../admin/types';
-import { QUIZ_MODE_LABELS, QUIZ_ROUND_SIZE, readBestScore, toPlainText, type QuizData } from '../lib/quiz';
+import { QUIZ_MODE_LABELS, QUIZ_ROUND_SIZE, readBestScore, toPlainText, type QuizData, type QuizMode } from '../lib/quiz';
 import { MathText } from './MathText';
 import { cn } from '../lib/utils';
 
@@ -15,10 +15,12 @@ interface PracticeSectionProps {
   quizzes: LessonQuiz[];
   /** Lien vers la page du jeu. */
   getQuizLink: (quizId: string) => string;
+  /** Libellés des deux types de jeux (par défaut ceux de la partie Cours). */
+  modeLabels?: Record<QuizMode, string>;
 }
 
 /** Section « S'entraîner » : une carte par jeu QCM de la leçon. */
-export function PracticeSection({ quizzes, getQuizLink }: PracticeSectionProps) {
+export function PracticeSection({ quizzes, getQuizLink, modeLabels = QUIZ_MODE_LABELS }: PracticeSectionProps) {
   return (
     <section
       aria-labelledby="practice-title"
@@ -50,7 +52,7 @@ export function PracticeSection({ quizzes, getQuizLink }: PracticeSectionProps) 
                       quiz.mode === 'revision' ? 'bg-primary-soft text-primary' : 'bg-secondary-soft text-secondary'
                     )}
                   >
-                    {QUIZ_MODE_LABELS[quiz.mode]}
+                    {modeLabels[quiz.mode]}
                   </span>
                   <h3 className="text-lg font-bold text-text-primary leading-snug">
                     <MathText inline>{resource.title || quiz.title}</MathText>
