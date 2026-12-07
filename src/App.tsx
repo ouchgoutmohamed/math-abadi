@@ -28,6 +28,11 @@ const ExamsPage = lazy(() => import('./pages/ExamsPage'));
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
 const SectionRoute = lazy(() => import('./pages/SlugRoutes').then((module) => ({ default: module.SectionRoute })));
 const LessonRoute = lazy(() => import('./pages/SlugRoutes').then((module) => ({ default: module.LessonRoute })));
+const OlympiadHomePage = lazy(() => import('./pages/olympiades/OlympiadHomePage'));
+const OlympiadLevelPage = lazy(() => import('./pages/olympiades/OlympiadLevelPage'));
+const OlympiadThemePage = lazy(() => import('./pages/olympiades/OlympiadThemePage'));
+const OlympiadSeriesPage = lazy(() => import('./pages/olympiades/OlympiadSeriesPage'));
+const OlympiadQuizPage = lazy(() => import('./pages/olympiades/OlympiadQuizPage'));
 const DevoirRoute = lazy(() => import('./pages/SlugRoutes').then((module) => ({ default: module.DevoirRoute })));
 
 // Admin Pages
@@ -49,6 +54,10 @@ const AdminSettings = lazy(() => import('./admin/pages/Settings'));
 const AdminMedia = lazy(() => import('./admin/pages/MediaLibrary'));
 const AdminUsers = lazy(() => import('./admin/pages/Users/UserList'));
 const AdminStatistics = lazy(() => import('./admin/pages/Statistics'));
+const AdminOlympiadThemeList = lazy(() => import('./admin/pages/Olympiades/ThemeList'));
+const AdminOlympiadThemeForm = lazy(() => import('./admin/pages/Olympiades/ThemeForm'));
+const AdminOlympiadExerciseList = lazy(() => import('./admin/pages/Olympiades/OlympiadExerciseList'));
+const AdminOlympiadExerciseForm = lazy(() => import('./admin/pages/Olympiades/OlympiadExerciseForm'));
 
 const LoadingPage = () => (
   <div className="container mx-auto px-4 py-12">
@@ -108,6 +117,12 @@ const AppRoutes = () => {
               <Route path="/admin/olympiades" element={<AdminExamList category="olympiade" />} />
               <Route path="/admin/olympiades/new" element={<AdminExamForm category="olympiade" />} />
               <Route path="/admin/olympiades/edit/:id" element={<AdminExamForm category="olympiade" />} />
+              <Route path="/admin/olympiades-themes" element={<AdminOlympiadThemeList />} />
+              <Route path="/admin/olympiades-themes/new" element={<AdminOlympiadThemeForm />} />
+              <Route path="/admin/olympiades-themes/edit/:id" element={<AdminOlympiadThemeForm />} />
+              <Route path="/admin/olympiades-exercices" element={<AdminOlympiadExerciseList />} />
+              <Route path="/admin/olympiades-exercices/new" element={<AdminOlympiadExerciseForm />} />
+              <Route path="/admin/olympiades-exercices/edit/:id" element={<AdminOlympiadExerciseForm />} />
               <Route path="/admin/concours" element={<AdminExamList category="concours" />} />
               <Route path="/admin/concours/new" element={<AdminExamForm category="concours" />} />
               <Route path="/admin/concours/edit/:id" element={<AdminExamForm category="concours" />} />
@@ -138,7 +153,13 @@ const AppRoutes = () => {
           <Route path="/exercises" element={<ExercisesPage />} />
           <Route path="/exercises/:exerciseId" element={<DevoirPage />} />
           <Route path="/exams" element={<ExamsPage category="national" />} />
-          <Route path="/olympiades" element={<ExamsPage category="olympiade" />} />
+          <Route path="/olympiades" element={<OlympiadHomePage />} />
+          <Route path="/olympiades/annales" element={<ExamsPage category="olympiade" />} />
+          <Route path="/olympiades/:levelId" element={<OlympiadLevelPage />} />
+          <Route path="/olympiades/:levelId/:domain" element={<OlympiadLevelPage />} />
+          <Route path="/olympiades/:levelId/:domain/:themeSlug" element={<OlympiadThemePage />} />
+          <Route path="/olympiades/:levelId/:domain/:themeSlug/jeu/:quizId" element={<OlympiadQuizPage />} />
+          <Route path="/olympiades/:levelId/:domain/:themeSlug/:seriesType" element={<OlympiadSeriesPage />} />
           <Route path="/concours" element={<ExamsPage category="concours" />} />
           <Route path="/resources" element={<ResourcesPage />} />
           {/* Adresses lisibles : /tronc-commun, /tronc-commun/arithmetique-dans-n, /tronc-commun/devoirs/devoir-1-semestre-1 */}

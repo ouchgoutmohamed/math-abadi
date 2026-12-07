@@ -1,0 +1,294 @@
+{
+  "theme": {
+    "note": "À créer à la main dans Admin > Olympiades avant l’import (seule la liste « exercises » est importée).",
+    "title": "Principe des tiroirs",
+    "titleAr": "مبدأ الأدراج",
+    "levelId": "beta",
+    "domain": "combinatoire",
+    "order": 3,
+    "stars": 2,
+    "sessions": 3,
+    "keywords": [
+      "principe des tiroirs",
+      "pigeonhole",
+      "existence",
+      "restes",
+      "pire des cas",
+      "paires"
+    ],
+    "competitions": [
+      "mmc-junior",
+      "ministere-regional",
+      "ministere-national"
+    ]
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "title": "Chaussettes dans le noir",
+      "stars": 1,
+      "durationMin": 5,
+      "statement": "Un tiroir contient des chaussettes de 4 couleurs différentes, en grand nombre. Dans le noir, combien faut-il en prendre au minimum pour être **sûr** d’avoir deux chaussettes de la même couleur ?",
+      "hints": [
+        "Imagine le cas le plus malchanceux : jusqu’à quand peux-tu tirer des chaussettes toutes de couleurs différentes ?"
+      ],
+      "solution": "Avec 4 chaussettes, on peut tomber sur 4 couleurs différentes : ce n’est pas sûr. Avec 5 chaussettes (objets) et 4 couleurs (tiroirs), comme $5 > 4$, deux chaussettes ont la même couleur. **Réponse : 5.**",
+      "commonMistakes": "Répondre 2 (cas le plus chanceux) ou 4 (oubli du « +1 »)."
+    },
+    {
+      "seriesType": "bon-depart",
+      "title": "Anniversaires",
+      "stars": 1,
+      "durationMin": 5,
+      "statement": "Montrer que dans un groupe de 367 personnes, deux personnes ont la même date d’anniversaire (jour et mois).",
+      "hints": [
+        "Combien y a-t-il de dates possibles dans une année, en comptant le 29 février ?"
+      ],
+      "solution": "Il y a 366 dates possibles (tiroirs) et 367 personnes (objets). Comme $367 > 366$, deux personnes ont la même date d’anniversaire.",
+      "commonMistakes": "Compter 365 dates : le résultat reste vrai, mais il faut penser au 29 février."
+    },
+    {
+      "seriesType": "bon-depart",
+      "title": "Le même chiffre des unités",
+      "stars": 1,
+      "durationMin": 8,
+      "statement": "Montrer que parmi 11 entiers naturels quelconques, on peut en trouver deux dont la différence est divisible par 10.",
+      "hints": [
+        "Regarde le chiffre des unités. Combien de valeurs peut-il prendre ?"
+      ],
+      "solution": "Le chiffre des unités d’un entier est l’un des 10 chiffres $0, 1, \\dots, 9$ (tiroirs). Onze entiers, dix chiffres : deux entiers $a$ et $b$ ont le même chiffre des unités. Alors $a-b$ se termine par $0$, donc $a-b$ est divisible par $10$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "title": "Une grande école",
+      "stars": 1,
+      "durationMin": 8,
+      "statement": "Une école compte 1000 élèves. Quel est le plus grand nombre $k$ tel qu’on soit sûr que $k$ élèves fêtent leur anniversaire le même jour ?",
+      "hints": [
+        "Utilise la forme générale : calcule $\\left\\lceil \\frac{1000}{366} \\right\\rceil$. Puis vérifie qu’on ne peut pas garantir davantage."
+      ],
+      "solution": "$2 \\times 366 = 732 < 1000$, donc un jour est partagé par au moins $3$ élèves ($\\lceil 1000/366\\rceil = 3$). On ne peut pas garantir $4$ : on peut répartir 1000 élèves avec au plus 3 par jour, puisque $3 \\times 366 = 1098 \\ge 1000$. **Réponse : $k = 3$.**",
+      "commonMistakes": "Arrondir au-dessous ($\\lfloor 1000/366 \\rfloor = 2$) ; oublier de justifier qu’on ne peut pas garantir 4."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : parmi 13 personnes, deux sont nées le même mois.",
+      "hints": [],
+      "solution": "Vrai ($13 > 12$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "On range 25 objets dans 6 tiroirs. Un tiroir contient au moins combien d’objets ?",
+      "hints": [],
+      "solution": "$5$ ($\\lceil 25/6 \\rceil = 5$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Combien d’entiers au minimum pour être sûr que deux aient le même reste dans la division par 7 ?",
+      "hints": [],
+      "solution": "$8$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : parmi 12 personnes, deux sont nées le même mois.",
+      "hints": [],
+      "solution": "Faux : une personne par mois est possible."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Jeu de 52 cartes, 4 couleurs. Combien de cartes tirer pour être sûr d’en avoir 3 de la même couleur ?",
+      "hints": [],
+      "solution": "$9$ ($2 \\times 4 + 1$)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Trouve l’erreur : « 20 billes dans 6 boîtes ; $20 \\div 6 \\approx 3{,}3$, donc une boîte contient au moins 3 billes. »",
+      "hints": [],
+      "solution": "Il faut arrondir au-dessus : au moins **4** billes."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Combien de nombres choisir au minimum dans $\\{1, \\dots, 20\\}$ pour être sûr que deux aient pour somme 21 ?",
+      "hints": [],
+      "solution": "$11$ (il y a 10 paires de somme 21)."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Un tiroir contient 10 chaussettes rouges et 10 bleues. Combien en prendre pour être sûr d’avoir 2 rouges ?",
+      "hints": [],
+      "solution": "$12$ (pire cas : 10 bleues, puis 2 rouges)."
+    },
+    {
+      "seriesType": "chasse-erreurs",
+      "title": "Cinq points dans un triangle",
+      "stars": 2,
+      "durationMin": 15,
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* On place 5 points à l’intérieur (ou sur le bord) d’un triangle équilatéral de côté 2. Montrer que deux d’entre eux sont à une distance au plus 1.\n\n*Solution de l’élève.*\n\n1. En joignant les milieux des trois côtés, on découpe le triangle en 4 triangles équilatéraux de côté 1.\n2. Ces 4 petits triangles sont les tiroirs ; les 5 points sont les objets (un point situé sur un bord commun est placé dans l’un des deux triangles).\n3. Comme $5 > 4$, un petit triangle contient au moins 3 points.\n4. Dans un triangle équilatéral de côté 1, la plus grande distance entre deux points est la hauteur, égale à $\\dfrac{\\sqrt3}{2}$.\n5. Donc deux points du même petit triangle sont à une distance au plus 1.\n6. Le résultat resterait vrai avec seulement 4 points.",
+      "hints": [
+        "Relis la ligne 3 : avec 5 objets et 4 tiroirs, que garantit vraiment le principe ?",
+        "Ligne 4 : deux sommets d’un petit triangle sont-ils plus éloignés que la hauteur ?",
+        "Ligne 6 : essaie de placer 4 points dans le grand triangle, deux à deux à distance plus grande que 1 (pense aux sommets et au centre)."
+      ],
+      "solution": "- **Ligne 3** — « au moins 3 points » est faux : le principe donne au moins **2** points ($\\lceil 5/4 \\rceil = 2$).\n- **Ligne 4** — la plus grande distance n’est pas la hauteur : c’est le **côté**, égal à 1 ; la hauteur $\\frac{\\sqrt3}{2}$ est plus petite.\n- **Ligne 6** — faux : les 3 sommets du grand triangle (distances 2) et son centre (distance $\\frac{2}{\\sqrt3} \\approx 1{,}15$ à chaque sommet) donnent 4 points deux à deux à distance $> 1$.\n\nLes lignes 1, 2 et 5 sont justes (la ligne 5 devient correcte une fois les lignes 3 et 4 corrigées).",
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6).",
+      "commonMistakes": "Signaler la ligne 2 (le point sur un bord commun est bien traité) ; ne pas trouver de contre-exemple pour la ligne 6."
+    },
+    {
+      "seriesType": "entrainement",
+      "title": "Deux consécutifs",
+      "stars": 2,
+      "durationMin": 15,
+      "statement": "On choisit 51 nombres distincts dans $\\{1, 2, \\dots, 100\\}$. Montrer que deux d’entre eux sont consécutifs. Peut-on remplacer 51 par 50 ?",
+      "hints": [
+        "Regroupe les nombres de 1 à 100 en 50 paires bien choisies."
+      ],
+      "solution": "Tiroirs : $\\{1,2\\}, \\{3,4\\}, \\dots, \\{99,100\\}$, soit 50 paires. Les 51 nombres tombent dans 50 paires, donc deux d’entre eux sont dans la même paire $\\{2k-1, 2k\\}$ : ils sont consécutifs.\n\nAvec 50 nombres, ce n’est pas sûr : les 50 nombres impairs $1, 3, \\dots, 99$ ne contiennent aucun couple de consécutifs.",
+      "grading": "Tiroirs (paires) : 3 pts ; conclusion : 2 pts ; contre-exemple à 50 : 2 pts."
+    },
+    {
+      "seriesType": "entrainement",
+      "title": "Milieu à coordonnées entières",
+      "stars": 2,
+      "durationMin": 15,
+      "statement": "On place 5 points à coordonnées entières dans un repère. Montrer que le milieu de l’un des segments joignant deux de ces points a des coordonnées entières.",
+      "hints": [
+        "Le milieu de $(x_1, y_1)$ et $(x_2, y_2)$ est $\\left(\\frac{x_1+x_2}{2}, \\frac{y_1+y_2}{2}\\right)$. Quand $x_1 + x_2$ est-il pair ?"
+      ],
+      "solution": "$x_1 + x_2$ est pair si et seulement si $x_1$ et $x_2$ ont la même parité ; de même pour $y$. Tiroirs : les 4 « types de parité » (pair, pair), (pair, impair), (impair, pair), (impair, impair). Cinq points, quatre types : deux points ont le même type, donc $x_1 + x_2$ et $y_1 + y_2$ sont pairs, et leur milieu a des coordonnées entières."
+    },
+    {
+      "seriesType": "entrainement",
+      "title": "Somme ou différence",
+      "stars": 2,
+      "durationMin": 20,
+      "statement": "Montrer que parmi 7 entiers quelconques, on peut en trouver deux dont la somme ou la différence est divisible par 10.",
+      "hints": [
+        "Regarde les restes dans la division par 10. Il y en a 10 : il faut moins de tiroirs.",
+        "Deux restes $r$ et $10 - r$ donnent une somme divisible par 10 : regroupe-les dans un même tiroir."
+      ],
+      "solution": "On forme 6 tiroirs avec les restes modulo 10 : $\\{0\\}, \\{5\\}, \\{1,9\\}, \\{2,8\\}, \\{3,7\\}, \\{4,6\\}$. Sept entiers, six tiroirs : deux entiers $a$ et $b$ sont dans le même tiroir.\n\n- S’ils ont le même reste, $a - b$ est divisible par 10.\n- Sinon leurs restes sont $r$ et $10 - r$, et $a + b$ a pour reste $r + (10 - r) = 10$, donc $a + b$ est divisible par 10.\n\n*Remarque.* 6 entiers ne suffisent pas : $0, 1, 2, 3, 4, 5$ ne conviennent pas.",
+      "commonMistakes": "Oublier les tiroirs $\\{0\\}$ et $\\{5\\}$, ou prendre 10 tiroirs (il faudrait alors 11 entiers)."
+    },
+    {
+      "seriesType": "entrainement",
+      "title": "Trois entiers, somme divisible par 3",
+      "stars": 3,
+      "durationMin": 20,
+      "statement": "Montrer que parmi 5 entiers quelconques, on peut en choisir 3 dont la somme est divisible par 3.",
+      "hints": [
+        "Classe les 5 entiers selon leur reste dans la division par 3.",
+        "Deux cas : les trois restes $0, 1, 2$ apparaissent tous, ou non.",
+        "Si un reste manque, 5 entiers se répartissent dans 2 tiroirs seulement."
+      ],
+      "solution": "Restes possibles : 0, 1, 2.\n\n- *Cas 1 : les trois restes apparaissent.* On prend un entier de chaque reste ; la somme a pour reste $0 + 1 + 2 = 3$, donc elle est divisible par 3.\n- *Cas 2 : au plus deux restes apparaissent.* Cinq entiers dans au plus 2 tiroirs : $5 > 2 \\times 2$, donc un tiroir contient au moins 3 entiers, de même reste $r$. Leur somme a pour reste $3r$, divisible par 3.",
+      "grading": "Classement par restes : 1 pt ; cas 1 : 2 pts ; cas 2 (tiroirs) : 3 pts ; rédaction : 1 pt."
+    },
+    {
+      "seriesType": "entrainement",
+      "title": "Poignées de mains",
+      "stars": 3,
+      "durationMin": 20,
+      "statement": "Lors d’une réunion de $n \\ge 2$ personnes, certaines se serrent la main (au plus une fois par couple). Montrer que deux personnes ont serré le même nombre de mains.",
+      "hints": [
+        "Chaque personne a serré entre $0$ et $n - 1$ mains : cela fait $n$ valeurs pour $n$ personnes… il faut un tiroir de moins.",
+        "Les valeurs $0$ et $n - 1$ peuvent-elles être atteintes en même temps ?"
+      ],
+      "solution": "Le nombre de mains serrées par une personne est dans $\\{0, 1, \\dots, n-1\\}$. Si quelqu’un a serré $n - 1$ mains, il a serré la main de tout le monde, donc personne n’a serré $0$ main. Les valeurs $0$ et $n - 1$ ne sont jamais atteintes toutes les deux : les nombres de mains prennent au plus $n - 1$ valeurs (tiroirs) pour $n$ personnes (objets). Deux personnes ont donc serré le même nombre de mains."
+    },
+    {
+      "seriesType": "entrainement",
+      "title": "51 points dans un carré",
+      "stars": 3,
+      "durationMin": 20,
+      "statement": "On place 51 points dans un carré de côté 1. Montrer que 3 d’entre eux sont dans un même disque de rayon $\\dfrac17$.",
+      "hints": [
+        "Découpe le carré en 25 petits carrés égaux. Combien de points dans l’un d’eux ?",
+        "Quel est le rayon du disque qui contient un carré de côté $\\frac15$ ?"
+      ],
+      "solution": "On découpe le carré en $5 \\times 5 = 25$ carrés de côté $\\frac15$. Comme $51 > 2 \\times 25$, un petit carré contient au moins 3 points.\n\nLe disque centré au centre de ce petit carré, de rayon la demi-diagonale $\\dfrac12 \\cdot \\dfrac{\\sqrt2}{5} = \\dfrac{\\sqrt2}{10}$, contient tout le petit carré. Or $\\dfrac{\\sqrt2}{10} < \\dfrac17$ car $7\\sqrt2 < 10 \\iff 98 < 100$. Le disque de même centre et de rayon $\\frac17$ contient donc ces 3 points."
+    },
+    {
+      "seriesType": "plus-loin",
+      "title": "Un multiple écrit avec des 1 et des 0",
+      "stars": 3,
+      "durationMin": 25,
+      "statement": "Montrer que tout entier $n \\ge 1$ possède un multiple qui ne s’écrit qu’avec les chiffres 1 et 0 (par exemple $3 \\mid 111$, $4 \\mid 100$).",
+      "hints": [
+        "Considère les nombres $1, 11, 111, \\dots$ (formés de $1, 2, 3, \\dots$ chiffres 1).",
+        "Prends-en $n + 1$ et regarde leurs restes dans la division par $n$.",
+        "Que vaut la différence de deux de ces nombres ?"
+      ],
+      "solution": "Soit $R_k = \\underbrace{11\\dots1}_{k}$. Les $n + 1$ nombres $R_1, \\dots, R_{n+1}$ ont chacun un reste parmi les $n$ restes $0, 1, \\dots, n - 1$. Deux d’entre eux, $R_i$ et $R_j$ avec $i < j$, ont le même reste, donc $n \\mid R_j - R_i$. Or $R_j - R_i = \\underbrace{1\\dots1}_{j-i}\\underbrace{0\\dots0}_{i}$, qui ne s’écrit qu’avec des 1 et des 0."
+    },
+    {
+      "seriesType": "plus-loin",
+      "title": "Termes consécutifs de somme divisible par n",
+      "stars": 3,
+      "durationMin": 25,
+      "statement": "Soient $a_1, a_2, \\dots, a_n$ des entiers quelconques. Montrer qu’on peut trouver des termes **consécutifs** $a_{i+1}, \\dots, a_j$ dont la somme est divisible par $n$.",
+      "hints": [
+        "Pose $S_k = a_1 + \\dots + a_k$ pour $k = 1, \\dots, n$.",
+        "$a_{i+1} + \\dots + a_j = S_j - S_i$. Il suffit que $S_i$ et $S_j$ aient le même reste.",
+        "Traite à part le cas où un $S_k$ est divisible par $n$."
+      ],
+      "solution": "Si l’un des $S_k$ est divisible par $n$, les termes $a_1, \\dots, a_k$ conviennent. Sinon, les $n$ sommes $S_1, \\dots, S_n$ ont leurs restes parmi les $n - 1$ restes non nuls $1, \\dots, n - 1$. Deux d’entre elles, $S_i$ et $S_j$ ($i < j$), ont le même reste, donc $n \\mid S_j - S_i = a_{i+1} + \\dots + a_j$."
+    },
+    {
+      "seriesType": "plus-loin",
+      "title": "Rectangle monochrome",
+      "stars": 3,
+      "durationMin": 25,
+      "statement": "On colorie chaque case d’un tableau de 3 lignes et 7 colonnes en noir ou en blanc. Montrer qu’il existe un rectangle dont les 4 coins sont 4 cases de la même couleur.",
+      "hints": [
+        "Dans une colonne de 3 cases et 2 couleurs, une couleur apparaît au moins deux fois.",
+        "Associe à chaque colonne une couleur répétée et les 2 lignes où elle se trouve. Combien y a-t-il de telles « étiquettes » ?"
+      ],
+      "solution": "Dans chaque colonne (3 cases, 2 couleurs), une couleur apparaît au moins deux fois. On associe à la colonne l’étiquette (couleur, paire de lignes) d’une telle couleur. Il y a 2 couleurs et 3 paires de lignes ($\\{1,2\\}, \\{1,3\\}, \\{2,3\\}$), soit 6 étiquettes. Sept colonnes, six étiquettes : deux colonnes ont la même étiquette, par exemple « noir, lignes 1 et 3 ». Les 4 cases (lignes 1 et 3) × (ces deux colonnes) sont noires : ce sont les coins d’un rectangle monochrome."
+    },
+    {
+      "seriesType": "defi",
+      "title": "L’un divise l’autre",
+      "stars": 4,
+      "durationMin": 40,
+      "statement": "On choisit 51 nombres distincts dans $\\{1, 2, \\dots, 100\\}$. Montrer que l’un d’eux divise un autre. Le résultat reste-t-il vrai avec 50 nombres ?",
+      "hints": [
+        "Tout entier $m \\ge 1$ s’écrit $m = 2^k \\times q$ avec $q$ impair.",
+        "Combien de valeurs peut prendre la partie impaire $q$ quand $m \\le 100$ ?",
+        "Si deux nombres ont la même partie impaire, que peux-tu dire du plus petit et du plus grand ?"
+      ],
+      "solution": "Écrivons chaque nombre choisi sous la forme $2^k q$ avec $q$ impair. Comme $q \\le 100$ est impair, $q$ prend au plus 50 valeurs ($1, 3, \\dots, 99$) : ce sont les tiroirs. Avec 51 nombres, deux nombres distincts ont la même partie impaire : $a = 2^k q$ et $b = 2^l q$ avec, par exemple, $k < l$. Alors $b = 2^{l-k} a$, donc $a$ divise $b$.\n\nAvec 50 nombres, ce n’est pas vrai : dans $\\{51, 52, \\dots, 100\\}$, le double de chaque nombre dépasse 100, donc aucun ne divise un autre.",
+      "grading": "Décomposition $2^k q$ : 2 pts ; tiroirs = parties impaires, comptage 50 : 2 pts ; conclusion $a \\mid b$ : 1 pt ; contre-exemple pour 50 : 2 pts. Total 7.",
+      "commonMistakes": "Prendre comme tiroirs les nombres premiers ; oublier le contre-exemple."
+    },
+    {
+      "seriesType": "defi",
+      "title": "Amis ou inconnus",
+      "stars": 4,
+      "durationMin": 40,
+      "statement": "Dans un groupe de 6 personnes, deux personnes quelconques sont soit amies, soit inconnues. Montrer qu’il existe 3 personnes deux à deux amies, ou 3 personnes deux à deux inconnues. Est-ce encore vrai pour 5 personnes ?",
+      "hints": [
+        "Choisis une personne $A$. Elle a 5 relations avec les autres, de 2 types.",
+        "Par le principe des tiroirs, $A$ a au moins 3 amis (ou au moins 3 inconnus).",
+        "Regarde les relations entre ces 3 personnes-là."
+      ],
+      "solution": "Soit $A$ l’une des personnes. Elle est reliée aux 5 autres par l’une des deux relations ; $5 > 2 \\times 2$, donc une relation se répète au moins 3 fois. Supposons (l’autre cas est symétrique) que $A$ a trois amis $B, C, D$.\n\n- Si deux d’entre eux, par exemple $B$ et $C$, sont amis, alors $A, B, C$ sont deux à deux amis.\n- Sinon, $B, C, D$ sont deux à deux inconnus.\n\nPour 5 personnes, c’est faux : place-les autour d’une table ronde, chacun ami de ses deux voisins seulement. Trois personnes contiennent toujours deux non-voisins (donc pas 3 amis) et toujours deux voisins (donc pas 3 inconnus).",
+      "grading": "Tiroirs sur les 5 relations de A : 2 pts ; étude des 3 personnes : 3 pts ; contre-exemple à 5 : 2 pts. Total 7."
+    }
+  ]
+}

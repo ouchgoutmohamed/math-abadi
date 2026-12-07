@@ -50,6 +50,7 @@ vi.mock('@/src/lib/firestore', () => ({
   examService: services.examService,
   settingsService: services.settingsService,
   mediaService: services.mediaService,
+  olympiadService: { getThemes: async () => [] },
 }));
 
 vi.mock('@/src/lib/firebase', () => ({

@@ -65,10 +65,12 @@ describe('admin shell components', () => {
     // « Matières » est remplacée par les Olympiades ; ordre identique au menu public.
     expect(screen.queryByRole('link', { name: /matières/i })).not.toBeInTheDocument();
     const labels = screen.getAllByRole('link').map((link) => link.textContent?.trim());
-    expect(labels.slice(2, 8)).toEqual([
+    expect(labels.slice(2, 10)).toEqual([
       'Cours',
       'Devoirs',
       'Olympiades',
+      'Exercices olympiques',
+      'Annales olympiades',
       'Ressources',
       'Examens nationaux',
       'Préparation au concours',

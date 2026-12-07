@@ -28,6 +28,8 @@ import type {
   Exam,
   Exercise,
   MediaFile,
+  OlympiadExercise,
+  OlympiadTheme,
   Resource,
   Subject,
   SiteSettings,
@@ -51,6 +53,7 @@ import {
   getAcademicLevels,
   matchesFiliere,
 } from '../data/academicConfig';
+import { sortOlympiadThemes } from '../data/olympiadConfig';
 
 export enum OperationType {
   DELETE = 'delete',
@@ -758,6 +761,78 @@ export const examService = {
     ]);
 
     return deleteCollectionDocument('exams', id);
+  },
+};
+
+// ---------- Olympiades : thèmes et exercices en 3 couches ----------
+
+export const OLYMPIAD_THEMES_COLLECTION = 'olympiadThemes';
+export const OLYMPIAD_EXERCISES_COLLECTION = 'olympiadExercises';
+
+export const olympiadService = {
+  async getThemes(filters?: { includeDrafts?: boolean; levelId?: string }) {
+    const constraints: QueryConstraint[] = [];
+    if (!filters?.includeDrafts) {
+      constraints.push(where('status', '==', 'published'));
+    }
+    if (filters?.levelId) {
+      constraints.push(where('levelId', '==', filters.levelId));
+    }
+
+    const themes = (await listCollection<OlympiadTheme>(OLYMPIAD_THEMES_COLLECTION, undefined, constraints)) || [];
+    return sortOlympiadThemes(
+      themes.filter(
+        (theme) =>
+          (filters?.includeDrafts || theme.status === 'published') && (!filters?.levelId || theme.levelId === filters.levelId)
+      )
+    );
+  },
+
+  async getTheme(id: string) {
+    return getCollectionDocument<OlympiadTheme>(OLYMPIAD_THEMES_COLLECTION, id);
+  },
+
+  async saveTheme(id: string | null, data: Omit<OlympiadTheme, 'id'>) {
+    return saveCollectionDocument(OLYMPIAD_THEMES_COLLECTION, id, data);
+  },
+
+  async deleteTheme(id: string) {
+    const [exercises, resources] = await Promise.all([
+      olympiadService.getExercises({ themeId: id, includeDrafts: true }),
+      resourceService.getResources({ courseId: id, includeDrafts: true }),
+    ]);
+    assertNoLinkedDocuments(exercises, () => true, 'Impossible de supprimer ce thème tant que des exercices lui sont rattachés.');
+    assertNoLinkedDocuments(resources, () => true, 'Impossible de supprimer ce thème tant que des documents lui sont rattachés.');
+    return deleteCollectionDocument(OLYMPIAD_THEMES_COLLECTION, id);
+  },
+
+  async getExercises(filters?: { includeDrafts?: boolean; themeId?: string }) {
+    const constraints: QueryConstraint[] = [];
+    if (!filters?.includeDrafts) {
+      constraints.push(where('status', '==', 'published'));
+    }
+    if (filters?.themeId) {
+      constraints.push(where('themeId', '==', filters.themeId));
+    }
+
+    const exercises =
+      (await listCollection<OlympiadExercise>(OLYMPIAD_EXERCISES_COLLECTION, sortByNumber<OlympiadExercise>('order'), constraints)) || [];
+    return exercises.filter(
+      (exercise) =>
+        (filters?.includeDrafts || exercise.status === 'published') && (!filters?.themeId || exercise.themeId === filters.themeId)
+    );
+  },
+
+  async getExercise(id: string) {
+    return getCollectionDocument<OlympiadExercise>(OLYMPIAD_EXERCISES_COLLECTION, id);
+  },
+
+  async saveExercise(id: string | null, data: Omit<OlympiadExercise, 'id'>) {
+    return saveCollectionDocument(OLYMPIAD_EXERCISES_COLLECTION, id, data);
+  },
+
+  async deleteExercise(id: string) {
+    return deleteCollectionDocument(OLYMPIAD_EXERCISES_COLLECTION, id);
   },
 };
 

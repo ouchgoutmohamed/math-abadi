@@ -12,7 +12,7 @@ import {
   usePersistentFilter,
   withCourseFallback,
 } from '../../components/AdminFilters';
-import { courseService, resourceService } from '../../../lib/firestore';
+import { courseService, olympiadService, resourceService } from '../../../lib/firestore';
 import { formatDate, getStatusClasses, getStatusLabel, parseFirebaseErrorMessage } from '../../lib/utils';
 import { DOCUMENT_AUDIENCE_OPTIONS, DOCUMENT_CATEGORY_OPTIONS, getPrimaryResourceLink, hasResourceLink, type Course, type Resource } from '../../types';
 
@@ -21,6 +21,7 @@ const INITIAL_FILTERS = { ...EMPTY_ACADEMIC_SELECTION, searchQuery: '', statusFi
 const ResourceList = () => {
   const [resources, setResources] = React.useState<Resource[]>([]);
   const [courses, setCourses] = React.useState<Course[]>([]);
+  const [themeTitles, setThemeTitles] = React.useState<Map<string, string>>(new Map());
   const [filters, setFilters] = usePersistentFilter('resources', INITIAL_FILTERS);
   const { searchQuery, statusFilter } = filters;
   const isFiltered = JSON.stringify(filters) !== JSON.stringify(INITIAL_FILTERS);
@@ -32,12 +33,15 @@ const ResourceList = () => {
     setError('');
 
     try {
-      const [resourceData, courseData] = await Promise.all([
+      const [resourceData, courseData, themeData] = await Promise.all([
         resourceService.getResources({ includeDrafts: true }),
         courseService.getCourses({ includeDrafts: true }),
+        olympiadService.getThemes({ includeDrafts: true }),
       ]);
       setResources(resourceData);
       setCourses(courseData);
+      // Les documents d'olympiades sont rattachés à un thème : son titre prend la place du cours.
+      setThemeTitles(new Map(themeData.map((theme) => [theme.id, `Olympiades · ${theme.title}`])));
     } catch (err) {
       console.error(err);
       setError('Impossible de charger les ressources.');
@@ -64,7 +68,7 @@ const ResourceList = () => {
     }
   };
 
-  const courseMap = new Map(courses.map((course) => [course.id, course.title]));
+  const courseMap = new Map([...courses.map((course) => [course.id, course.title] as const), ...themeTitles]);
   const coursesById = new Map(courses.map((course) => [course.id, course]));
   const academicOf = (resource: Resource) => withCourseFallback(resource, coursesById);
 

@@ -99,6 +99,21 @@ export function trackFileDownload(section: string, document: SectionDocument) {
   });
 }
 
+/** Ouverture d'une indication (numéro 1 à 3) ou de la correction d'un exercice olympique. */
+export function trackExerciseLayer(
+  exercise: { id: string; themeId: string; seriesType: string },
+  layer: 'hint' | 'solution',
+  details: { hintNumber?: number; afterHint?: boolean } = {}
+) {
+  trackEvent(layer === 'hint' ? 'olymp_hint_open' : 'olymp_solution_open', {
+    exercise_id: exercise.id,
+    theme_id: exercise.themeId,
+    series_type: exercise.seriesType,
+    hint_number: details.hintNumber,
+    after_hint: details.afterHint,
+  });
+}
+
 export function trackQuizCompleted(course: LessonRef, quizId: string, quizTitle: string, score: number, total: number) {
   sendCounters({ kind: 'quiz', courseId: course.id, resourceId: quizId, score, total });
   trackEvent('quiz_complete', {

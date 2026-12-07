@@ -33,7 +33,7 @@ function isCommon(resource: Resource) {
   return resource.audience === 'tous';
 }
 
-type PreviewFormat = NonNullable<PreviewDocument['format']>;
+export type PreviewFormat = NonNullable<PreviewDocument['format']>;
 
 /** PDF et Word s'ouvrent en aperçu quand ce sont des fichiers Google Drive ; LaTeX se télécharge directement. */
 function getPreviewUrl(format: DownloadFormat, url?: string) {
@@ -113,7 +113,7 @@ interface FormatButtonsProps {
   onDownload?: (resource: Resource, format: DownloadFormat, url: string) => void;
 }
 
-function FormatButtons({ resource, label, onOpen, onDownload }: FormatButtonsProps) {
+export function FormatButtons({ resource, label, onOpen, onDownload }: FormatButtonsProps) {
   return (
     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
       {FORMATS.map((format) => {

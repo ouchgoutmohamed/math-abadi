@@ -6,13 +6,21 @@
  * - Anciennes adresses (/curriculum/…/course/ID, /curriculum/lycee/tc, /exercises/ID) : redirection 301.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Course, Exam, ExamCategory, Exercise, Resource } from '../src/admin/types';
+import type { Course, Exam, ExamCategory, Exercise, OlympiadTheme, Resource } from '../src/admin/types';
 import { devoirPath, findBySlug, lessonPath, levelPath, parseSectionSlug } from '../src/lib/seoRoutes';
 import { getAcademicFilieres, getAcademicLevel } from '../src/data/academicConfig';
 import { getPublished, queryPublished } from './firestoreRest';
-import { buildHtml, renderDevoirPage, renderExamsPage, renderLessonPage, renderSectionPage, type RenderedPage } from './render';
+import {
+  buildHtml,
+  renderDevoirPage,
+  renderExamsPage,
+  renderLessonPage,
+  renderOlympiadHomePage,
+  renderSectionPage,
+  type RenderedPage,
+} from './render';
 
-const EXAM_PATHS: Record<string, ExamCategory> = { '/exams': 'national', '/olympiades': 'olympiade', '/concours': 'concours' };
+const EXAM_PATHS: Record<string, ExamCategory> = { '/exams': 'national', '/olympiades/annales': 'olympiade', '/concours': 'concours' };
 
 let indexCache: { html: string; at: number } | null = null;
 
@@ -52,8 +60,13 @@ export async function resolvePage(path: string, query: URLSearchParams): Promise
     return exercise ? { kind: 'redirect', location: devoirPath(exercise) } : { kind: 'spa', status: 404 };
   }
 
-  const examCategory = EXAM_PATHS[`/${segments[0]}`];
-  if (examCategory && segments.length === 1) {
+  if (path === '/olympiades') {
+    const themes = await queryPublished<OlympiadTheme>('olympiadThemes');
+    return { kind: 'page', rendered: renderOlympiadHomePage(themes) };
+  }
+
+  const examCategory = EXAM_PATHS[`/${segments.join('/')}`];
+  if (examCategory) {
     const exams = await queryPublished<Exam>('exams');
     return { kind: 'page', rendered: renderExamsPage(examCategory, exams) };
   }

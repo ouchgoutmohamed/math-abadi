@@ -1,4 +1,13 @@
 import type { Timestamp } from 'firebase/firestore';
+import type {
+  OlympiadCompetition,
+  OlympiadDocumentType,
+  OlympiadDomain,
+  OlympiadFileVariant,
+  OlympiadLevelId,
+  OlympiadSeriesType,
+  OlympiadStars,
+} from '../data/olympiadConfig';
 
 export type FirestoreDate = Timestamp | Date | string | null | undefined;
 export type PublishStatus = 'draft' | 'published';
@@ -104,6 +113,64 @@ export interface Resource extends BaseEntity {
   latexUrl?: string;
   /** Jeu QCM (type « quiz ») : le JSON du jeu, tel que saisi dans l'admin. */
   quizJson?: string;
+  /** Partie du site : « cours » (par défaut, champ absent) ou « olympiades » (courseId = identifiant du thème). */
+  section?: 'cours' | 'olympiades';
+  /** Olympiades : fiche méthode, type de série ou guide de séance. */
+  seriesType?: OlympiadDocumentType | '';
+  /** Olympiades : énoncés, énoncés + indications, corrigé élève, corrigé professeur. */
+  fileVariant?: OlympiadFileVariant | '';
+}
+
+/** Thème olympique : l'équivalent d'une leçon (collection « olympiadThemes »). */
+export interface OlympiadTheme extends BaseEntity {
+  title: string;
+  titleAr?: string;
+  levelId: OlympiadLevelId;
+  domain: OlympiadDomain;
+  /** Ordre dans le domaine (1, 2, 3…). */
+  order: number;
+  stars: OlympiadStars;
+  /** Mots-clés affichés sous le titre. */
+  keywords: string[];
+  competitions: OlympiadCompetition[];
+  /** Deux lignes de présentation (Markdown + LaTeX). */
+  summary?: string;
+  /** Thèmes liés (identifiants). */
+  relatedThemeIds?: string[];
+  /** Durée indicative, en séances. */
+  sessions?: number;
+  /** Conseils d'animation (version professeur). */
+  teacherNotes?: string;
+  status: PublishStatus;
+}
+
+/**
+ * Exercice olympique en 3 couches (collection « olympiadExercises ») :
+ * énoncé, indications progressives, correction ; plus le corrigé professeur.
+ */
+export interface OlympiadExercise extends BaseEntity {
+  themeId: string;
+  /** Copiés du thème : filtres de l'admin. */
+  levelId: OlympiadLevelId;
+  domain: OlympiadDomain;
+  seriesType: OlympiadSeriesType;
+  /** Numéro dans la série. */
+  order: number;
+  title?: string;
+  stars: OlympiadStars;
+  statement: string;
+  /** De 0 à 3 indications, de la piste à « presque la solution ». */
+  hints: string[];
+  solution: string;
+  teacherSolution?: string;
+  grading?: string;
+  commonMistakes?: string;
+  durationMin?: number;
+  /** Annales : compétition, année et lien officiel. */
+  competition?: OlympiadCompetition | '';
+  year?: number;
+  sourceUrl?: string;
+  status: PublishStatus;
 }
 
 export type DocumentCategory =

@@ -3,7 +3,7 @@
  * (title, description, canonical, Open Graph, JSON-LD) et contenu visible de la leçon, du devoir
  * ou du niveau. React remplace ensuite ce contenu par la page interactive habituelle.
  */
-import type { Course, DocumentCategory, Exam, ExamCategory, Exercise, Resource } from '../src/admin/types';
+import type { Course, DocumentCategory, Exam, ExamCategory, Exercise, OlympiadTheme, Resource } from '../src/admin/types';
 import { DOCUMENT_CATEGORY_OPTIONS } from '../src/admin/types';
 import { BRAND_LOGO_URL, BRAND_NAME, SITE_URL } from '../src/lib/brand';
 import { getDevoirDocuments, groupDevoirVariants } from '../src/lib/devoirDocuments';
@@ -24,6 +24,14 @@ import {
   type Section,
 } from '../src/lib/seoRoutes';
 import { getAcademicFiliere, getAcademicFilieres, getAcademicLevel, getFiliereIds } from '../src/data/academicConfig';
+import {
+  OLYMPIADS_PATH,
+  OLYMPIAD_COMPETITIONS,
+  OLYMPIAD_LEVELS,
+  olympiadLevelPath,
+  olympiadThemePath,
+  sortOlympiadThemes,
+} from '../src/data/olympiadConfig';
 
 /** Auteur des contenus (schema.org). */
 export const CONTENT_AUTHOR = 'Abdellah El Abbadi';
@@ -319,7 +327,11 @@ export function renderSectionPage(section: Section, courses: Course[], exercises
 export function renderExamsPage(category: ExamCategory, exams: Exam[]): RenderedPage {
   const config = EXAM_CATEGORIES[category];
   const list = exams.filter((exam) => isExamInCategory(exam, category)).sort((left, right) => (right.year || 0) - (left.year || 0));
-  const crumbs = [{ name: 'Accueil', path: '/' }, { name: config.label, path: config.publicPath }];
+  const crumbs = [
+    { name: 'Accueil', path: '/' },
+    ...(category === 'olympiade' ? [{ name: 'Olympiades', path: OLYMPIADS_PATH }] : []),
+    { name: config.label, path: config.publicPath },
+  ];
   const description = truncateDescription(config.seoDescription || config.description);
 
   const body = page(
@@ -348,6 +360,37 @@ export function renderExamsPage(category: ExamCategory, exams: Exam[]): Rendered
   return {
     meta: { title: fullTitle(config.label), description, path: config.publicPath, jsonLd: [breadcrumbJsonLd(crumbs)] },
     body,
+  };
+}
+
+// ---------- Olympiades : accueil ----------
+
+export function renderOlympiadHomePage(themes: OlympiadTheme[]): RenderedPage {
+  const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Olympiades', path: OLYMPIADS_PATH }];
+  const sorted = sortOlympiadThemes(themes);
+  const levels = OLYMPIAD_LEVELS.map((level) => {
+    const list = sorted.filter((theme) => theme.levelId === level.id);
+    const competitions = level.competitions.map((competition) => OLYMPIAD_COMPETITIONS[competition]).join(', ');
+    return `<section class="space-y-2"><h2 class="text-2xl font-bold text-text-primary"><a href="${escapeHtml(olympiadLevelPath(level.id))}">${escapeHtml(level.name)} – ${escapeHtml(level.tagline)}</a></h2><p class="text-text-secondary">${escapeHtml(level.classes)} · ${escapeHtml(competitions)}</p>${
+      list.length
+        ? `<ul class="list-disc pl-6">${list.map((theme) => `<li><a href="${escapeHtml(olympiadThemePath(theme))}" class="text-primary underline">${escapeHtml(theme.title)}</a></li>`).join('')}</ul>`
+        : ''
+    }</section>`;
+  }).join('');
+  const description =
+    'Préparer les olympiades de mathématiques du collège à l’université : MMC Junior, olympiades nationales, PAMO, IMO, IMC. Fiches méthode, exercices avec indications et corrigés.';
+
+  return {
+    meta: { title: fullTitle('Olympiades de mathématiques'), description: truncateDescription(description), path: OLYMPIADS_PATH, jsonLd: [breadcrumbJsonLd(crumbs)] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        '<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">Olympiades de mathématiques</h1>',
+        `<p class="text-text-secondary">${escapeHtml(description)}</p></header>`,
+        levels,
+        `<p><a href="/olympiades/annales" class="font-bold text-primary underline">Annales des olympiades</a></p>`,
+      ].join('')
+    ),
   };
 }
 

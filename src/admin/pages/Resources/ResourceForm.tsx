@@ -1,8 +1,8 @@
 import React from 'react';
 import { ArrowLeft, Check, Copy, Loader2, Save } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
-import { courseService, resourceService } from '../../../lib/firestore';
+import { courseService, olympiadService, resourceService } from '../../../lib/firestore';
 import { DOCUMENT_AUDIENCE_OPTIONS, DOCUMENT_CATEGORY_OPTIONS, RESOURCE_TYPE_OPTIONS } from '../../types';
 import { describeQuizContent, parseQuizJson, QUIZ_MODE_LABELS, toPlainText } from '../../../lib/quiz';
 import { buildQuizPrompt, QUIZ_PROMPT_COUNTS, type QuizPromptCount } from '../../../lib/quizPrompt';
@@ -29,14 +29,31 @@ import {
   matchesFiliere,
   shouldShowFiliereField,
 } from '../../../data/academicConfig';
-import type { Course, Resource } from '../../types';
+import type { Course, OlympiadTheme, Resource } from '../../types';
+import {
+  OLYMPIAD_CYCLE_ID,
+  OLYMPIAD_DOCUMENT_TYPES,
+  OLYMPIAD_DOCUMENT_TYPE_ORDER,
+  OLYMPIAD_FILE_VARIANTS,
+  OLYMPIAD_FILE_VARIANT_ORDER,
+  OLYMPIAD_LEVELS,
+  getOlympiadLevel,
+  isOlympiadSeriesType,
+} from '../../../data/olympiadConfig';
 
 const cycles = getAcademicCycles();
 
 const ResourceForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [courses, setCourses] = React.useState<Course[]>([]);
+  // Partie du site : une ressource de cours (leçon) ou d'olympiades (thème).
+  const [section, setSection] = React.useState<'cours' | 'olympiades'>(
+    searchParams.get('section') === 'olympiades' ? 'olympiades' : 'cours'
+  );
+  const [themes, setThemes] = React.useState<OlympiadTheme[]>([]);
+  const [olympiadLevelId, setOlympiadLevelId] = React.useState('');
   const [isSaving, setIsSaving] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -45,7 +62,7 @@ const ResourceForm = () => {
   const [formData, setFormData] = React.useState<Omit<Resource, 'id'>>({
     title: '',
     description: '',
-    type: 'pdf',
+    type: searchParams.get('type') === 'quiz' ? 'quiz' : 'pdf',
     status: 'draft',
     cycleId: '',
     levelId: '',
@@ -64,15 +81,28 @@ const ResourceForm = () => {
     wordUrl: '',
     latexUrl: '',
     quizJson: '',
+    section: 'cours',
+    seriesType: '',
+    fileVariant: '',
   });
 
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        const courseData = await courseService.getCourses({ includeDrafts: true });
+        const [courseData, themeData] = await Promise.all([
+          courseService.getCourses({ includeDrafts: true }),
+          olympiadService.getThemes({ includeDrafts: true }).catch(() => [] as OlympiadTheme[]),
+        ]);
         setCourses(courseData);
+        setThemes(themeData);
 
         if (!id) {
+          // Arrivée depuis un thème olympique : le thème est déjà choisi.
+          const theme = themeData.find((item) => item.id === searchParams.get('theme'));
+          if (theme) {
+            setOlympiadLevelId(theme.levelId);
+            setFormData((current) => ({ ...current, courseId: theme.id, seriesType: current.type === 'quiz' ? '' : 'fiche-methode' }));
+          }
           return;
         }
 
@@ -83,6 +113,11 @@ const ResourceForm = () => {
         }
 
         const selectedCourse = courseData.find((course) => course.id === resource.courseId);
+        const resourceTheme = themeData.find((theme) => theme.id === resource.courseId);
+        if (resource.section === 'olympiades' || resourceTheme) {
+          setSection('olympiades');
+          setOlympiadLevelId(resourceTheme?.levelId || '');
+        }
 
         setFormData({
           title: resource.title || '',
@@ -106,6 +141,9 @@ const ResourceForm = () => {
           wordUrl: resource.wordUrl || '',
           latexUrl: resource.latexUrl || '',
           quizJson: resource.quizJson || '',
+          section: resource.section || 'cours',
+          seriesType: resource.seriesType || '',
+          fileVariant: resource.fileVariant || '',
           createdAt: resource.createdAt,
           updatedAt: resource.updatedAt,
         });
@@ -137,7 +175,16 @@ const ResourceForm = () => {
   const [promptCopied, setPromptCopied] = React.useState(false);
   const promptRef = React.useRef<HTMLTextAreaElement>(null);
   const quizCourse = courses.find((course) => course.id === formData.courseId);
+  const selectedTheme = section === 'olympiades' ? themes.find((theme) => theme.id === formData.courseId) : undefined;
+  const isOlympiad = section === 'olympiades';
   const quizPrompt = React.useMemo(() => {
+    if (selectedTheme) {
+      return buildQuizPrompt({
+        lesson: toPlainText(selectedTheme.title),
+        level: `Olympiades de mathématiques, niveau ${getOlympiadLevel(selectedTheme.levelId)?.name || ''} (${getOlympiadLevel(selectedTheme.levelId)?.classes || ''})`,
+        count: promptCount,
+      });
+    }
     if (!quizCourse) {
       return buildQuizPrompt({ count: promptCount });
     }
@@ -149,7 +196,7 @@ const ResourceForm = () => {
       level: `${getLevelLabel(quizCourse.levelId)}${filieres.length ? ` (${filieres.join(', ')})` : ''}`,
       count: promptCount,
     });
-  }, [quizCourse, promptCount]);
+  }, [quizCourse, selectedTheme, promptCount]);
 
   React.useEffect(() => setPromptCopied(false), [quizPrompt]);
 
@@ -204,6 +251,79 @@ const ResourceForm = () => {
     }));
   };
 
+  /** Ressource d'olympiades : rattachée au thème (courseId = identifiant du thème). */
+  const saveOlympiadResource = async () => {
+    const theme = themes.find((item) => item.id === formData.courseId);
+    const unlock = () => {
+      setIsSaving(false);
+      submitLockRef.current = false;
+    };
+    if (!theme) {
+      setValidationError('Sélectionne le thème olympique de cette ressource.');
+      unlock();
+      return;
+    }
+
+    let quizFields: Partial<Resource> = { quizJson: '' };
+    if (isQuiz) {
+      const parsedQuiz = parseQuizJson(formData.quizJson);
+      if (!parsedQuiz.ok) {
+        setValidationError('Le jeu QCM n’est pas valide : corrige les erreurs indiquées sous « Données du jeu (JSON) ».');
+        unlock();
+        return;
+      }
+      quizFields = {
+        title: formData.title.trim() || parsedQuiz.quiz.title,
+        quizJson: parsedQuiz.json,
+        audience: 'tous',
+        seriesType: '',
+        fileVariant: '',
+        pdfUrl: '',
+        wordUrl: '',
+        latexUrl: '',
+      };
+    } else if (!formData.seriesType) {
+      setValidationError('Choisis le type de document (fiche méthode, série…).');
+      unlock();
+      return;
+    }
+
+    const isSeries = isOlympiadSeriesType(formData.seriesType);
+    const fileVariant = isSeries ? formData.fileVariant || 'enonces' : '';
+    try {
+      await resourceService.saveResource(id || null, {
+        ...formData,
+        section: 'olympiades',
+        cycleId: OLYMPIAD_CYCLE_ID,
+        levelId: theme.levelId,
+        filiereId: '',
+        filiereIds: [],
+        chapterId: '',
+        courseId: theme.id,
+        category: '',
+        externalUrl: '',
+        fileUrl: '',
+        imageUrl: '',
+        filePath: '',
+        size: '',
+        fileVariant,
+        // Corrigé professeur et guide de séance : toujours en version professeur.
+        audience:
+          fileVariant === 'corrige-prof' || formData.seriesType === 'guide-seance' ? 'professeur' : formData.audience || 'tous',
+        pdfUrl: normalizeExternalFileUrl(formData.pdfUrl || ''),
+        wordUrl: normalizeExternalFileUrl(formData.wordUrl || ''),
+        latexUrl: normalizeExternalFileUrl(formData.latexUrl || ''),
+        ...quizFields,
+      });
+      navigate(`/admin/olympiades-themes/edit/${theme.id}`);
+    } catch (err) {
+      console.error(err);
+      setError(parseFirebaseErrorMessage(err) || 'La sauvegarde de la ressource a échoué.');
+    } finally {
+      unlock();
+    }
+  };
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
@@ -215,6 +335,11 @@ const ResourceForm = () => {
     setIsSaving(true);
     setError('');
     setValidationError('');
+
+    if (isOlympiad) {
+      await saveOlympiadResource();
+      return;
+    }
 
     const selectedCourse = courses.find((course) => course.id === formData.courseId);
 
@@ -370,6 +495,68 @@ const ResourceForm = () => {
           />
         </div>
 
+        <div role="group" aria-label="Partie du site" className="inline-flex p-1 bg-surface-strong rounded-2xl">
+          {([
+            { value: 'cours', label: 'Cours (leçon)' },
+            { value: 'olympiades', label: 'Olympiades (thème)' },
+          ] as const).map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={section === option.value}
+              onClick={() => {
+                setSection(option.value);
+                setFormData((current) => ({ ...current, courseId: '', seriesType: '', fileVariant: '' }));
+              }}
+              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                section === option.value ? 'bg-primary text-white shadow-sm' : 'text-text-secondary hover:text-primary'
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
+        {isOlympiad ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label htmlFor="resource-olymp-level" className="text-sm font-bold text-text-primary">Niveau olympique</label>
+              <select
+                id="resource-olymp-level"
+                value={olympiadLevelId}
+                onChange={(event) => {
+                  setOlympiadLevelId(event.target.value);
+                  setFormData((current) => ({ ...current, courseId: '' }));
+                }}
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="">Tous les niveaux</option>
+                {OLYMPIAD_LEVELS.map((level) => (
+                  <option key={level.id} value={level.id}>{level.name} ({level.classes})</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="resource-olymp-theme" className="text-sm font-bold text-text-primary">Thème correspondant</label>
+              <select
+                id="resource-olymp-theme"
+                required
+                value={formData.courseId}
+                onChange={(event) => setFormData((current) => ({ ...current, courseId: event.target.value }))}
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="">Sélectionner un thème</option>
+                {themes
+                  .filter((theme) => !olympiadLevelId || theme.levelId === olympiadLevelId)
+                  .map((theme) => (
+                    <option key={theme.id} value={theme.id}>
+                      {getOlympiadLevel(theme.levelId)?.name} · {theme.title}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <div className="space-y-2">
             <label className="text-sm font-bold text-text-primary">Cycle</label>
@@ -459,9 +646,10 @@ const ResourceForm = () => {
             </select>
           </div>
         </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {!isQuiz ? (
+          {!isQuiz && !isOlympiad ? (
           <div className="space-y-2">
             <label className="text-sm font-bold text-text-primary">Lien public web (ancien format)</label>
             <input
@@ -588,6 +776,91 @@ const ResourceForm = () => {
               </div>
             )
           ) : null}
+        </div>
+        ) : isOlympiad ? (
+        <div className="pt-6 border-t border-border-light space-y-6">
+          <div>
+            <h2 className="text-lg font-bold text-text-primary">Documents du thème</h2>
+            <p className="text-xs text-text-tertiary mt-1">
+              Une ressource par fichier : pour une série, crée « Énoncés », « Énoncés + indications », « Corrigé » et
+              « Corrigé professeur », chacun avec ses liens PDF, Word et LaTeX. Le corrigé professeur et le guide de séance
+              n’apparaissent que dans l’onglet Professeur.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="space-y-2">
+              <label htmlFor="resource-series-type" className="text-sm font-bold text-text-primary">Type de document</label>
+              <select
+                id="resource-series-type"
+                value={formData.seriesType || ''}
+                onChange={(event) =>
+                  setFormData((current) => ({
+                    ...current,
+                    seriesType: event.target.value as Resource['seriesType'],
+                    fileVariant: isOlympiadSeriesType(event.target.value) ? current.fileVariant || 'enonces' : '',
+                  }))
+                }
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="">Choisir un type</option>
+                {OLYMPIAD_DOCUMENT_TYPE_ORDER.map((type) => (
+                  <option key={type} value={type}>{OLYMPIAD_DOCUMENT_TYPES[type].label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="resource-file-variant" className="text-sm font-bold text-text-primary">Fichier</label>
+              <select
+                id="resource-file-variant"
+                value={formData.fileVariant || ''}
+                disabled={!isOlympiadSeriesType(formData.seriesType)}
+                onChange={(event) => setFormData((current) => ({ ...current, fileVariant: event.target.value as Resource['fileVariant'] }))}
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
+              >
+                {!isOlympiadSeriesType(formData.seriesType) ? <option value="">Non applicable</option> : null}
+                {OLYMPIAD_FILE_VARIANT_ORDER.map((variant) => (
+                  <option key={variant} value={variant}>{OLYMPIAD_FILE_VARIANTS[variant]}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="resource-olymp-audience" className="text-sm font-bold text-text-primary">Version</label>
+              <select
+                id="resource-olymp-audience"
+                value={formData.fileVariant === 'corrige-prof' || formData.seriesType === 'guide-seance' ? 'professeur' : formData.audience || 'tous'}
+                disabled={formData.fileVariant === 'corrige-prof' || formData.seriesType === 'guide-seance'}
+                onChange={(event) => setFormData((current) => ({ ...current, audience: event.target.value as Resource['audience'] }))}
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
+              >
+                {DOCUMENT_AUDIENCE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {([
+              { key: 'pdfUrl', label: 'Lien PDF' },
+              { key: 'wordUrl', label: 'Lien Word' },
+              { key: 'latexUrl', label: 'Lien LaTeX' },
+            ] as const).map((field) => (
+              <div key={field.key} className="space-y-2">
+                <label htmlFor={`resource-olymp-${field.key}`} className="text-sm font-bold text-text-primary">{field.label}</label>
+                <input
+                  id={`resource-olymp-${field.key}`}
+                  type="url"
+                  value={formData[field.key] || ''}
+                  onChange={(event) => setFormData((current) => ({ ...current, [field.key]: event.target.value }))}
+                  onBlur={(event) => {
+                    const normalizedUrl = normalizeExternalFileUrl(event.target.value);
+                    setFormData((current) => ({ ...current, [field.key]: normalizedUrl }));
+                  }}
+                  placeholder="https://... ou partage Google Drive"
+                  className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
+            ))}
+          </div>
         </div>
         ) : (
         <div className="pt-6 border-t border-border-light space-y-6">

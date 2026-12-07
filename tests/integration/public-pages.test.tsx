@@ -179,7 +179,7 @@ describe('Public pages integration', () => {
 
     const { unmount } = renderPublic(<ExamsPage category="olympiade" />);
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Olympiades' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Annales des olympiades' })).toBeInTheDocument();
       expect(screen.getByText('Olympiades 2025 – 1er tour')).toBeInTheDocument();
     });
     expect(screen.getByText('1er tour')).toBeInTheDocument();

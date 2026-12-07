@@ -22,6 +22,10 @@
       "destination": "/api/page?path=/:category"
     },
     {
+      "source": "/olympiades/annales",
+      "destination": "/api/page?path=/olympiades/annales"
+    },
+    {
       "source": "/:section(1ere-annee-college|2eme-annee-college|3eme-annee-college|tronc-commun|1ere-bac|1ere-bac-sm|1ere-bac-se|1ere-bac-lsh|2eme-bac|2eme-bac-sm|2eme-bac-pc-svt|2eme-bac-eco)",
       "destination": "/api/page?path=/:section"
     },

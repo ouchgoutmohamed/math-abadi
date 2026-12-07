@@ -22,17 +22,17 @@ var EXAM_CATEGORIES = {
   },
   olympiade: {
     category: "olympiade",
-    label: "Olympiades",
-    publicPath: "/olympiades",
+    label: "Annales des olympiades",
+    publicPath: "/olympiades/annales",
     adminPath: "/admin/olympiades",
     eyebrow: "Olympiades",
-    description: "Sujets d\u2019olympiades de math\xE9matiques avec leurs corrig\xE9s, pour aller plus loin et se d\xE9passer.",
+    description: "Sujets r\xE9els des olympiades de math\xE9matiques (MMC Junior, olympiades nationales, PAMO, IMO\u2026) avec leurs corrig\xE9s.",
     seoDescription: "Sujets et corrig\xE9s des olympiades de math\xE9matiques, du coll\xE8ge au lyc\xE9e, sur Abadi Maths.",
     emptyMessage: "Les sujets d\u2019olympiades seront bient\xF4t disponibles.",
     searchPlaceholder: "Rechercher un sujet d\u2019olympiade...",
     itemLabel: "sujet d\u2019olympiade",
-    adminTitle: "Olympiades",
-    adminDescription: "Sujets d\u2019olympiades de math\xE9matiques et leurs corrig\xE9s.",
+    adminTitle: "Annales des olympiades",
+    adminDescription: "Sujets r\xE9els d\u2019olympiades (liens officiels) et leurs corrig\xE9s : ils forment la page Annales.",
     addLabel: "Ajouter un sujet d\u2019olympiade",
     organizerLabel: "\xC9tape ou organisateur",
     organizerPlaceholder: "Olympiades nationales \u2013 1er tour"
@@ -224,6 +224,99 @@ function devoirPath(exercise) {
   return slug ? `/${slug}/devoirs/${slugify(exercise.title)}` : "/exercises";
 }
 
+// src/data/olympiadConfig.ts
+var BASE_DOMAINS = ["algebre", "arithmetique", "combinatoire", "geometrie"];
+var OLYMPIAD_LEVELS = [
+  {
+    id: "gamma",
+    name: "Gamma",
+    nameAr: "\u063A\u0627\u0645\u0627",
+    tagline: "D\xE9butants",
+    classes: "1AC, 2AC",
+    competitions: ["mmc-junior", "ministere-regional"],
+    domains: BASE_DOMAINS,
+    color: { solid: "bg-emerald-600", soft: "bg-emerald-50 dark:bg-emerald-950/40", text: "text-emerald-700 dark:text-emerald-300", border: "border-emerald-500", bar: "bg-emerald-500" },
+    order: 1
+  },
+  {
+    id: "beta",
+    name: "B\xEAta",
+    nameAr: "\u0628\u064A\u062A\u0627",
+    tagline: "Interm\xE9diaires",
+    classes: "3AC, TC",
+    competitions: ["mmc-junior", "ministere-regional", "ministere-national"],
+    domains: BASE_DOMAINS,
+    color: { solid: "bg-blue-600", soft: "bg-blue-50 dark:bg-blue-950/40", text: "text-blue-700 dark:text-blue-300", border: "border-blue-500", bar: "bg-blue-500" },
+    order: 2
+  },
+  {
+    id: "alpha",
+    name: "Alpha",
+    nameAr: "\u0623\u0644\u0641\u0627",
+    tagline: "Lyc\xE9e",
+    classes: "1BAC, 2BAC",
+    competitions: ["mmc-junior", "ministere-national"],
+    domains: BASE_DOMAINS,
+    color: { solid: "bg-violet-600", soft: "bg-violet-50 dark:bg-violet-950/40", text: "text-violet-700 dark:text-violet-300", border: "border-violet-500", bar: "bg-violet-500" },
+    order: 3
+  },
+  {
+    id: "elite",
+    name: "\xC9lite",
+    nameAr: "\u0627\u0644\u0646\u062E\u0628\u0629",
+    tagline: "Pr\xE9paration internationale",
+    classes: "PAMO, AMO, OFM, IMO",
+    competitions: ["pamo", "amo", "ofm", "imo"],
+    domains: BASE_DOMAINS,
+    color: { solid: "bg-amber-600", soft: "bg-amber-50 dark:bg-amber-950/40", text: "text-amber-700 dark:text-amber-300", border: "border-amber-500", bar: "bg-amber-500" },
+    order: 4
+  },
+  {
+    id: "universite",
+    name: "Universit\xE9",
+    nameAr: "\u0627\u0644\u062C\u0627\u0645\u0639\u0629",
+    tagline: "MMC Senior, IMC",
+    classes: "CPGE, licence, \xE9coles",
+    competitions: ["mmc-senior", "imc"],
+    domains: ["algebre", "analyse", "arithmetique", "combinatoire", "geometrie"],
+    color: { solid: "bg-slate-600", soft: "bg-slate-100 dark:bg-slate-900/60", text: "text-slate-700 dark:text-slate-300", border: "border-slate-500", bar: "bg-slate-500" },
+    order: 5
+  }
+];
+var OLYMPIAD_DOCUMENT_TYPES = {
+  "fiche-methode": { label: "Fiche m\xE9thode", labelAr: "\u0628\u0637\u0627\u0642\u0629 \u0645\u0646\u0647\u062C\u064A\u0629", description: "Id\xE9es cl\xE9s et exemples r\xE9solus", className: "bg-info-soft text-info" },
+  "bon-depart": { label: "Pour un bon d\xE9part", labelAr: "\u0627\u0646\u0637\u0644\u0627\u0642\u0629 \u062C\u064A\u062F\u0629", description: "Exercices courts pour entrer dans le th\xE8me", className: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
+  ardoise: { label: "Ardoise", labelAr: "\u0627\u0644\u0633\u0628\u0648\u0631\u0629 \u0627\u0644\u0635\u063A\u064A\u0631\u0629", description: "Questions flash \xE0 r\xE9ponse courte", className: "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200" },
+  "chasse-erreurs": { label: "Chasse aux erreurs", labelAr: "\u062A\u0635\u064A\u062F \u0627\u0644\u0623\u062E\u0637\u0627\u0621", description: "Rep\xE9rer et corriger les erreurs d\u2019une solution", className: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300" },
+  entrainement: { label: "Entra\xEEnement", labelAr: "\u062A\u0645\u0627\u0631\u064A\u0646 \u062A\u0637\u0628\u064A\u0642\u064A\u0629", description: "Exercices classiques du th\xE8me", className: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300" },
+  "plus-loin": { label: "Pour aller plus loin", labelAr: "\u0644\u0644\u062A\u0639\u0645\u0642 \u0623\u0643\u062B\u0631", description: "Exercices qui combinent plusieurs id\xE9es", className: "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300" },
+  defi: { label: "D\xE9fi olympique", labelAr: "\u062A\u062D\u062F\u064D\u0651 \u0623\u0648\u0644\u0645\u0628\u064A", description: "Probl\xE8mes du niveau de la comp\xE9tition", className: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
+  "test-blanc": { label: "Test blanc", labelAr: "\u0627\u062E\u062A\u0628\u0627\u0631 \u062A\u062C\u0631\u064A\u0628\u064A", description: "Sujet chronom\xE9tr\xE9 au format de l\u2019\xE9preuve", className: "bg-orange-100 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300" },
+  annale: { label: "Annales", labelAr: "\u0645\u0648\u0627\u0636\u064A\u0639 \u0633\u0627\u0628\u0642\u0629", description: "Sujets r\xE9els des comp\xE9titions", className: "bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300" },
+  "guide-seance": { label: "Guide de s\xE9ance", labelAr: "\u062F\u0644\u064A\u0644 \u0627\u0644\u062D\u0635\u0629", description: "D\xE9roul\xE9, dur\xE9e et conseils d\u2019animation", className: "bg-surface-strong text-text-secondary" }
+};
+var OLYMPIAD_DOCUMENT_TYPE_ORDER = Object.keys(OLYMPIAD_DOCUMENT_TYPES);
+var OLYMPIAD_SERIES_TYPE_ORDER = OLYMPIAD_DOCUMENT_TYPE_ORDER.filter(
+  (type) => type !== "fiche-methode" && type !== "guide-seance"
+);
+var OLYMPIAD_FILE_VARIANTS = {
+  enonces: "\xC9nonc\xE9s",
+  "enonces-indications": "\xC9nonc\xE9s + indications",
+  "corrige-eleve": "Corrig\xE9",
+  "corrige-prof": "Corrig\xE9 professeur"
+};
+var OLYMPIAD_FILE_VARIANT_ORDER = Object.keys(OLYMPIAD_FILE_VARIANTS);
+var OLYMPIADS_PATH = "/olympiades";
+function olympiadLevelPath(levelId) {
+  return `${OLYMPIADS_PATH}/${levelId}`;
+}
+function olympiadThemeSlug(theme) {
+  return slugify(theme.title);
+}
+function olympiadThemePath(theme) {
+  return `${olympiadLevelPath(theme.levelId)}/${theme.domain}/${olympiadThemeSlug(theme)}`;
+}
+
 // server/firestoreRest.ts
 var PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "gen-lang-client-0119614386";
 var DATABASE_ID = process.env.FIREBASE_DATABASE_ID || "ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c";
@@ -277,7 +370,7 @@ function day(value) {
 function latest(values) {
   return values.filter(Boolean).sort().pop();
 }
-function buildSitemapEntries(courses, exercises, exams) {
+function buildSitemapEntries(courses, exercises, exams, olympiadThemes = []) {
   const entries = [
     { path: "/", priority: "1.0", changefreq: "daily", lastmod: latest([...courses, ...exercises].map((item) => item.updateTime)) },
     { path: "/curriculum", priority: "0.8", changefreq: "weekly" },
@@ -302,6 +395,16 @@ function buildSitemapEntries(courses, exercises, exams) {
   for (const exercise of exercises) {
     if (getItemSection(exercise).levelId) entries.push({ path: devoirPath(exercise), priority: "0.7", changefreq: "monthly", lastmod: exercise.updateTime });
   }
+  entries.push({ path: OLYMPIADS_PATH, priority: "0.8", changefreq: "weekly", lastmod: latest(olympiadThemes.map((item) => item.updateTime)) });
+  for (const level of OLYMPIAD_LEVELS) {
+    const themes = olympiadThemes.filter((theme) => theme.levelId === level.id);
+    if (themes.length) {
+      entries.push({ path: olympiadLevelPath(level.id), priority: "0.8", changefreq: "weekly", lastmod: latest(themes.map((item) => item.updateTime)) });
+    }
+  }
+  for (const theme of olympiadThemes) {
+    entries.push({ path: olympiadThemePath(theme), priority: "0.8", changefreq: "weekly", lastmod: theme.updateTime });
+  }
   const seen = /* @__PURE__ */ new Set();
   return entries.filter((entry) => !seen.has(entry.path) && seen.add(entry.path));
 }
@@ -323,15 +426,17 @@ ${urls}
 }
 async function handler(_req, res) {
   try {
-    const [courses, exercises, exams] = await Promise.all([
+    const [courses, exercises, exams, olympiadThemes] = await Promise.all([
       queryPublished("courses"),
       queryPublished("exercises"),
-      queryPublished("exams")
+      queryPublished("exams"),
+      // Règles pas encore publiées ou collection vide : le reste du plan du site reste servi.
+      queryPublished("olympiadThemes").catch(() => [])
     ]);
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
-    res.end(buildSitemapXml(buildSitemapEntries(courses, exercises, exams)));
+    res.end(buildSitemapXml(buildSitemapEntries(courses, exercises, exams, olympiadThemes)));
   } catch (error) {
     console.error("Sitemap failed:", error);
     res.statusCode = 503;

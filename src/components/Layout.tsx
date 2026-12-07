@@ -47,6 +47,15 @@ import { courseService, curriculumService, cycleService, exerciseService, levelS
 import type { Cycle, Level, SiteSettings } from '../admin/types';
 import { findBySlug, getSectionLabel, levelPath as sectionPath, parseSectionSlug } from '../lib/seoRoutes';
 import { getAcademicLevel } from '../data/academicConfig';
+import {
+  OLYMPIAD_DOCUMENT_TYPES,
+  OLYMPIAD_DOMAINS,
+  findOlympiadTheme,
+  getOlympiadLevel,
+  isOlympiadDomain,
+  isOlympiadSeriesType,
+} from '../data/olympiadConfig';
+import { loadOlympiadThemes } from '../pages/olympiades/useOlympiadData';
 
 /**
  * Menu déroulant de l'en-tête (Cours, Devoirs) : s'ouvre au survol ou au clic,
@@ -225,6 +234,27 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         return;
       }
 
+      // Olympiades : titre du thème et du jeu à la place de leur adresse.
+      if (breadcrumbs[0] === 'olympiades' && breadcrumbs[3]) {
+        try {
+          const themes = await loadOlympiadThemes();
+          const theme = findOlympiadTheme(
+            themes.filter((item) => item.levelId === breadcrumbs[1]),
+            breadcrumbs[2],
+            breadcrumbs[3]
+          );
+          const labels: Record<string, string> = theme ? { [breadcrumbs[3]]: theme.title } : {};
+          if (breadcrumbs[4] === 'jeu' && breadcrumbs[5]) {
+            const quiz = await cachedRead(`resource:${breadcrumbs[5]}`, () => resourceService.getResource(breadcrumbs[5]));
+            if (quiz) labels[breadcrumbs[5]] = toPlainText(quiz.title);
+          }
+          setBreadcrumbLabels(labels);
+        } catch {
+          setBreadcrumbLabels({});
+        }
+        return;
+      }
+
       // Page d'un devoir : son titre à la place de son identifiant.
       if (breadcrumbs[0] === 'exercises' && breadcrumbs[1]) {
         const exerciseId = breadcrumbs[1];
@@ -362,6 +392,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         if (index === 6 && breadcrumbs[5] === 'jeu') {
           return breadcrumbLabels[crumb] || 'Partie';
         }
+      }
+
+      if (breadcrumbs[0] === 'olympiades') {
+        if (index === 1) return crumb === 'annales' ? 'Annales' : getOlympiadLevel(crumb)?.name || crumb;
+        if (index === 2 && isOlympiadDomain(crumb)) return OLYMPIAD_DOMAINS[crumb].label;
+        if (index === 3) return breadcrumbLabels[crumb] || crumb.replace(/-/g, ' ');
+        if (index === 4) return crumb === 'jeu' ? 'Jeu QCM' : isOlympiadSeriesType(crumb) ? OLYMPIAD_DOCUMENT_TYPES[crumb].label : crumb;
+        if (index === 5) return breadcrumbLabels[crumb] || 'Partie';
       }
 
       if (previousCrumb === 'curriculum') {
@@ -516,7 +554,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 to={
                   parseSectionSlug(breadcrumbs[0]) && i === 1 && crumb === 'devoirs'
                     ? `/exercises?cycle=${getAcademicLevel(parseSectionSlug(breadcrumbs[0])!.levelId)?.cycleId}&niveau=${parseSectionSlug(breadcrumbs[0])!.levelId}`
-                    : `/${breadcrumbs.slice(0, i + 1).join('/')}`
+                    : breadcrumbs[0] === 'olympiades' && i === 4 && crumb === 'jeu'
+                      ? `/${breadcrumbs.slice(0, 4).join('/')}`
+                      : `/${breadcrumbs.slice(0, i + 1).join('/')}`
                 }
                 className={cn(
                   'capitalize hover:text-primary shrink-0',
