@@ -1,19 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, ChevronRight, GraduationCap } from 'lucide-react';
-import { getAcademicCycles, getAcademicFilieres, getAcademicLevels } from '../data/academicConfig';
+import { getAcademicCycles, getAcademicFilieres, getAcademicLevel, getAcademicLevels, getFiliereIds } from '../data/academicConfig';
 import { getFiliereDotClass } from '../lib/filieres';
+import { courseService } from '../lib/firestore';
+import { getChapterNumber, sortLessons } from '../lib/lessons';
+import { cachedRead } from '../lib/publicCache';
 import { cn } from '../lib/utils';
 import { SegmentedFilter } from './SegmentedFilter';
 import { lessonPath, levelPath as sectionPath } from '../lib/seoRoutes';
+import type { Course } from '../admin/types';
+
+/** Ce vers quoi mènent les niveaux : les leçons (Cours) ou la liste des devoirs filtrée. */
+export type ExplorerTarget = 'cours' | 'devoirs';
 
 interface ProgrammeExplorerProps {
   /**
-   * menu : panneau compact du menu « Cours » ;
+   * menu : panneau compact du menu « Cours » ou « Devoirs » ;
    * page : page Programme (cartes) ;
    * home : les deux cycles côte à côte, sans bascule.
    */
   variant: 'menu' | 'page' | 'home';
+  target?: ExplorerTarget;
+  /** Menu de l'en-tête sur ordinateur : survoler un niveau montre ses leçons à droite. */
+  showLessonPreview?: boolean;
   defaultCycleId?: string;
   onNavigate?: () => void;
   onCycleChange?: (cycleId: string) => void;
@@ -35,31 +45,49 @@ function filieresOf(levelId: string) {
     .sort((left, right) => left.order - right.order);
 }
 
+/** Adresse d'un niveau (ou d'une filière) selon la rubrique. */
+export function explorerPath(target: ExplorerTarget, cycleId: string, levelId: string, filiereId = '') {
+  if (target === 'devoirs') {
+    const params = new URLSearchParams({ cycle: cycleId, niveau: levelId });
+    if (filiereId) params.set('filiere', filiereId);
+    return `/exercises?${params.toString()}`;
+  }
+  return sectionPath(levelId, filiereId);
+}
+
 function LevelEntry({
   cycleId,
   levelId,
   name,
   compact,
+  target,
+  isPreviewed,
+  onPreview,
   onNavigate,
 }: {
   cycleId: string;
   levelId: string;
   name: string;
   compact: boolean;
+  target: ExplorerTarget;
+  isPreviewed?: boolean;
+  onPreview?: (levelId: string) => void;
   onNavigate?: () => void;
 }) {
-  const levelPath = sectionPath(levelId);
   const filieres = filieresOf(levelId);
 
   return (
     <li
+      onMouseEnter={onPreview ? () => onPreview(levelId) : undefined}
+      onFocus={onPreview ? () => onPreview(levelId) : undefined}
       className={cn(
-        'rounded-2xl border border-border-light bg-surface transition-all hover:border-primary/40 hover:shadow-sm',
+        'rounded-2xl border bg-surface transition-all hover:border-primary/40 hover:shadow-sm',
+        isPreviewed ? 'border-primary/40 shadow-sm' : 'border-border-light',
         compact ? 'p-3' : 'p-4'
       )}
     >
       <Link
-        to={levelPath}
+        to={explorerPath(target, cycleId, levelId)}
         onClick={onNavigate}
         className={cn(
           'group flex items-center justify-between gap-3 font-bold text-text-primary hover:text-primary transition-colors',
@@ -67,14 +95,19 @@ function LevelEntry({
         )}
       >
         <span>{name}</span>
-        <ChevronRight className="w-4 h-4 text-text-faint group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+        <ChevronRight
+          className={cn(
+            'w-4 h-4 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0',
+            isPreviewed ? 'text-primary translate-x-0.5' : 'text-text-faint'
+          )}
+        />
       </Link>
       {filieres.length > 0 ? (
         <div className={cn('flex flex-wrap gap-1.5', compact ? 'mt-2' : 'mt-3')} aria-label={`Filières de ${name}`}>
           {filieres.map((filiere) => (
             <Link
               key={filiere.id}
-              to={sectionPath(levelId, filiere.id)}
+              to={explorerPath(target, cycleId, levelId, filiere.id)}
               onClick={onNavigate}
               title={filiere.name}
               className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 py-1 text-xs font-bold text-text-secondary hover:border-primary hover:text-primary transition-colors"
@@ -89,7 +122,21 @@ function LevelEntry({
   );
 }
 
-function CycleColumn({ cycleId, compact, onNavigate }: { cycleId: string; compact: boolean; onNavigate?: () => void }) {
+function CycleColumn({
+  cycleId,
+  compact,
+  target,
+  previewLevelId,
+  onPreview,
+  onNavigate,
+}: {
+  cycleId: string;
+  compact: boolean;
+  target: ExplorerTarget;
+  previewLevelId?: string;
+  onPreview?: (levelId: string) => void;
+  onNavigate?: () => void;
+}) {
   return (
     <ul className={cn('grid gap-2', !compact && 'gap-3')}>
       {levelsOf(cycleId).map((level) => (
@@ -99,6 +146,9 @@ function CycleColumn({ cycleId, compact, onNavigate }: { cycleId: string; compac
           levelId={level.id}
           name={level.name}
           compact={compact}
+          target={target}
+          isPreviewed={previewLevelId === level.id}
+          onPreview={onPreview}
           onNavigate={onNavigate}
         />
       ))}
@@ -106,11 +156,133 @@ function CycleColumn({ cycleId, compact, onNavigate }: { cycleId: string; compac
   );
 }
 
+/**
+ * Panneau à droite du menu « Cours » : les leçons (chapitres) du niveau survolé,
+ * dans l'ordre du programme. Au lycée, une pastille par filière.
+ */
+function LessonPreview({ levelId, onNavigate }: { levelId: string; onNavigate?: () => void }) {
+  const level = getAcademicLevel(levelId);
+  const filieres = filieresOf(levelId);
+  const [filiereId, setFiliereId] = useState(filieres[0]?.id || '');
+  const [lessons, setLessons] = useState<Course[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLessons(null);
+    setFailed(false);
+    setFiliereId(filieresOf(levelId)[0]?.id || '');
+    cachedRead(`courses:level:${levelId}`, () => courseService.getCourses({ levelId, includeDrafts: false }))
+      .then((courses) => {
+        if (!cancelled) setLessons(sortLessons((courses || []).filter((course) => course.levelId === levelId)));
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [levelId]);
+
+  const visibleLessons = (lessons || []).filter((course) => !filiereId || getFiliereIds(course).includes(filiereId));
+
+  return (
+    <section
+      aria-label={`Leçons de ${level?.name || levelId}`}
+      className="w-[360px] max-h-[min(70vh,560px)] overflow-y-auto bg-surface border border-border rounded-3xl shadow-2xl p-5 space-y-4"
+    >
+      <div>
+        <div className="text-xs font-bold uppercase tracking-widest text-text-tertiary">Leçons</div>
+        <div className="font-bold text-text-primary">{level?.name || levelId}</div>
+      </div>
+
+      {filieres.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filière">
+          {filieres.map((filiere) => (
+            <button
+              key={filiere.id}
+              type="button"
+              aria-pressed={filiere.id === filiereId}
+              onMouseEnter={() => setFiliereId(filiere.id)}
+              onClick={() => setFiliereId(filiere.id)}
+              title={filiere.name}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors',
+                filiere.id === filiereId
+                  ? 'border-primary bg-primary-soft text-primary'
+                  : 'border-border bg-surface-muted text-text-secondary hover:border-primary hover:text-primary'
+              )}
+            >
+              <span aria-hidden="true" className={cn('w-1.5 h-1.5 rounded-full', getFiliereDotClass(filiere.id))} />
+              {filiere.shortName || filiere.name}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {failed ? (
+        <p className="text-sm text-text-secondary">Impossible de charger les leçons.</p>
+      ) : lessons === null ? (
+        <ul className="space-y-2" aria-busy="true">
+          {[0, 1, 2, 3].map((item) => (
+            <li key={item} className="h-9 rounded-xl bg-surface-strong animate-pulse" />
+          ))}
+        </ul>
+      ) : visibleLessons.length === 0 ? (
+        <p className="text-sm text-text-secondary">Les leçons de ce niveau arrivent bientôt.</p>
+      ) : (
+        <ol className="space-y-1">
+          {visibleLessons.map((course) => {
+            const chapter = getChapterNumber(course);
+            return (
+              <li key={course.id}>
+                <Link
+                  to={lessonPath(course)}
+                  onClick={onNavigate}
+                  className="group flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-primary transition-colors"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-7 h-7 shrink-0 rounded-lg bg-primary-soft text-primary text-xs font-bold flex items-center justify-center"
+                  >
+                    {chapter ?? '•'}
+                  </span>
+                  <span className="leading-snug">
+                    {chapter !== null ? <span className="sr-only">Chapitre {chapter} : </span> : null}
+                    {course.title}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      <Link
+        to={explorerPath('cours', level?.cycleId || '', levelId, filiereId)}
+        onClick={onNavigate}
+        className="flex items-center justify-center gap-1 rounded-2xl bg-surface-muted py-2.5 text-sm font-bold text-text-secondary hover:text-primary transition-colors"
+      >
+        Voir tout le niveau <ChevronRight className="w-4 h-4" />
+      </Link>
+    </section>
+  );
+}
+
 /** Accès au programme : Collège | Lycée, puis les niveaux, puis les filières en un clic. */
-export function ProgrammeExplorer({ variant, defaultCycleId, onNavigate, onCycleChange }: ProgrammeExplorerProps) {
+export function ProgrammeExplorer({
+  variant,
+  target = 'cours',
+  showLessonPreview = false,
+  defaultCycleId,
+  onNavigate,
+  onCycleChange,
+}: ProgrammeExplorerProps) {
   const [cycleId, setCycleId] = useState(
     cycles.some((cycle) => cycle.id === defaultCycleId) ? (defaultCycleId as string) : cycles[0]?.id || ''
   );
+  const [previewLevelId, setPreviewLevelId] = useState('');
+  const withPreview = showLessonPreview && target === 'cours' && variant === 'menu';
 
   if (variant === 'home') {
     return (
@@ -135,7 +307,7 @@ export function ProgrammeExplorer({ variant, defaultCycleId, onNavigate, onCycle
                 <p className="text-text-secondary text-sm">Programme officiel marocain</p>
               </div>
             </div>
-            <CycleColumn cycleId={cycle.id} compact={false} onNavigate={onNavigate} />
+            <CycleColumn cycleId={cycle.id} compact={false} target={target} onNavigate={onNavigate} />
           </div>
         ))}
       </div>
@@ -151,12 +323,20 @@ export function ProgrammeExplorer({ variant, defaultCycleId, onNavigate, onCycle
         value={cycleId}
         onChange={(value) => {
           setCycleId(value);
+          setPreviewLevelId('');
           onCycleChange?.(value);
         }}
         options={cycles.map((cycle) => ({ value: cycle.id, label: cycle.name }))}
       />
       {compact ? (
-        <CycleColumn cycleId={cycleId} compact onNavigate={onNavigate} />
+        <CycleColumn
+          cycleId={cycleId}
+          compact
+          target={target}
+          previewLevelId={withPreview ? previewLevelId : undefined}
+          onPreview={withPreview ? setPreviewLevelId : undefined}
+          onNavigate={onNavigate}
+        />
       ) : (
         <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {levelsOf(cycleId).map((level) => (
@@ -166,11 +346,18 @@ export function ProgrammeExplorer({ variant, defaultCycleId, onNavigate, onCycle
               levelId={level.id}
               name={level.name}
               compact={false}
+              target={target}
               onNavigate={onNavigate}
             />
           ))}
         </ul>
       )}
+      {withPreview && previewLevelId ? (
+        // Collé au bord droit du menu (pl-2 plutôt qu'une marge : la souris ne quitte jamais le menu).
+        <div className="absolute top-0 left-full pl-2">
+          <LessonPreview key={previewLevelId} levelId={previewLevelId} onNavigate={onNavigate} />
+        </div>
+      ) : null}
     </div>
   );
 }

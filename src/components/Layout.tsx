@@ -28,6 +28,9 @@ const MAIN_LINKS = [
   { to: '/concours', label: 'Préparation au concours' },
 ];
 
+/** Liens simples du menu : Cours et Devoirs ont leur propre menu déroulant. */
+const NAV_LINKS = MAIN_LINKS.filter((link) => link.to !== '/exercises');
+
 const desktopLinkClass = (isActive: boolean) =>
   cn(
     'relative py-2 text-sm font-bold whitespace-nowrap transition-colors hover:text-primary',
@@ -45,6 +48,82 @@ import type { Cycle, Level, SiteSettings } from '../admin/types';
 import { findBySlug, getSectionLabel, levelPath as sectionPath, parseSectionSlug } from '../lib/seoRoutes';
 import { getAcademicLevel } from '../data/academicConfig';
 
+/**
+ * Menu déroulant de l'en-tête (Cours, Devoirs) : s'ouvre au survol ou au clic,
+ * avec la bascule Collège / Lycée et les niveaux.
+ */
+function MegaMenu({
+  id,
+  label,
+  isActive,
+  openMenu,
+  setOpenMenu,
+  allHref,
+  allLabel,
+  onNavigate,
+  children,
+}: {
+  id: string;
+  label: string;
+  isActive: boolean;
+  openMenu: string | null;
+  setOpenMenu: React.Dispatch<React.SetStateAction<string | null>>;
+  allHref: string;
+  allLabel: string;
+  onNavigate: () => void;
+  children: React.ReactNode;
+}) {
+  const hoverOpenedAtRef = React.useRef(0);
+  const isOpen = openMenu === id;
+
+  return (
+    <div
+      data-mega-menu={id}
+      className="relative"
+      onMouseEnter={() => {
+        hoverOpenedAtRef.current = Date.now();
+        setOpenMenu(id);
+      }}
+      onMouseLeave={() => setOpenMenu((current) => (current === id ? null : current))}
+    >
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-haspopup="true"
+        onClick={() => {
+          const justOpenedByHover = Date.now() - hoverOpenedAtRef.current < 600;
+          setOpenMenu((current) => (current === id && !justOpenedByHover ? null : id));
+        }}
+        className={cn(desktopLinkClass(isActive), 'flex items-center gap-1 py-8')}
+      >
+        {label}
+        <ChevronDown className={cn('w-4 h-4 transition-transform', isOpen && 'rotate-180')} />
+      </button>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.15 }}
+            className="absolute top-full left-0 w-[440px] bg-surface border border-border rounded-3xl shadow-2xl p-5"
+          >
+            {children}
+            <Link
+              to={allHref}
+              onClick={onNavigate}
+              className="mt-4 flex items-center justify-center gap-1 rounded-2xl bg-surface-muted py-2.5 text-sm font-bold text-text-secondary hover:text-primary transition-colors"
+            >
+              {allLabel} <ChevronRight className="w-4 h-4" />
+            </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 interface LayoutProps {
   children: React.ReactNode;
 }
@@ -52,8 +131,6 @@ interface LayoutProps {
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const [activeMegaMenu, setActiveMegaMenu] = React.useState<string | null>(null);
-  const coursesMenuRef = React.useRef<HTMLDivElement>(null);
-  const hoverOpenedAtRef = React.useRef(0);
   const [cycles, setCycles] = React.useState<Cycle[]>([]);
   const [levels, setLevels] = React.useState<Level[]>([]);
   const [breadcrumbLabels, setBreadcrumbLabels] = React.useState<Record<string, string>>({});
@@ -61,8 +138,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
 
   const breadcrumbs = location.pathname.split('/').filter(Boolean);
-  const currentCycleId = breadcrumbs[0] === 'curriculum' ? breadcrumbs[1] : undefined;
-  const isCoursesSection = breadcrumbs[0] === 'curriculum';
+  // Adresses lisibles : /2eme-annee-college/… (leçons) et /2eme-annee-college/devoirs/… (devoirs).
+  const currentSection = parseSectionSlug(breadcrumbs[0]);
+  const sectionCycleId = currentSection ? getAcademicLevel(currentSection.levelId)?.cycleId : undefined;
+  const isDevoirsSection = breadcrumbs[0] === 'exercises' || (Boolean(currentSection) && breadcrumbs[1] === 'devoirs');
+  const isCoursesSection = breadcrumbs[0] === 'curriculum' || (Boolean(currentSection) && !isDevoirsSection);
+  const currentCycleId = breadcrumbs[0] === 'curriculum' ? breadcrumbs[1] : isCoursesSection ? sectionCycleId : undefined;
+  const devoirsCycleId =
+    breadcrumbs[0] === 'exercises' ? new URLSearchParams(location.search).get('cycle') || undefined : isDevoirsSection ? sectionCycleId : undefined;
 
   const closeMenus = () => {
     setIsMenuOpen(false);
@@ -77,7 +160,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   React.useEffect(() => {
     if (!activeMegaMenu) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (coursesMenuRef.current && !coursesMenuRef.current.contains(event.target as Node)) {
+      if (!(event.target as Element | null)?.closest?.('[data-mega-menu]')) {
         setActiveMegaMenu(null);
       }
     };
@@ -314,52 +397,33 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               Accueil
             </NavLink>
 
-            <div
-              ref={coursesMenuRef}
-              className="relative"
-              onMouseEnter={() => {
-                hoverOpenedAtRef.current = Date.now();
-                setActiveMegaMenu('cours');
-              }}
-              onMouseLeave={() => setActiveMegaMenu(null)}
+            <MegaMenu
+              id="cours"
+              label="Cours"
+              isActive={isCoursesSection}
+              openMenu={activeMegaMenu}
+              setOpenMenu={setActiveMegaMenu}
+              allHref="/curriculum"
+              allLabel="Tout le programme"
+              onNavigate={closeMenus}
             >
-              <button
-                type="button"
-                aria-expanded={activeMegaMenu === 'cours'}
-                aria-haspopup="true"
-                onClick={() => {
-                  const justOpenedByHover = Date.now() - hoverOpenedAtRef.current < 600;
-                  setActiveMegaMenu((current) => (current === 'cours' && !justOpenedByHover ? null : 'cours'));
-                }}
-                className={cn(desktopLinkClass(isCoursesSection), 'flex items-center gap-1 py-8')}
-              >
-                Cours
-                <ChevronDown className={cn('w-4 h-4 transition-transform', activeMegaMenu === 'cours' && 'rotate-180')} />
-              </button>
+              <ProgrammeExplorer variant="menu" showLessonPreview defaultCycleId={currentCycleId} onNavigate={closeMenus} />
+            </MegaMenu>
 
-              <AnimatePresence>
-                {activeMegaMenu === 'cours' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 8 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute top-full left-0 w-[440px] bg-surface border border-border rounded-3xl shadow-2xl p-5"
-                  >
-                    <ProgrammeExplorer variant="menu" defaultCycleId={currentCycleId} onNavigate={closeMenus} />
-                    <Link
-                      to="/curriculum"
-                      onClick={closeMenus}
-                      className="mt-4 flex items-center justify-center gap-1 rounded-2xl bg-surface-muted py-2.5 text-sm font-bold text-text-secondary hover:text-primary transition-colors"
-                    >
-                      Tout le programme <ChevronRight className="w-4 h-4" />
-                    </Link>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            <MegaMenu
+              id="devoirs"
+              label="Devoirs"
+              isActive={isDevoirsSection}
+              openMenu={activeMegaMenu}
+              setOpenMenu={setActiveMegaMenu}
+              allHref="/exercises"
+              allLabel="Tous les devoirs"
+              onNavigate={closeMenus}
+            >
+              <ProgrammeExplorer variant="menu" target="devoirs" defaultCycleId={devoirsCycleId} onNavigate={closeMenus} />
+            </MegaMenu>
 
-            {MAIN_LINKS.map((link) => (
+            {NAV_LINKS.map((link) => (
               <NavLink key={link.to} to={link.to} className={({ isActive }) => desktopLinkClass(isActive)}>
                 {link.label}
               </NavLink>
@@ -414,7 +478,19 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                   <ProgrammeExplorer variant="menu" defaultCycleId={currentCycleId} onNavigate={closeMenus} />
                 </div>
 
-                {MAIN_LINKS.map((link) => (
+                <div className="rounded-3xl bg-surface-muted p-3 space-y-3">
+                  <div className="px-1 text-xs font-bold uppercase tracking-widest text-text-tertiary">Devoirs</div>
+                  <ProgrammeExplorer variant="menu" target="devoirs" defaultCycleId={devoirsCycleId} onNavigate={closeMenus} />
+                  <Link
+                    to="/exercises"
+                    onClick={closeMenus}
+                    className="flex items-center justify-center gap-1 rounded-2xl bg-surface py-2.5 text-sm font-bold text-text-secondary hover:text-primary transition-colors"
+                  >
+                    Tous les devoirs <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </div>
+
+                {NAV_LINKS.map((link) => (
                   <NavLink key={link.to} to={link.to} onClick={closeMenus} className={({ isActive }) => mobileLinkClass(isActive)}>
                     {link.label}
                     <ChevronRight className="w-4 h-4 text-text-faint" />

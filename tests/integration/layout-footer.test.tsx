@@ -80,7 +80,6 @@ describe('Layout footer integration', () => {
     const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
     expect(within(nav).getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([
       'Accueil',
-      'Devoirs',
       'Olympiades',
       'Ressources',
       'Examens nationaux',
@@ -95,5 +94,59 @@ describe('Layout footer integration', () => {
     await userEvent.click(within(cycles).getByRole('button', { name: 'Lycée' }));
     expect(within(nav).getByRole('link', { name: '1ère année baccalauréat' })).toHaveAttribute('href', '/1ere-bac');
     expect(within(nav).getAllByRole('link', { name: 'SM' })[0]).toHaveAttribute('href', '/1ere-bac-sm');
+    expect(within(nav).getAllByRole('button').map((button) => button.textContent?.trim())).toContain('Devoirs');
+  });
+
+  it('opens a Devoirs menu with the Collège / Lycée switch and links to the filtered devoirs', async () => {
+    render(
+      <MemoryRouter>
+        <Layout>
+          <div>Contenu</div>
+        </Layout>
+      </MemoryRouter>
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
+    await userEvent.click(within(nav).getByRole('button', { name: /Devoirs/ }));
+    expect(within(nav).getByRole('link', { name: '2ème année collège' })).toHaveAttribute(
+      'href',
+      '/exercises?cycle=college&niveau=2apic'
+    );
+    expect(within(nav).getByRole('link', { name: 'Tous les devoirs' })).toHaveAttribute('href', '/exercises');
+
+    const cycles = within(nav).getByRole('group', { name: 'Cycle' });
+    await userEvent.click(within(cycles).getByRole('button', { name: 'Lycée' }));
+    expect(within(nav).getAllByRole('link', { name: 'SM' })[0]).toHaveAttribute(
+      'href',
+      '/exercises?cycle=lycee&niveau=1bac&filiere=sm'
+    );
+  });
+
+  it('shows the lessons of a level when hovering it in the Cours menu', async () => {
+    services.courseService.getCourses.mockResolvedValue([
+      { id: 'c2', title: 'Puissances', description: 'Chapitre 2 – 2ème année collège : Puissances.', levelId: '2apic', cycleId: 'college' },
+      { id: 'c1', title: 'Nombres rationnels', description: 'Chapitre 1 – 2ème année collège : Nombres rationnels.', levelId: '2apic', cycleId: 'college' },
+    ]);
+    render(
+      <MemoryRouter>
+        <Layout>
+          <div>Contenu</div>
+        </Layout>
+      </MemoryRouter>
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
+    await userEvent.click(within(nav).getByRole('button', { name: /Cours/ }));
+    await userEvent.hover(within(nav).getByRole('link', { name: '2ème année collège' }));
+
+    const preview = await within(nav).findByRole('region', { name: 'Leçons de 2ème année collège' });
+    await waitFor(() => {
+      expect(within(preview).getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([
+        '1Chapitre 1 : Nombres rationnels',
+        '2Chapitre 2 : Puissances',
+        'Voir tout le niveau',
+      ]);
+    });
+    expect(services.courseService.getCourses).toHaveBeenCalledWith({ levelId: '2apic', includeDrafts: false });
   });
 });
