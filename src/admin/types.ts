@@ -292,7 +292,24 @@ export interface Exam extends BaseEntity {
   correctionUrl?: string;
   filePath?: string;
   correctionPath?: string;
+  /** Énoncé, indications et correction, chacun en PDF, Word et LaTeX. */
+  documents?: ExamDocument[];
 }
+
+export type ExamPart = 'enonce' | 'indications' | 'corrige';
+
+export interface ExamDocument {
+  part: ExamPart;
+  pdfUrl?: string;
+  wordUrl?: string;
+  latexUrl?: string;
+}
+
+export const EXAM_PART_OPTIONS: Array<{ value: ExamPart; label: string }> = [
+  { value: 'enonce', label: 'Énoncé' },
+  { value: 'indications', label: 'Indications' },
+  { value: 'corrige', label: 'Correction' },
+];
 
 export type ExamCategory = 'national' | 'olympiade' | 'concours';
 

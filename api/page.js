@@ -288,6 +288,11 @@ var DEVOIR_KIND_OPTIONS = [
   { value: "surveille", label: "Devoir surveill\xE9" },
   { value: "autre", label: "Autre" }
 ];
+var EXAM_PART_OPTIONS = [
+  { value: "enonce", label: "\xC9nonc\xE9" },
+  { value: "indications", label: "Indications" },
+  { value: "corrige", label: "Correction" }
+];
 
 // src/lib/brand.ts
 var BRAND_NAME = "Abadi Maths";
@@ -454,6 +459,35 @@ function getLessonDocuments(course, resources) {
   const documents = resources.filter(isLessonDocument);
   const coursePdf = buildCoursePdfDocument(course, documents);
   return coursePdf ? [...documents, coursePdf] : documents;
+}
+
+// src/lib/examDocuments.ts
+function safeUrl2(value) {
+  const url = value?.trim() || "";
+  return /^https?:\/\//i.test(url) ? url : "";
+}
+function getExamDocuments(exam) {
+  const listed = /* @__PURE__ */ new Map();
+  for (const document of exam.documents || []) {
+    if (!EXAM_PART_OPTIONS.some((option) => option.value === document.part) || listed.has(document.part)) continue;
+    const clean = {
+      part: document.part,
+      pdfUrl: safeUrl2(document.pdfUrl),
+      wordUrl: safeUrl2(document.wordUrl),
+      latexUrl: safeUrl2(document.latexUrl)
+    };
+    if (clean.pdfUrl || clean.wordUrl || clean.latexUrl) listed.set(document.part, clean);
+  }
+  if (listed.size === 0) {
+    const fileUrl = safeUrl2(exam.fileUrl);
+    const correctionUrl = safeUrl2(exam.correctionUrl);
+    if (fileUrl) listed.set("enonce", { part: "enonce", pdfUrl: fileUrl });
+    if (correctionUrl) listed.set("corrige", { part: "corrige", pdfUrl: correctionUrl });
+  }
+  return EXAM_PART_OPTIONS.filter((option) => listed.has(option.value)).map((option) => ({
+    ...listed.get(option.value),
+    label: option.label
+  }));
 }
 
 // src/lib/lessons.ts
@@ -822,10 +856,7 @@ function renderExamsPage(category, exams) {
       `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">${escapeHtml(config.label)}</h1>`,
       `<p class="text-text-secondary">${escapeHtml(config.description)}</p></header>`,
       list.length ? `<ul class="space-y-2">${list.map(
-        (exam) => `<li><strong>${escapeHtml(exam.title)}</strong>${exam.year ? ` (${escapeHtml(exam.year)})` : ""}${getAcademicLevel(exam.levelId) ? ` \u2013 ${escapeHtml(getAcademicLevel(exam.levelId).name)}` : ""} : ${[
-          exam.fileUrl ? `<a href="${escapeHtml(exam.fileUrl)}" class="font-bold text-primary underline">Sujet</a>` : "",
-          exam.correctionUrl ? `<a href="${escapeHtml(exam.correctionUrl)}" class="font-bold text-primary underline">Corrig\xE9</a>` : ""
-        ].filter(Boolean).join(" \xB7 ")}</li>`
+        (exam) => `<li><strong>${escapeHtml(exam.title)}</strong>${exam.year ? ` (${escapeHtml(exam.year)})` : ""}${getAcademicLevel(exam.levelId) ? ` \u2013 ${escapeHtml(getAcademicLevel(exam.levelId).name)}` : ""} : ${getExamDocuments(exam).map((document) => `${escapeHtml(document.label)} (${formatLinks(document)})`).join(" ; ")}</li>`
       ).join("")}</ul>` : `<p>${escapeHtml(config.emptyMessage)}</p>`
     ].join("")
   );

@@ -17,6 +17,7 @@ import { cachedRead } from '@/src/lib/publicCache';
 import { BrandLogo } from './BrandLogo';
 import { ProgrammeExplorer } from './ProgrammeExplorer';
 import { ThemeToggle } from './ThemeToggle';
+import { SiteSearch } from './SiteSearch';
 import { FacebookIcon, InstagramIcon, LinkedInIcon, TikTokIcon, XIcon, YouTubeIcon } from './SocialIcons';
 
 /** Menu principal, dans l'ordre voulu (après Accueil et Cours). */
@@ -473,6 +474,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </nav>
 
           <div className="flex items-center gap-1">
+            <SiteSearch />
             <ThemeToggle />
             <button
               className="lg:hidden p-3 hover:bg-surface-strong rounded-2xl transition-colors"

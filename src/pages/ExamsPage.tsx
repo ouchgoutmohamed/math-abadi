@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, Award, FileCheck2, FileText, GraduationCap, Landmark, RotateCcw, Search, Trophy } from 'lucide-react';
+import { AlertCircle, Award, FileCheck2, FileText, GraduationCap, Landmark, Lightbulb, RotateCcw, Search, Trophy } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { SegmentedFilter } from '../components/SegmentedFilter';
 import { Skeleton } from '../components/Skeleton';
@@ -14,6 +14,16 @@ import { EXAM_CATEGORIES, isExamInCategory } from '../lib/examCategories';
 import { getFiliereDotClass } from '../lib/filieres';
 import { getAcademicCycle, getAcademicFiliere, getAcademicLevel, getFiliereIds } from '../data/academicConfig';
 import { EXAM_SESSION_OPTIONS, type Exam, type ExamCategory } from '../admin/types';
+import { getExamDocuments } from '../lib/examDocuments';
+
+const EXAM_FORMATS = [
+  { key: 'pdfUrl', label: 'PDF' },
+  { key: 'wordUrl', label: 'Word' },
+  { key: 'latexUrl', label: 'LaTeX' },
+] as const;
+const EXAM_FORMAT_BUTTON =
+  'px-2.5 py-1.5 rounded-xl border border-border bg-surface text-xs font-bold text-text-primary hover:border-primary hover:text-primary transition-all';
+const EXAM_FORMAT_EMPTY = 'px-2.5 py-1.5 rounded-xl border border-dashed border-border-light text-xs font-bold text-text-faint';
 
 const ALL = 'tous';
 
@@ -235,35 +245,60 @@ const ExamsPage = ({ category = 'national' }: ExamsPageProps) => {
                     </div>
                   ) : null}
 
-                  <div className="mt-auto pt-5 border-t border-border-light flex items-center gap-2">
-                    {exam.fileUrl ? (
-                      <DocumentLink
-                        url={exam.fileUrl}
-                        title={exam.title}
-                        subtitle="Sujet"
-                        onOpen={preview.open}
-                        previewLabel={`${exam.title} : aperçu du sujet`}
-                        downloadLabel={`${exam.title} : télécharger le sujet`}
-                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover transition-all"
-                      >
-                        <FileText className="w-4 h-4" /> Sujet
-                      </DocumentLink>
-                    ) : null}
-                    {exam.correctionUrl ? (
-                      <DocumentLink
-                        url={exam.correctionUrl}
-                        title={exam.title}
-                        subtitle="Corrigé"
-                        onOpen={preview.open}
-                        previewLabel={`${exam.title} : aperçu du corrigé`}
-                        downloadLabel={`${exam.title} : télécharger le corrigé`}
-                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl border border-border px-4 py-2.5 text-sm font-bold text-text-primary hover:border-primary hover:text-primary transition-all"
-                      >
-                        <FileCheck2 className="w-4 h-4" /> Corrigé
-                      </DocumentLink>
-                    ) : null}
-                    {!exam.fileUrl && !exam.correctionUrl ? (
-                      <span className="text-xs text-text-tertiary">Aucun PDF pour le moment</span>
+                  {/* Énoncé, Indications, Correction : chacun en PDF, Word (aperçu) et LaTeX. */}
+                  <div className="mt-auto pt-5 border-t border-border-light space-y-2.5">
+                    {getExamDocuments(exam).map((document) => (
+                      <div key={document.part} className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-sm font-bold ${
+                            document.part === 'corrige' ? 'text-success' : document.part === 'indications' ? 'text-info' : 'text-text-primary'
+                          }`}
+                        >
+                          {document.part === 'corrige' ? <FileCheck2 className="w-4 h-4" /> : document.part === 'indications' ? <Lightbulb className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
+                          {document.label}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {EXAM_FORMATS.map((format) => {
+                            const url = document[format.key];
+                            const title = `${exam.title} – ${document.label}`;
+                            if (!url) {
+                              return (
+                                <span key={format.key} aria-hidden="true" className={EXAM_FORMAT_EMPTY}>
+                                  {format.label}
+                                </span>
+                              );
+                            }
+                            return format.key === 'latexUrl' ? (
+                              <a
+                                key={format.key}
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`${title} : télécharger en ${format.label}`}
+                                className={EXAM_FORMAT_BUTTON}
+                              >
+                                {format.label}
+                              </a>
+                            ) : (
+                              <DocumentLink
+                                key={format.key}
+                                url={url}
+                                title={title}
+                                format={format.key === 'pdfUrl' ? 'pdf' : 'word'}
+                                onOpen={preview.open}
+                                previewLabel={`${title} : aperçu en ${format.label}`}
+                                downloadLabel={`${title} : télécharger en ${format.label}`}
+                                className={EXAM_FORMAT_BUTTON}
+                              >
+                                {format.label}
+                              </DocumentLink>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                    {getExamDocuments(exam).length === 0 ? (
+                      <span className="text-xs text-text-tertiary">Documents bientôt disponibles</span>
                     ) : null}
                   </div>
                 </motion.article>

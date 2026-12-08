@@ -95,21 +95,34 @@ describe('Document previews outside the lesson table', () => {
     expect(card.querySelector('img')).toHaveAttribute('src', `https://drive.google.com/thumbnail?id=${SUJET_ID}&sz=w400`);
   });
 
-  it('previews national exams and olympiads the same way', async () => {
+  it('shows the énoncé, indications and correction of an exam in PDF, Word and LaTeX, with previews', async () => {
     services.examService.getExams.mockResolvedValue([
-      makeExam({ id: 'bac', title: 'Bac 2025', fileUrl: drive(SUJET_ID), correctionUrl: drive(CORRIGE_ID) }),
+      makeExam({
+        id: 'bac',
+        title: 'Bac 2023 SX',
+        documents: [
+          { part: 'enonce', pdfUrl: drive(SUJET_ID), wordUrl: drive('1enonceWord00000000'), latexUrl: 'https://example.com/enonce.tex' },
+          { part: 'indications', pdfUrl: drive('1indicationsPdf0000') },
+          { part: 'corrige', pdfUrl: drive(CORRIGE_ID), latexUrl: 'https://example.com/corrige.tex' },
+        ],
+      }),
+      // Ancien examen : sujet et corrigé seulement.
       makeExam({ id: 'olymp', title: 'Olympiades 2025', category: 'olympiade', fileUrl: drive(SUJET_ID), correctionUrl: '' }),
     ]);
 
     const { unmount } = renderPage(<ExamsPage />);
-    await screen.findByText('Bac 2025');
-    await expectPreview('Bac 2025 : aperçu du sujet', 'Bac 2025', 'Sujet', SUJET_ID);
-    await expectPreview('Bac 2025 : aperçu du corrigé', 'Bac 2025', 'Corrigé', CORRIGE_ID);
+    await screen.findByText('Bac 2023 SX');
+    await expectPreview('Bac 2023 SX – Énoncé : aperçu en PDF', 'Bac 2023 SX – Énoncé', 'PDF', SUJET_ID);
+    await expectPreview('Bac 2023 SX – Correction : aperçu en PDF', 'Bac 2023 SX – Correction', 'PDF', CORRIGE_ID);
+    expect(screen.getByRole('button', { name: 'Bac 2023 SX – Énoncé : aperçu en Word' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bac 2023 SX – Indications : aperçu en PDF' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bac 2023 SX – Énoncé : télécharger en LaTeX' })).toHaveAttribute('href', 'https://example.com/enonce.tex');
+    expect(screen.getByRole('link', { name: 'Bac 2023 SX – Correction : télécharger en LaTeX' })).toHaveAttribute('href', 'https://example.com/corrige.tex');
     unmount();
 
     renderPage(<ExamsPage category="olympiade" />);
     await screen.findByText('Olympiades 2025');
-    await expectPreview('Olympiades 2025 : aperçu du sujet', 'Olympiades 2025', 'Sujet', SUJET_ID);
+    await expectPreview('Olympiades 2025 – Énoncé : aperçu en PDF', 'Olympiades 2025 – Énoncé', 'PDF', SUJET_ID);
   });
 
   it('previews the documents of the Ressources page', async () => {

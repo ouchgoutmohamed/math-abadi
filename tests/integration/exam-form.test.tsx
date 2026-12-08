@@ -78,4 +78,46 @@ describe('ExamForm integration', () => {
       );
     });
   });
+
+  it('saves the énoncé, indications and correction of the exam in PDF, Word and LaTeX', async () => {
+    render(
+      <MemoryRouter>
+        <ExamForm />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(screen.getByText('Ajouter un examen')).toBeInTheDocument());
+    await userEvent.type(screen.getAllByRole('textbox')[0], 'Bac 2023 SX');
+    await userEvent.selectOptions(screen.getByDisplayValue('Collège'), 'lycee');
+    await waitFor(() => expect(screen.getByDisplayValue('Tronc commun')).toBeInTheDocument());
+    await userEvent.selectOptions(screen.getByDisplayValue('Tronc commun'), '2bac');
+    await userEvent.selectOptions(screen.getByRole('listbox', { name: /filières/i }), ['sp']);
+
+    const paste = async (label: string, url: string) => {
+      await userEvent.click(screen.getByLabelText(label));
+      await userEvent.paste(url);
+    };
+    await paste('Énoncé : lien PDF', 'https://example.com/enonce.pdf');
+    await paste('Énoncé : lien Word', 'https://example.com/enonce.docx');
+    await paste('Énoncé : lien LaTeX', 'https://example.com/enonce.tex');
+    await paste('Indications : lien PDF', 'https://example.com/indications.pdf');
+    await paste('Correction : lien LaTeX', 'https://example.com/correction.tex');
+    await userEvent.click(screen.getByRole('button', { name: /enregistrer/i }));
+
+    await waitFor(() => {
+      expect(services.examService.saveExam).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({
+          title: 'Bac 2023 SX',
+          documents: [
+            { part: 'enonce', pdfUrl: 'https://example.com/enonce.pdf', wordUrl: 'https://example.com/enonce.docx', latexUrl: 'https://example.com/enonce.tex' },
+            { part: 'indications', pdfUrl: 'https://example.com/indications.pdf', wordUrl: '', latexUrl: '' },
+            { part: 'corrige', pdfUrl: '', wordUrl: '', latexUrl: 'https://example.com/correction.tex' },
+          ],
+          fileUrl: 'https://example.com/enonce.pdf',
+          correctionUrl: 'https://example.com/correction.tex',
+        })
+      );
+    });
+  }, 15000);
 });

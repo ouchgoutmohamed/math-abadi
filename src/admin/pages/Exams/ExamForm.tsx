@@ -2,6 +2,14 @@ import React from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminErrorState } from '../../components/AdminStates';
+import {
+  ExamDocumentsEditor,
+  emptyExamLinks,
+  examDocumentsFromLinks,
+  examLinksFromDocuments,
+  type ExamLinks,
+} from '../../components/ExamDocumentsEditor';
+import { getExamDocuments, getLegacyExamLinks } from '../../../lib/examDocuments';
 import { EXAM_SESSION_OPTIONS, type ExamCategory } from '../../types';
 import { EXAM_CATEGORIES } from '../../../lib/examCategories';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
@@ -34,6 +42,7 @@ const ExamForm = ({ category = 'national' }: { category?: ExamCategory }) => {
   const [error, setError] = React.useState('');
   const [validationError, setValidationError] = React.useState('');
   const submitLockRef = React.useRef(false);
+  const [examLinks, setExamLinks] = React.useState<ExamLinks>(emptyExamLinks());
   const [formData, setFormData] = React.useState<Omit<Exam, 'id'>>({
     title: '',
     description: '',
@@ -95,6 +104,7 @@ const ExamForm = ({ category = 'national' }: { category?: ExamCategory }) => {
           createdAt: exam.createdAt,
           updatedAt: exam.updatedAt,
         });
+        setExamLinks(examLinksFromDocuments(getExamDocuments(exam)));
       } catch (err) {
         console.error(err);
         setError('Impossible de charger le formulaire examen.');
@@ -187,8 +197,9 @@ const ExamForm = ({ category = 'national' }: { category?: ExamCategory }) => {
     }
 
     try {
-      const fileUrl = normalizeExternalFileUrl(formData.fileUrl || '');
-      const correctionUrl = normalizeExternalFileUrl(formData.correctionUrl || '');
+      const documents = examDocumentsFromLinks(examLinks);
+      // « Sujet » et « Corrigé » restent remplis pour les listes qui n'ont qu'un bouton.
+      const { fileUrl, correctionUrl } = getLegacyExamLinks(documents);
 
       await examService.saveExam(id || null, {
         ...formData,
@@ -201,6 +212,7 @@ const ExamForm = ({ category = 'national' }: { category?: ExamCategory }) => {
         filePath: '',
         correctionUrl,
         correctionPath: '',
+        documents,
       });
       navigate(config.adminPath);
     } catch (err) {
@@ -386,60 +398,7 @@ const ExamForm = ({ category = 'national' }: { category?: ExamCategory }) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-3">
-            <label className="text-sm font-bold text-text-primary">Sujet</label>
-            <input
-              type="url"
-              value={formData.fileUrl}
-              onChange={(event) =>
-                setFormData((current) => ({
-                  ...current,
-                  fileUrl: event.target.value,
-                  filePath: '',
-                }))
-              }
-              onBlur={(event) => {
-                const normalizedUrl = normalizeExternalFileUrl(event.target.value);
-                if (normalizedUrl !== formData.fileUrl) {
-                  setFormData((current) => ({
-                    ...current,
-                    fileUrl: normalizedUrl,
-                    filePath: '',
-                  }));
-                }
-              }}
-              placeholder="Lien public web du sujet ou partage Google Drive"
-              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-          <div className="space-y-3">
-            <label className="text-sm font-bold text-text-primary">Corrigé</label>
-            <input
-              type="url"
-              value={formData.correctionUrl}
-              onChange={(event) =>
-                setFormData((current) => ({
-                  ...current,
-                  correctionUrl: event.target.value,
-                  correctionPath: '',
-                }))
-              }
-              onBlur={(event) => {
-                const normalizedUrl = normalizeExternalFileUrl(event.target.value);
-                if (normalizedUrl !== formData.correctionUrl) {
-                  setFormData((current) => ({
-                    ...current,
-                    correctionUrl: normalizedUrl,
-                    correctionPath: '',
-                  }));
-                }
-              }}
-              placeholder="Lien public web du corrigé ou partage Google Drive"
-              className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-        </div>
+        <ExamDocumentsEditor links={examLinks} onChange={setExamLinks} />
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-text-primary">Statut</label>

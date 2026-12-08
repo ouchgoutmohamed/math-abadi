@@ -9,6 +9,7 @@ import { BRAND_LOGO_URL, BRAND_NAME, SITE_URL } from '../src/lib/brand';
 import { getDevoirDocuments, groupDevoirVariants } from '../src/lib/devoirDocuments';
 import { EXAM_CATEGORIES, isExamInCategory } from '../src/lib/examCategories';
 import { getLessonDocuments } from '../src/lib/lessonDocuments';
+import { getExamDocuments } from '../src/lib/examDocuments';
 import { getLessonSummary, sortLessons } from '../src/lib/lessons';
 import {
   devoirDescription,
@@ -345,12 +346,9 @@ export function renderExamsPage(category: ExamCategory, exams: Exam[]): Rendered
               (exam) =>
                 `<li><strong>${escapeHtml(exam.title)}</strong>${exam.year ? ` (${escapeHtml(exam.year)})` : ''}${
                   getAcademicLevel(exam.levelId) ? ` – ${escapeHtml(getAcademicLevel(exam.levelId)!.name)}` : ''
-                } : ${[
-                  exam.fileUrl ? `<a href="${escapeHtml(exam.fileUrl)}" class="font-bold text-primary underline">Sujet</a>` : '',
-                  exam.correctionUrl ? `<a href="${escapeHtml(exam.correctionUrl)}" class="font-bold text-primary underline">Corrigé</a>` : '',
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}</li>`
+                } : ${getExamDocuments(exam)
+                  .map((document) => `${escapeHtml(document.label)} (${formatLinks(document)})`)
+                  .join(' ; ')}</li>`
             )
             .join('')}</ul>`
         : `<p>${escapeHtml(config.emptyMessage)}</p>`,
