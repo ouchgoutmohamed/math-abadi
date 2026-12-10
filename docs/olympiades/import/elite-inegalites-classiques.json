@@ -196,6 +196,82 @@
         "IAG : $a^2 + \\sqrt a + \\sqrt a \\ge 3a$."
       ],
       "solution": "Comme $(a+b+c)^2 = 9$, $2(ab+bc+ca) = 9 - (a^2+b^2+c^2)$. L’inégalité équivaut à $\\sum (a^2 + 2\\sqrt a) \\ge 9$. Par l’IAG, $a^2 + \\sqrt a + \\sqrt a \\ge 3\\sqrt[3]{a^2 \\cdot a} = 3a$. En sommant : $\\sum (a^2 + 2\\sqrt a) \\ge 3(a + b + c) = 9$."
+    },
+    {
+      "seriesType": "chasse-erreurs",
+      "stars": 2,
+      "title": "Titu mal appliqué",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Montrer que pour $a, b, c > 0$ : $\\dfrac{a^2}{b+c} + \\dfrac{b^2}{c+a} + \\dfrac{c^2}{a+b} \\ge \\dfrac{a+b+c}{2}$.\n\n*Solution de l’élève.*\n\n1. Par le lemme de Titu, la somme est $\\ge \\dfrac{(a+b+c)^2}{(b+c) + (c+a) + (a+b)}$.\n2. Le dénominateur vaut $a + b + c$.\n3. Donc la somme est $\\ge a + b + c$, ce qui est même plus fort que demandé.\n4. Cas d’égalité de Titu : $\\dfrac{a}{b+c} = \\dfrac{b}{c+a} = \\dfrac{c}{a+b}$, ce qui donne $a = b = c$.\n5. Autre méthode : on suppose $a \\ge b \\ge c$ ; alors chaque terme vérifie $\\dfrac{x^2}{y+z} \\ge \\dfrac{x}{2}$, et on additionne.",
+      "hints": [
+        "Recompte le dénominateur de la ligne 1.",
+        "Ligne 3 : teste $a = b = c = 1$.",
+        "Ligne 5 : teste $a = b = 1$ et $c = 0{,}1$ sur le dernier terme."
+      ],
+      "solution": "- **Ligne 2** — le dénominateur vaut $2(a + b + c)$.\n- **Ligne 3** — on obtient donc $\\ge \\dfrac{(a+b+c)^2}{2(a+b+c)} = \\dfrac{a+b+c}{2}$, exactement l’inégalité demandée. La version « plus forte » est fausse : pour $a = b = c = 1$, la somme vaut $\\frac32 < 3$.\n- **Ligne 5** — l’inégalité terme à terme est fausse pour le plus petit : avec $a = b = 1$, $c = 0{,}1$, on a $\\dfrac{c^2}{a+b} = 0{,}005 < 0{,}05 = \\dfrac c2$.\n\nLes lignes 1 et 4 sont justes.",
+      "durationMin": 15,
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6)."
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Cubes et produits",
+      "statement": "Montrer que pour $a, b, c > 0$ : $a^3 + b^3 + c^3 \\ge a^2 b + b^2 c + c^2 a$.",
+      "hints": [
+        "Applique l’IAG aux trois nombres $a^3, a^3, b^3$."
+      ],
+      "solution": "Par l’IAG : $\\dfrac{a^3 + a^3 + b^3}{3} \\ge \\sqrt[3]{a^6 b^3} = a^2 b$. De même $\\dfrac{2b^3 + c^3}{3} \\ge b^2 c$ et $\\dfrac{2c^3 + a^3}{3} \\ge c^2 a$. En additionnant : $\\dfrac{3(a^3 + b^3 + c^3)}{3} \\ge a^2 b + b^2 c + c^2 a$. Égalité si et seulement si $a = b = c$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Minimum sous contrainte linéaire",
+      "statement": "Les réels $x, y, z$ vérifient $x + 2y + 3z = 14$. Trouver le minimum de $x^2 + y^2 + z^2$.",
+      "hints": [
+        "Cauchy-Schwarz : $(1 \\cdot x + 2 \\cdot y + 3 \\cdot z)^2 \\le (1^2 + 2^2 + 3^2)(x^2 + y^2 + z^2)$.",
+        "Cas d’égalité : $(x, y, z)$ proportionnel à $(1, 2, 3)$."
+      ],
+      "solution": "Par Cauchy-Schwarz, $14^2 = (x + 2y + 3z)^2 \\le (1 + 4 + 9)(x^2 + y^2 + z^2) = 14(x^2 + y^2 + z^2)$, donc $x^2 + y^2 + z^2 \\ge 14$. Égalité quand $(x, y, z) = t(1, 2, 3)$ avec $14t = 14$ : $(x, y, z) = (1, 2, 3)$, qui donne bien $1 + 4 + 9 = 14$. **Le minimum vaut 14.**",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Somme de racines",
+      "statement": "$a, b, c \\ge 0$ avec $a + b + c = 1$. Montrer que $\\sqrt a + \\sqrt b + \\sqrt c \\le \\sqrt3$.",
+      "hints": [
+        "Applique Cauchy-Schwarz à $(1, 1, 1)$ et $(\\sqrt a, \\sqrt b, \\sqrt c)$."
+      ],
+      "solution": "Par Cauchy-Schwarz : $\\left(1 \\cdot \\sqrt a + 1 \\cdot \\sqrt b + 1 \\cdot \\sqrt c\\right)^2 \\le (1 + 1 + 1)(a + b + c) = 3$. Donc $\\sqrt a + \\sqrt b + \\sqrt c \\le \\sqrt 3$, avec égalité pour $a = b = c = \\frac13$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Une inégalité par la tangente",
+      "statement": "Montrer que pour $a, b, c > 0$ :\n$$\\frac{a^3}{b^2} + \\frac{b^3}{c^2} + \\frac{c^3}{a^2} \\ge a + b + c.$$",
+      "hints": [
+        "Cherche à minorer $\\dfrac{a^3}{b^2}$ par une expression **linéaire** en $a$ et $b$ : complète-le avec deux termes pour appliquer l’IAG.",
+        "$\\dfrac{a^3}{b^2} + b + b \\ge 3a$."
+      ],
+      "solution": "Par l’IAG à trois termes : $\\dfrac{a^3}{b^2} + b + b \\ge 3\\sqrt[3]{\\dfrac{a^3}{b^2} \\cdot b^2} = 3a$. De même, $\\dfrac{b^3}{c^2} + 2c \\ge 3b$ et $\\dfrac{c^3}{a^2} + 2a \\ge 3c$. En additionnant :\n$$\\frac{a^3}{b^2} + \\frac{b^3}{c^2} + \\frac{c^3}{a^2} + 2(a + b + c) \\ge 3(a + b + c),$$\nd’où le résultat. Égalité si et seulement si $a = b = c$.",
+      "durationMin": 40,
+      "grading": "Idée de compléter le terme : 3 pts ; IAG correcte : 2 pts ; sommation : 2 pts. Total 7.",
+      "commonMistakes": "Appliquer l’IAG directement aux trois fractions : on obtient $\\ge 3\\sqrt[3]{abc}$, qui ne suffit pas."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Produit égal à 1 et inverses",
+      "statement": "$a, b, c$ sont des réels strictement positifs tels que $abc = 1$. Montrer que\n$$\\frac{1}{a + b + 1} + \\frac{1}{b + c + 1} + \\frac{1}{c + a + 1} \\le 1.$$",
+      "hints": [
+        "Pose $a = x^3$, $b = y^3$, $c = z^3$ avec $xyz = 1$.",
+        "Montre que $x^3 + y^3 \\ge xy(x + y)$.",
+        "Alors $a + b + 1 = x^3 + y^3 + xyz \\ge xy(x + y + z)$."
+      ],
+      "solution": "Posons $a = x^3$, $b = y^3$, $c = z^3$ avec $x, y, z > 0$ et $xyz = 1$. On a\n$$x^3 + y^3 - xy(x + y) = (x + y)(x^2 - xy + y^2 - xy) = (x + y)(x - y)^2 \\ge 0.$$\nDonc $a + b + 1 = x^3 + y^3 + xyz \\ge xy(x + y) + xyz = xy(x + y + z)$, et\n$$\\frac{1}{a + b + 1} \\le \\frac{1}{xy(x + y + z)} = \\frac{z}{x + y + z} \\quad (\\text{car } xyz = 1).$$\nEn additionnant les trois inégalités analogues : la somme est $\\le \\dfrac{x + y + z}{x + y + z} = 1$. Égalité pour $a = b = c = 1$.",
+      "durationMin": 40,
+      "grading": "Substitution par des cubes : 2 pts ; inégalité x³ + y³ ≥ xy(x + y) : 2 pts ; majoration de chaque terme : 2 pts ; conclusion : 1 pt. Total 7."
     }
   ],
   "quizzes": [

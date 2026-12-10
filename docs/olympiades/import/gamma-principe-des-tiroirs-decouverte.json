@@ -185,6 +185,82 @@
         "Une équipe peut-elle avoir joué 0 match pendant qu’une autre en a joué 7 ?"
       ],
       "solution": "Le nombre de matchs d’une équipe est entre 0 et 7. Si une équipe a joué 7 matchs, elle a rencontré toutes les autres : aucune n’a joué 0 match. Donc les valeurs 0 et 7 ne sont pas toutes les deux possibles : il reste au plus 7 valeurs pour 8 équipes, et deux équipes ont joué le même nombre de matchs."
+    },
+    {
+      "seriesType": "chasse-erreurs",
+      "stars": 2,
+      "title": "Trois élèves le même mois",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Une classe compte $30$ élèves. Montrer qu’au moins $3$ élèves sont nés le même mois.\n\n*Solution de l’élève.*\n\n1. Les tiroirs sont les $12$ mois, les objets sont les $30$ élèves.\n2. Si chaque mois contenait au plus $2$ élèves, il y aurait au plus $12 + 2 = 14$ élèves.\n3. Comme $30 > 24$, c’est impossible : un mois contient au moins $3$ élèves.\n4. Avec $25$ élèves, on pourrait même affirmer qu’un mois contient au moins $4$ élèves.\n5. Avec $24$ élèves, on pourrait encore affirmer qu’un mois contient au moins $3$ élèves.\n6. Dans tous les cas, avec $13$ élèves, deux sont nés le même mois.",
+      "hints": [
+        "Ligne 2 : « au plus 2 élèves dans chacun des 12 mois », cela fait au plus combien d’élèves ?",
+        "Lignes 4 et 5 : essaie de répartir les élèves le plus régulièrement possible dans les mois."
+      ],
+      "solution": "- **Ligne 2** — au plus $2$ élèves par mois, cela fait au plus $12 \\times 2 = 24$ élèves (et non $12 + 2$).\n- **Ligne 4** — avec $25$ élèves on obtient seulement **au moins 3** : on peut mettre $3$ élèves en janvier et $2$ dans chacun des $11$ autres mois ($3 + 22 = 25$).\n- **Ligne 5** — avec $24$ élèves, on peut avoir exactement $2$ élèves par mois : on ne peut **pas** affirmer qu’un mois en contient $3$.\n\nLes lignes 1, 3 et 6 sont justes.",
+      "durationMin": 15,
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6).",
+      "commonMistakes": "Croire que plus il y a d’élèves, plus le nombre garanti augmente d’un coup : il augmente seulement quand on dépasse $24$, $36$, $48$…"
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Les mêmes initiales",
+      "statement": "Une école compte $700$ élèves. Montrer que deux élèves ont les mêmes initiales (la première lettre du prénom et la première lettre du nom). L’alphabet a $26$ lettres.",
+      "hints": [
+        "Combien y a-t-il de paires d’initiales possibles, comme « A.B. » ou « M.K. » ?"
+      ],
+      "solution": "Une paire d’initiales, c’est une lettre pour le prénom ($26$ choix) et une lettre pour le nom ($26$ choix) : il y a $26 \\times 26 = 676$ paires possibles. Ce sont les tiroirs ; les $700$ élèves sont les objets. Comme $700 > 676$, deux élèves ont **la même paire d’initiales**.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Deux nombres qui se suivent",
+      "statement": "On choisit $11$ nombres différents parmi $1, 2, \\dots, 20$. Montrer que deux des nombres choisis sont consécutifs.",
+      "hints": [
+        "Groupe les nombres de $1$ à $20$ par paires de nombres qui se suivent.",
+        "Combien de paires obtiens-tu ? Combien de nombres as-tu choisis ?"
+      ],
+      "solution": "On forme $10$ tiroirs : $\\{1, 2\\}, \\{3, 4\\}, \\dots, \\{19, 20\\}$. Les $11$ nombres choisis sont les objets. Comme $11 > 10$, deux nombres choisis sont dans le même tiroir : ils sont **consécutifs**.\n\nAvec $10$ nombres, ce n’est plus vrai : $1, 3, 5, \\dots, 19$ ne contient pas deux nombres consécutifs.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Le même nombre d’amis",
+      "statement": "Dans un groupe de $10$ personnes, l’amitié est réciproque. Montrer que deux personnes ont le même nombre d’amis dans le groupe.",
+      "hints": [
+        "Chaque personne a entre $0$ et $9$ amis : cela fait $10$ valeurs possibles pour $10$ personnes… Le principe ne s’applique pas encore.",
+        "Peut-on avoir en même temps une personne avec $0$ ami et une personne avec $9$ amis ?"
+      ],
+      "solution": "Le nombre d’amis d’une personne est entre $0$ et $9$. Mais les valeurs $0$ et $9$ ne peuvent pas apparaître ensemble : une personne qui a $9$ amis est amie avec tout le monde, donc personne n’a $0$ ami. Les nombres d’amis prennent donc au plus $9$ valeurs différentes (de $0$ à $8$, ou de $1$ à $9$). Ce sont les tiroirs ; les $10$ personnes sont les objets. Deux personnes ont **le même nombre d’amis**.",
+      "durationMin": 25,
+      "commonMistakes": "Compter 10 tiroirs (de 0 à 9) et conclure trop vite, ou s’arrêter en disant que le principe ne marche pas."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Deux groupes de même somme",
+      "statement": "On choisit $10$ nombres entiers différents entre $1$ et $100$. Montrer qu’on peut former, avec certains de ces nombres, **deux groupes sans nombre commun** qui ont la même somme.\n\n*(Olympiade internationale 1972.)*",
+      "hints": [
+        "Combien peut-on former de groupes (non vides) avec $10$ nombres ? Pense à « chaque nombre est dans le groupe ou non ».",
+        "La somme d’un groupe est au plus $91 + 92 + \\dots + 100$. Combien cela fait-il ?",
+        "Si deux groupes différents ont la même somme mais un nombre commun, que se passe-t-il si on enlève ce nombre des deux groupes ?"
+      ],
+      "solution": "Chaque nombre est dans le groupe ou non : cela fait $2^{10} = 1024$ choix, donc $1023$ groupes non vides. La somme d’un groupe est un entier entre $1$ et $91 + 92 + \\dots + 100 = 955$. Ce sont $955$ tiroirs pour $1023$ groupes : deux groupes **différents** $A$ et $B$ ont la même somme.\n\nSi $A$ et $B$ ont des nombres en commun, on retire ces nombres des deux groupes : les deux sommes diminuent de la même quantité, donc restent égales. Les groupes obtenus ne sont pas vides (sinon l’un serait contenu dans l’autre avec la même somme, donc égal à l’autre), et ils n’ont plus de nombre commun.",
+      "durationMin": 40,
+      "grading": "Comptage des 1023 groupes : 2 pts ; borne 955 : 2 pts ; principe des tiroirs : 1 pt ; retrait des nombres communs : 2 pts. Total 7."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Huit sommes dans un carré",
+      "statement": "On remplit une grille $3 \\times 3$ avec les nombres $-1$, $0$ ou $1$ (un par case, on peut répéter). On calcule les sommes des $3$ lignes, des $3$ colonnes et des $2$ diagonales. Montrer que deux de ces $8$ sommes sont égales.",
+      "hints": [
+        "Combien de sommes calcule-t-on ? Quelles valeurs peut prendre une somme de trois nombres égaux à $-1$, $0$ ou $1$ ?"
+      ],
+      "solution": "Une somme de trois nombres choisis parmi $-1, 0, 1$ vaut au minimum $-3$ et au maximum $3$ : elle prend une des $7$ valeurs $-3, -2, -1, 0, 1, 2, 3$. Ce sont les tiroirs ; les $8$ sommes sont les objets. Comme $8 > 7$, **deux sommes sont égales**.",
+      "durationMin": 40,
+      "grading": "Comptage des 8 sommes : 2 pts ; les 7 valeurs possibles : 3 pts ; conclusion : 2 pts. Total 7."
     }
   ],
   "quizzes": [

@@ -1,0 +1,86 @@
+{
+  "themeSlug": "beta-chasse-aux-angles",
+  "exercises": [
+    {
+      "seriesType": "chasse-erreurs",
+      "stars": 2,
+      "title": "Hauteur et bissectrice",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Dans le triangle $ABC$, $\\widehat{B} = 50^\\circ$ et $\\widehat{C} = 60^\\circ$. La hauteur issue de $A$ coupe $[BC]$ en $H$ et la bissectrice de $\\widehat{A}$ coupe $[BC]$ en $D$. Calculer $\\widehat{HAD}$.\n\n*Solution de l’élève.*\n\n1. $\\widehat{A} = 180^\\circ - 50^\\circ - 60^\\circ = 70^\\circ$.\n2. Le triangle $ABH$ est rectangle en $H$, donc $\\widehat{BAH} = 90^\\circ - 60^\\circ = 30^\\circ$.\n3. $(AD)$ est la bissectrice, donc $\\widehat{BAD} = 70^\\circ \\div 2 = 35^\\circ$.\n4. Le point $H$ est entre $B$ et $D$, donc $\\widehat{HAD} = \\widehat{BAD} - \\widehat{BAH}$.\n5. $\\widehat{HAD} = 35^\\circ - 30^\\circ = 5^\\circ$.\n6. En général, $\\widehat{HAD} = \\dfrac{\\widehat{B} + \\widehat{C}}{2}$.",
+      "hints": [
+        "Ligne 2 : dans le triangle $ABH$, quels sont les deux autres angles que l’angle droit ?",
+        "Ligne 4 : compare $\\widehat{BAH}$ et $\\widehat{BAD}$ une fois corrigés. Lequel des deux rayons est le plus proche de $(AB)$ ?",
+        "Ligne 6 : teste la formule avec les valeurs de l’énoncé."
+      ],
+      "solution": "- **Ligne 2** — dans le triangle $ABH$, l’angle en $B$ vaut $50^\\circ$ : $\\widehat{BAH} = 90^\\circ - 50^\\circ = 40^\\circ$.\n- **Ligne 4** — comme $\\widehat{BAD} = 35^\\circ < 40^\\circ = \\widehat{BAH}$, c’est $D$ qui est entre $B$ et $H$ : $\\widehat{HAD} = \\widehat{BAH} - \\widehat{BAD} = 40^\\circ - 35^\\circ = 5^\\circ$.\n- **Ligne 6** — la formule donnerait $55^\\circ$. La bonne formule est $\\widehat{HAD} = \\dfrac{|\\widehat{C} - \\widehat{B}|}{2}$ : ici $\\dfrac{60^\\circ - 50^\\circ}{2} = 5^\\circ$.\n\nLes lignes 1 et 3 sont justes. La ligne 5 donne le bon résultat par hasard : les erreurs des lignes 2 et 4 se compensent.",
+      "durationMin": 15,
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6).",
+      "commonMistakes": "Croire que la solution est juste parce que le résultat final ($5^\\circ$) est juste."
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Hauteur et médiane dans un triangle rectangle",
+      "statement": "$ABC$ est rectangle en $A$, avec $\\widehat{B} > \\widehat{C}$. $H$ est le pied de la hauteur issue de $A$ et $M$ le milieu de $[BC]$. Montrer que $\\widehat{HAM} = \\widehat{B} - \\widehat{C}$.",
+      "hints": [
+        "Dans un triangle rectangle, la médiane issue de l’angle droit vaut la moitié de l’hypoténuse : $MA = MB = MC$.",
+        "Calcule $\\widehat{MAC}$ puis $\\widehat{HAC}$."
+      ],
+      "solution": "Comme $MA = MC$, le triangle $MAC$ est isocèle en $M$ : $\\widehat{MAC} = \\widehat{C}$. Dans le triangle $AHC$ rectangle en $H$ : $\\widehat{HAC} = 90^\\circ - \\widehat{C} = \\widehat{B}$ (car $\\widehat{B} + \\widehat{C} = 90^\\circ$). Comme $\\widehat{B} > \\widehat{C}$, le rayon $[AM)$ est entre $[AH)$ et $[AC)$ : $\\widehat{HAM} = \\widehat{HAC} - \\widehat{MAC} = \\widehat{B} - \\widehat{C}$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "La ligne brisée entre deux parallèles",
+      "statement": "Les droites $(d)$ et $(d')$ sont parallèles. Le point $A$ est sur $(d)$, le point $C$ sur $(d')$, et le point $B$ est entre les deux droites. On note $x$ un point de $(d)$ et $y$ un point de $(d')$, situés du même côté que $B$ par rapport à la droite $(AC)$. Montrer que\n$$\\widehat{ABC} = \\widehat{xAB} + \\widehat{yCB}.$$",
+      "hints": [
+        "Trace la parallèle à $(d)$ passant par $B$. Elle partage $\\widehat{ABC}$ en deux angles.",
+        "Reconnais des angles alternes-internes."
+      ],
+      "solution": "Soit $(\\delta)$ la parallèle à $(d)$ et $(d')$ passant par $B$, et $z$ un point de $(\\delta)$ du même côté que $x$ et $y$. Les angles $\\widehat{xAB}$ et $\\widehat{ABz}$ sont alternes-internes pour les parallèles $(d)$ et $(\\delta)$ coupées par $(AB)$ : ils sont égaux. De même $\\widehat{yCB} = \\widehat{CBz}$. Comme $(\\delta)$ passe entre $A$ et $C$, $\\widehat{ABC} = \\widehat{ABz} + \\widehat{zBC} = \\widehat{xAB} + \\widehat{yCB}$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Bissectrices extérieures",
+      "statement": "Dans un triangle $ABC$, les bissectrices des angles **extérieurs** en $B$ et en $C$ se coupent en $J$. Montrer que $\\widehat{BJC} = 90^\\circ - \\dfrac{\\widehat{A}}{2}$.",
+      "hints": [
+        "L’angle extérieur en $B$ vaut $180^\\circ - \\widehat{B}$. Combien vaut sa moitié ?",
+        "Utilise la somme des angles du triangle $BJC$."
+      ],
+      "solution": "L’angle extérieur en $B$ vaut $180^\\circ - \\widehat{B}$, donc $\\widehat{JBC} = 90^\\circ - \\dfrac{\\widehat{B}}{2}$. De même $\\widehat{JCB} = 90^\\circ - \\dfrac{\\widehat{C}}{2}$. Dans le triangle $BJC$ :\n$$\\widehat{BJC} = 180^\\circ - \\left(90^\\circ - \\frac{\\widehat B}{2}\\right) - \\left(90^\\circ - \\frac{\\widehat C}{2}\\right) = \\frac{\\widehat B + \\widehat C}{2} = \\frac{180^\\circ - \\widehat A}{2} = 90^\\circ - \\frac{\\widehat A}{2}.$$\nÀ comparer avec $\\widehat{BIC} = 90^\\circ + \\dfrac{\\widehat A}{2}$ pour les bissectrices intérieures : les deux angles sont supplémentaires.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Le triangle 100°",
+      "statement": "$ABC$ est isocèle en $A$ avec $\\widehat{A} = 100^\\circ$. La bissectrice de $\\widehat{B}$ coupe $[AC]$ en $D$. Montrer que $BC = BD + AD$.",
+      "hints": [
+        "Place $E$ sur $[BC]$ tel que $BE = BD$. Calcule les angles du triangle $BDE$, puis montre que $EC = ED$.",
+        "Place $F$ sur $[BC]$ tel que $BF = BA$. Compare les triangles $ABD$ et $FBD$.",
+        "Montre que le triangle $DEF$ est isocèle en $D$ : alors $AD = DF = DE = EC$."
+      ],
+      "solution": "On a $\\widehat{B} = \\widehat{C} = 40^\\circ$, donc $\\widehat{ABD} = \\widehat{DBC} = 20^\\circ$.\n\n**Le point $E$.** Sur $[BC]$, on place $E$ avec $BE = BD$. Le triangle $BDE$ est isocèle en $B$ d’angle au sommet $20^\\circ$ : $\\widehat{BED} = \\widehat{BDE} = 80^\\circ$. Donc $\\widehat{DEC} = 100^\\circ$, et dans le triangle $DEC$ : $\\widehat{EDC} = 180^\\circ - 100^\\circ - 40^\\circ = 40^\\circ = \\widehat{ECD}$. Ainsi $EC = ED$.\n\n**Le point $F$.** Sur $[BC]$, on place $F$ avec $BF = BA$ ; $F$ est entre $B$ et $E$ car $BA < BD$ (dans le triangle $ABD$, le côté $[BD]$ est opposé au plus grand angle, $100^\\circ$). Les triangles $ABD$ et $FBD$ ont $BA = BF$, $\\widehat{ABD} = \\widehat{FBD}$ et $[BD]$ commun : ils sont égaux. Donc $DF = DA$ et $\\widehat{BFD} = \\widehat{BAD} = 100^\\circ$, d’où $\\widehat{DFE} = 80^\\circ = \\widehat{DEF}$. Le triangle $DEF$ est isocèle en $D$ : $DF = DE$.\n\n**Conclusion.** $AD = DF = DE = EC$, donc $BC = BE + EC = BD + AD$.",
+      "durationMin": 40,
+      "grading": "Point E et EC = ED : 3 pts ; point F et triangles égaux : 2 pts ; DF = DE : 1 pt ; conclusion : 1 pt. Total 7.",
+      "commonMistakes": "Lire la figure sans justifier la position de $F$ entre $B$ et $E$."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Le point à 15°",
+      "statement": "$ABCD$ est un carré et $P$ un point intérieur tel que $\\widehat{PAB} = \\widehat{PBA} = 15^\\circ$. Montrer que le triangle $PCD$ est équilatéral.",
+      "hints": [
+        "Raisonne à l’envers : construis le triangle équilatéral $DCQ$ avec $Q$ à l’intérieur du carré.",
+        "Le triangle $ADQ$ est isocèle en $D$. Calcule $\\widehat{QAB}$.",
+        "Montre que $Q$ et $P$ sont le même point."
+      ],
+      "solution": "Construisons le point $Q$ intérieur au carré tel que $DCQ$ soit équilatéral. Alors $DQ = DC = DA$ : le triangle $ADQ$ est isocèle en $D$, d’angle au sommet $\\widehat{ADQ} = 90^\\circ - 60^\\circ = 30^\\circ$. Ses angles de base valent $75^\\circ$ : $\\widehat{DAQ} = 75^\\circ$, donc $\\widehat{QAB} = 90^\\circ - 75^\\circ = 15^\\circ$. De même, $\\widehat{QBA} = 15^\\circ$.\n\nLes demi-droites issues de $A$ et de $B$ faisant un angle de $15^\\circ$ avec $[AB]$, vers l’intérieur du carré, se coupent en un seul point : c’est $P$, et c’est aussi $Q$. Donc $P = Q$ et **le triangle $PCD$ est équilatéral**.",
+      "durationMin": 40,
+      "grading": "Construction de Q : 2 pts ; angles du triangle ADQ : 2 pts ; angles de 15° : 1 pt ; identification P = Q : 2 pts. Total 7.",
+      "commonMistakes": "Calculer les angles en supposant déjà $PCD$ équilatéral (raisonnement circulaire)."
+    }
+  ]
+}

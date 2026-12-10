@@ -1,0 +1,82 @@
+{
+  "themeSlug": "alpha-inegalite-arithmetico-geometrique",
+  "exercises": [
+    {
+      "seriesType": "chasse-erreurs",
+      "stars": 2,
+      "title": "Le minimum de x² + 1/x",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Trouver le minimum de $f(x) = x^2 + \\dfrac1x$ pour $x > 0$.\n\n*Solution de l’élève.*\n\n1. Par l’IAG, $x^2 + \\dfrac1x \\ge 2\\sqrt{x^2 \\cdot \\dfrac1x} = 2\\sqrt{x}$.\n2. Le minimum de $f$ est donc $2\\sqrt x$.\n3. Pour avoir une borne constante, on écrit $x^2 + \\dfrac1x = x^2 + \\dfrac{1}{2x} + \\dfrac{1}{2x}$.\n4. Par l’IAG à trois termes, $f(x) \\ge 3\\sqrt[3]{x^2 \\cdot \\dfrac{1}{2x} \\cdot \\dfrac{1}{2x}} = 3\\sqrt[3]{\\dfrac14}$.\n5. L’égalité a lieu quand $x^2 = \\dfrac{1}{2x}$, c’est-à-dire $x = \\dfrac12$.\n6. L’IAG garantit que la borne est atteinte : il est inutile de vérifier le cas d’égalité.",
+      "hints": [
+        "Ligne 2 : un minimum peut-il dépendre de $x$ ?",
+        "Ligne 5 : résous vraiment $x^2 = \\dfrac{1}{2x}$. Calcule $f\\left(\\frac12\\right)$."
+      ],
+      "solution": "- **Ligne 2** — $2\\sqrt x$ dépend de $x$ : ce n’est pas un minimum, seulement une minoration qui varie. Elle ne permet pas de conclure.\n- **Ligne 5** — $x^2 = \\dfrac{1}{2x}$ donne $x^3 = \\dfrac12$, soit $x = \\dfrac{1}{\\sqrt[3]{2}}$, et non $\\dfrac12$ (d’ailleurs $f\\left(\\frac12\\right) = 2{,}25$).\n- **Ligne 6** — l’IAG donne une minoration ; elle n’est le minimum que si le cas d’égalité est **réalisable**. Il faut le vérifier : pour $x = 2^{-1/3}$, $f(x) = 2^{-2/3} + 2^{1/3} = 3 \\times 2^{-2/3} = 3\\sqrt[3]{\\frac14}$.\n\nLes lignes 1, 3 et 4 sont justes. Le minimum vaut $3\\sqrt[3]{\\frac14} = \\dfrac{3}{\\sqrt[3]{4}} \\approx 1{,}89$.",
+      "durationMin": 15,
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6)."
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Six fractions",
+      "statement": "Montrer que pour $a, b, c > 0$ :\n$$\\frac{a + b}{c} + \\frac{b + c}{a} + \\frac{c + a}{b} \\ge 6.$$",
+      "hints": [
+        "Développe : la somme contient les six fractions $\\frac ac, \\frac bc, \\frac ba, \\frac ca, \\frac cb, \\frac ab$.",
+        "Regroupe-les par paires $\\frac ab + \\frac ba$."
+      ],
+      "solution": "La somme vaut $\\left(\\dfrac ab + \\dfrac ba\\right) + \\left(\\dfrac bc + \\dfrac cb\\right) + \\left(\\dfrac ca + \\dfrac ac\\right)$. Pour $x > 0$, $x + \\dfrac1x \\ge 2$ (IAG), donc chaque parenthèse vaut au moins $2$, et la somme au moins $6$. Égalité si et seulement si $a = b = c$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "La boîte de surface fixée",
+      "statement": "Un pavé droit a des arêtes de longueurs $a, b, c > 0$ et une surface totale égale à $6$. Montrer que son volume vaut au plus $1$. Quand y a-t-il égalité ?",
+      "hints": [
+        "La surface vaut $2(ab + bc + ca)$.",
+        "Applique l’IAG aux trois nombres $ab$, $bc$, $ca$. Que vaut leur produit ?"
+      ],
+      "solution": "$2(ab + bc + ca) = 6$, donc $ab + bc + ca = 3$. Par l’IAG à trois termes :\n$$1 = \\frac{ab + bc + ca}{3} \\ge \\sqrt[3]{ab \\cdot bc \\cdot ca} = \\sqrt[3]{(abc)^2}.$$\nDonc $(abc)^2 \\le 1$, soit $abc \\le 1$. Égalité quand $ab = bc = ca$, c’est-à-dire $a = b = c = 1$ : **le cube**.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Quatre termes",
+      "statement": "Montrer que pour tous réels $x$ et $y$ : $x^4 + y^4 + 8 \\ge 8xy$.",
+      "hints": [
+        "Écris $8 = 4 + 4$ et applique l’IAG à quatre nombres positifs.",
+        "$\\sqrt[4]{x^4 y^4 \\cdot 16} = 2|xy|$."
+      ],
+      "solution": "Les nombres $x^4$, $y^4$, $4$, $4$ sont positifs. Par l’IAG :\n$$x^4 + y^4 + 4 + 4 \\ge 4\\sqrt[4]{16\\,x^4 y^4} = 8|xy| \\ge 8xy.$$\nÉgalité quand $x^4 = y^4 = 4$ et $xy \\ge 0$ : $x = y = \\pm\\sqrt2$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Somme des carrés et produit 1",
+      "statement": "$a, b, c$ sont des réels strictement positifs tels que $abc = 1$. Montrer que\n$$a^2 + b^2 + c^2 \\ge a + b + c.$$",
+      "hints": [
+        "Pose $S = a + b + c$. Montre d’abord que $a^2 + b^2 + c^2 \\ge \\dfrac{S^2}{3}$.",
+        "Par l’IAG, $S \\ge 3\\sqrt[3]{abc} = 3$."
+      ],
+      "solution": "Posons $S = a + b + c$. D’après $(a - b)^2 + (b - c)^2 + (c - a)^2 \\ge 0$, on a $a^2 + b^2 + c^2 \\ge ab + bc + ca$, d’où $3(a^2 + b^2 + c^2) \\ge (a + b + c)^2$, soit\n$$a^2 + b^2 + c^2 \\ge \\frac{S^2}{3} = S \\times \\frac{S}{3}.$$\nPar l’IAG, $S \\ge 3\\sqrt[3]{abc} = 3$, donc $\\dfrac{S}{3} \\ge 1$ et $a^2 + b^2 + c^2 \\ge S$. Égalité pour $a = b = c = 1$.",
+      "durationMin": 40,
+      "grading": "Minoration par S²/3 : 3 pts ; S ≥ 3 par l’IAG : 3 pts ; conclusion : 1 pt. Total 7.",
+      "commonMistakes": "Appliquer $x^2 \\ge x$, qui est faux pour $0 < x < 1$."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Une suite croissante",
+      "statement": "Montrer que pour tout entier $n \\ge 1$ :\n$$\\left(1 + \\frac1n\\right)^n < \\left(1 + \\frac{1}{n+1}\\right)^{n+1}.$$",
+      "hints": [
+        "Applique l’IAG aux $n + 1$ nombres : $n$ fois $1 + \\frac1n$, et une fois $1$.",
+        "Calcule leur moyenne arithmétique.",
+        "Pourquoi l’inégalité est-elle stricte ?"
+      ],
+      "solution": "Appliquons l’IAG aux $n + 1$ nombres positifs $1 + \\frac1n$ (répété $n$ fois) et $1$. Leur moyenne arithmétique vaut\n$$\\frac{n\\left(1 + \\frac1n\\right) + 1}{n + 1} = \\frac{n + 2}{n + 1} = 1 + \\frac{1}{n + 1},$$\net leur moyenne géométrique vaut $\\left(1 + \\frac1n\\right)^{\\frac{n}{n+1}}$. Ces nombres ne sont pas tous égaux, donc l’inégalité est stricte :\n$$1 + \\frac{1}{n+1} > \\left(1 + \\frac1n\\right)^{\\frac{n}{n+1}}.$$\nEn élevant à la puissance $n + 1$ (les deux membres sont positifs) : $\\left(1 + \\frac{1}{n+1}\\right)^{n+1} > \\left(1 + \\frac1n\\right)^n$.",
+      "durationMin": 40,
+      "grading": "Choix des n + 1 nombres : 3 pts ; calcul des moyennes : 2 pts ; stricte et conclusion : 2 pts. Total 7."
+    }
+  ]
+}

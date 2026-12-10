@@ -782,7 +782,8 @@ Puis : « Par où commencer ? », Glossaire (15 entrées), Calendrier de l'anné
 - Annales : liens officiels des 3 à 5 dernières années pour MMC Junior et Ministère, puis
   PAMO et IMO ; mes corrections en commençant par les problèmes 1 et 2 (les plus accessibles).
 - Espace Parents et Espace Enseignants (guide club + plan 30 séances Bêta).
-- Compléter les 11 thèmes : chasse aux erreurs, plus loin, défi.
+- Compléter les 11 thèmes : chasse aux erreurs, plus loin, défi. **Fait** : 6 exercices par thème
+  (1 chasse aux erreurs, 3 plus loin, 2 défis), fichiers d'import dans `import/etape2/`.
 
 ### Étape 3 — Élargir domaine par domaine
 - Gamma, Bêta, Alpha jusqu'à 4 thèmes par domaine (48 thèmes), en suivant le plan de séances.

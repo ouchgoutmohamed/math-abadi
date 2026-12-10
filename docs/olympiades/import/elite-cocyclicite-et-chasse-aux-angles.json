@@ -195,6 +195,86 @@
         "$\\widehat{BAC} = \\widehat{BDC}$ (angles inscrits). Déduis $MP = MD$, puis de même $MP = MC$."
       ],
       "solution": "Soit $H$ le pied de la perpendiculaire sur $(AB)$. $\\widehat{MPD} = \\widehat{HPB}$ (opposés par le sommet). Dans le triangle $HPB$ rectangle en $H$ : $\\widehat{HPB} = 90^\\circ - \\widehat{ABP}$, et dans $APB$ rectangle en $P$ : $90^\\circ - \\widehat{ABP} = \\widehat{BAP}$. Donc $\\widehat{MPD} = \\widehat{BAC} = \\widehat{BDC} = \\widehat{PDM}$ (angles inscrits). Le triangle $MPD$ est isocèle : $MP = MD$. De même, $\\widehat{MPC} = 90^\\circ - \\widehat{MPD} = 90^\\circ - \\widehat{PDC} = \\widehat{PCD}$ (triangle $PCD$ rectangle en $P$), donc $MP = MC$. Ainsi $MC = MD$ : $M$ est le milieu de $[CD]$."
+    },
+    {
+      "seriesType": "chasse-erreurs",
+      "stars": 2,
+      "title": "Le cercle de l’orthocentre",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Dans un triangle acutangle $ABC$ d’orthocentre $H$, on note $E$ et $F$ les pieds des hauteurs issues de $B$ et de $C$. Montrer que $A, E, H, F$ sont cocycliques et calculer $\\widehat{AEF}$ en fonction des angles du triangle.\n\n*Solution de l’élève.*\n\n1. $\\widehat{AEH} = 90^\\circ$ et $\\widehat{AFH} = 90^\\circ$.\n2. Donc $\\widehat{AEH} + \\widehat{AFH} = 180^\\circ$ : le quadrilatère $AEHF$ a deux angles opposés supplémentaires, il est inscriptible.\n3. Le centre de ce cercle est le milieu de $[EF]$.\n4. De même, $B, C, E, F$ sont cocycliques, sur le cercle de diamètre $[BH]$.\n5. Dans le cercle $AEHF$, $\\widehat{AEF} = \\widehat{AHF}$.\n6. Dans le triangle $AFH$ rectangle en $F$, on trouve alors $\\widehat{AEF} = \\widehat{ACB}$.",
+      "hints": [
+        "Ligne 3 : quel segment est vu sous un angle droit depuis $E$ et depuis $F$ ?",
+        "Ligne 4 : depuis $E$ et $F$, sous quel angle voit-on $[BC]$ ?",
+        "Ligne 6 : $\\widehat{FAH} = \\widehat{BAH} = 90^\\circ - \\widehat{B}$."
+      ],
+      "solution": "- **Ligne 3** — $[AH]$ est vu sous un angle droit depuis $E$ et $F$ : c’est un **diamètre**. Le centre est le milieu de $[AH]$.\n- **Ligne 4** — $\\widehat{BEC} = \\widehat{BFC} = 90^\\circ$ : le cercle est celui de diamètre $[BC]$, pas $[BH]$.\n- **Ligne 6** — $\\widehat{AHF} = 90^\\circ - \\widehat{FAH} = 90^\\circ - (90^\\circ - \\widehat B) = \\widehat{B}$. Donc $\\widehat{AEF} = \\widehat{ABC}$, et non $\\widehat{ACB}$.\n\nLes lignes 1, 2 et 5 sont justes ($E$ et $H$ sont du même côté de $(AF)$).",
+      "durationMin": 15,
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6)."
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Droite de Simson",
+      "statement": "Le point $P$ est sur l’arc $BC$ (ne contenant pas $A$) du cercle circonscrit au triangle $ABC$. On note $D$, $E$, $F$ les projetés orthogonaux de $P$ sur $(BC)$, $(CA)$, $(AB)$. Montrer que $D$, $E$, $F$ sont alignés.\n\n*On traitera la configuration où $D \\in [BC]$, $E \\in [CA]$ et $F$ est sur le prolongement de $[AB]$ au-delà de $B$.*",
+      "hints": [
+        "$P, D, B, F$ sont sur le cercle de diamètre $[PB]$, et $P, D, C, E$ sur le cercle de diamètre $[PC]$.",
+        "Montre que $\\widehat{BDF} = \\widehat{BPF}$ et $\\widehat{CDE} = \\widehat{CPE}$.",
+        "$ABPC$ est inscrit : compare $\\widehat{PBF}$ et $\\widehat{PCE}$, puis $\\widehat{BPF}$ et $\\widehat{CPE}$."
+      ],
+      "solution": "Les angles $\\widehat{PDB}$ et $\\widehat{PFB}$ sont droits : $P, D, B, F$ sont sur le cercle de diamètre $[PB]$, donc $\\widehat{BDF} = \\widehat{BPF}$ (angles inscrits interceptant $[BF]$). De même, $P, D, C, E$ sont sur le cercle de diamètre $[PC]$ et $\\widehat{CDE} = \\widehat{CPE}$.\n\n$ABPC$ est inscrit, donc $\\widehat{ABP} + \\widehat{ACP} = 180^\\circ$. Comme $F$ est sur le prolongement de $[AB]$ au-delà de $B$, $\\widehat{PBF} = 180^\\circ - \\widehat{ABP} = \\widehat{ACP} = \\widehat{PCE}$. Dans les triangles rectangles $PFB$ et $PEC$ : $\\widehat{BPF} = 90^\\circ - \\widehat{PBF} = 90^\\circ - \\widehat{PCE} = \\widehat{CPE}$.\n\nDonc $\\widehat{BDF} = \\widehat{CDE}$. Comme $B, D, C$ sont alignés et que $F$ et $E$ sont de part et d’autre de $(BC)$, ces angles sont opposés par le sommet : $F, D, E$ sont alignés.",
+      "durationMin": 30,
+      "commonMistakes": "Ne pas préciser la configuration (position des points) avant d’écrire des égalités d’angles."
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Point de Miquel",
+      "statement": "Les points $D$, $E$, $F$ sont sur les côtés $[BC]$, $[CA]$, $[AB]$ d’un triangle $ABC$. Montrer que les cercles circonscrits aux triangles $AEF$, $BFD$ et $CDE$ ont un point commun.\n\n*On traitera le cas où le second point d’intersection des deux premiers cercles est à l’intérieur du triangle.*",
+      "hints": [
+        "Soit $M$ le second point commun des cercles $AEF$ et $BFD$. Exprime $\\widehat{FME}$ et $\\widehat{FMD}$.",
+        "Calcule $\\widehat{DME}$ et compare-le à $\\widehat{C}$."
+      ],
+      "solution": "Soit $M$ le second point commun des cercles $(AEF)$ et $(BFD)$, intérieur au triangle. $AFME$ est inscrit, donc $\\widehat{FME} = 180^\\circ - \\widehat{A}$. $BDMF$ est inscrit, donc $\\widehat{FMD} = 180^\\circ - \\widehat{B}$. Autour de $M$ :\n$$\\widehat{DME} = 360^\\circ - (180^\\circ - \\widehat A) - (180^\\circ - \\widehat B) = \\widehat A + \\widehat B = 180^\\circ - \\widehat C.$$\nDonc $\\widehat{DME} + \\widehat{DCE} = 180^\\circ$ : $CDME$ est inscrit, et $M$ est sur le cercle $(CDE)$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Le symétrique de H par le milieu",
+      "statement": "$ABC$ est un triangle acutangle d’orthocentre $H$, $M$ est le milieu de $[BC]$ et $A'$ le point diamétralement opposé à $A$ sur le cercle circonscrit. Montrer que $M$ est le milieu de $[HA']$.",
+      "hints": [
+        "$[AA']$ est un diamètre : que vaut $\\widehat{ABA'}$ ?",
+        "Compare les directions de $(A'B)$ et $(CH)$, puis de $(A'C)$ et $(BH)$."
+      ],
+      "solution": "$[AA']$ est un diamètre, donc $\\widehat{ABA'} = 90^\\circ$ : $(A'B) \\perp (AB)$. Or $(CH) \\perp (AB)$, donc $(A'B) \\parallel (CH)$. De même, $(A'C) \\perp (AC)$ et $(BH) \\perp (AC)$, donc $(A'C) \\parallel (BH)$. Le quadrilatère $BHCA'$ a ses côtés opposés parallèles : c’est un parallélogramme. Ses diagonales $[BC]$ et $[HA']$ ont le même milieu : $M$ est le milieu de $[HA']$.\n\nConséquence utile : $AH = 2\\,OM$, où $O$ est le centre du cercle circonscrit (droite des milieux dans le triangle $AHA'$).",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Théorème de Ptolémée",
+      "statement": "Montrer que si $ABCD$ est un quadrilatère convexe inscrit dans un cercle, alors\n$$AC \\cdot BD = AB \\cdot CD + AD \\cdot BC.$$",
+      "hints": [
+        "Place $K$ sur $[AC]$ tel que $\\widehat{ABK} = \\widehat{DBC}$.",
+        "Montre que les triangles $ABK$ et $DBC$ sont semblables, puis que $KBC$ et $ABD$ le sont.",
+        "Déduis-en $AK \\cdot BD = AB \\cdot CD$ et $KC \\cdot BD = AD \\cdot BC$."
+      ],
+      "solution": "Soit $K$ le point de $[AC]$ tel que $\\widehat{ABK} = \\widehat{DBC}$.\n\n**Triangles $ABK$ et $DBC$.** $\\widehat{ABK} = \\widehat{DBC}$ et $\\widehat{BAK} = \\widehat{BAC} = \\widehat{BDC}$ (angles inscrits interceptant $[BC]$). Ils sont semblables : $\\dfrac{AK}{DC} = \\dfrac{AB}{DB}$, soit $AK \\cdot BD = AB \\cdot CD$.\n\n**Triangles $KBC$ et $ABD$.** $\\widehat{KBC} = \\widehat{ABC} - \\widehat{ABK} = \\widehat{ABC} - \\widehat{DBC} = \\widehat{ABD}$, et $\\widehat{BCK} = \\widehat{BCA} = \\widehat{BDA}$ (angles inscrits interceptant $[AB]$). Ils sont semblables : $\\dfrac{KC}{AD} = \\dfrac{BC}{BD}$, soit $KC \\cdot BD = AD \\cdot BC$.\n\nEn additionnant : $(AK + KC) \\cdot BD = AC \\cdot BD = AB \\cdot CD + AD \\cdot BC$.",
+      "durationMin": 40,
+      "grading": "Construction de K : 1 pt ; première similitude : 2 pts ; seconde similitude : 3 pts ; conclusion : 1 pt. Total 7."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Tangentes au cercle de diamètre [BC]",
+      "statement": "$ABC$ est un triangle acutangle. Le cercle de diamètre $[BC]$ recoupe $[AC]$ en $E$ et $[AB]$ en $F$. Montrer que les tangentes à ce cercle en $E$ et en $F$ se coupent sur la hauteur issue de $A$.",
+      "hints": [
+        "$E$ et $F$ sont les pieds des hauteurs ; soit $H$ l’orthocentre et $N$ le milieu de $[AH]$. Que représente $N$ pour les points $A, E, H, F$ ?",
+        "Avec $M$ milieu de $[BC]$, montre que $\\widehat{MEN} = 90^\\circ$.",
+        "$\\widehat{NEA} = \\widehat{NAE} = 90^\\circ - \\widehat C$ et $\\widehat{MEC} = \\widehat{MCE} = \\widehat C$."
+      ],
+      "solution": "Comme $\\widehat{BEC} = \\widehat{BFC} = 90^\\circ$, $E$ et $F$ sont les pieds des hauteurs issues de $B$ et $C$. Soit $H$ l’orthocentre, $N$ le milieu de $[AH]$ et $M$ le milieu de $[BC]$ (centre du cercle). Les angles $\\widehat{AEH}$ et $\\widehat{AFH}$ sont droits : $N$ est le centre du cercle de diamètre $[AH]$, donc $NA = NE = NF$.\n\nLe triangle $NAE$ est isocèle : $\\widehat{NEA} = \\widehat{NAE} = \\widehat{HAC} = 90^\\circ - \\widehat C$. Le triangle $MEC$ est isocèle ($ME = MC$) : $\\widehat{MEC} = \\widehat C$. Comme $A, E, C$ sont alignés dans cet ordre :\n$$\\widehat{NEM} = 180^\\circ - (90^\\circ - \\widehat C) - \\widehat C = 90^\\circ.$$\nDonc $(NE) \\perp (ME)$ : $(NE)$ est la tangente en $E$. De même, $(NF)$ est la tangente en $F$. Les deux tangentes se coupent en $N$, qui est sur la hauteur $(AH)$.",
+      "durationMin": 40,
+      "grading": "E, F pieds des hauteurs et N centre de AEHF : 2 pts ; calcul des deux angles : 3 pts ; angle droit et tangentes : 2 pts. Total 7."
     }
   ],
   "quizzes": [

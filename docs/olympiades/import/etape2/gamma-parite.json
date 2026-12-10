@@ -1,0 +1,85 @@
+{
+  "themeSlug": "gamma-parite",
+  "exercises": [
+    {
+      "seriesType": "chasse-erreurs",
+      "stars": 2,
+      "title": "La somme de 1 à 21",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* La somme $1 + 2 + 3 + \\dots + 21$ est-elle paire ou impaire ?\n\n*Solution de l’élève.*\n\n1. De $1$ à $21$, il y a $21$ nombres.\n2. Parmi eux, $10$ sont impairs.\n3. Une somme de $10$ nombres impairs est impaire.\n4. Ajouter des nombres pairs ne change pas la parité d’une somme.\n5. Donc $1 + 2 + \\dots + 21$ est impaire.\n6. Avec le même raisonnement, $1 + 2 + \\dots + 20$ est impaire aussi.",
+      "hints": [
+        "Compte les impairs : $1, 3, 5, \\dots, 21$. Combien y en a-t-il ?",
+        "Une somme de deux impairs est paire. Et une somme de $10$ impairs ?",
+        "Combien y a-t-il d’impairs de $1$ à $20$ ?"
+      ],
+      "solution": "- **Ligne 2** — il y a **11** impairs : $1, 3, \\dots, 21$.\n- **Ligne 3** — une somme de $10$ impairs est **paire** (on les regroupe par deux).\n- **Ligne 6** — de $1$ à $20$, il y a $10$ impairs : la somme est **paire** (elle vaut $210$).\n\nLes lignes 1 et 4 sont justes. La conclusion de la ligne 5 est juste ($1 + \\dots + 21 = 231$ est impair), mais elle était mal justifiée : les erreurs des lignes 2 et 3 se compensaient. Bonne justification : $11$ impairs, nombre impair d’impairs, somme impaire.",
+      "durationMin": 15,
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6).",
+      "commonMistakes": "Déclarer la ligne 5 fausse : la conclusion est juste, c’est la justification qui ne l’est pas."
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Différence de deux carrés",
+      "statement": "Existe-t-il des entiers $a$ et $b$ tels que $(a + b)(a - b) = 2026$ ?",
+      "hints": [
+        "Compare la parité de $a + b$ et celle de $a - b$ (leur différence vaut $2b$).",
+        "Si le produit est pair, que peut-on dire des deux facteurs ?"
+      ],
+      "solution": "$(a + b) - (a - b) = 2b$ est pair : $a + b$ et $a - b$ ont **la même parité**.\n\n- S’ils sont tous les deux impairs, leur produit est impair : impossible, car $2026$ est pair.\n- S’ils sont tous les deux pairs, leur produit est divisible par $2 \\times 2 = 4$. Or $2026 = 4 \\times 506 + 2$ n’est pas divisible par $4$.\n\n**Il n’existe pas de tels entiers.**",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Des signes + et −",
+      "statement": "On écrit $1 \\ \\square\\ 2 \\ \\square\\ 3 \\ \\square\\ \\dots \\ \\square\\ 10$ et on remplace chaque case par un signe $+$ ou $-$. Peut-on obtenir un résultat égal à $0$ ?",
+      "hints": [
+        "Calcule d’abord le résultat quand tous les signes sont des $+$.",
+        "Si on change le signe devant un nombre $x$ (de $+$ à $-$), de combien le résultat diminue-t-il ?"
+      ],
+      "solution": "Avec tous les signes $+$, on obtient $1 + 2 + \\dots + 10 = 55$, impair. Remplacer $+x$ par $-x$ diminue le résultat de $2x$, un nombre pair : la parité du résultat ne change pas. Le résultat est donc toujours impair. **On ne peut pas obtenir $0$**, qui est pair.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Le cavalier revient",
+      "statement": "Un cavalier se déplace sur un échiquier. Après plusieurs sauts, il revient sur sa case de départ. Montrer qu’il a fait un nombre pair de sauts.",
+      "hints": [
+        "À chaque saut, le cavalier change-t-il de couleur de case ?",
+        "Après 1, 2, 3 sauts, sur quelle couleur est-il ?"
+      ],
+      "solution": "Un saut de cavalier avance de 2 cases dans une direction et de 1 dans l’autre : il fait passer d’une case blanche à une case noire, ou l’inverse. Après un nombre impair de sauts, le cavalier est sur une case de couleur différente de celle de départ ; après un nombre pair, sur la même couleur. Comme il revient à sa case de départ, il a fait **un nombre pair de sauts**.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Le produit des écarts",
+      "statement": "Les nombres $1, 2, \\dots, 7$ sont rangés dans un ordre quelconque : $a_1, a_2, \\dots, a_7$. Montrer que le produit\n$$(a_1 - 1)(a_2 - 2)(a_3 - 3)\\cdots(a_7 - 7)$$\nest pair. Le résultat reste-t-il vrai avec $1, 2, \\dots, 6$ ?",
+      "hints": [
+        "Calcule la **somme** des 7 facteurs.",
+        "Si les 7 facteurs étaient tous impairs, quelle serait la parité de leur somme ?",
+        "Pour 6 nombres, cherche un rangement où chaque $a_i$ a la parité contraire de $i$."
+      ],
+      "solution": "La somme des facteurs vaut $(a_1 + \\dots + a_7) - (1 + \\dots + 7) = 0$, car les $a_i$ sont les nombres $1, \\dots, 7$ dans un autre ordre. Si les 7 facteurs étaient tous impairs, leur somme serait une somme de 7 impairs, donc impaire : elle ne pourrait pas valoir $0$. Un des facteurs est donc pair, et **le produit est pair**.\n\nAvec $1, \\dots, 6$, ce n’est plus vrai : le rangement $2, 1, 4, 3, 6, 5$ donne les facteurs $1, -1, 1, -1, 1, -1$, de produit $-1$, impair.",
+      "durationMin": 40,
+      "grading": "Somme des facteurs nulle : 2 pts ; argument de parité : 3 pts ; contre-exemple pour 6 : 2 pts. Total 7.",
+      "commonMistakes": "Essayer quelques rangements au lieu de démontrer ; oublier que la somme de 7 impairs est impaire."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "La grille 3 × 3",
+      "statement": "On écrit les nombres $1, 2, \\dots, 9$ dans les cases d’une grille $3 \\times 3$ (un nombre par case).\n\na) Peut-on faire en sorte que la somme de chaque ligne et de chaque colonne soit **paire** ?\n\nb) Peut-on faire en sorte que la somme de chaque ligne et de chaque colonne soit **impaire** ?",
+      "hints": [
+        "a) Que vaut la somme de tous les nombres de la grille ? Et la somme des trois sommes de lignes ?",
+        "b) Une ligne a une somme impaire si elle contient 1 ou 3 nombres impairs. Il y a 5 nombres impairs : comment les répartir ?",
+        "b) Essaie de mettre trois impairs sur la première ligne et les deux autres dans la première colonne."
+      ],
+      "solution": "a) La somme des trois lignes est la somme de tous les nombres : $1 + 2 + \\dots + 9 = 45$, impaire. Si les trois sommes de lignes étaient paires, leur total serait pair. **C’est impossible.**\n\nb) **C’est possible**, par exemple :\n$$\\begin{array}{ccc} 1 & 3 & 5 \\\\ 7 & 2 & 4 \\\\ 9 & 6 & 8 \\end{array}$$\nLignes : $9$, $13$, $23$. Colonnes : $17$, $11$, $17$. Toutes les sommes sont impaires.",
+      "durationMin": 40,
+      "grading": "a) somme totale 45 et argument : 3 pts ; b) grille correcte et vérifiée : 4 pts. Total 7."
+    }
+  ]
+}

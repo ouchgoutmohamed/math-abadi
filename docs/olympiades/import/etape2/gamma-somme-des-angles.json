@@ -1,0 +1,83 @@
+{
+  "themeSlug": "gamma-somme-des-angles",
+  "exercises": [
+    {
+      "seriesType": "chasse-erreurs",
+      "stars": 2,
+      "title": "Les angles de l’hexagone",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Calculer la somme des angles d’un hexagone convexe.\n\n*Solution de l’élève.*\n\n1. On choisit un sommet $A$ et on trace toutes les diagonales issues de $A$.\n2. Un hexagone a $6$ sommets, donc de $A$ partent $6 - 2 = 4$ diagonales.\n3. Ces diagonales découpent l’hexagone en $5$ triangles.\n4. La somme des angles de chaque triangle vaut $180^\\circ$.\n5. Donc la somme des angles de l’hexagone vaut $5 \\times 180^\\circ = 900^\\circ$.",
+      "hints": [
+        "Dessine un hexagone et compte les diagonales issues d’un sommet : on ne peut pas relier $A$ à lui-même ni à ses deux voisins.",
+        "Compte les triangles sur ton dessin."
+      ],
+      "solution": "- **Ligne 2** — de $A$ partent $6 - 3 = 3$ diagonales (on exclut $A$ et ses deux voisins).\n- **Ligne 3** — ces $3$ diagonales découpent l’hexagone en $4$ triangles.\n- **Ligne 5** — la somme vaut $4 \\times 180^\\circ = 720^\\circ$.\n\nLes lignes 1 et 4 sont justes. On retrouve la formule $(n - 2) \\times 180^\\circ$ avec $n = 6$.",
+      "durationMin": 15,
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6)."
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "L’étoile à cinq branches",
+      "statement": "On trace une étoile à cinq branches (on relie les sommets d’un pentagone convexe « un sur deux »). Montrer que la somme des angles des $5$ pointes vaut $180^\\circ$.",
+      "hints": [
+        "Au centre de l’étoile apparaît un petit pentagone. Que vaut la somme de ses angles ?",
+        "Chaque pointe est un petit triangle posé sur un côté du pentagone. Si un angle du pentagone mesure $p$, combien mesure l’angle voisin dans le triangle de la pointe ?",
+        "Additionne les angles des $5$ triangles des pointes."
+      ],
+      "solution": "Au centre, l’étoile délimite un pentagone convexe dont la somme des angles vaut $3 \\times 180^\\circ = 540^\\circ$. Chaque pointe est un triangle construit sur un côté de ce pentagone. En un sommet $P$ du pentagone d’angle $p$, l’angle du triangle de la pointe est **supplémentaire** de $p$ (les deux angles sont adjacents et forment un angle plat) : il mesure $180^\\circ - p$.\n\nAdditionnons les angles des $5$ triangles des pointes : on obtient $5 \\times 180^\\circ = 900^\\circ$. Chaque sommet du pentagone est la base de $2$ pointes, donc les angles de base totalisent $2 \\times (5 \\times 180^\\circ - 540^\\circ) = 720^\\circ$. La somme des angles des pointes vaut $900^\\circ - 720^\\circ = 180^\\circ$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Les angles extérieurs",
+      "statement": "En chaque sommet d’un polygone convexe à $n$ côtés, l’**angle extérieur** est le supplément de l’angle intérieur (il vaut $180^\\circ$ moins l’angle intérieur). Montrer que la somme des $n$ angles extérieurs vaut toujours $360^\\circ$.",
+      "hints": [
+        "Écris la somme des angles extérieurs avec la somme des angles intérieurs."
+      ],
+      "solution": "La somme des angles extérieurs vaut $n \\times 180^\\circ - (\\text{somme des angles intérieurs}) = n \\times 180^\\circ - (n - 2) \\times 180^\\circ = 2 \\times 180^\\circ = 360^\\circ$.\n\nElle ne dépend pas de $n$ : en faisant le tour du polygone, on tourne d’un tour complet.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Combien d’angles aigus ?",
+      "statement": "Montrer qu’un polygone convexe a **au plus 3** angles aigus.",
+      "hints": [
+        "Utilise les angles extérieurs : leur somme vaut $360^\\circ$.",
+        "Si l’angle intérieur est aigu, l’angle extérieur est-il plus grand ou plus petit que $90^\\circ$ ?"
+      ],
+      "solution": "Si un angle intérieur est aigu (moins de $90^\\circ$), l’angle extérieur correspondant est plus grand que $90^\\circ$. S’il y avait $4$ angles aigus, les $4$ angles extérieurs correspondants dépasseraient à eux seuls $4 \\times 90^\\circ = 360^\\circ$. Or la somme de **tous** les angles extérieurs vaut $360^\\circ$. C’est impossible : il y a au plus $3$ angles aigus.\n\nLe maximum $3$ est atteint, par exemple par un triangle dont les trois angles sont aigus.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Le carré et le triangle équilatéral",
+      "statement": "$ABCD$ est un carré. Le point $E$ est à l’intérieur du carré et le triangle $ABE$ est équilatéral. Calculer les trois angles du triangle $DEC$.",
+      "hints": [
+        "$AE = AB = AD$ : quelle est la nature du triangle $ADE$ ?",
+        "Calcule $\\widehat{DAE}$, puis les angles de base du triangle $ADE$.",
+        "Autour du point $E$, les angles font un tour complet."
+      ],
+      "solution": "$AE = AB = AD$ : le triangle $ADE$ est isocèle en $A$. Son angle au sommet vaut $\\widehat{DAE} = 90^\\circ - 60^\\circ = 30^\\circ$, donc ses angles de base valent $\\dfrac{180^\\circ - 30^\\circ}{2} = 75^\\circ$ : $\\widehat{AED} = \\widehat{ADE} = 75^\\circ$. De même, $\\widehat{BEC} = \\widehat{BCE} = 75^\\circ$.\n\nAutour de $E$ : $\\widehat{DEC} = 360^\\circ - 60^\\circ - 75^\\circ - 75^\\circ = 150^\\circ$. Ensuite $\\widehat{EDC} = 90^\\circ - 75^\\circ = 15^\\circ$ et $\\widehat{ECD} = 90^\\circ - 75^\\circ = 15^\\circ$.\n\n**Les angles du triangle $DEC$ mesurent $15^\\circ$, $15^\\circ$ et $150^\\circ$.**",
+      "durationMin": 40,
+      "grading": "Triangle ADE isocèle : 2 pts ; angles de 75° : 2 pts ; angle DEC : 2 pts ; les deux autres angles : 1 pt. Total 7."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Polygones réguliers aux angles entiers",
+      "statement": "Combien existe-t-il de polygones réguliers dont l’angle intérieur mesure un nombre **entier** de degrés ?",
+      "hints": [
+        "Dans un polygone régulier à $n$ côtés, l’angle extérieur vaut $\\dfrac{360^\\circ}{n}$.",
+        "L’angle intérieur est entier si et seulement si l’angle extérieur est entier. Pour quels $n$ est-ce le cas ?",
+        "Compte les diviseurs de $360 = 2^3 \\times 3^2 \\times 5$."
+      ],
+      "solution": "L’angle intérieur vaut $180^\\circ - \\dfrac{360^\\circ}{n}$ : il est entier exactement quand $n$ divise $360$. On cherche donc les diviseurs $n \\ge 3$ de $360$.\n\n$360 = 2^3 \\times 3^2 \\times 5$ a $(3 + 1)(2 + 1)(1 + 1) = 24$ diviseurs. On retire $n = 1$ et $n = 2$, qui ne donnent pas de polygone. **Il y a 22 polygones réguliers** de ce type (du triangle, $60^\\circ$, au polygone à $360$ côtés, $179^\\circ$).",
+      "durationMin": 40,
+      "grading": "Lien avec l’angle extérieur : 2 pts ; n divise 360 : 2 pts ; comptage des diviseurs : 2 pts ; retrait de 1 et 2 : 1 pt. Total 7.",
+      "commonMistakes": "Oublier d’exclure $n = 1$ et $n = 2$ ; lister les diviseurs à la main et en oublier."
+    }
+  ]
+}

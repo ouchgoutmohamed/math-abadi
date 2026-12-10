@@ -191,6 +191,84 @@
         "Si quelqu’un a au moins 2 ennemis dans son équipe, change-le d’équipe : que devient ce nombre ?"
       ],
       "solution": "Partons d’une répartition quelconque et notons $E$ le nombre de paires d’ennemis dans une même équipe. Si une personne a au moins 2 ennemis dans son équipe, elle en a au plus 1 dans l’autre : en la changeant d’équipe, $E$ diminue d’au moins 1. Comme $E$ est un entier positif, cela ne peut pas durer indéfiniment : on arrive à une répartition où chacun a au plus un ennemi dans son équipe."
+    },
+    {
+      "seriesType": "chasse-erreurs",
+      "stars": 2,
+      "title": "Lignes et colonnes de l’échiquier",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Les cases d’un échiquier $8 \\times 8$ sont colorées comme d’habitude. Un coup consiste à changer la couleur de toutes les cases d’une ligne ou d’une colonne. Peut-on obtenir exactement une case noire ?\n\n*Solution de l’élève.*\n\n1. Au départ, il y a $32$ cases noires.\n2. Une ligne contient $4$ cases noires ; après le coup, elle en contient encore $4$ : le nombre de cases noires ne change pas.\n3. Le nombre de cases noires est donc un invariant : il vaut toujours $32$.\n4. Donc on ne peut pas obtenir une seule case noire.\n5. Pour la même raison, on ne peut pas non plus obtenir $0$ case noire.",
+      "hints": [
+        "Ligne 2 : après quelques coups, une ligne contient-elle toujours $4$ cases noires ? Si elle en contient $k$, combien après le coup ?",
+        "Cherche un invariant plus faible que le nombre exact de cases noires.",
+        "Ligne 5 : essaie de changer les lignes paires. Que deviennent les colonnes ?"
+      ],
+      "solution": "- **Ligne 2** — ce n’est vrai qu’au premier coup. En général, une ligne contient $k$ cases noires et en contient $8 - k$ après le coup : le nombre total change de $8 - 2k$.\n- **Ligne 3** — le nombre de cases noires n’est pas invariant. Le bon invariant est sa **parité**, car $8 - 2k$ est pair.\n- **Ligne 5** — faux : en changeant les lignes $2, 4, 6, 8$, chaque colonne devient entièrement noire ou entièrement blanche ; on change ensuite les $4$ colonnes noires et on obtient $0$ case noire.\n\nLa ligne 1 est juste, et la conclusion de la ligne 4 aussi, avec la bonne justification : le nombre de cases noires reste pair, et $1$ est impair.",
+      "durationMin": 15,
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6).",
+      "commonMistakes": "Confondre « le nombre ne change pas lors du premier coup » et « le nombre ne change jamais »."
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Changer les signes",
+      "statement": "On écrit des nombres réels dans un tableau rectangulaire. Un coup consiste à changer le signe de tous les nombres d’une ligne ou de tous les nombres d’une colonne. Montrer qu’on peut arriver à ce que la somme de chaque ligne et la somme de chaque colonne soient positives ou nulles.",
+      "hints": [
+        "Stratégie : tant qu’une ligne ou une colonne a une somme strictement négative, on change ses signes. Que devient la somme totale du tableau ?",
+        "Combien de tableaux différents peut-on obtenir ? Pourquoi le procédé s’arrête-t-il ?"
+      ],
+      "solution": "Tant qu’une ligne (ou une colonne) a une somme $s < 0$, on change ses signes : sa somme devient $-s > 0$, et la somme totale $T$ du tableau augmente de $-2s > 0$. $T$ est un **monovariant** strictement croissant.\n\nOr chaque case contient $a$ ou $-a$, où $a$ est le nombre de départ : il n’y a qu’un nombre fini de tableaux possibles, donc un nombre fini de valeurs de $T$. $T$ ne peut pas augmenter indéfiniment : le procédé s’arrête. Quand il s’arrête, plus aucune ligne ni colonne n’a de somme négative.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Rotation de deux nombres",
+      "statement": "On écrit au tableau les nombres $3$, $4$ et $12$. Un coup consiste à choisir deux nombres $a$ et $b$ et à les remplacer par $0{,}6a - 0{,}8b$ et $0{,}8a + 0{,}6b$. Peut-on obtenir les nombres $4$, $6$ et $12$ ?",
+      "hints": [
+        "Calcule $(0{,}6a - 0{,}8b)^2 + (0{,}8a + 0{,}6b)^2$."
+      ],
+      "solution": "$(0{,}6a - 0{,}8b)^2 + (0{,}8a + 0{,}6b)^2 = (0{,}36 + 0{,}64)a^2 + (0{,}64 + 0{,}36)b^2 = a^2 + b^2$ (les doubles produits s’annulent). La **somme des carrés** des trois nombres est donc invariante. Au départ : $9 + 16 + 144 = 169$. Pour $4, 6, 12$ : $16 + 36 + 144 = 196 \\ne 169$. **C’est impossible.**",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Les caméléons",
+      "statement": "Sur une île vivent $13$ caméléons gris, $15$ bruns et $17$ rouges. Quand deux caméléons de couleurs différentes se rencontrent, ils prennent tous les deux la troisième couleur. Peut-il arriver que tous les caméléons aient la même couleur ?",
+      "hints": [
+        "Note $(g, b, r)$ les effectifs. Comment change $g - b$ après une rencontre ?",
+        "Regarde les différences modulo $3$."
+      ],
+      "solution": "Une rencontre change les effectifs de $(-1, -1, +2)$ dans un certain ordre. Chaque différence d’effectifs, comme $g - b$, varie alors de $0$ ou de $\\pm 3$ : elle est invariante **modulo $3$**.\n\nAu départ, $g - b = -2 \\equiv 1$, $b - r = -2 \\equiv 1$ et $g - r = -4 \\equiv 2 \\pmod 3$ : aucune différence n’est multiple de $3$. Si tous les caméléons avaient la même couleur, deux effectifs seraient nuls et leur différence vaudrait $0$. **C’est impossible.**",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Relier sans croiser",
+      "statement": "On place $n$ points rouges et $n$ points bleus dans le plan, sans que trois d’entre eux soient alignés. Montrer qu’on peut relier chaque point rouge à un point bleu par $n$ segments qui ne se coupent pas deux à deux.",
+      "hints": [
+        "Parmi toutes les façons d’associer les rouges aux bleus (il y en a un nombre fini), choisis celle dont la **somme des longueurs** des segments est la plus petite.",
+        "Si deux segments $[R_1 B_1]$ et $[R_2 B_2]$ se coupent en $O$, compare $R_1 B_2 + R_2 B_1$ et $R_1 B_1 + R_2 B_2$.",
+        "Inégalité triangulaire dans les triangles $R_1 O B_2$ et $R_2 O B_1$."
+      ],
+      "solution": "Il y a un nombre fini ($n!$) de façons d’associer les points rouges aux points bleus. Choisissons-en une dont la somme $L$ des longueurs est minimale. Montrons qu’elle n’a pas de croisement.\n\nSupposons que $[R_1 B_1]$ et $[R_2 B_2]$ se coupent en $O$. Par l’inégalité triangulaire, stricte car trois points ne sont jamais alignés :\n$$R_1 B_2 < R_1 O + O B_2, \\qquad R_2 B_1 < R_2 O + O B_1.$$\nEn additionnant : $R_1 B_2 + R_2 B_1 < R_1 B_1 + R_2 B_2$. En échangeant les partenaires de $R_1$ et $R_2$, on obtient une association de somme strictement plus petite que $L$ : contradiction. **L’association minimale n’a aucun croisement.**",
+      "durationMin": 40,
+      "grading": "Idée du minimum (monovariant) : 2 pts ; inégalités triangulaires : 3 pts ; contradiction et conclusion : 2 pts. Total 7.",
+      "commonMistakes": "Décroiser les segments un par un sans prouver que le procédé s’arrête (un décroisement peut en créer d’autres)."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Six nombres sur un cercle",
+      "statement": "Six nombres sont écrits sur un cercle, dans cet ordre : $1, 0, 1, 0, 0, 0$. Un coup consiste à ajouter $1$ à deux nombres **voisins**. Peut-on, après plusieurs coups, obtenir six nombres égaux ?",
+      "hints": [
+        "Numérote les places de $1$ à $6$. Deux places voisines : l’une est paire, l’autre impaire.",
+        "Considère $S = a_1 - a_2 + a_3 - a_4 + a_5 - a_6$. Comment varie $S$ lors d’un coup ?"
+      ],
+      "solution": "Numérotons les places $1$ à $6$ autour du cercle et posons $S = a_1 - a_2 + a_3 - a_4 + a_5 - a_6$. Deux places voisines (y compris $6$ et $1$) ont des numéros de parités différentes : un coup ajoute $1$ à un terme compté avec $+$ et $1$ à un terme compté avec $-$. **$S$ est invariant.**\n\nAu départ, $S = 1 - 0 + 1 - 0 + 0 - 0 = 2$. Si les six nombres étaient égaux à $m$, on aurait $S = m - m + m - m + m - m = 0$. **C’est impossible.**",
+      "durationMin": 40,
+      "grading": "Choix de l’invariant S : 3 pts ; preuve de l’invariance : 2 pts ; conclusion : 2 pts. Total 7."
     }
   ],
   "quizzes": [

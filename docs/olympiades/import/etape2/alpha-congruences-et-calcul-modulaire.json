@@ -1,0 +1,86 @@
+{
+  "themeSlug": "alpha-congruences-et-calcul-modulaire",
+  "exercises": [
+    {
+      "seriesType": "chasse-erreurs",
+      "stars": 2,
+      "title": "Simplifier une congruence",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Résoudre $6x \\equiv 4 \\pmod{10}$.\n\n*Solution de l’élève.*\n\n1. On simplifie par $2$ : $3x \\equiv 2 \\pmod{10}$.\n2. L’inverse de $3$ modulo $10$ est $7$, car $3 \\times 7 = 21 \\equiv 1 \\pmod{10}$.\n3. On multiplie par $7$ : $x \\equiv 14 \\equiv 4 \\pmod{10}$.\n4. Les solutions sont donc les entiers $x = 4 + 10k$, $k \\in \\mathbb{Z}$.\n5. Plus généralement, on peut toujours diviser les deux membres d’une congruence par un même entier non nul.",
+      "hints": [
+        "Teste $x = 9$ dans l’équation de départ.",
+        "Ligne 1 : $6x - 4 = 10k$ ; que devient cette égalité quand on divise par $2$ ?",
+        "Ligne 5 : compare $2 \\times 3$ et $2 \\times 0$ modulo $6$."
+      ],
+      "solution": "- **Ligne 1** — $6x - 4 = 10k$ donne $3x - 2 = 5k$ : en divisant par $2$, on divise **aussi le module**. On obtient $3x \\equiv 2 \\pmod 5$.\n- **Ligne 4** — il manque des solutions. De $3x \\equiv 2 \\pmod 5$, en multipliant par $2$ (inverse de $3$ modulo $5$), on obtient $x \\equiv 4 \\pmod 5$, soit $x \\equiv 4$ ou $9 \\pmod{10}$. Vérification : $6 \\times 9 = 54 \\equiv 4 \\pmod{10}$.\n- **Ligne 5** — faux : $2 \\times 3 \\equiv 2 \\times 0 \\pmod 6$ mais $3 \\not\\equiv 0 \\pmod 6$. On ne peut diviser par $d$ que si $d$ est premier avec le module (sinon, on divise aussi le module).\n\nLes lignes 2 et 3 sont justes en elles-mêmes.",
+      "durationMin": 15,
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6)."
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Le problème de Sunzi",
+      "statement": "Trouver tous les entiers $x$ tels que\n$$x \\equiv 2 \\pmod 3, \\qquad x \\equiv 3 \\pmod 5, \\qquad x \\equiv 2 \\pmod 7.$$",
+      "hints": [
+        "Les deux conditions $x \\equiv 2 \\pmod 3$ et $x \\equiv 2 \\pmod 7$ se regroupent : modulo quoi ?",
+        "Cherche ensuite parmi $2, 23, 44, 65, 86$ celui qui vérifie la condition modulo $5$."
+      ],
+      "solution": "$x \\equiv 2 \\pmod 3$ et $x \\equiv 2 \\pmod 7$ signifient que $3$ et $7$ divisent $x - 2$ ; comme ils sont premiers entre eux, $21 \\mid x - 2$ : $x = 2 + 21k$. Il faut alors $2 + 21k \\equiv 3 \\pmod 5$, soit $k \\equiv 1 \\pmod 5$ (car $21 \\equiv 1$). Donc $k = 1 + 5m$ et $x = 23 + 105m$.\n\n**Les solutions sont les entiers $x \\equiv 23 \\pmod{105}$.** Vérification : $23 = 3 \\times 7 + 2 = 5 \\times 4 + 3 = 7 \\times 3 + 2$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Divisibilité par 11",
+      "statement": "a) Montrer qu’un entier est congru modulo $11$ à la somme alternée de ses chiffres (en partant des unités : $+$, $-$, $+$, $-$…).\n\nb) En déduire que tout nombre de quatre chiffres de la forme $\\overline{abba}$ est divisible par $11$.",
+      "hints": [
+        "a) $10 \\equiv -1 \\pmod{11}$. Que vaut $10^k$ modulo $11$ ?",
+        "b) Calcule la somme alternée de $\\overline{abba}$."
+      ],
+      "solution": "a) Si $n = \\overline{c_k \\dots c_1 c_0} = c_0 + 10c_1 + 10^2 c_2 + \\dots$, comme $10 \\equiv -1 \\pmod{11}$, on a $10^j \\equiv (-1)^j$ et donc $n \\equiv c_0 - c_1 + c_2 - c_3 + \\dots \\pmod{11}$.\n\nb) Pour $\\overline{abba}$, la somme alternée vaut $a - b + b - a = 0$ : le nombre est divisible par $11$. Exemple : $2002 = 11 \\times 182$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "p² − 1 et 24",
+      "statement": "Soit $p \\ge 5$ un nombre premier. Montrer que $24$ divise $p^2 - 1$.",
+      "hints": [
+        "$24 = 8 \\times 3$ avec $8$ et $3$ premiers entre eux.",
+        "$p$ est impair : écris $p^2 - 1 = (p - 1)(p + 1)$, produit de deux pairs consécutifs.",
+        "$p$ n’est pas multiple de $3$ : que vaut $p^2$ modulo $3$ ?"
+      ],
+      "solution": "$p^2 - 1 = (p - 1)(p + 1)$. Comme $p$ est impair, $p - 1$ et $p + 1$ sont deux pairs consécutifs : l’un est multiple de $4$, donc le produit est divisible par $2 \\times 4 = 8$. Comme $p \\ge 5$ est premier, il n’est pas multiple de $3$ : $p \\equiv \\pm 1 \\pmod 3$, donc $p^2 \\equiv 1 \\pmod 3$ et $3 \\mid p^2 - 1$. Comme $8$ et $3$ sont premiers entre eux, $24 \\mid p^2 - 1$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "n · 2ⁿ + 1 divisible par 3",
+      "statement": "Trouver tous les entiers $n \\ge 1$ tels que $n \\times 2^n + 1$ soit divisible par $3$.",
+      "hints": [
+        "$2 \\equiv -1 \\pmod 3$, donc $2^n \\equiv (-1)^n$.",
+        "Distingue $n$ pair et $n$ impair.",
+        "Rassemble les conditions sur la parité de $n$ et sur le reste de $n$ modulo $3$ en une condition modulo $6$."
+      ],
+      "solution": "Comme $2 \\equiv -1 \\pmod 3$, on cherche $n(-1)^n \\equiv -1 \\pmod 3$.\n\n- Si $n$ est pair : $n \\equiv -1 \\equiv 2 \\pmod 3$. Avec $n$ pair, cela donne $n \\equiv 2 \\pmod 6$.\n- Si $n$ est impair : $-n \\equiv -1$, soit $n \\equiv 1 \\pmod 3$. Avec $n$ impair, cela donne $n \\equiv 1 \\pmod 6$.\n\n**Les solutions sont les entiers $n \\equiv 1$ ou $2 \\pmod 6$.** Vérification : $1 \\times 2 + 1 = 3$, $2 \\times 4 + 1 = 9$, $7 \\times 128 + 1 = 897 = 3 \\times 299$ ; et $3 \\times 8 + 1 = 25$ ne convient pas.",
+      "durationMin": 40,
+      "grading": "Réduction 2 ≡ −1 : 2 pts ; cas pair : 2 pts ; cas impair : 2 pts ; synthèse modulo 6 : 1 pt. Total 7.",
+      "commonMistakes": "Oublier de combiner la parité et la condition modulo 3."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "2026 puissance 2026 modulo 7",
+      "statement": "a) Quel est le reste de $2026^{2026}$ dans la division par $7$ ?\n\nb) Quel est le reste de $2026^{\\left(2026^{2026}\\right)}$ dans la division par $7$ ?",
+      "hints": [
+        "$2026 \\equiv 3 \\pmod 7$, et par le petit théorème de Fermat, $3^6 \\equiv 1 \\pmod 7$.",
+        "Il suffit de connaître l’exposant modulo $6$.",
+        "b) Que vaut $4^k$ modulo $6$ pour $k \\ge 1$ ?"
+      ],
+      "solution": "a) $2026 = 7 \\times 289 + 3$, donc $2026 \\equiv 3 \\pmod 7$. Par le petit théorème de Fermat, $3^6 \\equiv 1 \\pmod 7$ : seul l’exposant modulo $6$ compte. $2026 = 6 \\times 337 + 4$, donc $2026^{2026} \\equiv 3^4 = 81 \\equiv 4 \\pmod 7$. **Le reste est 4.**\n\nb) On cherche l’exposant $N = 2026^{2026}$ modulo $6$. $2026 \\equiv 4 \\pmod 6$ et $4^2 = 16 \\equiv 4 \\pmod 6$, donc $4^k \\equiv 4 \\pmod 6$ pour tout $k \\ge 1$ : $N \\equiv 4 \\pmod 6$. Ainsi $2026^N \\equiv 3^4 \\equiv 4 \\pmod 7$. **Le reste est encore 4.**",
+      "durationMin": 40,
+      "grading": "a) réduction de la base : 1 pt ; Fermat et exposant modulo 6 : 2 pts ; résultat : 1 pt. b) exposant modulo 6 : 2 pts ; résultat : 1 pt. Total 7.",
+      "commonMistakes": "Réduire l’exposant modulo $7$ au lieu de modulo $6$."
+    }
+  ]
+}
