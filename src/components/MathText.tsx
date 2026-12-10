@@ -15,6 +15,14 @@ const inlineComponents = {
   p: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
 };
 
+/**
+ * remark-math n'affiche en bloc centré que les $$…$$ placés seuls sur leur ligne :
+ * collé au texte (« Ainsi $$…$$ »), il serait rendu en ligne. On isole donc chaque bloc.
+ */
+export function isolateDisplayMath(text: string) {
+  return text.replace(/[ \t]*\n?[ \t]*\$\$([\s\S]+?)\$\$[ \t]*\n?/g, (_match, formula: string) => `\n\n$$\n${formula.trim()}\n$$\n\n`);
+}
+
 /** Markdown + LaTeX entre $...$ : même rendu (remark-math + KaTeX) que les pages de cours. */
 export function MathText({ children, inline = false, className }: MathTextProps) {
   const content = (
@@ -23,7 +31,7 @@ export function MathText({ children, inline = false, className }: MathTextProps)
       rehypePlugins={[rehypeKatex]}
       components={inline ? inlineComponents : undefined}
     >
-      {children}
+      {inline ? children : isolateDisplayMath(children)}
     </ReactMarkdown>
   );
 
