@@ -8,6 +8,7 @@
  *   /olympiades/beta/combinatoire/principe-des-tiroirs        thème
  *   /olympiades/beta/combinatoire/principe-des-tiroirs/entrainement   série en ligne
  *   /olympiades/annales                                      sujets réels (examens « olympiade »)
+ *   /olympiades/tests-blancs[/beta/1]                         tests blancs chronométrés
  */
 import { slugify } from '../lib/seoRoutes';
 
@@ -198,6 +199,11 @@ export const OLYMPIAD_CYCLE_ID = 'olympiades';
 
 export const OLYMPIADS_PATH = '/olympiades';
 export const OLYMPIAD_ANNALES_PATH = '/olympiades/annales';
+export const OLYMPIAD_MOCK_TESTS_PATH = '/olympiades/tests-blancs';
+
+export function olympiadMockTestPath(test: { levelId: string; number: number }) {
+  return `${OLYMPIAD_MOCK_TESTS_PATH}/${test.levelId}/${test.number}`;
+}
 
 export function olympiadLevelPath(levelId: string) {
   return `${OLYMPIADS_PATH}/${levelId}`;

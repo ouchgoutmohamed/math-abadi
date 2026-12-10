@@ -33,6 +33,8 @@ const OlympiadLevelPage = lazy(() => import('./pages/olympiades/OlympiadLevelPag
 const OlympiadThemePage = lazy(() => import('./pages/olympiades/OlympiadThemePage'));
 const OlympiadSeriesPage = lazy(() => import('./pages/olympiades/OlympiadSeriesPage'));
 const OlympiadQuizPage = lazy(() => import('./pages/olympiades/OlympiadQuizPage'));
+const OlympiadMockTestsPage = lazy(() => import('./pages/olympiades/OlympiadMockTestsPage'));
+const OlympiadMockTestPage = lazy(() => import('./pages/olympiades/OlympiadMockTestPage'));
 const DevoirRoute = lazy(() => import('./pages/SlugRoutes').then((module) => ({ default: module.DevoirRoute })));
 
 // Admin Pages
@@ -58,6 +60,8 @@ const AdminOlympiadThemeList = lazy(() => import('./admin/pages/Olympiades/Theme
 const AdminOlympiadThemeForm = lazy(() => import('./admin/pages/Olympiades/ThemeForm'));
 const AdminOlympiadExerciseList = lazy(() => import('./admin/pages/Olympiades/OlympiadExerciseList'));
 const AdminOlympiadExerciseForm = lazy(() => import('./admin/pages/Olympiades/OlympiadExerciseForm'));
+const AdminOlympiadMockTestList = lazy(() => import('./admin/pages/Olympiades/MockTestList'));
+const AdminOlympiadMockTestForm = lazy(() => import('./admin/pages/Olympiades/MockTestForm'));
 
 const LoadingPage = () => (
   <div className="container mx-auto px-4 py-12">
@@ -123,6 +127,9 @@ const AppRoutes = () => {
               <Route path="/admin/olympiades-exercices" element={<AdminOlympiadExerciseList />} />
               <Route path="/admin/olympiades-exercices/new" element={<AdminOlympiadExerciseForm />} />
               <Route path="/admin/olympiades-exercices/edit/:id" element={<AdminOlympiadExerciseForm />} />
+              <Route path="/admin/olympiades-tests-blancs" element={<AdminOlympiadMockTestList />} />
+              <Route path="/admin/olympiades-tests-blancs/new" element={<AdminOlympiadMockTestForm />} />
+              <Route path="/admin/olympiades-tests-blancs/edit/:id" element={<AdminOlympiadMockTestForm />} />
               <Route path="/admin/concours" element={<AdminExamList category="concours" />} />
               <Route path="/admin/concours/new" element={<AdminExamForm category="concours" />} />
               <Route path="/admin/concours/edit/:id" element={<AdminExamForm category="concours" />} />
@@ -155,6 +162,9 @@ const AppRoutes = () => {
           <Route path="/exams" element={<ExamsPage category="national" />} />
           <Route path="/olympiades" element={<OlympiadHomePage />} />
           <Route path="/olympiades/annales" element={<ExamsPage category="olympiade" />} />
+          <Route path="/olympiades/tests-blancs" element={<OlympiadMockTestsPage />} />
+          <Route path="/olympiades/tests-blancs/:levelId" element={<OlympiadMockTestsPage />} />
+          <Route path="/olympiades/tests-blancs/:levelId/:number" element={<OlympiadMockTestPage />} />
           <Route path="/olympiades/:levelId" element={<OlympiadLevelPage />} />
           <Route path="/olympiades/:levelId/:domain" element={<OlympiadLevelPage />} />
           <Route path="/olympiades/:levelId/:domain/:themeSlug" element={<OlympiadThemePage />} />

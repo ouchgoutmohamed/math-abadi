@@ -1,0 +1,57 @@
+{
+  "levelId": "gamma",
+  "number": 1,
+  "title": "Test blanc Gamma n°1",
+  "competition": "",
+  "format": "4 exercices, 2 h, sans calculatrice",
+  "durationMin": 120,
+  "pointsPerExercise": 7,
+  "instructions": "Calculatrice interdite. Rédige des démonstrations complètes : une réponse sans justification ne rapporte presque aucun point. Les exercices sont indépendants ; commence par celui qui t’inspire le plus.",
+  "exercises": [
+    {
+      "title": "Sommes deux à deux",
+      "statement": "$a$, $b$, $c$ sont trois entiers.\n\na) Montrer qu’au moins un des trois nombres $a + b$, $b + c$, $c + a$ est pair.\n\nb) Existe-t-il trois entiers $a$, $b$, $c$ tels que $a + b = 2025$, $b + c = 2026$ et $c + a = 2028$ ?",
+      "hints": [
+        "a) Parmi trois entiers, deux ont la même parité.",
+        "b) Additionne les trois égalités."
+      ],
+      "solution": "a) Il n’y a que deux parités (pair, impair) pour trois entiers : deux d’entre eux ont la même parité, par exemple $a$ et $b$. Alors $a + b$ est pair (pair + pair ou impair + impair).\n\nb) En additionnant les trois égalités : $2(a + b + c) = 2025 + 2026 + 2028 = 6079$. Le membre de gauche est pair, celui de droite impair : **c’est impossible**.",
+      "grading": "a) deux entiers de même parité : 2 pts ; conclusion : 1 pt. b) somme des trois égalités : 2 pts ; contradiction de parité : 2 pts.",
+      "themeId": "Zore2YjxXhhP8D72oJrt"
+    },
+    {
+      "title": "Un polygone presque régulier",
+      "statement": "a) Un polygone convexe a tous ses angles égaux à $150^\\circ$, sauf un qui mesure $120^\\circ$. Combien a-t-il de côtés ?\n\nb) Existe-t-il un polygone convexe dont tous les angles mesurent $150^\\circ$, sauf deux qui mesurent $100^\\circ$ ?",
+      "hints": [
+        "La somme des angles d’un polygone convexe à $n$ côtés vaut $(n - 2) \\times 180^\\circ$.",
+        "Écris une équation d’inconnue $n$."
+      ],
+      "solution": "a) Avec $n$ côtés : $(n - 2) \\times 180 = 150(n - 1) + 120$, soit $180n - 360 = 150n - 30$, donc $30n = 330$ et $n = 11$. **Le polygone a 11 côtés.**\n\nb) Il faudrait $(n - 2) \\times 180 = 150(n - 2) + 2 \\times 100$, soit $180n - 360 = 150n - 100$, donc $30n = 260$. Or $260$ n’est pas un multiple de $30$ : **un tel polygone n’existe pas**.",
+      "grading": "a) équation : 2 pts ; résolution : 2 pts. b) équation : 2 pts ; conclusion (n non entier) : 1 pt.",
+      "themeId": "eI7j9d3QQDHOeOVYvCJZ"
+    },
+    {
+      "title": "Dix points dans un carré",
+      "statement": "a) On place $10$ points dans un carré de côté $3$. Montrer que deux d’entre eux sont à une distance inférieure ou égale à $\\sqrt2$.\n\nb) Le résultat reste-t-il vrai avec $9$ points ?",
+      "hints": [
+        "a) Découpe le carré en 9 petits carrés de côté 1.",
+        "a) Quelle est la plus grande distance entre deux points d’un carré de côté 1 ?",
+        "b) Essaie une grille régulière de 3 × 3 points."
+      ],
+      "solution": "a) On découpe le carré en $9$ carrés de côté $1$ (les tiroirs). Avec $10$ points, deux sont dans le même petit carré (un point sur un bord commun est placé dans l’un des deux). La plus grande distance entre deux points d’un carré de côté $1$ est sa diagonale, $\\sqrt2$. Ces deux points sont donc à une distance au plus $\\sqrt2$.\n\nb) **Non.** Les $9$ points de coordonnées $(0 \\text{ ou } 1{,}5 \\text{ ou } 3\\ ;\\ 0 \\text{ ou } 1{,}5 \\text{ ou } 3)$ sont deux à deux à une distance au moins $1{,}5 > \\sqrt2 \\approx 1{,}414$.",
+      "grading": "a) découpage en 9 carrés : 2 pts ; principe des tiroirs : 2 pts ; diagonale √2 : 1 pt. b) contre-exemple vérifié : 2 pts.",
+      "themeId": "z5yd9WyaVHym5gx0F0gm"
+    },
+    {
+      "title": "Deux grandes sommes",
+      "statement": "a) Calculer $S = 1 - 2 + 3 - 4 + \\dots + 2025 - 2026$.\n\nb) Calculer $T = 1 + 2 + 3 + \\dots + 2026$, puis donner son chiffre des unités.",
+      "hints": [
+        "a) Regroupe les termes par paires : $(1 - 2) + (3 - 4) + \\dots$",
+        "b) Écris $T$ à l’endroit puis à l’envers et additionne terme à terme."
+      ],
+      "solution": "a) Il y a $1013$ paires $(2k - 1) - 2k = -1$, donc $S = -1013$.\n\nb) En écrivant $T$ dans les deux sens, $2T = 2026 \\times 2027$ (2026 paires de somme $2027$). Donc $T = 1013 \\times 2027 = 2\\,053\\,351$. **Son chiffre des unités est 1** (on peut le voir directement : $3 \\times 7 = 21$).",
+      "grading": "a) regroupement : 2 pts ; résultat : 1 pt. b) méthode : 2 pts ; calcul : 1 pt ; chiffre des unités : 1 pt.",
+      "themeId": ""
+    }
+  ]
+}

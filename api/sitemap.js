@@ -307,6 +307,10 @@ var OLYMPIAD_FILE_VARIANTS = {
 };
 var OLYMPIAD_FILE_VARIANT_ORDER = Object.keys(OLYMPIAD_FILE_VARIANTS);
 var OLYMPIADS_PATH = "/olympiades";
+var OLYMPIAD_MOCK_TESTS_PATH = "/olympiades/tests-blancs";
+function olympiadMockTestPath(test) {
+  return `${OLYMPIAD_MOCK_TESTS_PATH}/${test.levelId}/${test.number}`;
+}
 function olympiadLevelPath(levelId) {
   return `${OLYMPIADS_PATH}/${levelId}`;
 }
@@ -370,7 +374,7 @@ function day(value) {
 function latest(values) {
   return values.filter(Boolean).sort().pop();
 }
-function buildSitemapEntries(courses, exercises, exams, olympiadThemes = []) {
+function buildSitemapEntries(courses, exercises, exams, olympiadThemes = [], mockTests = []) {
   const entries = [
     { path: "/", priority: "1.0", changefreq: "daily", lastmod: latest([...courses, ...exercises].map((item) => item.updateTime)) },
     { path: "/curriculum", priority: "0.8", changefreq: "weekly" },
@@ -405,6 +409,12 @@ function buildSitemapEntries(courses, exercises, exams, olympiadThemes = []) {
   for (const theme of olympiadThemes) {
     entries.push({ path: olympiadThemePath(theme), priority: "0.8", changefreq: "weekly", lastmod: theme.updateTime });
   }
+  if (mockTests.length) {
+    entries.push({ path: OLYMPIAD_MOCK_TESTS_PATH, priority: "0.7", changefreq: "monthly", lastmod: latest(mockTests.map((item) => item.updateTime)) });
+    for (const test of mockTests) {
+      entries.push({ path: olympiadMockTestPath(test), priority: "0.6", changefreq: "monthly", lastmod: test.updateTime });
+    }
+  }
   const seen = /* @__PURE__ */ new Set();
   return entries.filter((entry) => !seen.has(entry.path) && seen.add(entry.path));
 }
@@ -426,17 +436,18 @@ ${urls}
 }
 async function handler(_req, res) {
   try {
-    const [courses, exercises, exams, olympiadThemes] = await Promise.all([
+    const [courses, exercises, exams, olympiadThemes, mockTests] = await Promise.all([
       queryPublished("courses"),
       queryPublished("exercises"),
       queryPublished("exams"),
       // Règles pas encore publiées ou collection vide : le reste du plan du site reste servi.
-      queryPublished("olympiadThemes").catch(() => [])
+      queryPublished("olympiadThemes").catch(() => []),
+      queryPublished("olympiadMockTests").catch(() => [])
     ]);
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
-    res.end(buildSitemapXml(buildSitemapEntries(courses, exercises, exams, olympiadThemes)));
+    res.end(buildSitemapXml(buildSitemapEntries(courses, exercises, exams, olympiadThemes, mockTests)));
   } catch (error) {
     console.error("Sitemap failed:", error);
     res.statusCode = 503;

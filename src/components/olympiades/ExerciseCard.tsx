@@ -12,6 +12,8 @@ interface ExerciseCardProps {
   exercise: OlympiadExercise;
   /** Numéro affiché (« Exercice 3 »). */
   number: number;
+  /** Boutons « J’ai réussi seul » / « Réussi avec indication » (masqués dans un test blanc, noté à part). */
+  selfAssessment?: boolean;
 }
 
 const LAYER_BUTTON =
@@ -22,7 +24,7 @@ const LAYER_BUTTON =
  * sont fermées par défaut pour que l'élève cherche d'abord seul. Les indications s'ouvrent
  * une par une ; la correction demande une confirmation si aucune indication n'a été lue.
  */
-export function ExerciseCard({ exercise, number }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, number, selfAssessment = true }: ExerciseCardProps) {
   const baseId = useId();
   const hints = (exercise.hints || []).map((hint) => hint.trim()).filter(Boolean);
   const isFlash = exercise.seriesType === 'ardoise';
@@ -165,7 +167,7 @@ export function ExerciseCard({ exercise, number }: ExerciseCardProps) {
           </div>
         ) : null}
 
-        {!isFlash ? (
+        {!isFlash && selfAssessment ? (
           <fieldset className="pt-2 flex flex-wrap items-center gap-2 text-sm">
             <legend className="sr-only">Mon résultat pour cet exercice</legend>
             {([

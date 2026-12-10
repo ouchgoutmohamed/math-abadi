@@ -1,0 +1,57 @@
+{
+  "levelId": "beta",
+  "number": 1,
+  "title": "Test blanc Bêta n°1",
+  "competition": "",
+  "format": "4 exercices, 2 h 30, sans calculatrice",
+  "durationMin": 150,
+  "pointsPerExercise": 7,
+  "instructions": "Calculatrice interdite. Rédige des démonstrations complètes : une réponse sans justification ne rapporte presque aucun point. Les exercices sont indépendants ; commence par celui qui t’inspire le plus.",
+  "exercises": [
+    {
+      "title": "Divisible par 5",
+      "statement": "a) Montrer que $3^{2026} + 4^{2026}$ est divisible par $5$.\n\nb) Quel est le chiffre des unités de $3^{2026} + 4^{2026}$ ?",
+      "hints": [
+        "a) $3^2 = 9 \\equiv -1 \\pmod 5$ et $4 \\equiv -1 \\pmod 5$.",
+        "b) Les chiffres des unités des puissances de $3$ forment un cycle de longueur 4, ceux de $4$ un cycle de longueur 2."
+      ],
+      "solution": "a) $3^{2026} = (3^2)^{1013} \\equiv (-1)^{1013} = -1 \\pmod 5$ et $4^{2026} \\equiv (-1)^{2026} = 1 \\pmod 5$. La somme est $\\equiv 0 \\pmod 5$.\n\nb) Les chiffres des unités des puissances de $3$ sont $3, 9, 7, 1$, puis recommencent ; $2026 = 4 \\times 506 + 2$, donc $3^{2026}$ se termine par $9$. Ceux des puissances de $4$ sont $4, 6$ ; $2026$ est pair, donc $4^{2026}$ se termine par $6$. La somme se termine par le chiffre des unités de $9 + 6 = 15$ : **5** (cohérent avec a).",
+      "grading": "a) réductions modulo 5 : 3 pts ; conclusion : 1 pt. b) les deux cycles : 2 pts ; chiffre final : 1 pt.",
+      "themeId": "gWmzpQh2ql1GhrK1Bwqr"
+    },
+    {
+      "title": "Bissectrice dans un triangle rectangle",
+      "statement": "$ABC$ est un triangle rectangle en $A$ et $H$ est le pied de la hauteur issue de $A$. La bissectrice de l’angle $\\widehat{HAC}$ coupe $[HC]$ en $D$. Montrer que $BA = BD$.",
+      "hints": [
+        "Exprime $\\widehat{BAH}$ et $\\widehat{HAC}$ à l’aide de $\\widehat B$ et $\\widehat C$.",
+        "Calcule $\\widehat{BAD}$ et $\\widehat{BDA}$ (triangle $AHD$ rectangle en $H$)."
+      ],
+      "solution": "Dans le triangle $ABH$ rectangle en $H$ : $\\widehat{BAH} = 90^\\circ - \\widehat B = \\widehat C$. De même, $\\widehat{HAC} = 90^\\circ - \\widehat C = \\widehat B$, donc $\\widehat{HAD} = \\dfrac{\\widehat B}{2}$.\n\nD’une part, $\\widehat{BAD} = \\widehat{BAH} + \\widehat{HAD} = \\widehat C + \\dfrac{\\widehat B}{2}$.\nD’autre part, dans le triangle $AHD$ rectangle en $H$ : $\\widehat{BDA} = \\widehat{HDA} = 90^\\circ - \\dfrac{\\widehat B}{2}$.\n\nComme $\\widehat C = 90^\\circ - \\widehat B$, on a $\\widehat{BAD} = 90^\\circ - \\widehat B + \\dfrac{\\widehat B}{2} = 90^\\circ - \\dfrac{\\widehat B}{2} = \\widehat{BDA}$. Le triangle $ABD$ est isocèle en $B$ : $BA = BD$.",
+      "grading": "angles BAH et HAC : 2 pts ; angle BAD : 2 pts ; angle BDA : 2 pts ; conclusion : 1 pt.",
+      "themeId": "AxRGJ1zKN6VlmVWuluMd"
+    },
+    {
+      "title": "Somme ou différence",
+      "statement": "a) Montrer que parmi $7$ entiers quelconques, on peut toujours en choisir deux dont la somme **ou** la différence est divisible par $10$.\n\nb) Le résultat reste-t-il vrai avec $6$ entiers ?",
+      "hints": [
+        "a) Regarde les restes dans la division par 10.",
+        "a) Range les restes dans les tiroirs $\\{0\\}$, $\\{5\\}$, $\\{1, 9\\}$, $\\{2, 8\\}$, $\\{3, 7\\}$, $\\{4, 6\\}$.",
+        "b) Essaie $0, 1, 2, 3, 4, 5$."
+      ],
+      "solution": "a) On forme $6$ tiroirs avec les restes modulo $10$ : $\\{0\\}$, $\\{5\\}$, $\\{1, 9\\}$, $\\{2, 8\\}$, $\\{3, 7\\}$, $\\{4, 6\\}$. Avec $7$ entiers, deux ont leur reste dans le même tiroir.\n- S’ils ont **le même reste**, leur différence est divisible par $10$.\n- Sinon, leurs restes sont $r$ et $10 - r$ : leur somme est divisible par $10$.\n\nb) **Non** : avec $0, 1, 2, 3, 4, 5$, les différences valent entre $1$ et $5$ et les sommes entre $1$ et $9$ ; aucune n’est divisible par $10$.",
+      "grading": "a) choix des 6 tiroirs : 3 pts ; les deux cas : 2 pts. b) contre-exemple vérifié : 2 pts.",
+      "themeId": "ExqpzjKJxVMn6zaYEFEf"
+    },
+    {
+      "title": "Des carrés qui s’annulent",
+      "statement": "a) Trouver tous les réels $x$ et $y$ tels que $x^2 + y^2 - 2x + 4y + 5 = 0$.\n\nb) Montrer que pour tous réels $a$ et $b$ : $a^2 + b^2 + 1 \\ge ab + a + b$. Quand y a-t-il égalité ?",
+      "hints": [
+        "a) Fais apparaître $(x - 1)^2$ et $(y + 2)^2$.",
+        "b) Multiplie par 2 et écris la différence comme une somme de trois carrés."
+      ],
+      "solution": "a) $x^2 - 2x + y^2 + 4y + 5 = (x - 1)^2 + (y + 2)^2$. Une somme de deux carrés est nulle si et seulement si chacun est nul : **$x = 1$ et $y = -2$**.\n\nb) $2(a^2 + b^2 + 1 - ab - a - b) = (a - b)^2 + (a - 1)^2 + (b - 1)^2 \\ge 0$. Égalité si et seulement si $a = b = 1$.",
+      "grading": "a) mise sous forme canonique : 2 pts ; conclusion : 1 pt. b) somme de carrés : 3 pts ; cas d’égalité : 1 pt.",
+      "themeId": ""
+    }
+  ]
+}

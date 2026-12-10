@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { OlympiadExercise, OlympiadTheme, Resource } from '../../admin/types';
+import type { OlympiadExercise, OlympiadMockTest, OlympiadTheme, Resource } from '../../admin/types';
 import { findOlympiadTheme, OLYMPIAD_CYCLE_ID } from '../../data/olympiadConfig';
 import { olympiadService, resourceService } from '../../lib/firestore';
 import { cachedRead } from '../../lib/publicCache';
@@ -94,6 +94,31 @@ export function useThemeContent(levelId?: string, domain?: string, slug?: string
       cancelled = true;
     };
   }, [levelId, domain, slug]);
+
+  return state;
+}
+
+/** Tous les tests blancs publiés (quelques dizaines au plus), en mémoire 5 minutes. */
+export function loadOlympiadMockTests() {
+  return cachedRead('olymp:mock-tests:all', () => olympiadService.getMockTests());
+}
+
+/** Tests blancs publiés, et les thèmes publiés (liens « Thèmes à revoir »). */
+export function useMockTests() {
+  const [state, setState] = useState<Loadable<{ tests: OlympiadMockTest[]; themes: OlympiadTheme[] }>>({ status: 'loading' });
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([loadOlympiadMockTests(), loadOlympiadThemes()])
+      .then(([tests, themes]) => !cancelled && setState({ status: 'ready', tests, themes }))
+      .catch((error) => {
+        console.error('Unable to load olympiad mock tests:', error);
+        if (!cancelled) setState({ status: 'error' });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return state;
 }

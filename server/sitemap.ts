@@ -3,12 +3,19 @@
  * depuis Firestore. Une leçon, un devoir ou un examen publié dans l'admin y apparaît tout seul.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Course, Exam, Exercise, OlympiadTheme } from '../src/admin/types';
+import type { Course, Exam, Exercise, OlympiadMockTest, OlympiadTheme } from '../src/admin/types';
 import { SITE_URL } from '../src/lib/brand';
 import { EXAM_CATEGORIES, isExamInCategory } from '../src/lib/examCategories';
 import { devoirPath, getAllSections, getItemSection, lessonPath, levelPath } from '../src/lib/seoRoutes';
 import { getFiliereIds } from '../src/data/academicConfig';
-import { OLYMPIADS_PATH, OLYMPIAD_LEVELS, olympiadLevelPath, olympiadThemePath } from '../src/data/olympiadConfig';
+import {
+  OLYMPIADS_PATH,
+  OLYMPIAD_LEVELS,
+  OLYMPIAD_MOCK_TESTS_PATH,
+  olympiadLevelPath,
+  olympiadMockTestPath,
+  olympiadThemePath,
+} from '../src/data/olympiadConfig';
 import { queryPublished, type WithMeta } from './firestoreRest';
 
 type Entry = { path: string; lastmod?: string; priority: string; changefreq: string };
@@ -25,7 +32,8 @@ export function buildSitemapEntries(
   courses: Array<WithMeta<Course>>,
   exercises: Array<WithMeta<Exercise>>,
   exams: Array<WithMeta<Exam>>,
-  olympiadThemes: Array<WithMeta<OlympiadTheme>> = []
+  olympiadThemes: Array<WithMeta<OlympiadTheme>> = [],
+  mockTests: Array<WithMeta<OlympiadMockTest>> = []
 ): Entry[] {
   const entries: Entry[] = [
     { path: '/', priority: '1.0', changefreq: 'daily', lastmod: latest([...courses, ...exercises].map((item) => item.updateTime)) },
@@ -69,6 +77,12 @@ export function buildSitemapEntries(
   for (const theme of olympiadThemes) {
     entries.push({ path: olympiadThemePath(theme), priority: '0.8', changefreq: 'weekly', lastmod: theme.updateTime });
   }
+  if (mockTests.length) {
+    entries.push({ path: OLYMPIAD_MOCK_TESTS_PATH, priority: '0.7', changefreq: 'monthly', lastmod: latest(mockTests.map((item) => item.updateTime)) });
+    for (const test of mockTests) {
+      entries.push({ path: olympiadMockTestPath(test), priority: '0.6', changefreq: 'monthly', lastmod: test.updateTime });
+    }
+  }
 
   const seen = new Set<string>();
   return entries.filter((entry) => !seen.has(entry.path) && seen.add(entry.path));
@@ -87,17 +101,18 @@ export function buildSitemapXml(entries: Entry[]) {
 
 export default async function handler(_req: IncomingMessage, res: ServerResponse) {
   try {
-    const [courses, exercises, exams, olympiadThemes] = await Promise.all([
+    const [courses, exercises, exams, olympiadThemes, mockTests] = await Promise.all([
       queryPublished<Course>('courses'),
       queryPublished<Exercise>('exercises'),
       queryPublished<Exam>('exams'),
       // Règles pas encore publiées ou collection vide : le reste du plan du site reste servi.
       queryPublished<OlympiadTheme>('olympiadThemes').catch(() => []),
+      queryPublished<OlympiadMockTest>('olympiadMockTests').catch(() => []),
     ]);
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
-    res.end(buildSitemapXml(buildSitemapEntries(courses, exercises, exams, olympiadThemes)));
+    res.end(buildSitemapXml(buildSitemapEntries(courses, exercises, exams, olympiadThemes, mockTests)));
   } catch (error) {
     console.error('Sitemap failed:', error);
     res.statusCode = 503;

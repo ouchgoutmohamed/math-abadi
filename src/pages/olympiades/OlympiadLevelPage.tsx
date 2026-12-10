@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, Timer } from 'lucide-react';
 import type { OlympiadTheme } from '../../admin/types';
 import { SEO } from '../../components/SEO';
 import { DOMAIN_ICONS, StarsBadge } from '../../components/olympiades/OlympiadBadges';
 import {
   OLYMPIADS_PATH,
   OLYMPIAD_COMPETITIONS,
+  OLYMPIAD_MOCK_TESTS_PATH,
   OLYMPIAD_DOMAINS,
   getOlympiadLevel,
   isOlympiadDomain,
@@ -68,6 +69,12 @@ const OlympiadLevelPage = () => {
           <strong className="text-text-primary">{level.classes}</strong> · Compétitions :{' '}
           {level.competitions.map((competition) => OLYMPIAD_COMPETITIONS[competition]).join(', ')}
         </p>
+        <Link
+          to={`${OLYMPIAD_MOCK_TESTS_PATH}/${level.id}`}
+          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-2xl bg-surface border border-border text-sm font-bold text-text-primary hover:border-primary hover:text-primary transition-all"
+        >
+          <Timer className="w-4 h-4" /> Tests blancs {level.name}
+        </Link>
         {themes.length > 0 ? (
           <div aria-label={`Ma progression : ${doneCount} thèmes faits sur ${themes.length}`} className="max-w-md">
             <div className="flex justify-between text-xs font-bold text-text-secondary mb-1">

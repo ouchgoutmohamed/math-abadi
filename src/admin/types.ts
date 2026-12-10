@@ -173,6 +173,33 @@ export interface OlympiadExercise extends BaseEntity {
   status: PublishStatus;
 }
 
+/** Un exercice d'un test blanc : énoncé, indications et correction, rangés dans le test. */
+export interface OlympiadMockTestExercise {
+  title?: string;
+  statement: string;
+  hints: string[];
+  solution: string;
+  grading?: string;
+  /** Thème à revoir si l'exercice est raté (facultatif). */
+  themeId?: string;
+}
+
+/** Test blanc chronométré d'un niveau (`olympiadMockTests`), au format de l'épreuve. */
+export interface OlympiadMockTest extends BaseEntity {
+  levelId: OlympiadLevelId;
+  /** Numéro dans le niveau : /olympiades/tests-blancs/beta/1. */
+  number: number;
+  title: string;
+  competition?: OlympiadCompetition | '';
+  /** « 4 exercices, 2 h 30, sans calculatrice » : à vérifier chaque année. */
+  format: string;
+  durationMin: number;
+  pointsPerExercise: number;
+  instructions?: string;
+  exercises: OlympiadMockTestExercise[];
+  status: PublishStatus;
+}
+
 export type DocumentCategory =
   | 'cours'
   | 'resume'

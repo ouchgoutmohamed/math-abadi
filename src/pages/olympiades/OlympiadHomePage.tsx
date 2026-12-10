@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Archive, ArrowRight, Compass, Trophy } from 'lucide-react';
+import { Archive, ArrowRight, Compass, Timer, Trophy } from 'lucide-react';
 import { SEO } from '../../components/SEO';
 import {
   OLYMPIAD_ANNALES_PATH,
+  OLYMPIAD_MOCK_TESTS_PATH,
   OLYMPIAD_COMPETITIONS,
   OLYMPIAD_DOCUMENT_TYPES,
   OLYMPIAD_LEVELS,
@@ -164,19 +165,34 @@ const OlympiadHomePage = () => {
         <div className="lg:col-span-2">
           <StartFinder />
         </div>
-        <Link
-          to={OLYMPIAD_ANNALES_PATH}
-          className="rounded-[32px] border border-border bg-surface shadow-sm p-6 md:p-8 flex flex-col gap-3 hover:border-primary transition-all group"
-        >
-          <span className="w-11 h-11 rounded-2xl bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300 flex items-center justify-center">
-            <Archive className="w-6 h-6" />
-          </span>
-          <span className="text-2xl font-bold text-text-primary">Annales</span>
-          <span className="text-sm text-text-secondary">Sujets réels des compétitions, avec leurs corrigés quand ils sont disponibles.</span>
-          <span className="mt-auto text-sm font-bold text-primary inline-flex items-center gap-1">
-            Voir les sujets <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </span>
-        </Link>
+        <div className="flex flex-col gap-6">
+          <Link
+            to={OLYMPIAD_MOCK_TESTS_PATH}
+            className="flex-1 rounded-[32px] border border-border bg-surface shadow-sm p-6 flex flex-col gap-3 hover:border-primary transition-all group"
+          >
+            <span className="w-11 h-11 rounded-2xl bg-orange-100 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300 flex items-center justify-center">
+              <Timer className="w-6 h-6" />
+            </span>
+            <span className="text-2xl font-bold text-text-primary">Tests blancs</span>
+            <span className="text-sm text-text-secondary">Un sujet complet en temps limité, puis les corrections et le barème pour te noter.</span>
+            <span className="mt-auto text-sm font-bold text-primary inline-flex items-center gap-1">
+              Faire un test <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </span>
+          </Link>
+            <Link
+            to={OLYMPIAD_ANNALES_PATH}
+            className="flex-1 rounded-[32px] border border-border bg-surface shadow-sm p-6 flex flex-col gap-3 hover:border-primary transition-all group"
+          >
+            <span className="w-11 h-11 rounded-2xl bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300 flex items-center justify-center">
+              <Archive className="w-6 h-6" />
+            </span>
+            <span className="text-2xl font-bold text-text-primary">Annales</span>
+            <span className="text-sm text-text-secondary">Sujets réels des compétitions, avec leurs corrigés quand ils sont disponibles.</span>
+            <span className="mt-auto text-sm font-bold text-primary inline-flex items-center gap-1">
+              Voir les sujets <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </span>
+          </Link>
+          </div>
       </div>
     </div>
   );

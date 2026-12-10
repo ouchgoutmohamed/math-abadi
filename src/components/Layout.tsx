@@ -236,7 +236,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       }
 
       // Olympiades : titre du thème et du jeu à la place de leur adresse.
-      if (breadcrumbs[0] === 'olympiades' && breadcrumbs[3]) {
+      if (breadcrumbs[0] === 'olympiades' && breadcrumbs[1] !== 'tests-blancs' && breadcrumbs[3]) {
         try {
           const themes = await loadOlympiadThemes();
           const theme = findOlympiadTheme(
@@ -396,7 +396,15 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       }
 
       if (breadcrumbs[0] === 'olympiades') {
-        if (index === 1) return crumb === 'annales' ? 'Annales' : getOlympiadLevel(crumb)?.name || crumb;
+        if (index === 1) {
+          if (crumb === 'annales') return 'Annales';
+          if (crumb === 'tests-blancs') return 'Tests blancs';
+          return getOlympiadLevel(crumb)?.name || crumb;
+        }
+        if (breadcrumbs[1] === 'tests-blancs') {
+          if (index === 2) return getOlympiadLevel(crumb)?.name || crumb;
+          if (index === 3) return `Test n°${crumb}`;
+        }
         if (index === 2 && isOlympiadDomain(crumb)) return OLYMPIAD_DOMAINS[crumb].label;
         if (index === 3) {
           // En attendant le titre du thème : l'adresse, avec une majuscule initiale.

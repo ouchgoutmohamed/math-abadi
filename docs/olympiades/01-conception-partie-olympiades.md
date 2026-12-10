@@ -778,7 +778,9 @@ Objectif : une partie **utilisable et crédible** vite, puis élargir sans refai
 Puis : « Par où commencer ? », Glossaire (15 entrées), Calendrier de l'année en cours.
 
 ### Étape 2 — Rendre la partie vivante (avant la saison des épreuves)
-- 1 test blanc par niveau Gamma / Bêta / Alpha, au format de l'épreuve de l'année.
+- 1 test blanc par niveau Gamma / Bêta / Alpha, au format de l'épreuve de l'année. **Fait** : collection
+  `olympiadMockTests` (exercices rangés dans le test), pages `/olympiades/tests-blancs[/niveau[/n°]]`,
+  admin « Tests blancs » ; sujets dans `import/tests-blancs/`. Format (durée, nombre d'exercices) à vérifier chaque année.
 - Annales : liens officiels des 3 à 5 dernières années pour MMC Junior et Ministère, puis
   PAMO et IMO ; mes corrections en commençant par les problèmes 1 et 2 (les plus accessibles).
 - Espace Parents et Espace Enseignants (guide club + plan 30 séances Bêta).
@@ -821,5 +823,9 @@ Mise en ligne, dans cet ordre :
 2. déployer le site ;
 3. créer le premier thème dans l'admin, puis ses documents, ses exercices (import JSON) et ses 2 jeux QCM.
 
-Pas encore fait (étapes suivantes) : tests blancs chronométrés, calendrier, espaces Enseignants / Parents, glossaire,
+Tests blancs : collection `olympiadMockTests` (règle Firestore à publier comme pour les thèmes), pages
+`OlympiadMockTestsPage` / `OlympiadMockTestPage` (chrono gardé dans le navigateur, auto-évaluation, thèmes à revoir),
+admin `MockTestList` / `MockTestForm` (exercices collés en JSON).
+
+Pas encore fait (étapes suivantes) : calendrier, espaces Enseignants / Parents, glossaire,
 pages thème pré-rendues côté serveur (seul l'accueil Olympiades l'est), compteurs Firestore des indications et corrections.

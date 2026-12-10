@@ -1,0 +1,58 @@
+{
+  "levelId": "alpha",
+  "number": 1,
+  "title": "Test blanc Alpha n°1",
+  "competition": "",
+  "format": "4 exercices, 3 h, sans calculatrice",
+  "durationMin": 180,
+  "pointsPerExercise": 7,
+  "instructions": "Calculatrice interdite. Rédige des démonstrations complètes : une réponse sans justification ne rapporte presque aucun point. Les exercices sont indépendants ; commence par celui qui t’inspire le plus.",
+  "exercises": [
+    {
+      "title": "Un minimum piégé",
+      "statement": "Trouver la plus petite valeur de $f(x) = \\dfrac{x^2 + 3}{\\sqrt{x^2 + 2}}$ lorsque $x$ parcourt $\\mathbb{R}$.",
+      "hints": [
+        "Pose $t = \\sqrt{x^2 + 2}$ et écris $f(x)$ en fonction de $t$.",
+        "L’IAG donne $t + \\frac1t \\ge 2$… mais l’égalité est-elle possible ici ?",
+        "Étudie le sens de variation de $t \\mapsto t + \\frac1t$ pour $t \\ge \\sqrt2$."
+      ],
+      "solution": "Posons $t = \\sqrt{x^2 + 2} \\ge \\sqrt2$. Alors $f(x) = \\dfrac{t^2 + 1}{t} = t + \\dfrac1t$.\n\nL’IAG donne $t + \\frac1t \\ge 2$, avec égalité pour $t = 1$ seulement : impossible ici, car $t \\ge \\sqrt2$. La valeur $2$ n’est donc **pas** atteinte.\n\nPour $\\sqrt2 \\le s < t$ : $\\left(t + \\frac1t\\right) - \\left(s + \\frac1s\\right) = (t - s)\\left(1 - \\dfrac{1}{st}\\right) > 0$, car $st > 2 > 1$. La fonction $t \\mapsto t + \\frac1t$ est croissante sur $[\\sqrt2, +\\infty[$, donc son minimum est atteint en $t = \\sqrt2$, c’est-à-dire $x = 0$ :\n$$f(0) = \\sqrt2 + \\frac{1}{\\sqrt2} = \\frac{3}{\\sqrt2} = \\frac{3\\sqrt2}{2}.$$",
+      "grading": "changement de variable : 2 pts ; voir que l’égalité de l’IAG est impossible : 2 pts ; monotonie : 2 pts ; valeur 3√2/2 : 1 pt.",
+      "themeId": "4Uerx5eIbAJv6qgMwMa0"
+    },
+    {
+      "title": "Une équation et des œufs",
+      "statement": "a) Montrer que l’équation $x^2 - 5y^2 = 2027$ n’a pas de solution en nombres entiers.\n\nb) Une marchande a des œufs. Groupés par 2, 3, 4, 5 ou 6, il en reste toujours un ; groupés par 7, il n’en reste aucun. Quel est le plus petit nombre d’œufs possible ?",
+      "hints": [
+        "a) Regarde l’équation modulo $5$ : quels sont les carrés modulo $5$ ?",
+        "b) $n - 1$ est divisible par $2, 3, 4, 5, 6$, donc par leur PPCM.",
+        "b) Écris $n = 60k + 1$ et résous $60k + 1 \\equiv 0 \\pmod 7$."
+      ],
+      "solution": "a) Modulo $5$, l’équation donne $x^2 \\equiv 2027 \\equiv 2 \\pmod 5$. Or les carrés modulo $5$ valent $0, 1, 4$ ($0^2, (\\pm1)^2, (\\pm2)^2$) : jamais $2$. **Pas de solution.**\n\nb) $n - 1$ est divisible par $2, 3, 4, 5, 6$, donc par leur PPCM $60$ : $n = 60k + 1$. Il faut $60k + 1 \\equiv 0 \\pmod 7$ ; comme $60 \\equiv 4$, cela donne $4k \\equiv -1 \\equiv 6 \\pmod 7$. L’inverse de $4$ modulo $7$ est $2$ ($4 \\times 2 = 8 \\equiv 1$), donc $k \\equiv 12 \\equiv 5 \\pmod 7$. Le plus petit est $k = 5$ : **$n = 301$** ($= 7 \\times 43$).",
+      "grading": "a) carrés modulo 5 et conclusion : 3 pts. b) PPCM 60 : 1 pt ; congruence en k : 2 pts ; n = 301 : 1 pt.",
+      "themeId": "npiglB6O0bB6bM6zlDdV"
+    },
+    {
+      "title": "Le tableau des inverses",
+      "statement": "On écrit au tableau les nombres $1, 2, 3, \\dots, 2026$. À chaque étape, on efface deux nombres $a$ et $b$ et on écrit à leur place $\\dfrac{ab}{a + b}$. On s’arrête quand il ne reste qu’un nombre.\n\na) Montrer que ce dernier nombre ne dépend pas de l’ordre des étapes, et l’exprimer.\n\nb) Avec la même règle, en partant de $1, 2, 3, 6$, peut-on finir avec le nombre $1$ ?",
+      "hints": [
+        "Calcule l’inverse de $\\dfrac{ab}{a + b}$.",
+        "Quelle quantité, calculée sur tous les nombres du tableau, ne change pas ?"
+      ],
+      "solution": "a) $\\dfrac{1}{ab/(a + b)} = \\dfrac{a + b}{ab} = \\dfrac1a + \\dfrac1b$. La **somme des inverses** des nombres écrits est donc invariante (les nombres restent strictement positifs, donc les inverses existent). Au départ, elle vaut $1 + \\frac12 + \\dots + \\frac{1}{2026}$. Si $x$ est le dernier nombre, $\\frac1x = 1 + \\frac12 + \\dots + \\frac{1}{2026}$, donc\n$$x = \\frac{1}{1 + \\frac12 + \\frac13 + \\dots + \\frac{1}{2026}},$$\nquel que soit l’ordre des étapes.\n\nb) La somme des inverses vaut $1 + \\frac12 + \\frac13 + \\frac16 = 2$ : le dernier nombre est forcément $\\frac12$. **On ne peut pas finir avec 1.**",
+      "grading": "invariant trouvé et justifié : 4 pts ; expression du dernier nombre : 1 pt ; b) : 2 pts.",
+      "themeId": "cB5xlayaorXEhFX1BVMk"
+    },
+    {
+      "title": "Parallèle par le centre du cercle inscrit",
+      "statement": "Dans un triangle $ABC$, on note $I$ le centre du cercle inscrit. La parallèle à $(BC)$ passant par $I$ coupe $[AB]$ en $D$ et $[AC]$ en $E$. Montrer que $DE = DB + EC$.",
+      "hints": [
+        "$(BI)$ est la bissectrice de $\\widehat B$ : compare $\\widehat{DBI}$ et $\\widehat{IBC}$.",
+        "$(DE) \\parallel (BC)$ : compare $\\widehat{DIB}$ et $\\widehat{IBC}$ (angles alternes-internes)."
+      ],
+      "solution": "$(BI)$ est la bissectrice de $\\widehat B$, donc $\\widehat{DBI} = \\widehat{IBC}$. Les droites $(DE)$ et $(BC)$ sont parallèles et coupées par $(BI)$ : $\\widehat{DIB} = \\widehat{IBC}$ (alternes-internes). Ainsi $\\widehat{DBI} = \\widehat{DIB}$ : le triangle $DBI$ est isocèle en $D$, et $DB = DI$.\n\nDe même, $(CI)$ est la bissectrice de $\\widehat C$ et $\\widehat{EIC} = \\widehat{ICB} = \\widehat{ECI}$ : $EC = EI$.\n\nComme $I$ est sur le segment $[DE]$ : $DE = DI + IE = DB + EC$.",
+      "grading": "triangle DBI isocèle : 3 pts ; triangle ECI isocèle : 2 pts ; conclusion : 2 pts.",
+      "themeId": ""
+    }
+  ]
+}

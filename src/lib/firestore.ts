@@ -29,6 +29,7 @@ import type {
   Exercise,
   MediaFile,
   OlympiadExercise,
+  OlympiadMockTest,
   OlympiadTheme,
   Resource,
   Subject,
@@ -53,7 +54,7 @@ import {
   getAcademicLevels,
   matchesFiliere,
 } from '../data/academicConfig';
-import { sortOlympiadThemes } from '../data/olympiadConfig';
+import { OLYMPIAD_LEVELS, sortOlympiadThemes } from '../data/olympiadConfig';
 
 export enum OperationType {
   DELETE = 'delete',
@@ -768,6 +769,7 @@ export const examService = {
 
 export const OLYMPIAD_THEMES_COLLECTION = 'olympiadThemes';
 export const OLYMPIAD_EXERCISES_COLLECTION = 'olympiadExercises';
+export const OLYMPIAD_MOCK_TESTS_COLLECTION = 'olympiadMockTests';
 
 export const olympiadService = {
   async getThemes(filters?: { includeDrafts?: boolean; levelId?: string }) {
@@ -833,6 +835,30 @@ export const olympiadService = {
 
   async deleteExercise(id: string) {
     return deleteCollectionDocument(OLYMPIAD_EXERCISES_COLLECTION, id);
+  },
+
+  async getMockTests(filters?: { includeDrafts?: boolean }) {
+    const constraints: QueryConstraint[] = [];
+    if (!filters?.includeDrafts) {
+      constraints.push(where('status', '==', 'published'));
+    }
+    const tests = (await listCollection<OlympiadMockTest>(OLYMPIAD_MOCK_TESTS_COLLECTION, undefined, constraints)) || [];
+    const levelOrder = (levelId: string) => OLYMPIAD_LEVELS.findIndex((level) => level.id === levelId);
+    return tests
+      .filter((test) => filters?.includeDrafts || test.status === 'published')
+      .sort((left, right) => levelOrder(left.levelId) - levelOrder(right.levelId) || (left.number || 0) - (right.number || 0));
+  },
+
+  async getMockTest(id: string) {
+    return getCollectionDocument<OlympiadMockTest>(OLYMPIAD_MOCK_TESTS_COLLECTION, id);
+  },
+
+  async saveMockTest(id: string | null, data: Omit<OlympiadMockTest, 'id'>) {
+    return saveCollectionDocument(OLYMPIAD_MOCK_TESTS_COLLECTION, id, data);
+  },
+
+  async deleteMockTest(id: string) {
+    return deleteCollectionDocument(OLYMPIAD_MOCK_TESTS_COLLECTION, id);
   },
 };
 

@@ -181,6 +181,23 @@ service cloud.firestore {
         && safeUrl(d, 'sourceUrl');
     }
 
+    function validOlympiadMockTest() {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'id','levelId','number','title','competition','format','durationMin','pointsPerExercise',
+          'instructions','exercises','status','createdAt','updatedAt'
+        ])
+        && isOlympiadLevel(d.levelId)
+        && d.number is int && d.number >= 1
+        && str(d.title, 300)
+        && str(d.format, 500)
+        && d.durationMin is int && d.durationMin >= 1 && d.durationMin <= 600
+        && d.pointsPerExercise is int && d.pointsPerExercise >= 1 && d.pointsPerExercise <= 20
+        && d.exercises is list && d.exercises.size() >= 1 && d.exercises.size() <= 8
+        && isValidStatus(d.status)
+        && optionalStr(d, 'instructions', 5000);
+    }
+
     // ---------- Contenu pedagogique ----------
     //
     // NOTE (audit E-02) : la contrainte `request.query.limit <= 100` sur `allow list` n'est
@@ -228,6 +245,13 @@ service cloud.firestore {
       allow get:            if isPublished() || isAdmin();
       allow list:           if isAdmin() || isPublished();
       allow create, update: if isAdmin() && validOlympiadExercise();
+      allow delete:         if isAdmin();
+    }
+
+    match /olympiadMockTests/{testId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validOlympiadMockTest();
       allow delete:         if isAdmin();
     }
 
