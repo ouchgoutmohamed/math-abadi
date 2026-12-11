@@ -1,5 +1,6 @@
 // Génère les fiches méthode (.tex autonomes), les compile avec xelatex et copie .tex + .pdf
-// dans public/olympiades/fiches/ du site. Usage : node build-fiches.mjs <racine du site>
+// dans public/olympiades/fiches/ du site. Usage : node build-fiches.mjs <racine du site> [slug …]
+// (sans slug : toutes les fiches ; avec des slugs : seulement celles-là).
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -70,8 +71,9 @@ ${list(f.signals)}
 `;
 }
 
+const only = process.argv.slice(3);
 const report = [];
-for (const f of fiches) {
+for (const f of fiches.filter((item) => !only.length || only.includes(item.slug))) {
   const source = tex(f);
   if (source.includes('${')) throw new Error(`Interpolation oubliée dans ${f.slug}`);
   const file = `fiche-methode-${f.slug}`;

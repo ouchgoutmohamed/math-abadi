@@ -1,0 +1,70 @@
+% Fiche méthode — Identités remarquables et factorisations astucieuses (niveau Bêta). Abdellah El Abbadi, https://www.abdellahabadi.com/olympiades/beta/algebre/identites-remarquables-et-factorisations-astucieuses
+% Compilation : xelatex (le titre arabe utilise la police Arial ; changer \arabicfont si besoin).
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.6cm,bottom=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[french]{babel}
+\usepackage[hidelinks]{hyperref}
+\TeXXeTstate=1
+\newfontfamily\arabicfont[Script=Arabic]{Arial}
+\newcommand{\ar}[1]{{\NoAutoSpacing\arabicfont\beginR #1\endR}}
+\definecolor{niveau}{HTML}{2563EB}
+\newcommand{\rubrique}[1]{\par\medskip{\large\bfseries\color{niveau}#1}\par\smallskip}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\scriptsize\color{gray}Abadi Maths — Olympiades · \href{https://www.abdellahabadi.com/olympiades/beta/algebre/identites-remarquables-et-factorisations-astucieuses}{abdellahabadi.com/olympiades/beta/algebre/identites-remarquables-et-factorisations-astucieuses}}
+\begin{document}
+\begin{tcolorbox}[colback=niveau,colframe=niveau,coltext=white,arc=3mm,boxsep=2mm]
+{\small OLYMPIADES · Niveau Bêta (3AC, TC) · Algèbre}\par\smallskip
+{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\LARGE\bfseries Fiche méthode — Identités remarquables et factorisations astucieuses\par}
+\hfill{\large \ar{المتطابقات الهامة والتعميل الذكي}}
+\end{tcolorbox}
+
+\rubrique{1. L’idée}
+\begin{tcolorbox}[colback=niveau!6,colframe=niveau!50,arc=2mm]
+\begin{itemize}[nosep]
+\item $(a + b)^2 = a^2 + 2ab + b^2$ \qquad $(a - b)^2 = a^2 - 2ab + b^2$ \qquad $a^2 - b^2 = (a - b)(a + b)$
+\item $(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$ \qquad $a^3 - b^3 = (a - b)(a^2 + ab + b^2)$
+\item Avec $s = a + b$ et $p = ab$ : $a^2 + b^2 = s^2 - 2p$ et $a^3 + b^3 = s^3 - 3ps$.
+\end{itemize}
+Elles s'utilisent \textbf{dans les deux sens} : développer, mais surtout \textbf{factoriser}.
+\end{tcolorbox}
+
+\rubrique{2. La méthode}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Reconnaître la forme} : un carré parfait ($a^2 \pm 2ab + b^2$) ou une différence de deux carrés, éventuellement après avoir écrit $9x^2 = (3x)^2$.
+  \item \textbf{Factoriser pour résoudre} : passer tout d'un côté, factoriser, puis « un produit est nul si l'un des facteurs est nul ».
+  \item \textbf{Compléter le carré} pour un minimum : $x^2 + bx + c = \left(x + \frac b2\right)^2 + \left(c - \frac{b^2}{4}\right)$.
+  \item \textbf{Factoriser pour montrer qu'un nombre n'est pas premier} : l'écrire comme différence de deux carrés.
+\end{enumerate}
+
+\rubrique{3. Exemples résolus}
+\noindent\textbf{Exemple 1 — Calcul.} Calculer $1001^2 - 999^2$.\par
+\noindent\textit{Solution.} $(1001 - 999)(1001 + 999) = 2 \times 2000 = 4000$.\par\medskip
+\noindent\textbf{Exemple 2 — Résoudre.} Résoudre $x^2 = 6x - 9$.\par
+\noindent\textit{Solution.} $x^2 - 6x + 9 = 0 \iff (x - 3)^2 = 0 \iff x = 3$.\par\medskip
+\noindent\textbf{Exemple 3 — Minimum.} Trouver le minimum de $x^2 + 8x + 20$.\par
+\noindent\textit{Solution.} $(x + 4)^2 + 4 \ge 4$, avec égalité pour $x = -4$ : le minimum vaut $4$.\par\medskip
+\noindent\textbf{Exemple 4 — Pas premier.} Montrer que $2^8 - 1$ n'est pas premier.\par
+\noindent\textit{Solution.} $2^8 - 1 = (2^4 - 1)(2^4 + 1) = 15 \times 17 = 255$.\par\medskip
+
+\rubrique{4. Pièges à éviter}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item $(a + b)^2 \neq a^2 + b^2$ : ne pas oublier le double produit $2ab$.
+  \item $a^2 + b^2$ ne se factorise pas comme $a^2 - b^2$ (pas de factorisation réelle de $x^2 + 4$).
+  \item Un produit est nul si l'un \emph{ou} l'autre facteur est nul ; garder toutes les solutions.
+\end{itemize}
+
+\rubrique{5. Quand y penser ?}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item des nombres proches d'un nombre rond ($99 \times 101$, $1001^2$)
+  \item une expression du second degré à résoudre ou à minimiser
+  \item « montrer que … n'est pas premier »
+\end{itemize}
+\end{document}

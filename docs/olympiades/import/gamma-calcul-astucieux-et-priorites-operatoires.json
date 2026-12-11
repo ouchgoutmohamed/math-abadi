@@ -1,0 +1,525 @@
+{
+  "theme": {
+    "title": "Calcul astucieux et priorités opératoires",
+    "titleAr": "الحساب الذكي وأولويات العمليات",
+    "levelId": "gamma",
+    "domain": "algebre",
+    "order": 1,
+    "stars": 1,
+    "sessions": 2,
+    "keywords": [
+      "priorités",
+      "distributivité",
+      "regroupement",
+      "factorisation",
+      "calcul mental",
+      "sommes"
+    ],
+    "competitions": [
+      "mmc-junior",
+      "ministere-regional"
+    ],
+    "summary": "Avant de calculer, on observe : regrouper, factoriser, utiliser la distributivité. Les priorités disent dans quel ordre calculer."
+  },
+  "exercises": [
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Les priorités",
+      "statement": "Calculer $A = 2 + 3 \\times 4 - 6 \\div 2$.",
+      "hints": [
+        "Multiplications et divisions d’abord, puis additions et soustractions."
+      ],
+      "solution": "$3 \\times 4 = 12$ et $6 \\div 2 = 3$, donc $A = 2 + 12 - 3 = 11$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Regrouper",
+      "statement": "Calculer $25 \\times 17 \\times 4$ de tête.",
+      "hints": [
+        "On peut changer l’ordre des facteurs : que vaut $25 \\times 4$ ?"
+      ],
+      "solution": "$25 \\times 17 \\times 4 = (25 \\times 4) \\times 17 = 100 \\times 17 = 1700$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "Distributivité",
+      "statement": "Calculer astucieusement $37 \\times 101$.",
+      "hints": [
+        "$101 = 100 + 1$."
+      ],
+      "solution": "$37 \\times 101 = 37 \\times 100 + 37 \\times 1 = 3700 + 37 = 3737$."
+    },
+    {
+      "seriesType": "bon-depart",
+      "stars": 1,
+      "title": "La somme de Gauss",
+      "statement": "Calculer $1 + 2 + 3 + \\dots + 100$.",
+      "hints": [
+        "Associe le premier et le dernier terme, le deuxième et l’avant-dernier…"
+      ],
+      "solution": "On forme les paires $1 + 100$, $2 + 99$, …, $50 + 51$ : $50$ paires de somme $101$. Le total vaut $50 \\times 101 = 5050$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Calculer $99 \\times 7$.",
+      "hints": [],
+      "solution": "$100 \\times 7 - 7 = 693$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Calculer $(2 + 3) \\times 4 - 2^2$.",
+      "hints": [],
+      "solution": "$5 \\times 4 - 4 = 16$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Calculer $125 \\times 8$.",
+      "hints": [],
+      "solution": "$1000$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Calculer $48 + 39 + 52 + 61$.",
+      "hints": [],
+      "solution": "$(48 + 52) + (39 + 61) = 200$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Calculer $1 - 2 + 3 - 4 + 5 - 6$.",
+      "hints": [],
+      "solution": "Trois paires valant $-1$ : $-3$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Calculer $2^5$.",
+      "hints": [],
+      "solution": "$32$."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Vrai ou faux : $10 - 4 - 3 = 10 - (4 - 3)$.",
+      "hints": [],
+      "solution": "Faux : $10 - 4 - 3 = 3$ alors que $10 - (4 - 3) = 9$. On calcule de gauche à droite."
+    },
+    {
+      "seriesType": "ardoise",
+      "stars": 1,
+      "durationMin": 1,
+      "statement": "Calculer $0{,}25 \\times 36$.",
+      "hints": [],
+      "solution": "Le quart de $36$ : $9$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Deux carrés voisins",
+      "statement": "Calculer $2026^2 - 2025^2$ sans calculer les carrés.",
+      "hints": [
+        "Écris $2026 = 2025 + 1$ et développe $2026 \\times 2026$."
+      ],
+      "solution": "$2026^2 = (2025 + 1)(2025 + 1) = 2025^2 + 2025 + 2025 + 1$. Donc $2026^2 - 2025^2 = 2 \\times 2025 + 1 = 4051$ (c’est aussi $2026 + 2025$)."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Somme des impairs",
+      "statement": "Calculer $1 + 3 + 5 + \\dots + 99$.",
+      "hints": [
+        "Combien y a-t-il de termes ? Associe-les deux par deux comme Gauss."
+      ],
+      "solution": "Il y a $50$ nombres impairs de $1$ à $99$. On forme $25$ paires $1 + 99$, $3 + 97$, …, $49 + 51$, chacune de somme $100$ : le total vaut $2500$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Fractions qui s’emboîtent",
+      "statement": "Calculer $\\left(1 - \\dfrac12\\right)\\left(1 - \\dfrac13\\right)\\left(1 - \\dfrac14\\right)\\cdots\\left(1 - \\dfrac{1}{10}\\right)$.",
+      "hints": [
+        "Calcule chaque parenthèse : $1 - \\frac12 = \\frac12$, $1 - \\frac13 = \\frac23$…"
+      ],
+      "solution": "Le produit vaut $\\dfrac12 \\times \\dfrac23 \\times \\dfrac34 \\times \\cdots \\times \\dfrac{9}{10}$. Chaque numérateur se simplifie avec le dénominateur précédent : il reste $\\dfrac{1}{10}$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 2,
+      "title": "Le bon facteur commun",
+      "statement": "a) Calculer $17 \\times 23 + 17 \\times 77$.\n\nb) Calculer $2026 \\times 2024 - 2025 \\times 2023$.",
+      "hints": [
+        "a) Factorise par $17$.",
+        "b) Pose $a = 2025$ et écris chaque nombre avec $a$."
+      ],
+      "solution": "a) $17 \\times (23 + 77) = 17 \\times 100 = 1700$.\n\nb) Avec $a = 2025$ : $(a + 1)(a - 1) - a(a - 2) = (a^2 - 1) - (a^2 - 2a) = 2a - 1 = 4049$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Somme alternée",
+      "statement": "Calculer $100 - 99 + 98 - 97 + \\dots + 2 - 1$.",
+      "hints": [
+        "Regroupe les termes deux par deux."
+      ],
+      "solution": "On regroupe $(100 - 99) + (98 - 97) + \\dots + (2 - 1)$ : $50$ parenthèses valant $1$. Le résultat est $50$."
+    },
+    {
+      "seriesType": "entrainement",
+      "stars": 3,
+      "title": "Comparer sans calculer",
+      "statement": "Comparer $A = 123\\,456\\,789 \\times 123\\,456\\,789$ et $B = 123\\,456\\,788 \\times 123\\,456\\,790$.",
+      "hints": [
+        "Pose $n = 123\\,456\\,789$ et écris $B$ avec $n$."
+      ],
+      "solution": "Avec $n = 123\\,456\\,789$ : $B = (n - 1)(n + 1) = n^2 - n + n - 1 = n^2 - 1 = A - 1$. Donc $A > B$ (de $1$ exactement)."
+    },
+    {
+      "seriesType": "chasse-erreurs",
+      "stars": 2,
+      "title": "Une expression avec parenthèses",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Calculer $A = 3 + 2 \\times (8 - 3)^2 - 12 \\div 4 \\times 2$.\n\n*Solution de l’élève.*\n\n1. On calcule d’abord la parenthèse : $8 - 3 = 5$.\n2. Puis la puissance : $5^2 = 10$.\n3. On calcule $3 + 2 = 5$, puis $5 \\times 10 = 50$.\n4. Ensuite $12 \\div 4 \\times 2 = 12 \\div 8 = 1{,}5$.\n5. Donc $A = 50 - 1{,}5 = 48{,}5$.",
+      "hints": [
+        "Ligne 2 : $5^2$, c’est $5 \\times 5$.",
+        "Ligne 3 : l’addition passe-t-elle avant la multiplication ?",
+        "Ligne 4 : divisions et multiplications se font de gauche à droite."
+      ],
+      "solution": "- **Ligne 2** — $5^2 = 5 \\times 5 = 25$, pas $10$.\n- **Ligne 3** — la multiplication est prioritaire : on calcule $2 \\times 25 = 50$, et le $3$ s’ajoute à la fin.\n- **Ligne 4** — de gauche à droite : $12 \\div 4 = 3$, puis $3 \\times 2 = 6$.\n\nLa ligne 1 est juste. Bon calcul : $A = 3 + 50 - 6 = 47$.",
+      "durationMin": 15,
+      "grading": "1 point par erreur repérée, 1 point par correction juste (total 6).",
+      "commonMistakes": "Calculer de droite à gauche une suite de divisions et de multiplications."
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Une somme télescopique",
+      "statement": "Calculer $S = \\dfrac{1}{1 \\times 2} + \\dfrac{1}{2 \\times 3} + \\dfrac{1}{3 \\times 4} + \\dots + \\dfrac{1}{9 \\times 10}$.",
+      "hints": [
+        "Vérifie que $\\dfrac{1}{2 \\times 3} = \\dfrac12 - \\dfrac13$.",
+        "Plus généralement, $\\dfrac{1}{k(k+1)} = \\dfrac1k - \\dfrac{1}{k+1}$."
+      ],
+      "solution": "Chaque terme s’écrit $\\dfrac{1}{k(k+1)} = \\dfrac1k - \\dfrac{1}{k+1}$. Donc\n$$S = \\left(1 - \\frac12\\right) + \\left(\\frac12 - \\frac13\\right) + \\dots + \\left(\\frac19 - \\frac{1}{10}\\right) = 1 - \\frac{1}{10} = \\frac{9}{10}.$$",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Quatre consécutifs",
+      "statement": "a) Calculer $1 \\times 2 \\times 3 \\times 4 + 1$, puis $2 \\times 3 \\times 4 \\times 5 + 1$. Que remarques-tu ?\n\nb) Montrer que pour tout entier $n$, $n(n+1)(n+2)(n+3) + 1$ est un carré.",
+      "hints": [
+        "a) Ce sont des carrés : lesquels ?",
+        "b) Regroupe $n(n+3)$ et $(n+1)(n+2)$, puis pose $m = n^2 + 3n$."
+      ],
+      "solution": "a) $25 = 5^2$ et $121 = 11^2$.\n\nb) $n(n+3) = n^2 + 3n = m$ et $(n+1)(n+2) = n^2 + 3n + 2 = m + 2$. Donc le nombre vaut $m(m+2) + 1 = m^2 + 2m + 1 = (m + 1)^2 = (n^2 + 3n + 1)^2$. Vérification : $n = 1$ donne $5^2$, $n = 2$ donne $11^2$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "plus-loin",
+      "stars": 3,
+      "title": "Comparer des puissances",
+      "statement": "a) Comparer $2^{30}$ et $3^{20}$.\n\nb) Comparer $2^{100}$ et $10^{30}$.",
+      "hints": [
+        "a) Écris les deux nombres comme des puissances d’exposant $10$.",
+        "b) $2^{10} = 1024$."
+      ],
+      "solution": "a) $2^{30} = (2^3)^{10} = 8^{10}$ et $3^{20} = (3^2)^{10} = 9^{10}$. Comme $8 < 9$, $2^{30} < 3^{20}$.\n\nb) $2^{100} = (2^{10})^{10} = 1024^{10}$ et $10^{30} = (10^3)^{10} = 1000^{10}$. Comme $1024 > 1000$, $2^{100} > 10^{30}$.",
+      "durationMin": 25
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Deux produits qui se simplifient",
+      "statement": "a) Calculer $\\left(1 + \\dfrac11\\right)\\left(1 + \\dfrac12\\right)\\left(1 + \\dfrac13\\right)\\cdots\\left(1 + \\dfrac{1}{2025}\\right)$.\n\nb) Calculer $\\left(1 - \\dfrac{1}{2^2}\\right)\\left(1 - \\dfrac{1}{3^2}\\right)\\cdots\\left(1 - \\dfrac{1}{10^2}\\right)$.",
+      "hints": [
+        "a) $1 + \\frac1k = \\frac{k+1}{k}$.",
+        "b) $1 - \\frac{1}{k^2} = \\frac{k^2 - 1}{k^2} = \\frac{(k-1)(k+1)}{k \\times k}$.",
+        "b) Sépare en deux produits qui se simplifient chacun."
+      ],
+      "solution": "a) Le produit vaut $\\dfrac21 \\times \\dfrac32 \\times \\cdots \\times \\dfrac{2026}{2025} = 2026$.\n\nb) $1 - \\frac{1}{k^2} = \\frac{k-1}{k} \\times \\frac{k+1}{k}$. Le produit pour $k = 2, \\dots, 10$ vaut\n$$\\left(\\frac12 \\times \\frac23 \\times \\cdots \\times \\frac{9}{10}\\right) \\times \\left(\\frac32 \\times \\frac43 \\times \\cdots \\times \\frac{11}{10}\\right) = \\frac{1}{10} \\times \\frac{11}{2} = \\frac{11}{20}.$$",
+      "durationMin": 40,
+      "grading": "a) 2 pts ; b) écriture de chaque facteur : 2 pts ; séparation en deux produits : 2 pts ; résultat : 1 pt. Total 7."
+    },
+    {
+      "seriesType": "defi",
+      "stars": 4,
+      "title": "Combien de chiffres ?",
+      "statement": "a) Combien de chiffres a le nombre $2^{10} \\times 5^{13}$ ?\n\nb) Combien de chiffres a le nombre $4^{12} \\times 5^{20}$ ?",
+      "hints": [
+        "Fais apparaître des $10 = 2 \\times 5$.",
+        "a) $2^{10} \\times 5^{13} = (2 \\times 5)^{10} \\times 5^3$."
+      ],
+      "solution": "a) $2^{10} \\times 5^{13} = 10^{10} \\times 5^3 = 125 \\times 10^{10}$ : c’est $125$ suivi de $10$ zéros, soit $13$ chiffres.\n\nb) $4^{12} = 2^{24}$, donc $4^{12} \\times 5^{20} = 2^4 \\times 10^{20} = 16 \\times 10^{20}$ : $16$ suivi de $20$ zéros, soit $22$ chiffres.",
+      "durationMin": 40,
+      "grading": "a) 3 pts ; b) écriture 4^12 = 2^24 : 1 pt ; regroupement : 2 pts ; réponse : 1 pt. Total 7."
+    }
+  ],
+  "quizzes": [
+    {
+      "title": "Calcul astucieux — Je vérifie la méthode",
+      "mode": "revision",
+      "lesson": "Calcul astucieux et priorités opératoires",
+      "level": "Olympiades — Gamma (1AC, 2AC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "Dans $2 + 3 \\times 4$, on calcule d’abord :",
+          "choices": [
+            "$3 \\times 4$",
+            "$2 + 3$",
+            "de gauche à droite sans exception",
+            "le plus grand nombre"
+          ],
+          "explanation": "La multiplication est prioritaire sur l’addition.",
+          "topic": "Priorités",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "$12 \\div 4 \\times 3$ vaut :",
+          "choices": [
+            "$9$",
+            "$1$",
+            "$36$",
+            "$4$"
+          ],
+          "explanation": "De gauche à droite : $12 \\div 4 = 3$, puis $3 \\times 3 = 9$.",
+          "topic": "Priorités",
+          "difficulty": 1
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$k \\times (a + b) = k \\times a + k \\times b$.",
+          "answer": true,
+          "explanation": "C’est la distributivité.",
+          "topic": "Distributivité",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour calculer $25 \\times 37 \\times 4$, le plus astucieux est de calculer d’abord :",
+          "choices": [
+            "$25 \\times 4$",
+            "$25 \\times 37$",
+            "$37 \\times 4$",
+            "aucune différence"
+          ],
+          "explanation": "$25 \\times 4 = 100$.",
+          "topic": "Regroupement",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "$1 + 2 + \\dots + n$ vaut :",
+          "choices": [
+            "$\\dfrac{n(n+1)}{2}$",
+            "$n^2$",
+            "$\\dfrac{n^2}{2}$",
+            "$n(n+1)$"
+          ],
+          "explanation": "On forme des paires de même somme $n + 1$.",
+          "topic": "Sommes",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$(a + 1)(a - 1) = a^2 - 1$.",
+          "answer": true,
+          "explanation": "En développant : $a^2 - a + a - 1$.",
+          "topic": "Développement",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "$2^3 \\times 2^4$ vaut :",
+          "choices": [
+            "$2^7$",
+            "$2^{12}$",
+            "$4^7$",
+            "$2^1$"
+          ],
+          "explanation": "On additionne les exposants.",
+          "topic": "Puissances",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "Pour comparer $2^{30}$ et $3^{20}$, on les écrit :",
+          "choices": [
+            "$8^{10}$ et $9^{10}$",
+            "$6^{50}$ et $6^{50}$",
+            "$2^{10}$ et $3^{10}$",
+            "$30^2$ et $20^3$"
+          ],
+          "explanation": "Même exposant $10$ : on compare les bases.",
+          "topic": "Puissances",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$\\dfrac{1}{k(k+1)} = \\dfrac1k - \\dfrac{1}{k+1}$.",
+          "answer": true,
+          "explanation": "$\\frac1k - \\frac{1}{k+1} = \\frac{k+1-k}{k(k+1)}$.",
+          "topic": "Télescopage",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "Avant de calculer un grand calcul, le premier réflexe est de :",
+          "choices": [
+            "chercher une structure (paires, facteur commun, écriture astucieuse)",
+            "poser toutes les opérations",
+            "arrondir",
+            "calculer de droite à gauche"
+          ],
+          "explanation": "Observer avant de calculer.",
+          "topic": "Méthode",
+          "difficulty": 1
+        }
+      ]
+    },
+    {
+      "title": "Calcul astucieux — Je m’entraîne",
+      "mode": "exercices",
+      "lesson": "Calcul astucieux et priorités opératoires",
+      "level": "Olympiades — Gamma (1AC, 2AC)",
+      "questions": [
+        {
+          "type": "qcm4",
+          "question": "$7 + 3 \\times (5 - 2)^2$ vaut :",
+          "choices": [
+            "$34$",
+            "$90$",
+            "$43$",
+            "$16$"
+          ],
+          "explanation": "$7 + 3 \\times 9 = 34$.",
+          "topic": "Priorités",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "$98 \\times 5$ vaut :",
+          "choices": [
+            "$490$",
+            "$500$",
+            "$480$",
+            "$495$"
+          ],
+          "explanation": "$100 \\times 5 - 2 \\times 5$.",
+          "topic": "Calcul mental",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "$1 + 2 + \\dots + 20$ vaut :",
+          "choices": [
+            "$210$",
+            "$200$",
+            "$220$",
+            "$400$"
+          ],
+          "explanation": "$\\frac{20 \\times 21}{2}$.",
+          "topic": "Sommes",
+          "difficulty": 1
+        },
+        {
+          "type": "qcm4",
+          "question": "$2025^2 - 2024^2$ vaut :",
+          "choices": [
+            "$4049$",
+            "$1$",
+            "$2025$",
+            "$4050$"
+          ],
+          "explanation": "$2025 + 2024$.",
+          "topic": "Carrés",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "$1 - 2 + 3 - 4 + \\dots + 99 - 100$ vaut :",
+          "choices": [
+            "$-50$",
+            "$50$",
+            "$0$",
+            "$-100$"
+          ],
+          "explanation": "$50$ paires valant $-1$.",
+          "topic": "Sommes",
+          "difficulty": 2
+        },
+        {
+          "type": "vrai_faux",
+          "question": "$46 \\times 54 = 50^2 - 4^2$.",
+          "answer": true,
+          "explanation": "$(50 - 4)(50 + 4)$.",
+          "topic": "Développement",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "$\\dfrac12 \\times \\dfrac23 \\times \\dfrac34 \\times \\dfrac45$ vaut :",
+          "choices": [
+            "$\\dfrac15$",
+            "$\\dfrac{1}{120}$",
+            "$\\dfrac45$",
+            "$1$"
+          ],
+          "explanation": "Les facteurs se simplifient en chaîne.",
+          "topic": "Fractions",
+          "difficulty": 2
+        },
+        {
+          "type": "qcm4",
+          "question": "$2^{10} \\times 5^{10}$ s’écrit avec combien de chiffres ?",
+          "choices": [
+            "$11$",
+            "$10$",
+            "$20$",
+            "$21$"
+          ],
+          "explanation": "$10^{10}$ : un $1$ et dix zéros.",
+          "topic": "Puissances",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm2",
+          "question": "Lequel est le plus grand : $3^{20}$ ou $2^{30}$ ?",
+          "choices": [
+            "$3^{20}$",
+            "$2^{30}$"
+          ],
+          "explanation": "$9^{10} > 8^{10}$.",
+          "topic": "Puissances",
+          "difficulty": 3
+        },
+        {
+          "type": "qcm4",
+          "question": "$1 + 3 + 5 + \\dots + 19$ vaut :",
+          "choices": [
+            "$100$",
+            "$90$",
+            "$110$",
+            "$190$"
+          ],
+          "explanation": "Dix impairs : $10^2 = 100$.",
+          "topic": "Sommes",
+          "difficulty": 2
+        }
+      ]
+    }
+  ]
+}

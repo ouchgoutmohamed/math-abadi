@@ -1,0 +1,72 @@
+% Fiche méthode — Calcul astucieux et priorités opératoires (niveau Gamma). Abdellah El Abbadi, https://www.abdellahabadi.com/olympiades/gamma/algebre/calcul-astucieux-et-priorites-operatoires
+% Compilation : xelatex (le titre arabe utilise la police Arial ; changer \arabicfont si besoin).
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.6cm,bottom=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[french]{babel}
+\usepackage[hidelinks]{hyperref}
+\TeXXeTstate=1
+\newfontfamily\arabicfont[Script=Arabic]{Arial}
+\newcommand{\ar}[1]{{\NoAutoSpacing\arabicfont\beginR #1\endR}}
+\definecolor{niveau}{HTML}{059669}
+\newcommand{\rubrique}[1]{\par\medskip{\large\bfseries\color{niveau}#1}\par\smallskip}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\scriptsize\color{gray}Abadi Maths — Olympiades · \href{https://www.abdellahabadi.com/olympiades/gamma/algebre/calcul-astucieux-et-priorites-operatoires}{abdellahabadi.com/olympiades/gamma/algebre/calcul-astucieux-et-priorites-operatoires}}
+\begin{document}
+\begin{tcolorbox}[colback=niveau,colframe=niveau,coltext=white,arc=3mm,boxsep=2mm]
+{\small OLYMPIADES · Niveau Gamma (1AC, 2AC) · Algèbre}\par\smallskip
+{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\LARGE\bfseries Fiche méthode — Calcul astucieux et priorités opératoires\par}
+\hfill{\large \ar{الحساب الذكي وأولويات العمليات}}
+\end{tcolorbox}
+
+\rubrique{1. L’idée}
+\begin{tcolorbox}[colback=niveau!6,colframe=niveau!50,arc=2mm]
+\textbf{Priorités.} On calcule d'abord les parenthèses, puis les puissances, puis les multiplications et divisions (de gauche à droite), enfin les additions et soustractions (de gauche à droite).
+
+\textbf{Outils du calcul astucieux.}
+\begin{itemize}[nosep]
+\item on peut changer l'ordre et regrouper les termes d'une somme, les facteurs d'un produit : $25 \times 4 = 100$, $125 \times 8 = 1000$ ;
+\item distributivité, dans les deux sens : $k \times (a + b) = k \times a + k \times b$ ;
+\item somme de Gauss : $1 + 2 + \cdots + n = \dfrac{n(n+1)}{2}$.
+\end{itemize}
+\end{tcolorbox}
+
+\rubrique{2. La méthode}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Observer avant de calculer} : nombres proches de $10$, $100$, $1000$ ; facteur commun ; termes qui se compensent.
+  \item \textbf{Regrouper} les termes ou les facteurs qui « tombent juste » ($25$ et $4$, $48$ et $52$…).
+  \item \textbf{Décomposer} un nombre : $99 = 100 - 1$, $101 = 100 + 1$, puis distribuer.
+  \item \textbf{Nommer} un grand nombre par une lettre ($a = 2025$) quand plusieurs nombres voisins apparaissent, puis simplifier.
+\end{enumerate}
+
+\rubrique{3. Exemples résolus}
+\noindent\textbf{Exemple 1 — Regrouper.} Calculer $4 \times 37 \times 25$.\par
+\noindent\textit{Solution.} $4 \times 25 = 100$, donc le produit vaut $3700$.\par\medskip
+\noindent\textbf{Exemple 2 — Décomposer.} Calculer $48 \times 52$.\par
+\noindent\textit{Solution.} $48 \times 52 = (50 - 2)(50 + 2) = 2500 + 100 - 100 - 4 = 2496$.\par\medskip
+\noindent\textbf{Exemple 3 — Somme de Gauss.} Calculer $1 + 2 + \cdots + 50$.\par
+\noindent\textit{Solution.} $25$ paires $1 + 50$, $2 + 49$, …, de somme $51$ : $25 \times 51 = 1275$.\par\medskip
+\noindent\textbf{Exemple 4 — Nommer.} Calculer $2024 \times 2026 - 2025^2$.\par
+\noindent\textit{Solution.} Avec $a = 2025$ : $(a - 1)(a + 1) - a^2 = a^2 - 1 - a^2 = -1$.\par\medskip
+
+\rubrique{4. Pièges à éviter}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La multiplication passe avant l'addition : $2 + 3 \times 4 = 14$, pas $20$.
+  \item Divisions et multiplications enchaînées : de gauche à droite ($12 \div 4 \times 3 = 9$).
+  \item $(a + b)^2 \neq a^2 + b^2$ ; et un signe $-$ devant une parenthèse change tous les signes.
+\end{itemize}
+
+\rubrique{5. Quand y penser ?}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item des nombres proches de $100$ ou $1000$, des nombres voisins (2024, 2025, 2026)
+  \item une longue somme régulière
+  \item un produit de fractions qui « s'emboîtent »
+\end{itemize}
+\end{document}

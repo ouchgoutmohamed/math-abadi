@@ -354,4 +354,96 @@ avec égalité si et seulement si $a_1 = a_2 = \cdots = a_n$.
   ],
   signals: [r`des angles droits, des pieds de hauteurs, des tangentes`, r`montrer que des points sont alignés ou que des droites sont concourantes`, r`deux cercles qui se coupent`],
 },
+// =====================================================================
+{
+  slug: 'gamma-calcul-astucieux-et-priorites-operatoires', levelId: 'gamma', level: 'Gamma', classes: '1AC, 2AC', domain: 'Algèbre',
+  title: 'Calcul astucieux et priorités opératoires', titleAr: 'الحساب الذكي وأولويات العمليات',
+  path: '/olympiades/gamma/algebre/calcul-astucieux-et-priorites-operatoires',
+  idea: r`\textbf{Priorités.} On calcule d'abord les parenthèses, puis les puissances, puis les multiplications et divisions (de gauche à droite), enfin les additions et soustractions (de gauche à droite).
+
+\textbf{Outils du calcul astucieux.}
+\begin{itemize}[nosep]
+\item on peut changer l'ordre et regrouper les termes d'une somme, les facteurs d'un produit : $25 \times 4 = 100$, $125 \times 8 = 1000$ ;
+\item distributivité, dans les deux sens : $k \times (a + b) = k \times a + k \times b$ ;
+\item somme de Gauss : $1 + 2 + \cdots + n = \dfrac{n(n+1)}{2}$.
+\end{itemize}`,
+  method: [
+    r`\textbf{Observer avant de calculer} : nombres proches de $10$, $100$, $1000$ ; facteur commun ; termes qui se compensent.`,
+    r`\textbf{Regrouper} les termes ou les facteurs qui « tombent juste » ($25$ et $4$, $48$ et $52$…).`,
+    r`\textbf{Décomposer} un nombre : $99 = 100 - 1$, $101 = 100 + 1$, puis distribuer.`,
+    r`\textbf{Nommer} un grand nombre par une lettre ($a = 2025$) quand plusieurs nombres voisins apparaissent, puis simplifier.`,
+  ],
+  examples: [
+    { title: 'Regrouper', statement: r`Calculer $4 \times 37 \times 25$.`, solution: r`$4 \times 25 = 100$, donc le produit vaut $3700$.` },
+    { title: 'Décomposer', statement: r`Calculer $48 \times 52$.`, solution: r`$48 \times 52 = (50 - 2)(50 + 2) = 2500 + 100 - 100 - 4 = 2496$.` },
+    { title: 'Somme de Gauss', statement: r`Calculer $1 + 2 + \cdots + 50$.`, solution: r`$25$ paires $1 + 50$, $2 + 49$, …, de somme $51$ : $25 \times 51 = 1275$.` },
+    { title: 'Nommer', statement: r`Calculer $2024 \times 2026 - 2025^2$.`, solution: r`Avec $a = 2025$ : $(a - 1)(a + 1) - a^2 = a^2 - 1 - a^2 = -1$.` },
+  ],
+  pitfalls: [
+    r`La multiplication passe avant l'addition : $2 + 3 \times 4 = 14$, pas $20$.`,
+    r`Divisions et multiplications enchaînées : de gauche à droite ($12 \div 4 \times 3 = 9$).`,
+    r`$(a + b)^2 \neq a^2 + b^2$ ; et un signe $-$ devant une parenthèse change tous les signes.`,
+  ],
+  signals: [r`des nombres proches de $100$ ou $1000$, des nombres voisins (2024, 2025, 2026)`, r`une longue somme régulière`, r`un produit de fractions qui « s'emboîtent »`],
+},
+// =====================================================================
+{
+  slug: 'beta-identites-remarquables-et-factorisations-astucieuses', levelId: 'beta', level: 'Bêta', classes: '3AC, TC', domain: 'Algèbre',
+  title: 'Identités remarquables et factorisations astucieuses', titleAr: 'المتطابقات الهامة والتعميل الذكي',
+  path: '/olympiades/beta/algebre/identites-remarquables-et-factorisations-astucieuses',
+  idea: r`\begin{itemize}[nosep]
+\item $(a + b)^2 = a^2 + 2ab + b^2$ \qquad $(a - b)^2 = a^2 - 2ab + b^2$ \qquad $a^2 - b^2 = (a - b)(a + b)$
+\item $(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$ \qquad $a^3 - b^3 = (a - b)(a^2 + ab + b^2)$
+\item Avec $s = a + b$ et $p = ab$ : $a^2 + b^2 = s^2 - 2p$ et $a^3 + b^3 = s^3 - 3ps$.
+\end{itemize}
+Elles s'utilisent \textbf{dans les deux sens} : développer, mais surtout \textbf{factoriser}.`,
+  method: [
+    r`\textbf{Reconnaître la forme} : un carré parfait ($a^2 \pm 2ab + b^2$) ou une différence de deux carrés, éventuellement après avoir écrit $9x^2 = (3x)^2$.`,
+    r`\textbf{Factoriser pour résoudre} : passer tout d'un côté, factoriser, puis « un produit est nul si l'un des facteurs est nul ».`,
+    r`\textbf{Compléter le carré} pour un minimum : $x^2 + bx + c = \left(x + \frac b2\right)^2 + \left(c - \frac{b^2}{4}\right)$.`,
+    r`\textbf{Factoriser pour montrer qu'un nombre n'est pas premier} : l'écrire comme différence de deux carrés.`,
+  ],
+  examples: [
+    { title: 'Calcul', statement: r`Calculer $1001^2 - 999^2$.`, solution: r`$(1001 - 999)(1001 + 999) = 2 \times 2000 = 4000$.` },
+    { title: 'Résoudre', statement: r`Résoudre $x^2 = 6x - 9$.`, solution: r`$x^2 - 6x + 9 = 0 \iff (x - 3)^2 = 0 \iff x = 3$.` },
+    { title: 'Minimum', statement: r`Trouver le minimum de $x^2 + 8x + 20$.`, solution: r`$(x + 4)^2 + 4 \ge 4$, avec égalité pour $x = -4$ : le minimum vaut $4$.` },
+    { title: 'Pas premier', statement: r`Montrer que $2^8 - 1$ n'est pas premier.`, solution: r`$2^8 - 1 = (2^4 - 1)(2^4 + 1) = 15 \times 17 = 255$.` },
+  ],
+  pitfalls: [
+    r`$(a + b)^2 \neq a^2 + b^2$ : ne pas oublier le double produit $2ab$.`,
+    r`$a^2 + b^2$ ne se factorise pas comme $a^2 - b^2$ (pas de factorisation réelle de $x^2 + 4$).`,
+    r`Un produit est nul si l'un \emph{ou} l'autre facteur est nul ; garder toutes les solutions.`,
+  ],
+  signals: [r`des nombres proches d'un nombre rond ($99 \times 101$, $1001^2$)`, r`une expression du second degré à résoudre ou à minimiser`, r`« montrer que … n'est pas premier »`],
+},
+// =====================================================================
+{
+  slug: 'alpha-chasse-aux-angles-avancee-points-cocycliques', levelId: 'alpha', level: 'Alpha', classes: '1BAC, 2BAC', domain: 'Géométrie',
+  title: 'Chasse aux angles avancée, points cocycliques', titleAr: 'تتبع الزوايا والنقط المتداورة',
+  path: '/olympiades/alpha/geometrie/chasse-aux-angles-avancee-points-cocycliques',
+  idea: r`\begin{itemize}[nosep]
+\item \textbf{Angle inscrit} : il vaut la moitié de l'angle au centre qui intercepte le même arc ; deux angles inscrits qui interceptent le même arc (du même côté) sont égaux.
+\item \textbf{Quadrilatère inscrit} : $ABCD$ convexe est inscriptible $\iff \widehat A + \widehat C = 180^\circ$.
+\item \textbf{Angle droit} : $\widehat{ACB} = 90^\circ \iff C$ est sur le cercle de diamètre $[AB]$.
+\item \textbf{Tangente} : l'angle entre une tangente et une corde est égal à l'angle inscrit qui intercepte cette corde.
+\item \textbf{Puissance d'un point} : si deux cordes $[AB]$ et $[CD]$ se coupent en $P$, $PA \cdot PB = PC \cdot PD$.
+\end{itemize}`,
+  method: [
+    r`\textbf{Faire une figure exacte} au compas pour repérer les cercles cachés.`,
+    r`\textbf{Chercher les angles droits} : deux angles droits sur un même segment donnent un cercle (pieds des hauteurs).`,
+    r`\textbf{Passer d'un angle à l'autre} par les angles inscrits, en restant dans un même cercle à chaque étape.`,
+    r`\textbf{Conclure par un critère} (angles égaux ou supplémentaires) après avoir précisé la position des points.`,
+  ],
+  examples: [
+    { title: 'Tangente', statement: r`$ABC$ est inscrit dans un cercle et $\widehat{ACB} = 50^\circ$. Quel angle la tangente en $A$ fait-elle avec $(AB)$ ?`, solution: r`Angle tangente-corde : $50^\circ$ (du côté opposé à $C$).` },
+    { title: 'Critère puis angles égaux', statement: r`$ABCD$ est convexe avec $\widehat{DAB} = 100^\circ$, $\widehat{BCD} = 80^\circ$ et $\widehat{ABD} = 30^\circ$. Calculer $\widehat{ACD}$.`, solution: r`$100^\circ + 80^\circ = 180^\circ$ : $ABCD$ est inscriptible. Alors $\widehat{ACD} = \widehat{ABD} = 30^\circ$ (même arc $AD$).` },
+    { title: 'Hauteurs', statement: r`$E$ et $F$ sont les pieds des hauteurs issues de $B$ et $C$ dans un triangle $ABC$. Montrer que $B, C, E, F$ sont cocycliques.`, solution: r`$\widehat{BEC} = \widehat{BFC} = 90^\circ$ : $E$ et $F$ sont sur le cercle de diamètre $[BC]$.` },
+  ],
+  pitfalls: [
+    r`Confondre angle inscrit et angle au centre (le premier vaut la \emph{moitié}).`,
+    r`Dans un quadrilatère inscrit, les angles opposés sont \emph{supplémentaires}, pas égaux.`,
+    r`Un critère d'angles égaux exige que les points soient du même côté de la corde.`,
+  ],
+  signals: [r`des angles droits, des hauteurs, des tangentes`, r`un quadrilatère dont on connaît deux angles opposés`, r`montrer que deux angles sont égaux ou que des points sont sur un cercle`],
+},
 ];
