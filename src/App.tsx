@@ -38,6 +38,9 @@ const OlympiadMockTestPage = lazy(() => import('./pages/olympiades/OlympiadMockT
 const OlympiadTeachersPage = lazy(() => import('./pages/olympiades/OlympiadTeachersPage'));
 const OlympiadParentsPage = lazy(() => import('./pages/olympiades/OlympiadParentsPage'));
 const OlympiadGlossaryPage = lazy(() => import('./pages/olympiades/OlympiadGlossaryPage'));
+const OlympiadCalendarPage = lazy(() => import('./pages/olympiades/OlympiadCalendarPage'));
+const AdminCompetitionEventList = lazy(() => import('./admin/pages/Olympiades/CompetitionEventList'));
+const AdminCompetitionEventForm = lazy(() => import('./admin/pages/Olympiades/CompetitionEventForm'));
 const DevoirRoute = lazy(() => import('./pages/SlugRoutes').then((module) => ({ default: module.DevoirRoute })));
 
 // Admin Pages
@@ -133,6 +136,9 @@ const AppRoutes = () => {
               <Route path="/admin/olympiades-tests-blancs" element={<AdminOlympiadMockTestList />} />
               <Route path="/admin/olympiades-tests-blancs/new" element={<AdminOlympiadMockTestForm />} />
               <Route path="/admin/olympiades-tests-blancs/edit/:id" element={<AdminOlympiadMockTestForm />} />
+              <Route path="/admin/olympiades-calendrier" element={<AdminCompetitionEventList />} />
+              <Route path="/admin/olympiades-calendrier/new" element={<AdminCompetitionEventForm />} />
+              <Route path="/admin/olympiades-calendrier/edit/:id" element={<AdminCompetitionEventForm />} />
               <Route path="/admin/concours" element={<AdminExamList category="concours" />} />
               <Route path="/admin/concours/new" element={<AdminExamForm category="concours" />} />
               <Route path="/admin/concours/edit/:id" element={<AdminExamForm category="concours" />} />
@@ -168,6 +174,7 @@ const AppRoutes = () => {
           <Route path="/olympiades/enseignants" element={<OlympiadTeachersPage />} />
           <Route path="/olympiades/parents" element={<OlympiadParentsPage />} />
           <Route path="/olympiades/glossaire" element={<OlympiadGlossaryPage />} />
+          <Route path="/olympiades/calendrier" element={<OlympiadCalendarPage />} />
           <Route path="/olympiades/tests-blancs" element={<OlympiadMockTestsPage />} />
           <Route path="/olympiades/tests-blancs/:levelId" element={<OlympiadMockTestsPage />} />
           <Route path="/olympiades/tests-blancs/:levelId/:number" element={<OlympiadMockTestPage />} />

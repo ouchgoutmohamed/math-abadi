@@ -837,5 +837,8 @@ publiés par leur titre), `OlympiadTeachersPage`, `OlympiadParentsPage`, rendu s
 
 Glossaire : `src/data/olympiadGlossary.ts`, `OlympiadGlossaryPage`, rendu serveur `renderOlympiadGlossaryPage`.
 
-Pas encore fait (étapes suivantes) : calendrier,
+Calendrier : collection `competitionEvents` (règle Firestore à publier), `src/lib/olympiadCalendar.ts` (phases,
+prochaine échéance), page `OlympiadCalendarPage`, bandeau `NextDeadline` de l'accueil, admin « Calendrier ».
+
+Pas encore fait (étapes suivantes) :
 pages thème pré-rendues côté serveur (seul l'accueil Olympiades l'est), compteurs Firestore des indications et corrections.

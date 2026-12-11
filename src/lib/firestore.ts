@@ -24,6 +24,7 @@ import type {
   AdminAuthorization,
   AdminUser,
   Chapter,
+  CompetitionEvent,
   Course,
   Exam,
   Exercise,
@@ -770,6 +771,7 @@ export const examService = {
 export const OLYMPIAD_THEMES_COLLECTION = 'olympiadThemes';
 export const OLYMPIAD_EXERCISES_COLLECTION = 'olympiadExercises';
 export const OLYMPIAD_MOCK_TESTS_COLLECTION = 'olympiadMockTests';
+export const COMPETITION_EVENTS_COLLECTION = 'competitionEvents';
 
 export const olympiadService = {
   async getThemes(filters?: { includeDrafts?: boolean; levelId?: string }) {
@@ -859,6 +861,29 @@ export const olympiadService = {
 
   async deleteMockTest(id: string) {
     return deleteCollectionDocument(OLYMPIAD_MOCK_TESTS_COLLECTION, id);
+  },
+
+  async getEvents(filters?: { includeDrafts?: boolean }) {
+    const constraints: QueryConstraint[] = [];
+    if (!filters?.includeDrafts) {
+      constraints.push(where('status', '==', 'published'));
+    }
+    const events = (await listCollection<CompetitionEvent>(COMPETITION_EVENTS_COLLECTION, undefined, constraints)) || [];
+    return events
+      .filter((event) => filters?.includeDrafts || event.status === 'published')
+      .sort((left, right) => (left.examDate || '').localeCompare(right.examDate || ''));
+  },
+
+  async getEvent(id: string) {
+    return getCollectionDocument<CompetitionEvent>(COMPETITION_EVENTS_COLLECTION, id);
+  },
+
+  async saveEvent(id: string | null, data: Omit<CompetitionEvent, 'id'>) {
+    return saveCollectionDocument(COMPETITION_EVENTS_COLLECTION, id, data);
+  },
+
+  async deleteEvent(id: string) {
+    return deleteCollectionDocument(COMPETITION_EVENTS_COLLECTION, id);
   },
 };
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { OlympiadExercise, OlympiadMockTest, OlympiadTheme, Resource } from '../../admin/types';
+import type { CompetitionEvent, OlympiadExercise, OlympiadMockTest, OlympiadTheme, Resource } from '../../admin/types';
 import { findOlympiadTheme, OLYMPIAD_CYCLE_ID } from '../../data/olympiadConfig';
 import { olympiadService, resourceService } from '../../lib/firestore';
 import { cachedRead } from '../../lib/publicCache';
@@ -113,6 +113,30 @@ export function useMockTests() {
       .then(([tests, themes]) => !cancelled && setState({ status: 'ready', tests, themes }))
       .catch((error) => {
         console.error('Unable to load olympiad mock tests:', error);
+        if (!cancelled) setState({ status: 'error' });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return state;
+}
+
+/** Échéances publiées des compétitions, en mémoire 5 minutes. */
+export function loadCompetitionEvents() {
+  return cachedRead('olymp:events:all', () => olympiadService.getEvents());
+}
+
+export function useCompetitionEvents() {
+  const [state, setState] = useState<Loadable<{ events: CompetitionEvent[] }>>({ status: 'loading' });
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCompetitionEvents()
+      .then((events) => !cancelled && setState({ status: 'ready', events }))
+      .catch((error) => {
+        console.error('Unable to load competition events:', error);
         if (!cancelled) setState({ status: 'error' });
       });
     return () => {

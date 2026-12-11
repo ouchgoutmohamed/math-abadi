@@ -6,7 +6,7 @@
  * - Anciennes adresses (/curriculum/…/course/ID, /curriculum/lycee/tc, /exercises/ID) : redirection 301.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Course, Exam, ExamCategory, Exercise, OlympiadTheme, Resource } from '../src/admin/types';
+import type { CompetitionEvent, Course, Exam, ExamCategory, Exercise, OlympiadTheme, Resource } from '../src/admin/types';
 import { devoirPath, findBySlug, lessonPath, levelPath, parseSectionSlug } from '../src/lib/seoRoutes';
 import { getAcademicFilieres, getAcademicLevel } from '../src/data/academicConfig';
 import { getPublished, queryPublished } from './firestoreRest';
@@ -15,6 +15,7 @@ import {
   renderDevoirPage,
   renderExamsPage,
   renderLessonPage,
+  renderOlympiadCalendarPage,
   renderOlympiadGlossaryPage,
   renderOlympiadHomePage,
   renderOlympiadParentsPage,
@@ -70,6 +71,10 @@ export async function resolvePage(path: string, query: URLSearchParams): Promise
   if (path === '/olympiades/enseignants') {
     const themes = await queryPublished<OlympiadTheme>('olympiadThemes');
     return { kind: 'page', rendered: renderOlympiadTeachersPage(themes) };
+  }
+  if (path === '/olympiades/calendrier') {
+    const events = await queryPublished<CompetitionEvent>('competitionEvents').catch(() => []);
+    return { kind: 'page', rendered: renderOlympiadCalendarPage(events) };
   }
   if (path === '/olympiades/glossaire') {
     const themes = await queryPublished<OlympiadTheme>('olympiadThemes');

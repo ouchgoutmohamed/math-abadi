@@ -7,7 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { OlympiadExercise, OlympiadTheme, Resource } from '@/src/admin/types';
 
 const services = vi.hoisted(() => ({
-  olympiadService: { getThemes: vi.fn(), getExercises: vi.fn() },
+  olympiadService: { getThemes: vi.fn(), getExercises: vi.fn(), getEvents: vi.fn().mockResolvedValue([]) },
   resourceService: { getResources: vi.fn() },
 }));
 

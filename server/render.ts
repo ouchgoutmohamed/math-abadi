@@ -3,7 +3,7 @@
  * (title, description, canonical, Open Graph, JSON-LD) et contenu visible de la leçon, du devoir
  * ou du niveau. React remplace ensuite ce contenu par la page interactive habituelle.
  */
-import type { Course, DocumentCategory, Exam, ExamCategory, Exercise, OlympiadTheme, Resource } from '../src/admin/types';
+import type { CompetitionEvent, Course, DocumentCategory, Exam, ExamCategory, Exercise, OlympiadTheme, Resource } from '../src/admin/types';
 import { DOCUMENT_CATEGORY_OPTIONS } from '../src/admin/types';
 import { BRAND_LOGO_URL, BRAND_NAME, SITE_URL } from '../src/lib/brand';
 import { getDevoirDocuments, groupDevoirVariants } from '../src/lib/devoirDocuments';
@@ -48,6 +48,7 @@ import {
   findPlanTheme,
   numberedPlan,
 } from '../src/data/olympiadGuides';
+import { EVENT_PHASE_LABELS, OLYMPIAD_CALENDAR_PATH, eventPhase, formatDateFr, formatDateRange, sortCalendar, todayIso } from '../src/lib/olympiadCalendar';
 import { GLOSSARY_ENTRIES, OLYMPIAD_GLOSSARY_PATH, glossaryAnchor, glossaryThemes } from '../src/data/olympiadGlossary';
 
 /** Auteur des contenus (schema.org). */
@@ -507,6 +508,31 @@ export function renderOlympiadGlossaryPage(themes: OlympiadTheme[]): RenderedPag
         breadcrumbHtml(crumbs),
         `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">Glossaire</h1><p class="text-text-secondary">${escapeHtml(description)}</p></header>`,
         `<dl class="space-y-4">${entries}</dl>`,
+      ].join('')
+    ),
+  };
+}
+
+/** /olympiades/calendrier : échéances à venir puis passées, avec les liens officiels. */
+export function renderOlympiadCalendarPage(events: CompetitionEvent[], today = todayIso()): RenderedPage {
+  const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Olympiades', path: OLYMPIADS_PATH }, { name: 'Calendrier', path: OLYMPIAD_CALENDAR_PATH }];
+  const { upcoming, past } = sortCalendar(events, today);
+  const item = (event: CompetitionEvent) => {
+    const registration = event.registrationEnd ? ` · inscriptions jusqu’au ${escapeHtml(formatDateFr(event.registrationEnd))}` : '';
+    const link = event.officialUrl ? ` · <a href="${escapeHtml(event.officialUrl)}" rel="noopener" class="text-primary underline">site officiel</a>` : '';
+    const levels = event.levels.map((levelId) => getOlympiadLevel(levelId)?.name || levelId).join(', ');
+    return `<li><strong>${escapeHtml(OLYMPIAD_COMPETITIONS[event.competition])} – ${escapeHtml(event.title)}</strong> (${escapeHtml(levels)}) : ${escapeHtml(formatDateRange(event.examDate, event.examEndDate))}${event.location ? ` · ${escapeHtml(event.location)}` : ''}${registration} · ${escapeHtml(EVENT_PHASE_LABELS[eventPhase(event, today)])}${link}</li>`;
+  };
+  const description = 'Dates des olympiades de mathématiques : inscriptions, épreuves, lieux et liens officiels, du collège à l’université (MMC, olympiades nationales, PAMO, IMO, IMC).';
+
+  return {
+    meta: { title: fullTitle('Calendrier des olympiades de mathématiques'), description: truncateDescription(description), path: OLYMPIAD_CALENDAR_PATH, jsonLd: [breadcrumbJsonLd(crumbs)] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">Calendrier</h1><p class="text-text-secondary">${escapeHtml(description)}</p></header>`,
+        `<section><h2 class="text-2xl font-bold">À venir</h2>${upcoming.length ? `<ul class="list-disc pl-6">${upcoming.map(item).join('')}</ul>` : '<p>Les dates de la prochaine édition seront publiées dès qu’elles seront connues.</p>'}</section>`,
+        past.length ? `<section><h2 class="text-2xl font-bold">Passé</h2><ul class="list-disc pl-6">${past.map(item).join('')}</ul></section>` : '',
       ].join('')
     ),
   };

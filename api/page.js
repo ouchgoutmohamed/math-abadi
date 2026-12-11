@@ -819,6 +819,56 @@ function numberedPlan(levelId) {
   }));
 }
 
+// src/lib/olympiadCalendar.ts
+var OLYMPIAD_CALENDAR_PATH = "/olympiades/calendrier";
+var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+function isIsoDate(value) {
+  if (!value || !ISO_DATE.test(value)) return false;
+  const date = /* @__PURE__ */ new Date(`${value}T12:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+function todayIso(now = /* @__PURE__ */ new Date()) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+function formatDateFr(value, withYear = true) {
+  if (!isIsoDate(value)) return "";
+  return (/* @__PURE__ */ new Date(`${value}T12:00:00Z`)).toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    ...withYear ? { year: "numeric" } : {},
+    timeZone: "UTC"
+  });
+}
+function formatDateRange(start, end) {
+  if (!isIsoDate(end) || end === start) return formatDateFr(start);
+  const sameYear = start?.slice(0, 4) === end.slice(0, 4);
+  return `${formatDateFr(start, !sameYear)} au ${formatDateFr(end)}`;
+}
+function eventPhase(event, today = todayIso()) {
+  const lastDay = isIsoDate(event.examEndDate) ? event.examEndDate : event.examDate;
+  if (lastDay < today) return "passe";
+  if (event.examDate <= today) return "en-cours";
+  if (isIsoDate(event.registrationStart) && today < event.registrationStart) return "inscriptions-a-venir";
+  if (isIsoDate(event.registrationEnd) && today <= event.registrationEnd && (!isIsoDate(event.registrationStart) || event.registrationStart <= today)) {
+    return "inscriptions-ouvertes";
+  }
+  return "epreuve-a-venir";
+}
+var EVENT_PHASE_LABELS = {
+  "inscriptions-a-venir": "Inscriptions bient\xF4t",
+  "inscriptions-ouvertes": "Inscriptions ouvertes",
+  "epreuve-a-venir": "\xC0 venir",
+  "en-cours": "En cours",
+  passe: "Pass\xE9"
+};
+function sortCalendar(events, today = todayIso()) {
+  const lastDay = (event) => isIsoDate(event.examEndDate) ? event.examEndDate : event.examDate;
+  const upcoming = events.filter((event) => lastDay(event) >= today).sort((left, right) => left.examDate.localeCompare(right.examDate));
+  const past = events.filter((event) => lastDay(event) < today).sort((left, right) => right.examDate.localeCompare(left.examDate));
+  return { upcoming, past };
+}
+
 // src/data/olympiadGlossary.ts
 var OLYMPIAD_GLOSSARY_PATH = "/olympiades/glossaire";
 var th = (levelId, domain, title) => ({ levelId, domain, title });
@@ -1330,6 +1380,28 @@ function renderOlympiadGlossaryPage(themes) {
     )
   };
 }
+function renderOlympiadCalendarPage(events, today = todayIso()) {
+  const crumbs = [{ name: "Accueil", path: "/" }, { name: "Olympiades", path: OLYMPIADS_PATH }, { name: "Calendrier", path: OLYMPIAD_CALENDAR_PATH }];
+  const { upcoming, past } = sortCalendar(events, today);
+  const item = (event) => {
+    const registration = event.registrationEnd ? ` \xB7 inscriptions jusqu\u2019au ${escapeHtml(formatDateFr(event.registrationEnd))}` : "";
+    const link = event.officialUrl ? ` \xB7 <a href="${escapeHtml(event.officialUrl)}" rel="noopener" class="text-primary underline">site officiel</a>` : "";
+    const levels = event.levels.map((levelId) => getOlympiadLevel(levelId)?.name || levelId).join(", ");
+    return `<li><strong>${escapeHtml(OLYMPIAD_COMPETITIONS[event.competition])} \u2013 ${escapeHtml(event.title)}</strong> (${escapeHtml(levels)}) : ${escapeHtml(formatDateRange(event.examDate, event.examEndDate))}${event.location ? ` \xB7 ${escapeHtml(event.location)}` : ""}${registration} \xB7 ${escapeHtml(EVENT_PHASE_LABELS[eventPhase(event, today)])}${link}</li>`;
+  };
+  const description = "Dates des olympiades de math\xE9matiques : inscriptions, \xE9preuves, lieux et liens officiels, du coll\xE8ge \xE0 l\u2019universit\xE9 (MMC, olympiades nationales, PAMO, IMO, IMC).";
+  return {
+    meta: { title: fullTitle("Calendrier des olympiades de math\xE9matiques"), description: truncateDescription(description), path: OLYMPIAD_CALENDAR_PATH, jsonLd: [breadcrumbJsonLd(crumbs)] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">Calendrier</h1><p class="text-text-secondary">${escapeHtml(description)}</p></header>`,
+        `<section><h2 class="text-2xl font-bold">\xC0 venir</h2>${upcoming.length ? `<ul class="list-disc pl-6">${upcoming.map(item).join("")}</ul>` : "<p>Les dates de la prochaine \xE9dition seront publi\xE9es d\xE8s qu\u2019elles seront connues.</p>"}</section>`,
+        past.length ? `<section><h2 class="text-2xl font-bold">Pass\xE9</h2><ul class="list-disc pl-6">${past.map(item).join("")}</ul></section>` : ""
+      ].join("")
+    )
+  };
+}
 function upsertMeta(html, pattern, tag) {
   return pattern.test(html) ? html.replace(pattern, tag) : html.replace("</head>", `    ${tag}
   </head>`);
@@ -1399,6 +1471,10 @@ async function resolvePage(path, query) {
   if (path === "/olympiades/enseignants") {
     const themes = await queryPublished("olympiadThemes");
     return { kind: "page", rendered: renderOlympiadTeachersPage(themes) };
+  }
+  if (path === "/olympiades/calendrier") {
+    const events = await queryPublished("competitionEvents").catch(() => []);
+    return { kind: "page", rendered: renderOlympiadCalendarPage(events) };
   }
   if (path === "/olympiades/glossaire") {
     const themes = await queryPublished("olympiadThemes");

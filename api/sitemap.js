@@ -482,6 +482,9 @@ var ENTRIES = [
 ];
 var GLOSSARY_ENTRIES = [...ENTRIES].sort((left, right) => left.term.localeCompare(right.term, "fr"));
 
+// src/lib/olympiadCalendar.ts
+var OLYMPIAD_CALENDAR_PATH = "/olympiades/calendrier";
+
 // src/data/olympiadGuides.ts
 var OLYMPIAD_TEACHERS_PATH = "/olympiades/enseignants";
 var OLYMPIAD_PARENTS_PATH = "/olympiades/parents";
@@ -612,6 +615,7 @@ function buildSitemapEntries(courses, exercises, exams, olympiadThemes = [], moc
   entries.push({ path: OLYMPIAD_TEACHERS_PATH, priority: "0.6", changefreq: "monthly" });
   entries.push({ path: OLYMPIAD_PARENTS_PATH, priority: "0.6", changefreq: "monthly" });
   entries.push({ path: OLYMPIAD_GLOSSARY_PATH, priority: "0.6", changefreq: "monthly" });
+  entries.push({ path: OLYMPIAD_CALENDAR_PATH, priority: "0.7", changefreq: "weekly" });
   if (mockTests.length) {
     entries.push({ path: OLYMPIAD_MOCK_TESTS_PATH, priority: "0.7", changefreq: "monthly", lastmod: latest(mockTests.map((item) => item.updateTime)) });
     for (const test of mockTests) {

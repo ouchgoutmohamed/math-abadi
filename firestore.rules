@@ -181,6 +181,527 @@ service cloud.firestore {
         && safeUrl(d, 'sourceUrl');
     }
 
+    function optionalDate(data, field) {
+      return !(field in data) || data[field] == '' || (data[field] is string && data[field].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'id','levelId','number','title','competition','format','durationMin','pointsPerExercise',
+          'instructions','exercises','status','createdAt','updatedAt'
+        ])
+        && isOlympiadLevel(d.levelId)
+        && d.number is int && d.number >= 1
+        && str(d.title, 300)
+        && str(d.format, 500)
+        && d.durationMin is int && d.durationMin >= 1 && d.durationMin <= 600
+        && d.pointsPerExercise is int && d.pointsPerExercise >= 1 && d.pointsPerExercise <= 20
+        && d.exercises is list && d.exercises.size() >= 1 && d.exercises.size() <= 8
+        && isValidStatus(d.status)
+        && optionalStr(d, 'instructions', 5000);
+    }
+
+    // ---------- Contenu pedagogique ----------
+    //
+    // NOTE (audit E-02) : la contrainte `request.query.limit <= 100` sur `allow list` n'est
+    // PAS activee ici. Elle exige que toutes les requetes du client passent un limit()
+    // explicite. Activez-la dans un second temps, apres avoir verifie en production que le
+    // correctif applicatif (limit() dans listCollection) est bien deploye. Sinon toutes les
+    // pages publiques cassent d'un coup.
+
+    match /courses/{courseId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validCourse();
+      allow delete:         if isAdmin();
+    }
+
+    match /resources/{resourceId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validAttachment();
+      allow delete:         if isAdmin();
+    }
+
+    match /exercises/{exerciseId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validAttachment();
+      allow delete:         if isAdmin();
+    }
+
+    match /exams/{examId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validAttachment();
+      allow delete:         if isAdmin();
+    }
+
+    match /olympiadThemes/{themeId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validOlympiadTheme();
+      allow delete:         if isAdmin();
+    }
+
+    match /olympiadExercises/{exerciseId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validOlympiadExercise();
+      allow delete:         if isAdmin();
+    }
+
+    match /competitionEvents/{eventId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validCompetitionEvent();
+      allow delete:         if isAdmin();
+    }
+
+    match /olympiadMockTests/{testId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validOlympiadMockTest();
+      allow delete:         if isAdmin();
+    }
+
+    match /chapters/{chapterId} {
+      allow get:    if resource.data.isActive == true || isAdmin();
+      allow list:   if isAdmin() || resource.data.isActive == true;
+      allow create, update: if isAdmin()
+        && str(request.resource.data.title, 300)
+        && request.resource.data.cycleId is string
+        && request.resource.data.levelId is string;
+      allow delete: if isAdmin();
+    }
+
+    match /subjects/{subjectId} {
+      allow read:           if isAdmin();
+      allow create, update: if isAdmin() && str(request.resource.data.name, 200);
+      allow delete:         if isAdmin();
+    }
+
+    match /media/{mediaId} {
+      allow read:           if isAdmin();
+      allow create, update: if isAdmin() && str(request.resource.data.name, 500);
+      allow delete:         if isAdmin();
+    }
+
+    // ---------- Parametres du site (lus publiquement : nom, logo, reseaux sociaux) ----------
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+            'siteName','tagline','seoDescription','contactEmail',
+            'youtubeUrl','instagramUrl','facebookUrl','twitterUrl',
+            'primaryColor','secondaryColor','accentColor',
+            'logoUrl','logoPath','updatedAt'
+          ])
+        && optionalStr(request.resource.data, 'siteName', 200)
+        && optionalStr(request.resource.data, 'tagline', 500)
+        && optionalStr(request.resource.data, 'seoDescription', 2000)
+        && safeUrl(request.resource.data, 'youtubeUrl')
+        && safeUrl(request.resource.data, 'instagramUrl')
+        && safeUrl(request.resource.data, 'facebookUrl')
+        && safeUrl(request.resource.data, 'twitterUrl')
+        && safeUrl(request.resource.data, 'logoUrl');
+    }
+
+    // ---------- Autorisations administrateur (source de verite) ----------
+
+    match /adminAuthorizations/{email} {
+      // Un utilisateur doit pouvoir verifier sa PROPRE autorisation (necessaire a la
+      // connexion), mais seuls les administrateurs peuvent lister l'ensemble.
+      allow get:  if isAdmin() || (hasVerifiedEmail() && emailKey() == email);
+      allow list: if isAdmin();
+
+      allow create, update: if isAdmin()
+        && email == email.lower()
+        && request.resource.data.keys().hasOnly(['email','isActive','createdByUid','createdAt','updatedAt'])
+        && request.resource.data.email == email
+        && request.resource.data.isActive is bool;
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Profils utilisateurs (MIROIR D'AFFICHAGE UNIQUEMENT) ----------
+    //
+    // IMPORTANT : users/{uid}.role n'autorise plus rien. Ce champ ne sert qu'a l'affichage
+    // dans /admin/users. Un utilisateur ne peut jamais s'auto-promouvoir.
+
+    match /users/{uid} {
+      allow get:  if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+            'uid','email','displayName','role','createdAt','lastLoginAt','updatedAt'
+          ])
+        && request.resource.data.uid == uid
+        && request.resource.data.role in ['user','admin']
+        // Un role 'admin' n'est acceptable que si l'autorisation email existe deja.
+        && (request.resource.data.role == 'user' || isAdmin())
+        && optionalStr(request.resource.data, 'displayName', 200);
+
+      allow update: if isAdmin()
+        || (
+          isSignedIn()
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly([
+              'uid','email','displayName','role','createdAt','lastLoginAt','updatedAt'
+            ])
+          && (
+            // role inchange
+            (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)
+            // promotion : uniquement si l'autorisation email est active
+            || (request.resource.data.role == 'admin' && isAdmin())
+            // auto-retrogradation : toujours permise, aucun gain de privilege possible.
+            // Indispensable pour qu'un ex-admin revoque puisse remettre son miroir a jour.
+            || (request.resource.data.role == 'user')
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Journal d'audit inalterable (audit F-03) ----------
+
+    match /auditLogs/{logId} {
+      allow read:   if isAdmin();
+      allow create: if isAdmin() && request.resource.data.actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ---------- Statistiques anonymes (compteurs) ----------
+    //
+    // Un document par compteur : { period, kind, courseId, [resourceId, format | score, total], count }.
+    // kind : visit (visite de lecon), preview (apercu PDF/Word), download (telechargement), quiz.
+    // Aucune donnee personnelle (ni nom, ni adresse IP, ni identifiant de visiteur).
+    // - Un visiteur peut seulement CREER un compteur a 1 ou AJOUTER +1 a un compteur existant.
+    // - L'identifiant du document est entierement determine par son contenu : un compteur ne
+    //   peut donc pas etre detourne vers d'autres valeurs.
+    // - Seul l'administrateur peut lire (ou supprimer) les statistiques.
+
+    function statId(value) {
+      return value is string && value.matches('^[A-Za-z0-9_-]{1,64}$');
+    }
+
+    function validNewStatCounter(counterId) {
+      let d = request.resource.data;
+      let base = d.period + '__' + d.kind + '__' + d.courseId;
+      return d.count == 1
+        && d.period is string
+        && (d.period == 'all' || d.period.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$'))
+        && statId(d.courseId)
+        // Une lecon, ou un theme d'olympiades (memes compteurs).
+        && (exists(/databases/$(database)/documents/courses/$(d.courseId))
+          || exists(/databases/$(database)/documents/olympiadThemes/$(d.courseId)))
+        && (
+          (d.kind == 'visit'
+            && d.keys().hasOnly(['period', 'kind', 'courseId', 'count'])
+            && counterId == base)
+          || (d.kind == 'preview'
+            && d.keys().hasOnly(['period', 'kind', 'courseId', 'resourceId', 'format', 'count'])
+            && statId(d.resourceId)
+            && d.format in ['pdf', 'word']
+            && counterId == base + '__' + d.resourceId + '__' + d.format)
+          || (d.kind == 'download'
+            && d.keys().hasOnly(['period', 'kind', 'courseId', 'resourceId', 'format', 'count'])
+            && statId(d.resourceId)
+            && d.format in ['pdf', 'word', 'latex']
+            && counterId == base + '__' + d.resourceId + '__' + d.format)
+          || (d.kind == 'quiz'
+            && d.keys().hasOnly(['period', 'kind', 'courseId', 'resourceId', 'score', 'total', 'count'])
+            && statId(d.resourceId)
+            && d.score is int && d.total is int
+            && d.total > 0 && d.total <= 200 && d.score >= 0 && d.score <= d.total
+            && counterId == base + '__' + d.resourceId + '__' + string(d.score) + '-' + string(d.total))
+        );
+    }
+
+    match /statCounters/{counterId} {
+      allow read:   if isAdmin();
+      allow create: if validNewStatCounter(counterId);
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+                    && request.resource.data.count == resource.data.count + 1;
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Refus explicite par defaut ----------
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+));
+    }
+
+    function validCompetitionEvent() {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'id','competition','title','levels','registrationStart','registrationEnd','examDate','examEndDate',
+          'location','officialUrl','notes','verifiedAt','status','createdAt','updatedAt'
+        ])
+        && d.competition in ['mmc-junior', 'mmc-senior', 'ministere-regional', 'ministere-national', 'pamo', 'amo', 'ofm', 'imo', 'imc']
+        && str(d.title, 300)
+        && d.levels is list && d.levels.size() >= 1 && d.levels.size() <= 5
+        && d.examDate is string && d.examDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'id','levelId','number','title','competition','format','durationMin','pointsPerExercise',
+          'instructions','exercises','status','createdAt','updatedAt'
+        ])
+        && isOlympiadLevel(d.levelId)
+        && d.number is int && d.number >= 1
+        && str(d.title, 300)
+        && str(d.format, 500)
+        && d.durationMin is int && d.durationMin >= 1 && d.durationMin <= 600
+        && d.pointsPerExercise is int && d.pointsPerExercise >= 1 && d.pointsPerExercise <= 20
+        && d.exercises is list && d.exercises.size() >= 1 && d.exercises.size() <= 8
+        && isValidStatus(d.status)
+        && optionalStr(d, 'instructions', 5000);
+    }
+
+    // ---------- Contenu pedagogique ----------
+    //
+    // NOTE (audit E-02) : la contrainte `request.query.limit <= 100` sur `allow list` n'est
+    // PAS activee ici. Elle exige que toutes les requetes du client passent un limit()
+    // explicite. Activez-la dans un second temps, apres avoir verifie en production que le
+    // correctif applicatif (limit() dans listCollection) est bien deploye. Sinon toutes les
+    // pages publiques cassent d'un coup.
+
+    match /courses/{courseId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validCourse();
+      allow delete:         if isAdmin();
+    }
+
+    match /resources/{resourceId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validAttachment();
+      allow delete:         if isAdmin();
+    }
+
+    match /exercises/{exerciseId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validAttachment();
+      allow delete:         if isAdmin();
+    }
+
+    match /exams/{examId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validAttachment();
+      allow delete:         if isAdmin();
+    }
+
+    match /olympiadThemes/{themeId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validOlympiadTheme();
+      allow delete:         if isAdmin();
+    }
+
+    match /olympiadExercises/{exerciseId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validOlympiadExercise();
+      allow delete:         if isAdmin();
+    }
+
+    match /olympiadMockTests/{testId} {
+      allow get:            if isPublished() || isAdmin();
+      allow list:           if isAdmin() || isPublished();
+      allow create, update: if isAdmin() && validOlympiadMockTest();
+      allow delete:         if isAdmin();
+    }
+
+    match /chapters/{chapterId} {
+      allow get:    if resource.data.isActive == true || isAdmin();
+      allow list:   if isAdmin() || resource.data.isActive == true;
+      allow create, update: if isAdmin()
+        && str(request.resource.data.title, 300)
+        && request.resource.data.cycleId is string
+        && request.resource.data.levelId is string;
+      allow delete: if isAdmin();
+    }
+
+    match /subjects/{subjectId} {
+      allow read:           if isAdmin();
+      allow create, update: if isAdmin() && str(request.resource.data.name, 200);
+      allow delete:         if isAdmin();
+    }
+
+    match /media/{mediaId} {
+      allow read:           if isAdmin();
+      allow create, update: if isAdmin() && str(request.resource.data.name, 500);
+      allow delete:         if isAdmin();
+    }
+
+    // ---------- Parametres du site (lus publiquement : nom, logo, reseaux sociaux) ----------
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+            'siteName','tagline','seoDescription','contactEmail',
+            'youtubeUrl','instagramUrl','facebookUrl','twitterUrl',
+            'primaryColor','secondaryColor','accentColor',
+            'logoUrl','logoPath','updatedAt'
+          ])
+        && optionalStr(request.resource.data, 'siteName', 200)
+        && optionalStr(request.resource.data, 'tagline', 500)
+        && optionalStr(request.resource.data, 'seoDescription', 2000)
+        && safeUrl(request.resource.data, 'youtubeUrl')
+        && safeUrl(request.resource.data, 'instagramUrl')
+        && safeUrl(request.resource.data, 'facebookUrl')
+        && safeUrl(request.resource.data, 'twitterUrl')
+        && safeUrl(request.resource.data, 'logoUrl');
+    }
+
+    // ---------- Autorisations administrateur (source de verite) ----------
+
+    match /adminAuthorizations/{email} {
+      // Un utilisateur doit pouvoir verifier sa PROPRE autorisation (necessaire a la
+      // connexion), mais seuls les administrateurs peuvent lister l'ensemble.
+      allow get:  if isAdmin() || (hasVerifiedEmail() && emailKey() == email);
+      allow list: if isAdmin();
+
+      allow create, update: if isAdmin()
+        && email == email.lower()
+        && request.resource.data.keys().hasOnly(['email','isActive','createdByUid','createdAt','updatedAt'])
+        && request.resource.data.email == email
+        && request.resource.data.isActive is bool;
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Profils utilisateurs (MIROIR D'AFFICHAGE UNIQUEMENT) ----------
+    //
+    // IMPORTANT : users/{uid}.role n'autorise plus rien. Ce champ ne sert qu'a l'affichage
+    // dans /admin/users. Un utilisateur ne peut jamais s'auto-promouvoir.
+
+    match /users/{uid} {
+      allow get:  if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+            'uid','email','displayName','role','createdAt','lastLoginAt','updatedAt'
+          ])
+        && request.resource.data.uid == uid
+        && request.resource.data.role in ['user','admin']
+        // Un role 'admin' n'est acceptable que si l'autorisation email existe deja.
+        && (request.resource.data.role == 'user' || isAdmin())
+        && optionalStr(request.resource.data, 'displayName', 200);
+
+      allow update: if isAdmin()
+        || (
+          isSignedIn()
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly([
+              'uid','email','displayName','role','createdAt','lastLoginAt','updatedAt'
+            ])
+          && (
+            // role inchange
+            (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)
+            // promotion : uniquement si l'autorisation email est active
+            || (request.resource.data.role == 'admin' && isAdmin())
+            // auto-retrogradation : toujours permise, aucun gain de privilege possible.
+            // Indispensable pour qu'un ex-admin revoque puisse remettre son miroir a jour.
+            || (request.resource.data.role == 'user')
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Journal d'audit inalterable (audit F-03) ----------
+
+    match /auditLogs/{logId} {
+      allow read:   if isAdmin();
+      allow create: if isAdmin() && request.resource.data.actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ---------- Statistiques anonymes (compteurs) ----------
+    //
+    // Un document par compteur : { period, kind, courseId, [resourceId, format | score, total], count }.
+    // kind : visit (visite de lecon), preview (apercu PDF/Word), download (telechargement), quiz.
+    // Aucune donnee personnelle (ni nom, ni adresse IP, ni identifiant de visiteur).
+    // - Un visiteur peut seulement CREER un compteur a 1 ou AJOUTER +1 a un compteur existant.
+    // - L'identifiant du document est entierement determine par son contenu : un compteur ne
+    //   peut donc pas etre detourne vers d'autres valeurs.
+    // - Seul l'administrateur peut lire (ou supprimer) les statistiques.
+
+    function statId(value) {
+      return value is string && value.matches('^[A-Za-z0-9_-]{1,64}$');
+    }
+
+    function validNewStatCounter(counterId) {
+      let d = request.resource.data;
+      let base = d.period + '__' + d.kind + '__' + d.courseId;
+      return d.count == 1
+        && d.period is string
+        && (d.period == 'all' || d.period.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$'))
+        && statId(d.courseId)
+        // Une lecon, ou un theme d'olympiades (memes compteurs).
+        && (exists(/databases/$(database)/documents/courses/$(d.courseId))
+          || exists(/databases/$(database)/documents/olympiadThemes/$(d.courseId)))
+        && (
+          (d.kind == 'visit'
+            && d.keys().hasOnly(['period', 'kind', 'courseId', 'count'])
+            && counterId == base)
+          || (d.kind == 'preview'
+            && d.keys().hasOnly(['period', 'kind', 'courseId', 'resourceId', 'format', 'count'])
+            && statId(d.resourceId)
+            && d.format in ['pdf', 'word']
+            && counterId == base + '__' + d.resourceId + '__' + d.format)
+          || (d.kind == 'download'
+            && d.keys().hasOnly(['period', 'kind', 'courseId', 'resourceId', 'format', 'count'])
+            && statId(d.resourceId)
+            && d.format in ['pdf', 'word', 'latex']
+            && counterId == base + '__' + d.resourceId + '__' + d.format)
+          || (d.kind == 'quiz'
+            && d.keys().hasOnly(['period', 'kind', 'courseId', 'resourceId', 'score', 'total', 'count'])
+            && statId(d.resourceId)
+            && d.score is int && d.total is int
+            && d.total > 0 && d.total <= 200 && d.score >= 0 && d.score <= d.total
+            && counterId == base + '__' + d.resourceId + '__' + string(d.score) + '-' + string(d.total))
+        );
+    }
+
+    match /statCounters/{counterId} {
+      allow read:   if isAdmin();
+      allow create: if validNewStatCounter(counterId);
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+                    && request.resource.data.count == resource.data.count + 1;
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Refus explicite par defaut ----------
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+        && optionalDate(d, 'examEndDate')
+        && optionalDate(d, 'registrationStart')
+        && optionalDate(d, 'registrationEnd')
+        && optionalDate(d, 'verifiedAt')
+        && optionalStr(d, 'location', 300)
+        && optionalStr(d, 'notes', 2000)
+        && safeUrl(d, 'officialUrl')
+        && isValidStatus(d.status);
+    }
+
     function validOlympiadMockTest() {
       let d = request.resource.data;
       return d.keys().hasOnly([

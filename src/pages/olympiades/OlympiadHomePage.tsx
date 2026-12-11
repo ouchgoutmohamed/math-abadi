@@ -16,6 +16,7 @@ import {
   type StartClass,
   type StartExperience,
 } from '../../data/olympiadConfig';
+import { NextDeadline } from '../../components/olympiades/NextDeadline';
 import { OLYMPIAD_GLOSSARY_PATH } from '../../data/olympiadGlossary';
 import { OLYMPIAD_PARENTS_PATH, OLYMPIAD_TEACHERS_PATH } from '../../data/olympiadGuides';
 import { useDoneThemes } from '../../lib/olympiadProgress';
@@ -122,6 +123,8 @@ const OlympiadHomePage = () => {
           thème, une fiche méthode et des exercices avec indications et corrections.
         </p>
       </header>
+
+      <NextDeadline />
 
       <section aria-labelledby="levels-title" className="space-y-4">
         <h2 id="levels-title" className="sr-only">Les niveaux</h2>

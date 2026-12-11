@@ -200,6 +200,28 @@ export interface OlympiadMockTest extends BaseEntity {
   status: PublishStatus;
 }
 
+/**
+ * Échéance d'une compétition (`competitionEvents`) : inscriptions et épreuve.
+ * Dates au format AAAA-MM-JJ ; à vérifier chaque année sur le site officiel.
+ */
+export interface CompetitionEvent extends BaseEntity {
+  competition: OlympiadCompetition;
+  /** « Épreuve régionale », « Finale nationale »… */
+  title: string;
+  levels: OlympiadLevelId[];
+  registrationStart?: string;
+  registrationEnd?: string;
+  examDate: string;
+  /** Dernier jour, pour une épreuve sur plusieurs jours. */
+  examEndDate?: string;
+  location?: string;
+  officialUrl?: string;
+  notes?: string;
+  /** Date de la dernière vérification des informations. */
+  verifiedAt?: string;
+  status: PublishStatus;
+}
+
 export type DocumentCategory =
   | 'cours'
   | 'resume'
