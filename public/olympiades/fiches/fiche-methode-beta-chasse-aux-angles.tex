@@ -10,6 +10,8 @@
 \usepackage{fancyhdr}
 \usepackage[french]{babel}
 \usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\definecolor{figink}{HTML}{1F2937}\definecolor{figblue}{HTML}{2563EB}\definecolor{figorange}{HTML}{EA580C}\definecolor{figgray}{HTML}{9CA3AF}
 \TeXXeTstate=1
 \newfontfamily\arabicfont[Script=Arabic]{Arial}
 \newcommand{\ar}[1]{{\NoAutoSpacing\arabicfont\beginR #1\endR}}
@@ -50,6 +52,24 @@ On calcule les angles de la figure de proche en proche, avec une boîte à outil
 \noindent\textit{Solution.} Chaque angle vaut $\frac{3 \times 180^\circ}{5} = 108^\circ$. Le triangle $ABC$ est isocèle en $B$ : $\widehat{BAC} = \frac{180 - 108}{2} = 36^\circ$ ; de même $\widehat{EAD} = 36^\circ$. Donc $\widehat{CAD} = 108 - 36 - 36 = 36^\circ$.\par\medskip
 \noindent\textbf{Exemple 2 — Médiane d’un triangle rectangle.} $ABC$ est rectangle en $A$ et $M$ est le milieu de $[BC]$. Montrer que $\widehat{MAB} = \widehat{B}$.\par
 \noindent\textit{Solution.} $A$ est sur le cercle de diamètre $[BC]$, de centre $M$ : $MA = MB$. Le triangle $MAB$ est isocèle en $M$, donc $\widehat{MAB} = \widehat{MBA} = \widehat B$.\par\medskip
+\begin{center}
+\begin{tikzpicture}[scale=0.62,line cap=round,line join=round,semithick]
+\draw[figink] (1.167,1.942) -- (0.000,0.000) -- (4.400,0.000) -- cycle;
+\draw[figblue] (1.167,1.942) -- (2.200,0.000);
+\draw[figink,thin] (1.798,1.032) -- (1.569,0.910);
+\draw[figink,thin] (1.100,-0.130) -- (1.100,0.130);
+\draw[figink,thin] (3.300,-0.130) -- (3.300,0.130);
+\fill[figink] (1.167,1.942) circle (1.6pt);
+\node[figink] at (1.112,2.258) {$A$};
+\fill[figink] (0.000,0.000) circle (1.6pt);
+\node[figink] at (-0.226,-0.226) {$B$};
+\fill[figink] (4.400,0.000) circle (1.6pt);
+\node[figink] at (4.626,-0.226) {$C$};
+\fill[figink] (2.200,0.000) circle (1.6pt);
+\node[figink] at (2.200,-0.320) {$M$};
+\end{tikzpicture}
+
+\end{center}
 
 \rubrique{4. Pièges à éviter}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]

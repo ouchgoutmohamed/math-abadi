@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 167" width="280" height="167" role="img" aria-label="Ligne brisée ABC entre deux droites parallèles" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Ligne brisée ABC entre deux droites parallèles</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<line x1="6.3" y1="29.0" x2="245.7" y2="29.0" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="6.3" y1="138.2" x2="245.7" y2="138.2" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="48.3" y1="29.0" x2="153.3" y2="87.8" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="153.3" y1="87.8" x2="60.9" y2="138.2" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="264.6" y="29.0" font-size="15" fill="#1f2937" text-anchor="middle" dominant-baseline="central">(d)</text>
+<text x="264.6" y="138.2" font-size="15" fill="#1f2937" text-anchor="middle" dominant-baseline="central">(d′)</text>
+<path d="M 69.3 29.0 A 21.0 21.0 0 0 1 66.6 39.2" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 81.9 138.2 A 21.0 21.0 0 0 0 79.3 128.1" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 86.1 138.2 A 25.2 25.2 0 0 0 83.0 126.1" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 136.8 78.5 A 18.9 18.9 0 0 0 136.7 96.8" stroke="#2563eb" stroke-width="1.3" fill="none"/>
+<circle cx="48.3" cy="29.0" r="2.6" fill="#1f2937"/>
+<text x="48.3" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="153.3" cy="87.8" r="2.6" fill="#1f2937"/>
+<text x="166.7" y="87.8" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="60.9" cy="138.2" r="2.6" fill="#1f2937"/>
+<text x="60.9" y="151.6" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+<circle cx="220.5" cy="29.0" r="2.6" fill="#1f2937"/>
+<text x="220.5" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">x</text>
+<circle cx="220.5" cy="138.2" r="2.6" fill="#1f2937"/>
+<text x="220.5" y="151.6" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">y</text>
+</svg>

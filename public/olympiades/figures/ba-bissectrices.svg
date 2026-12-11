@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 184" width="260" height="184" role="img" aria-label="Bissectrices de B et C qui se coupent en I" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Bissectrices de B et C qui se coupent en I</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="92.2,29.0 25.0,159.2 235.0,159.2" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="25.0" y1="159.2" x2="106.7" y2="109.4" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="235.0" y1="159.2" x2="106.7" y2="109.4" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 54.4 159.2 A 29.4 29.4 0 0 0 50.2 143.9" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 53.7 141.7 A 33.6 33.6 0 0 0 40.5 129.3" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 207.6 148.6 A 29.4 29.4 0 0 0 205.6 159.2" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 203.7 147.0 A 33.6 33.6 0 0 0 201.4 159.2" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 210.2 136.5 A 33.6 33.6 0 0 0 203.7 147.0" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 207.1 133.7 A 37.8 37.8 0 0 0 199.8 145.5" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<circle cx="92.2" cy="29.0" r="2.6" fill="#1f2937"/>
+<text x="92.2" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="25.0" cy="159.2" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="168.7" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="235.0" cy="159.2" r="2.6" fill="#1f2937"/>
+<text x="244.5" y="168.7" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+<circle cx="106.7" cy="109.4" r="2.6" fill="#1f2937"/>
+<text x="106.7" y="96.0" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">I</text>
+</svg>

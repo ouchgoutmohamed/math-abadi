@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 333 219" width="333" height="219" role="img" aria-label="Tangente en A qui coupe (BC) en T" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Tangente en A qui coupe (BC) en T</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="228.2" cy="92.9" r="86.6" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="161.5,37.7 178.3,163.7 304.3,134.3" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="28.2" y1="198.7" x2="304.3" y2="134.3" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="28.2" y1="198.7" x2="161.5" y2="37.7" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="161.5" cy="37.7" r="2.6" fill="#1f2937"/>
+<text x="156.9" y="25.1" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="178.3" cy="163.7" r="2.6" fill="#1f2937"/>
+<text x="178.3" y="177.1" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="304.3" cy="134.3" r="2.6" fill="#1f2937"/>
+<text x="317.7" y="134.3" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+<circle cx="28.2" cy="198.7" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="203.3" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">T</text>
+</svg>

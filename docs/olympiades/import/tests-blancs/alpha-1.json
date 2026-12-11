@@ -45,7 +45,7 @@
     },
     {
       "title": "Parallèle par le centre du cercle inscrit",
-      "statement": "Dans un triangle $ABC$, on note $I$ le centre du cercle inscrit. La parallèle à $(BC)$ passant par $I$ coupe $[AB]$ en $D$ et $[AC]$ en $E$. Montrer que $DE = DB + EC$.",
+      "statement": "Dans un triangle $ABC$, on note $I$ le centre du cercle inscrit. La parallèle à $(BC)$ passant par $I$ coupe $[AB]$ en $D$ et $[AC]$ en $E$. Montrer que $DE = DB + EC$.\n\n![Parallèle à (BC) passant par le centre I du cercle inscrit](/olympiades/figures/tb-alpha-incentre.svg)",
       "hints": [
         "$(BI)$ est la bissectrice de $\\widehat B$ : compare $\\widehat{DBI}$ et $\\widehat{IBC}$.",
         "$(DE) \\parallel (BC)$ : compare $\\widehat{DIB}$ et $\\widehat{IBC}$ (angles alternes-internes)."

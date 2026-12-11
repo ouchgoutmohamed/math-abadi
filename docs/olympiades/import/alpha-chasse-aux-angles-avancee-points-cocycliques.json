@@ -26,7 +26,7 @@
       "seriesType": "bon-depart",
       "stars": 1,
       "title": "Angle au centre",
-      "statement": "$A$, $B$, $C$ sont sur un cercle de centre $O$, avec $\\widehat{AOB} = 100^\\circ$ et $C$ sur le grand arc $AB$. Calculer $\\widehat{ACB}$.",
+      "statement": "$A$, $B$, $C$ sont sur un cercle de centre $O$, avec $\\widehat{AOB} = 100^\\circ$ et $C$ sur le grand arc $AB$. Calculer $\\widehat{ACB}$.\n\n![Angle au centre AOB et angle inscrit ACB](/olympiades/figures/ac-angle-centre.svg)",
       "hints": [
         "L’angle inscrit vaut la moitié de l’angle au centre qui intercepte le même arc."
       ],
@@ -36,7 +36,7 @@
       "seriesType": "bon-depart",
       "stars": 1,
       "title": "Quadrilatère inscrit",
-      "statement": "$ABCD$ est inscrit dans un cercle, avec $\\widehat{A} = 75^\\circ$ et $\\widehat{B} = 110^\\circ$. Calculer $\\widehat{C}$ et $\\widehat{D}$.",
+      "statement": "$ABCD$ est inscrit dans un cercle, avec $\\widehat{A} = 75^\\circ$ et $\\widehat{B} = 110^\\circ$. Calculer $\\widehat{C}$ et $\\widehat{D}$.\n\n![Quadrilatère inscrit ABCD](/olympiades/figures/ac-quad-inscrit.svg)",
       "hints": [
         "Dans un quadrilatère inscrit convexe, les angles opposés sont supplémentaires."
       ],
@@ -46,7 +46,7 @@
       "seriesType": "bon-depart",
       "stars": 1,
       "title": "Dans un demi-cercle",
-      "statement": "$[AB]$ est un diamètre d’un cercle et $C$ un point du cercle avec $\\widehat{CAB} = 35^\\circ$. Calculer $\\widehat{ABC}$.",
+      "statement": "$[AB]$ est un diamètre d’un cercle et $C$ un point du cercle avec $\\widehat{CAB} = 35^\\circ$. Calculer $\\widehat{ABC}$.\n\n![Diamètre [AB] et point C du cercle](/olympiades/figures/ac-demi-cercle.svg)",
       "hints": [
         "Que vaut $\\widehat{ACB}$ ?"
       ],
@@ -130,7 +130,7 @@
       "seriesType": "entrainement",
       "stars": 2,
       "title": "Trapèze inscrit",
-      "statement": "Montrer qu’un trapèze $ABCD$ ($(AB) \\parallel (CD)$) inscrit dans un cercle est isocèle.",
+      "statement": "Montrer qu’un trapèze $ABCD$ ($(AB) \\parallel (CD)$) inscrit dans un cercle est isocèle.\n\n![Trapèze ABCD inscrit dans un cercle](/olympiades/figures/ac-trapeze-inscrit.svg)",
       "hints": [
         "Avec les parallèles : $\\widehat A + \\widehat D = 180^\\circ$.",
         "Avec le cercle : $\\widehat A + \\widehat C = 180^\\circ$."
@@ -141,7 +141,7 @@
       "seriesType": "entrainement",
       "stars": 2,
       "title": "Deux cordes qui se coupent",
-      "statement": "Deux cordes $[AB]$ et $[CD]$ d’un cercle se coupent en un point $P$ intérieur au cercle. Montrer que $\\widehat{APC} = \\widehat{BAD} + \\widehat{ADC}$.",
+      "statement": "Deux cordes $[AB]$ et $[CD]$ d’un cercle se coupent en un point $P$ intérieur au cercle. Montrer que $\\widehat{APC} = \\widehat{BAD} + \\widehat{ADC}$.\n\n![Deux cordes [AB] et [CD] qui se coupent en P](/olympiades/figures/ac-deux-cordes.svg)",
       "hints": [
         "$\\widehat{APC}$ est un angle extérieur du triangle $APD$."
       ],
@@ -151,7 +151,7 @@
       "seriesType": "entrainement",
       "stars": 2,
       "title": "Deux cercles de diamètres",
-      "statement": "$ABC$ est un triangle. Les cercles de diamètres $[AB]$ et $[AC]$ se recoupent en un point $H \\ne A$. Montrer que $H$ est sur $(BC)$ et que $(AH) \\perp (BC)$.",
+      "statement": "$ABC$ est un triangle. Les cercles de diamètres $[AB]$ et $[AC]$ se recoupent en un point $H \\ne A$. Montrer que $H$ est sur $(BC)$ et que $(AH) \\perp (BC)$.\n\n![Cercles de diamètres [AB] et [AC]](/olympiades/figures/ac-deux-cercles-diam.svg)",
       "hints": [
         "Que valent $\\widehat{AHB}$ et $\\widehat{AHC}$ ?"
       ],
@@ -161,7 +161,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Angle à l’orthocentre",
-      "statement": "$ABC$ est un triangle acutangle d’orthocentre $H$. Montrer que $\\widehat{BHC} = 180^\\circ - \\widehat{A}$.",
+      "statement": "$ABC$ est un triangle acutangle d’orthocentre $H$. Montrer que $\\widehat{BHC} = 180^\\circ - \\widehat{A}$.\n\n![Triangle ABC, hauteurs [BE] et [CF] et orthocentre H](/olympiades/figures/ac-orthocentre.svg)",
       "hints": [
         "Soient $E$ et $F$ les pieds des hauteurs issues de $B$ et $C$. Que dire du quadrilatère $AFHE$ ?"
       ],
@@ -171,7 +171,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Le théorème de Reim",
-      "statement": "Deux cercles se coupent en $A$ et $B$. Une droite passant par $A$ recoupe le premier cercle en $C$ et le second en $D$ ; une droite passant par $B$ recoupe le premier cercle en $E$ et le second en $F$. Montrer que $(CE) \\parallel (DF)$.\n\n*On traitera la configuration où $A$ est entre $C$ et $D$, $B$ entre $E$ et $F$, et où les quadrilatères $CABE$ et $ABFD$ sont convexes.*",
+      "statement": "Deux cercles se coupent en $A$ et $B$. Une droite passant par $A$ recoupe le premier cercle en $C$ et le second en $D$ ; une droite passant par $B$ recoupe le premier cercle en $E$ et le second en $F$. Montrer que $(CE) \\parallel (DF)$.\n\n*On traitera la configuration où $A$ est entre $C$ et $D$, $B$ entre $E$ et $F$, et où les quadrilatères $CABE$ et $ABFD$ sont convexes.*\n\n![Deux cercles sécants en A et B, droites (CD) et (EF)](/olympiades/figures/ac-reim.svg)",
       "hints": [
         "Dans le premier cercle, $\\widehat{CEB} = 180^\\circ - \\widehat{CAB}$.",
         "$C$, $A$, $D$ sont alignés : $180^\\circ - \\widehat{CAB} = \\widehat{BAD}$.",
@@ -183,7 +183,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Deux tangentes issues d’un point",
-      "statement": "D’un point $P$ extérieur à un cercle de centre $O$, on mène les tangentes $(PA)$ et $(PB)$. $C$ est un point du grand arc $AB$.\n\na) Montrer que $O$, $A$, $P$, $B$ sont cocycliques.\n\nb) Montrer que $\\widehat{APB} = 180^\\circ - 2\\,\\widehat{ACB}$.",
+      "statement": "D’un point $P$ extérieur à un cercle de centre $O$, on mène les tangentes $(PA)$ et $(PB)$. $C$ est un point du grand arc $AB$.\n\na) Montrer que $O$, $A$, $P$, $B$ sont cocycliques.\n\nb) Montrer que $\\widehat{APB} = 180^\\circ - 2\\,\\widehat{ACB}$.\n\n![Tangentes (PA) et (PB) issues d’un point P extérieur](/olympiades/figures/ac-tangentes.svg)",
       "hints": [
         "a) Une tangente est perpendiculaire au rayon : que valent $\\widehat{OAP}$ et $\\widehat{OBP}$ ?",
         "b) $\\widehat{AOB} = 2\\,\\widehat{ACB}$."
@@ -194,7 +194,7 @@
       "seriesType": "chasse-erreurs",
       "stars": 2,
       "title": "Angles dans un cercle",
-      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* $A$, $B$, $C$, $D$ sont sur un cercle de centre $O$, dans cet ordre, avec $\\widehat{AOB} = 80^\\circ$ (angle au centre interceptant l’arc $AB$ qui ne contient pas $C$) et $\\widehat{BDC} = 25^\\circ$. Calculer $\\widehat{ACB}$, $\\widehat{ABC}$ et $\\widehat{ADC}$.\n\n*Solution de l’élève.*\n\n1. $\\widehat{ACB}$ et $\\widehat{AOB}$ interceptent le même arc, donc $\\widehat{ACB} = 80^\\circ$.\n2. $\\widehat{ADB}$ intercepte le même arc $AB$, donc $\\widehat{ADB} = \\widehat{ACB}$.\n3. $\\widehat{BAC} = \\widehat{BDC} = 25^\\circ$, car ils interceptent le même arc $BC$.\n4. Dans le triangle $ABC$ : $\\widehat{ABC} = 180^\\circ - 80^\\circ - 25^\\circ = 75^\\circ$.\n5. $ABCD$ est inscrit, donc $\\widehat{ADC} = \\widehat{ABC} = 75^\\circ$.\n6. De plus, les diagonales d’un quadrilatère inscrit sont toujours perpendiculaires.",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* $A$, $B$, $C$, $D$ sont sur un cercle de centre $O$, dans cet ordre, avec $\\widehat{AOB} = 80^\\circ$ (angle au centre interceptant l’arc $AB$ qui ne contient pas $C$) et $\\widehat{BDC} = 25^\\circ$. Calculer $\\widehat{ACB}$, $\\widehat{ABC}$ et $\\widehat{ADC}$.\n\n![Points A, B, C, D sur un cercle de centre O](/olympiades/figures/ac-chasse-cercle.svg)\n\n*Solution de l’élève.*\n\n1. $\\widehat{ACB}$ et $\\widehat{AOB}$ interceptent le même arc, donc $\\widehat{ACB} = 80^\\circ$.\n2. $\\widehat{ADB}$ intercepte le même arc $AB$, donc $\\widehat{ADB} = \\widehat{ACB}$.\n3. $\\widehat{BAC} = \\widehat{BDC} = 25^\\circ$, car ils interceptent le même arc $BC$.\n4. Dans le triangle $ABC$ : $\\widehat{ABC} = 180^\\circ - 80^\\circ - 25^\\circ = 75^\\circ$.\n5. $ABCD$ est inscrit, donc $\\widehat{ADC} = \\widehat{ABC} = 75^\\circ$.\n6. De plus, les diagonales d’un quadrilatère inscrit sont toujours perpendiculaires.",
       "hints": [
         "Ligne 1 : l’angle inscrit et l’angle au centre sont-ils égaux ?",
         "Ligne 5 : dans un quadrilatère inscrit, les angles opposés sont… ?",
@@ -209,7 +209,7 @@
       "seriesType": "plus-loin",
       "stars": 3,
       "title": "Puissance d’un point",
-      "statement": "a) Deux cordes $[AB]$ et $[CD]$ se coupent en $P$. Montrer que $PA \\times PB = PC \\times PD$.\n\nb) Application : $PA = 4$, $PB = 6$ et $PC = 3$. Calculer $PD$.",
+      "statement": "a) Deux cordes $[AB]$ et $[CD]$ se coupent en $P$. Montrer que $PA \\times PB = PC \\times PD$.\n\nb) Application : $PA = 4$, $PB = 6$ et $PC = 3$. Calculer $PD$.\n\n![Deux cordes [AB] et [CD] qui se coupent en P](/olympiades/figures/ac-deux-cordes.svg)",
       "hints": [
         "Compare les triangles $PAC$ et $PDB$.",
         "$\\widehat{PAC} = \\widehat{BAC} = \\widehat{BDC} = \\widehat{PDB}$ (angles inscrits)."
@@ -221,7 +221,7 @@
       "seriesType": "plus-loin",
       "stars": 3,
       "title": "Les hauteurs sont des bissectrices",
-      "statement": "$ABC$ est acutangle, $H$ son orthocentre et $D$, $E$, $F$ les pieds des hauteurs issues de $A$, $B$, $C$. Montrer que $(AD)$ est la bissectrice de l’angle $\\widehat{EDF}$.",
+      "statement": "$ABC$ est acutangle, $H$ son orthocentre et $D$, $E$, $F$ les pieds des hauteurs issues de $A$, $B$, $C$. Montrer que $(AD)$ est la bissectrice de l’angle $\\widehat{EDF}$.\n\n![Triangle ABC, pieds des hauteurs D, E, F et orthocentre H](/olympiades/figures/ac-orthique.svg)",
       "hints": [
         "$C$, $D$, $H$, $E$ sont cocycliques (angles droits en $D$ et $E$).",
         "Donc $\\widehat{HDE} = \\widehat{HCE}$. Que vaut $\\widehat{HCE} = \\widehat{FCA}$ ?"
@@ -233,7 +233,7 @@
       "seriesType": "plus-loin",
       "stars": 3,
       "title": "Un point sur le cercle d’un carré",
-      "statement": "$ABCD$ est un carré inscrit dans un cercle, et $P$ un point du petit arc $AB$. Calculer $\\widehat{APB}$ et $\\widehat{CPD}$.",
+      "statement": "$ABCD$ est un carré inscrit dans un cercle, et $P$ un point du petit arc $AB$. Calculer $\\widehat{APB}$ et $\\widehat{CPD}$.\n\n![Carré ABCD inscrit et point P du petit arc AB](/olympiades/figures/ac-carre-cercle.svg)",
       "hints": [
         "Chaque côté du carré est vu du centre sous un angle de $90^\\circ$.",
         "$\\widehat{CPD}$ intercepte l’arc $CD$ ; $\\widehat{APB}$ intercepte le grand arc $AB$."
@@ -245,7 +245,7 @@
       "seriesType": "defi",
       "stars": 4,
       "title": "Quatre points du cercle d’Euler",
-      "statement": "$ABC$ est un triangle acutangle, non isocèle en $A$. $D$ est le pied de la hauteur issue de $A$, et $M$, $N$, $L$ sont les milieux de $[BC]$, $[AB]$, $[AC]$. Montrer que $D$, $M$, $N$, $L$ sont cocycliques.",
+      "statement": "$ABC$ est un triangle acutangle, non isocèle en $A$. $D$ est le pied de la hauteur issue de $A$, et $M$, $N$, $L$ sont les milieux de $[BC]$, $[AB]$, $[AC]$. Montrer que $D$, $M$, $N$, $L$ sont cocycliques.\n\n![Pied de hauteur D et milieux M, N, L : quatre points cocycliques](/olympiades/figures/ac-euler.svg)",
       "hints": [
         "$ANML$ est un parallélogramme : que vaut $\\widehat{NML}$ ?",
         "Dans le triangle $ADB$ rectangle en $D$, $N$ est le milieu de l’hypoténuse : $ND = NA$. De même $LD = LA$.",
@@ -259,7 +259,7 @@
       "seriesType": "defi",
       "stars": 4,
       "title": "Tangente et pieds des hauteurs",
-      "statement": "$ABC$ est un triangle acutangle inscrit dans un cercle $\\Gamma$ de centre $O$. $E$ et $F$ sont les pieds des hauteurs issues de $B$ et $C$.\n\na) Montrer que la tangente à $\\Gamma$ en $A$ est parallèle à $(EF)$.\n\nb) En déduire que $(OA) \\perp (EF)$.",
+      "statement": "$ABC$ est un triangle acutangle inscrit dans un cercle $\\Gamma$ de centre $O$. $E$ et $F$ sont les pieds des hauteurs issues de $B$ et $C$.\n\na) Montrer que la tangente à $\\Gamma$ en $A$ est parallèle à $(EF)$.\n\nb) En déduire que $(OA) \\perp (EF)$.\n\n![Tangente en A au cercle circonscrit et droite (EF)](/olympiades/figures/ac-tangente-ef.svg)",
       "hints": [
         "Angle tangente-corde : l’angle entre la tangente en $A$ et $(AB)$ est égal à $\\widehat{ACB}$.",
         "$B, C, E, F$ sont cocycliques : compare $\\widehat{AFE}$ et $\\widehat{ACB}$.",

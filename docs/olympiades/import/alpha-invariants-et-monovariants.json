@@ -46,7 +46,7 @@
       "seriesType": "bon-depart",
       "stars": 1,
       "title": "Échiquier amputé",
-      "statement": "On retire deux coins opposés d’un échiquier $8 \\times 8$. Peut-on recouvrir les 62 cases restantes par 31 dominos $2 \\times 1$ ?",
+      "statement": "On retire deux coins opposés d’un échiquier $8 \\times 8$. Peut-on recouvrir les 62 cases restantes par 31 dominos $2 \\times 1$ ?\n\n![Échiquier 8 × 8 privé de deux coins opposés](/olympiades/figures/ai-echiquier.svg)",
       "hints": [
         "Chaque domino couvre une case blanche et une case noire.",
         "Deux coins opposés ont-ils la même couleur ?"
@@ -168,7 +168,7 @@
         "Une pièce 1 × 4 couvre une case de chaque couleur.",
         "Compte les cases de chaque couleur."
       ],
-      "solution": "Avec la couleur $(i + j) \\bmod 4$, une pièce $1 \\times 4$ couvre 4 cases consécutives d’une ligne ou d’une colonne, donc une case de chaque couleur. Un pavage demanderait autant de cases de chaque couleur (25). Or, en comptant (les indices $0..9$ ont 3, 3, 2, 2 représentants de restes $0, 1, 2, 3$), la couleur 0 a $9 + 6 + 4 + 6 = 25$ cases et la couleur 1 en a $9 + 9 + 4 + 4 = 26$. **Impossible.**"
+      "solution": "Avec la couleur $(i + j) \\bmod 4$, une pièce $1 \\times 4$ couvre 4 cases consécutives d’une ligne ou d’une colonne, donc une case de chaque couleur. Un pavage demanderait autant de cases de chaque couleur (25). Or, en comptant (les indices $0..9$ ont 3, 3, 2, 2 représentants de restes $0, 1, 2, 3$), la couleur 0 a $9 + 6 + 4 + 6 = 25$ cases et la couleur 1 en a $9 + 9 + 4 + 4 = 26$. **Impossible.**\n\n![Quadrillage 10 × 10 colorié selon (i + j) modulo 4, et une pièce 1 × 4](/olympiades/figures/ai-tetrominos.svg)"
     },
     {
       "seriesType": "entrainement",

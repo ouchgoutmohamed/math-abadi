@@ -38,7 +38,7 @@
         "a) Quelle est la plus grande distance entre deux points d’un carré de côté 1 ?",
         "b) Essaie une grille régulière de 3 × 3 points."
       ],
-      "solution": "a) On découpe le carré en $9$ carrés de côté $1$ (les tiroirs). Avec $10$ points, deux sont dans le même petit carré (un point sur un bord commun est placé dans l’un des deux). La plus grande distance entre deux points d’un carré de côté $1$ est sa diagonale, $\\sqrt2$. Ces deux points sont donc à une distance au plus $\\sqrt2$.\n\nb) **Non.** Les $9$ points de coordonnées $(0 \\text{ ou } 1{,}5 \\text{ ou } 3\\ ;\\ 0 \\text{ ou } 1{,}5 \\text{ ou } 3)$ sont deux à deux à une distance au moins $1{,}5 > \\sqrt2 \\approx 1{,}414$.",
+      "solution": "a) On découpe le carré en $9$ carrés de côté $1$ (les tiroirs). Avec $10$ points, deux sont dans le même petit carré (un point sur un bord commun est placé dans l’un des deux). La plus grande distance entre deux points d’un carré de côté $1$ est sa diagonale, $\\sqrt2$. Ces deux points sont donc à une distance au plus $\\sqrt2$.\n\nb) **Non.** Les $9$ points de coordonnées $(0 \\text{ ou } 1{,}5 \\text{ ou } 3\\ ;\\ 0 \\text{ ou } 1{,}5 \\text{ ou } 3)$ sont deux à deux à une distance au moins $1{,}5 > \\sqrt2 \\approx 1{,}414$.\n\n![Carré de côté 3 découpé en 9 carrés de côté 1](/olympiades/figures/tb-gamma-dix-points.svg)",
       "grading": "a) découpage en 9 carrés : 2 pts ; principe des tiroirs : 2 pts ; diagonale √2 : 1 pt. b) contre-exemple vérifié : 2 pts.",
       "themeId": "z5yd9WyaVHym5gx0F0gm"
     },

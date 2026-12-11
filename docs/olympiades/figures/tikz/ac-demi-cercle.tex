@@ -1,0 +1,14 @@
+\begin{tikzpicture}[scale=0.75,line cap=round,line join=round,semithick]
+\draw[figgray] (0.000,0.000) circle (2.000);
+\draw[figink] (-2.000,0.000) -- (2.000,0.000) -- (0.684,1.879) -- cycle;
+\draw[figorange] (-1.200,0.000) arc[start angle=0.00, delta angle=35.00, radius=0.800];
+\node[figorange,font=\footnotesize] at (-0.932,0.337) {$35^\circ$};
+\draw[figorange] (1.550,0.000) arc[start angle=180.00, delta angle=-55.00, radius=0.450];
+\node[figblue,font=\footnotesize] at (1.317,0.356) {$?$};
+\fill[figink] (-2.000,0.000) circle (1.6pt);
+\node[figink] at (-2.320,0.000) {$A$};
+\fill[figink] (2.000,0.000) circle (1.6pt);
+\node[figink] at (2.320,0.000) {$B$};
+\fill[figink] (0.684,1.879) circle (1.6pt);
+\node[figink] at (0.793,2.180) {$C$};
+\end{tikzpicture}

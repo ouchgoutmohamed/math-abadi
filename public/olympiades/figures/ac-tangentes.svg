@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318 196" width="318" height="196" role="img" aria-label="Tangentes (PA) et (PB) issues d’un point P extérieur" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Tangentes (PA) et (PB) issues d’un point P extérieur</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="104.6" cy="97.8" r="75.6" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="289.4" y1="97.8" x2="135.5" y2="28.8" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="289.4" y1="97.8" x2="135.5" y2="166.7" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="104.6" y1="97.8" x2="135.5" y2="28.8" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="104.6" y1="97.8" x2="135.5" y2="166.7" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="29.0" y1="97.8" x2="135.5" y2="28.8" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="29.0" y1="97.8" x2="135.5" y2="166.7" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="104.6" cy="97.8" r="2.6" fill="#1f2937"/>
+<text x="92.0" y="102.4" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">O</text>
+<circle cx="289.4" cy="97.8" r="2.6" fill="#1f2937"/>
+<text x="302.8" y="97.8" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">P</text>
+<circle cx="135.5" cy="28.8" r="2.6" fill="#1f2937"/>
+<text x="137.8" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="135.5" cy="166.7" r="2.6" fill="#1f2937"/>
+<text x="137.8" y="180.0" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="29.0" cy="97.8" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="97.8" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+</svg>

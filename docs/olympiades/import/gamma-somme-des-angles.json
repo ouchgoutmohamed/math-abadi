@@ -55,7 +55,7 @@
       "seriesType": "bon-depart",
       "stars": 1,
       "title": "Pourquoi 180° ?",
-      "statement": "Soit $ABC$ un triangle. On trace la droite passant par $A$ et parallèle à $(BC)$. Démontrer que $\\widehat{A} + \\widehat{B} + \\widehat{C} = 180^\\circ$.",
+      "statement": "Soit $ABC$ un triangle. On trace la droite passant par $A$ et parallèle à $(BC)$. Démontrer que $\\widehat{A} + \\widehat{B} + \\widehat{C} = 180^\\circ$.\n\n![Triangle ABC et parallèle à (BC) passant par A](/olympiades/figures/ga-pourquoi-180.svg)",
       "hints": [
         "Repère deux paires d’angles alternes-internes."
       ],
@@ -143,7 +143,7 @@
       "hints": [
         "Trace toutes les diagonales issues d’un même sommet : combien de triangles obtiens-tu ?"
       ],
-      "solution": "Depuis un sommet, on trace les diagonales vers les $n - 3$ sommets non voisins : on obtient $n - 2$ triangles, dont les angles forment exactement les angles du polygone. La somme vaut donc $(n-2) \\times 180^\\circ$."
+      "solution": "Depuis un sommet, on trace les diagonales vers les $n - 3$ sommets non voisins : on obtient $n - 2$ triangles, dont les angles forment exactement les angles du polygone. La somme vaut donc $(n-2) \\times 180^\\circ$.\n\n![Hexagone découpé en triangles par les diagonales issues d’un sommet](/olympiades/figures/ga-formule-polygones.svg)"
     },
     {
       "seriesType": "entrainement",
@@ -169,7 +169,7 @@
       "seriesType": "entrainement",
       "stars": 2,
       "title": "Angle extérieur",
-      "statement": "Montrer que dans un triangle $ABC$, l’angle extérieur en $C$ est égal à $\\widehat{A} + \\widehat{B}$.",
+      "statement": "Montrer que dans un triangle $ABC$, l’angle extérieur en $C$ est égal à $\\widehat{A} + \\widehat{B}$.\n\n![Angle extérieur en C du triangle ABC](/olympiades/figures/ga-angle-exterieur.svg)",
       "hints": [
         "L’angle extérieur en $C$ et $\\widehat{C}$ forment un angle plat."
       ],
@@ -179,7 +179,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Le triangle 36°",
-      "statement": "$ABC$ est isocèle en $A$. Le point $D$ est sur $[AC]$ et $AD = BD = BC$. Calculer $\\widehat{A}$.",
+      "statement": "$ABC$ est isocèle en $A$. Le point $D$ est sur $[AC]$ et $AD = BD = BC$. Calculer $\\widehat{A}$.\n\n![Triangle ABC isocèle en A avec AD = BD = BC](/olympiades/figures/ga-triangle-36.svg)",
       "hints": [
         "Pose $x = \\widehat{A}$. Le triangle $ABD$ est isocèle en $D$.",
         "$\\widehat{BDC}$ est un angle extérieur du triangle $ABD$.",
@@ -204,7 +204,7 @@
       "seriesType": "plus-loin",
       "stars": 3,
       "title": "L’étoile à cinq branches",
-      "statement": "On trace une étoile à cinq branches (on relie les sommets d’un pentagone convexe « un sur deux »). Montrer que la somme des angles des $5$ pointes vaut $180^\\circ$.",
+      "statement": "On trace une étoile à cinq branches (on relie les sommets d’un pentagone convexe « un sur deux »). Montrer que la somme des angles des $5$ pointes vaut $180^\\circ$.\n\n![Étoile à cinq branches et ses cinq pointes](/olympiades/figures/ga-etoile.svg)",
       "hints": [
         "Au centre de l’étoile apparaît un petit pentagone. Que vaut la somme de ses angles ?",
         "Chaque pointe est un petit triangle posé sur un côté du pentagone. Si un angle du pentagone mesure $p$, combien mesure l’angle voisin dans le triangle de la pointe ?",
@@ -240,7 +240,7 @@
       "seriesType": "defi",
       "stars": 4,
       "title": "Le carré et le triangle équilatéral",
-      "statement": "$ABCD$ est un carré. Le point $E$ est à l’intérieur du carré et le triangle $ABE$ est équilatéral. Calculer les trois angles du triangle $DEC$.",
+      "statement": "$ABCD$ est un carré. Le point $E$ est à l’intérieur du carré et le triangle $ABE$ est équilatéral. Calculer les trois angles du triangle $DEC$.\n\n![Carré ABCD et triangle équilatéral ABE intérieur](/olympiades/figures/ga-carre-triangle.svg)",
       "hints": [
         "$AE = AB = AD$ : quelle est la nature du triangle $ADE$ ?",
         "Calcule $\\widehat{DAE}$, puis les angles de base du triangle $ADE$.",

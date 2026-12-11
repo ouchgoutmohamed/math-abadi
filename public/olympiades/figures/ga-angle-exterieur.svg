@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 259 167" width="259" height="167" role="img" aria-label="Angle extérieur en C du triangle ABC" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Angle extérieur en C du triangle ABC</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="79.6,29.0 25.0,138.2 159.4,138.2" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="159.4" y1="138.2" x2="243.4" y2="138.2" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 145.8 119.5 A 23.1 23.1 0 0 1 182.5 138.2" stroke="#2563eb" stroke-width="1.3" fill="none"/>
+<text x="176.0" y="105.6" font-size="13" fill="#2563eb" text-anchor="middle" dominant-baseline="central">?</text>
+<path d="M 46.0 138.2 A 21.0 21.0 0 0 0 34.4 119.4" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 70.3 47.8 A 21.0 21.0 0 0 0 92.0 45.9" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 68.4 51.5 A 25.2 25.2 0 0 0 94.5 49.3" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<circle cx="79.6" cy="29.0" r="2.6" fill="#1f2937"/>
+<text x="79.6" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="25.0" cy="138.2" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="147.7" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="159.4" cy="138.2" r="2.6" fill="#1f2937"/>
+<text x="159.4" y="151.6" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+<circle cx="243.4" cy="138.2" r="2.6" fill="#1f2937"/>
+<text x="243.4" y="151.6" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">D</text>
+</svg>

@@ -139,7 +139,7 @@
       "title": "Cinq points dans un triangle",
       "stars": 2,
       "durationMin": 15,
-      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* On place 5 points à l’intérieur (ou sur le bord) d’un triangle équilatéral de côté 2. Montrer que deux d’entre eux sont à une distance au plus 1.\n\n*Solution de l’élève.*\n\n1. En joignant les milieux des trois côtés, on découpe le triangle en 4 triangles équilatéraux de côté 1.\n2. Ces 4 petits triangles sont les tiroirs ; les 5 points sont les objets (un point situé sur un bord commun est placé dans l’un des deux triangles).\n3. Comme $5 > 4$, un petit triangle contient au moins 3 points.\n4. Dans un triangle équilatéral de côté 1, la plus grande distance entre deux points est la hauteur, égale à $\\dfrac{\\sqrt3}{2}$.\n5. Donc deux points du même petit triangle sont à une distance au plus 1.\n6. Le résultat resterait vrai avec seulement 4 points.",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* On place 5 points à l’intérieur (ou sur le bord) d’un triangle équilatéral de côté 2. Montrer que deux d’entre eux sont à une distance au plus 1.\n\n![Triangle équilatéral de côté 2 découpé en 4 triangles de côté 1](/olympiades/figures/bt-triangle.svg)\n\n*Solution de l’élève.*\n\n1. En joignant les milieux des trois côtés, on découpe le triangle en 4 triangles équilatéraux de côté 1.\n2. Ces 4 petits triangles sont les tiroirs ; les 5 points sont les objets (un point situé sur un bord commun est placé dans l’un des deux triangles).\n3. Comme $5 > 4$, un petit triangle contient au moins 3 points.\n4. Dans un triangle équilatéral de côté 1, la plus grande distance entre deux points est la hauteur, égale à $\\dfrac{\\sqrt3}{2}$.\n5. Donc deux points du même petit triangle sont à une distance au plus 1.\n6. Le résultat resterait vrai avec seulement 4 points.",
       "hints": [
         "Relis la ligne 3 : avec 5 objets et 4 tiroirs, que garantit vraiment le principe ?",
         "Ligne 4 : deux sommets d’un petit triangle sont-ils plus éloignés que la hauteur ?",
@@ -221,7 +221,7 @@
         "Découpe le carré en 25 petits carrés égaux. Combien de points dans l’un d’eux ?",
         "Quel est le rayon du disque qui contient un carré de côté $\\frac15$ ?"
       ],
-      "solution": "On découpe le carré en $5 \\times 5 = 25$ carrés de côté $\\frac15$. Comme $51 > 2 \\times 25$, un petit carré contient au moins 3 points.\n\nLe disque centré au centre de ce petit carré, de rayon la demi-diagonale $\\dfrac12 \\cdot \\dfrac{\\sqrt2}{5} = \\dfrac{\\sqrt2}{10}$, contient tout le petit carré. Or $\\dfrac{\\sqrt2}{10} < \\dfrac17$ car $7\\sqrt2 < 10 \\iff 98 < 100$. Le disque de même centre et de rayon $\\frac17$ contient donc ces 3 points."
+      "solution": "On découpe le carré en $5 \\times 5 = 25$ carrés de côté $\\frac15$. Comme $51 > 2 \\times 25$, un petit carré contient au moins 3 points.\n\nLe disque centré au centre de ce petit carré, de rayon la demi-diagonale $\\dfrac12 \\cdot \\dfrac{\\sqrt2}{5} = \\dfrac{\\sqrt2}{10}$, contient tout le petit carré. Or $\\dfrac{\\sqrt2}{10} < \\dfrac17$ car $7\\sqrt2 < 10 \\iff 98 < 100$. Le disque de même centre et de rayon $\\frac17$ contient donc ces 3 points.\n\n![Carré de côté 1 découpé en 25 carrés de côté 1/5](/olympiades/figures/bt-51-points.svg)"
     },
     {
       "seriesType": "plus-loin",

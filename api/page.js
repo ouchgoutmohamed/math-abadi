@@ -1406,6 +1406,9 @@ function renderOlympiadThemePage(theme, exercises, resources) {
   );
   return { meta: { title: fullTitle(title), description, path, type: "article", jsonLd }, body };
 }
+function withFigures(escaped) {
+  return escaped.replace(/!\[([^\]]*)\]\((\/olympiades\/figures\/[a-z0-9-]+\.svg)\)/g, (_match, alt, src) => `<img src="${src}" alt="${alt}" loading="lazy" class="my-3">`);
+}
 function renderOlympiadSeriesPage(theme, seriesType, exercises) {
   const level = getOlympiadLevel(theme.levelId);
   const info = OLYMPIAD_DOCUMENT_TYPES[seriesType];
@@ -1414,7 +1417,7 @@ function renderOlympiadSeriesPage(theme, seriesType, exercises) {
   const list = exercises.filter((exercise) => exercise.seriesType === seriesType).sort((left, right) => (left.order || 0) - (right.order || 0));
   const label = seriesType === "ardoise" ? "Question" : "Exercice";
   const items = list.map(
-    (exercise, index) => `<li class="space-y-1"><h2 class="text-lg font-bold text-text-primary">${label} ${index + 1}${exercise.title ? ` \u2014 ${escapeHtml(exercise.title)}` : ""}</h2><p class="text-text-secondary whitespace-pre-line">${escapeHtml(exercise.statement)}</p></li>`
+    (exercise, index) => `<li class="space-y-1"><h2 class="text-lg font-bold text-text-primary">${label} ${index + 1}${exercise.title ? ` \u2014 ${escapeHtml(exercise.title)}` : ""}</h2><p class="text-text-secondary whitespace-pre-line">${withFigures(escapeHtml(exercise.statement))}</p></li>`
   ).join("");
   const description = `${info.label} sur \xAB ${theme.title} \xBB (olympiades, niveau ${level.name}) : \xE9nonc\xE9s, indications et corrections.`;
   return {

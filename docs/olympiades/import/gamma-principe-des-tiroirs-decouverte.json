@@ -153,7 +153,7 @@
         "Partage le carré en 4 petits carrés.",
         "Quelle est la plus grande distance entre deux points d’un carré de côté 1 ?"
       ],
-      "solution": "On partage le carré en 4 carrés de côté 1. Deux des 5 points sont dans le même petit carré. La plus grande distance dans un carré de côté 1 est sa diagonale : $\\sqrt{1^2 + 1^2} = \\sqrt{2}$ (Pythagore)."
+      "solution": "On partage le carré en 4 carrés de côté 1. Deux des 5 points sont dans le même petit carré. La plus grande distance dans un carré de côté 1 est sa diagonale : $\\sqrt{1^2 + 1^2} = \\sqrt{2}$ (Pythagore).\n\n![Carré de côté 2 découpé en 4 carrés de côté 1](/olympiades/figures/gt-points-carre.svg)"
     },
     {
       "seriesType": "entrainement",

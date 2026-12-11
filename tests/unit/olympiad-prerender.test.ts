@@ -95,3 +95,12 @@ describe('plan du site', () => {
     expect(paths).not.toContain('/olympiades/beta/combinatoire/principe-des-tiroirs/ardoise');
   });
 });
+
+describe('figures des exercices', () => {
+  it('turns a site figure into an image in the prerendered series, and nothing else', () => {
+    const withFigure = exercise({ id: 'f', statement: 'Énoncé.\n\n![Triangle ABC](/olympiades/figures/ba-mediane.svg)\n\n![x](https://evil.example/a.svg)' });
+    const page = renderOlympiadSeriesPage(theme, 'entrainement', [withFigure]);
+    expect(page.body).toContain('<img src="/olympiades/figures/ba-mediane.svg" alt="Triangle ABC"');
+    expect(page.body).not.toContain('<img src="https://evil.example');
+  });
+});

@@ -21,7 +21,7 @@
     },
     {
       "title": "Bissectrice dans un triangle rectangle",
-      "statement": "$ABC$ est un triangle rectangle en $A$ et $H$ est le pied de la hauteur issue de $A$. La bissectrice de l’angle $\\widehat{HAC}$ coupe $[HC]$ en $D$. Montrer que $BA = BD$.",
+      "statement": "$ABC$ est un triangle rectangle en $A$ et $H$ est le pied de la hauteur issue de $A$. La bissectrice de l’angle $\\widehat{HAC}$ coupe $[HC]$ en $D$. Montrer que $BA = BD$.\n\n![Triangle ABC rectangle en A, hauteur [AH] et bissectrice [AD] de l’angle HAC](/olympiades/figures/tb-beta-bissectrice.svg)",
       "hints": [
         "Exprime $\\widehat{BAH}$ et $\\widehat{HAC}$ à l’aide de $\\widehat B$ et $\\widehat C$.",
         "Calcule $\\widehat{BAD}$ et $\\widehat{BDA}$ (triangle $AHD$ rectangle en $H$)."

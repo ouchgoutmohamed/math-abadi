@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 193 193" width="193" height="193" role="img" aria-label="Carré ABCD et point P tel que PAB = PBA = 15°" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Carré ABCD et point P tel que PAB = PBA = 15°</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="25.0,167.8 167.8,167.8 167.8,25.0 25.0,25.0" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="25.0" y1="167.8" x2="96.4" y2="148.7" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="167.8" y1="167.8" x2="96.4" y2="148.7" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="96.4" y1="148.7" x2="167.8" y2="25.0" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="96.4" y1="148.7" x2="25.0" y2="25.0" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 75.4 167.8 A 50.4 50.4 0 0 0 73.7 154.8" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<text x="93.8" y="158.8" font-size="13" fill="#ea580c" text-anchor="middle" dominant-baseline="central">15°</text>
+<path d="M 119.2 154.8 A 50.4 50.4 0 0 0 117.4 167.8" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<text x="99.1" y="158.8" font-size="13" fill="#ea580c" text-anchor="middle" dominant-baseline="central">15°</text>
+<circle cx="25.0" cy="167.8" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="177.3" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="167.8" cy="167.8" r="2.6" fill="#1f2937"/>
+<text x="177.3" y="177.3" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="167.8" cy="25.0" r="2.6" fill="#1f2937"/>
+<text x="177.3" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+<circle cx="25.0" cy="25.0" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">D</text>
+<circle cx="96.4" cy="148.7" r="2.6" fill="#1f2937"/>
+<text x="96.4" y="135.3" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">P</text>
+</svg>

@@ -19,3 +19,12 @@ describe('MathText — formules en bloc', () => {
     expect(container.querySelectorAll('.katex-display')).toHaveLength(0);
   });
 });
+
+describe('MathText — figures', () => {
+  it('renders a Markdown figure as an image', () => {
+    const { container } = render(<MathText>{'Énoncé.\n\n![Triangle ABC](/olympiades/figures/ba-mediane.svg)'}</MathText>);
+    const image = container.querySelector('img');
+    expect(image).toHaveAttribute('src', '/olympiades/figures/ba-mediane.svg');
+    expect(image).toHaveAttribute('alt', 'Triangle ABC');
+  });
+});

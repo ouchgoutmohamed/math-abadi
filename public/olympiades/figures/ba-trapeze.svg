@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226 137" width="226" height="137" role="img" aria-label="Trapèze ABCD de bases [AB] et [CD]" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Trapèze ABCD de bases [AB] et [CD]</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="25.0,111.9 201.4,111.9 157.4,25.0 56.6,25.0" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 46.0 111.9 A 21.0 21.0 0 0 0 32.2 92.1" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<text x="53.3" y="92.1" font-size="13" fill="#ea580c" text-anchor="middle" dominant-baseline="central">70°</text>
+<path d="M 49.5 44.8 A 21.0 21.0 0 0 0 77.6 25.0" stroke="#2563eb" stroke-width="1.3" fill="none"/>
+<text x="76.4" y="53.3" font-size="13" fill="#2563eb" text-anchor="middle" dominant-baseline="central">?</text>
+<circle cx="25.0" cy="111.9" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="121.4" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="201.4" cy="111.9" r="2.6" fill="#1f2937"/>
+<text x="210.9" y="121.4" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="157.4" cy="25.0" r="2.6" fill="#1f2937"/>
+<text x="166.9" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+<circle cx="56.6" cy="25.0" r="2.6" fill="#1f2937"/>
+<text x="47.1" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">D</text>
+</svg>

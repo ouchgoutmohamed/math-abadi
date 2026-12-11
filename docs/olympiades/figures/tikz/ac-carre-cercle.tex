@@ -1,0 +1,18 @@
+\begin{tikzpicture}[scale=0.75,line cap=round,line join=round,semithick]
+\draw[figgray] (0.000,0.000) circle (2.000);
+\draw[figink] (-1.414,-1.414) -- (1.414,-1.414) -- (1.414,1.414) -- (-1.414,1.414) -- cycle;
+\draw[figblue] (-0.347,-1.970) -- (-1.414,-1.414);
+\draw[figblue] (-0.347,-1.970) -- (1.414,-1.414);
+\draw[figink,dashed] (-0.347,-1.970) -- (1.414,1.414);
+\draw[figink,dashed] (-0.347,-1.970) -- (-1.414,1.414);
+\fill[figink] (-1.414,-1.414) circle (1.6pt);
+\node[figink] at (-1.640,-1.640) {$A$};
+\fill[figink] (1.414,-1.414) circle (1.6pt);
+\node[figink] at (1.640,-1.640) {$B$};
+\fill[figink] (1.414,1.414) circle (1.6pt);
+\node[figink] at (1.640,1.640) {$C$};
+\fill[figink] (-1.414,1.414) circle (1.6pt);
+\node[figink] at (-1.640,1.640) {$D$};
+\fill[figink] (-0.347,-1.970) circle (1.6pt);
+\node[figink] at (-0.403,-2.285) {$P$};
+\end{tikzpicture}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 262" width="258" height="262" role="img" aria-label="Orthocentre H et son symétrique H′ par rapport à (BC)" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Orthocentre H et son symétrique H′ par rapport à (BC)</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="129.0" cy="130.9" r="107.3" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="95.4,29.0 28.2,167.6 229.8,167.6" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="95.4" y1="29.0" x2="95.4" y2="232.7" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="95.4" cy="167.6" r="2.6" fill="#1f2937"/>
+<circle cx="95.4" cy="29.0" r="2.6" fill="#1f2937"/>
+<text x="95.4" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="28.2" cy="167.6" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="172.2" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="229.8" cy="167.6" r="2.6" fill="#1f2937"/>
+<text x="242.4" y="172.2" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+<circle cx="95.4" cy="102.4" r="2.6" fill="#1f2937"/>
+<text x="107.0" y="95.7" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">H</text>
+<circle cx="95.4" cy="232.7" r="2.6" fill="#1f2937"/>
+<text x="95.4" y="246.2" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">H′</text>
+</svg>

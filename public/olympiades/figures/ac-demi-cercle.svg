@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226 197" width="226" height="197" role="img" aria-label="Diamètre [AB] et point C du cercle" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Diamètre [AB] et point C du cercle</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="113.0" cy="107.1" r="84.0" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="29.0,107.1 197.0,107.1 141.7,28.2" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 62.6 107.1 A 33.6 33.6 0 0 0 56.5 87.8" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<text x="73.8" y="93.0" font-size="13" fill="#ea580c" text-anchor="middle" dominant-baseline="central">35°</text>
+<path d="M 178.1 107.1 A 18.9 18.9 0 0 1 186.1 91.6" stroke="#2563eb" stroke-width="1.3" fill="none"/>
+<text x="168.3" y="92.2" font-size="13" fill="#2563eb" text-anchor="middle" dominant-baseline="central">?</text>
+<circle cx="29.0" cy="107.1" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="107.1" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="197.0" cy="107.1" r="2.6" fill="#1f2937"/>
+<text x="210.4" y="107.1" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="141.7" cy="28.2" r="2.6" fill="#1f2937"/>
+<text x="146.3" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+</svg>

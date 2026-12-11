@@ -10,6 +10,8 @@
 \usepackage{fancyhdr}
 \usepackage[french]{babel}
 \usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\definecolor{figink}{HTML}{1F2937}\definecolor{figblue}{HTML}{2563EB}\definecolor{figorange}{HTML}{EA580C}\definecolor{figgray}{HTML}{9CA3AF}
 \TeXXeTstate=1
 \newfontfamily\arabicfont[Script=Arabic]{Arial}
 \newcommand{\ar}[1]{{\NoAutoSpacing\arabicfont\beginR #1\endR}}
@@ -50,6 +52,21 @@
 \noindent\textit{Solution.} On découpe le carré en $4$ carrés de côté $1$ (les tiroirs) : deux des $5$ points sont dans le même petit carré, dont la plus grande dimension est la diagonale $\sqrt2$.\par\medskip
 \noindent\textbf{Exemple 3 — Paires de somme 11.} On choisit $6$ nombres distincts dans $\{1, 2, \dots, 10\}$. Montrer que deux ont pour somme $11$. Est-ce encore vrai avec $5$ nombres ?\par
 \noindent\textit{Solution.} Tiroirs : $\{1,10\}, \{2,9\}, \{3,8\}, \{4,7\}, \{5,6\}$. Six nombres, cinq paires : deux nombres choisis forment une paire, de somme $11$. Avec $5$ nombres, $\{1,2,3,4,5\}$ ne convient pas : $6$ est le minimum.\par\medskip
+\begin{center}
+\begin{tikzpicture}[scale=0.62,line cap=round,line join=round,semithick]
+\draw[figink] (0.000,0.000) -- (4.000,0.000) -- (4.000,4.000) -- (0.000,4.000) -- cycle;
+\draw[figink,dashed] (2.000,0.000) -- (2.000,4.000);
+\draw[figink,dashed] (0.000,2.000) -- (4.000,2.000);
+\fill[figblue] (0.600,0.700) circle (1.6pt);
+\fill[figblue] (3.100,0.500) circle (1.6pt);
+\fill[figblue] (3.400,3.200) circle (1.6pt);
+\fill[figblue] (0.800,3.400) circle (1.6pt);
+\fill[figblue] (1.500,1.300) circle (1.6pt);
+\draw[figorange] (0.000,0.000) -- (2.000,2.000);
+\node[figorange] at (0.753,1.247) {$\sqrt{2}$};
+\end{tikzpicture}
+
+\end{center}
 
 \rubrique{4. Pièges à éviter}
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]

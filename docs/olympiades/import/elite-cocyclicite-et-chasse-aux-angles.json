@@ -28,7 +28,7 @@
       "seriesType": "bon-depart",
       "stars": 1,
       "title": "Quadrilatère inscrit",
-      "statement": "Montrer que si un quadrilatère convexe $ABCD$ est inscrit dans un cercle, alors $\\widehat{A} + \\widehat{C} = 180^\\circ$.",
+      "statement": "Montrer que si un quadrilatère convexe $ABCD$ est inscrit dans un cercle, alors $\\widehat{A} + \\widehat{C} = 180^\\circ$.\n\n![Quadrilatère convexe ABCD inscrit dans un cercle](/olympiades/figures/ec-quad-inscrit.svg)",
       "hints": [
         "Utilise les angles au centre qui interceptent les arcs $BCD$ et $BAD$."
       ],
@@ -48,7 +48,7 @@
       "seriesType": "bon-depart",
       "stars": 1,
       "title": "Pieds de hauteurs",
-      "statement": "Dans un triangle $ABC$, $E$ et $F$ sont les pieds des hauteurs issues de $B$ et de $C$. Montrer que $B$, $C$, $E$, $F$ sont cocycliques.",
+      "statement": "Dans un triangle $ABC$, $E$ et $F$ sont les pieds des hauteurs issues de $B$ et de $C$. Montrer que $B$, $C$, $E$, $F$ sont cocycliques.\n\n![Pieds E et F des hauteurs issues de B et C](/olympiades/figures/ec-pieds-hauteurs.svg)",
       "hints": [
         "Que valent $\\widehat{BEC}$ et $\\widehat{BFC}$ ?"
       ],
@@ -58,7 +58,7 @@
       "seriesType": "bon-depart",
       "stars": 1,
       "title": "Trapèze isocèle",
-      "statement": "Montrer qu’un trapèze isocèle est inscriptible.",
+      "statement": "Montrer qu’un trapèze isocèle est inscriptible.\n\n![Trapèze isocèle ABCD](/olympiades/figures/ec-trapeze-isocele.svg)",
       "hints": [
         "Dans le trapèze isocèle $ABCD$ de bases $[AB]$ et $[CD]$, $\\widehat{A} = \\widehat{B}$. Utilise les parallèles."
       ],
@@ -132,7 +132,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Droite antiparallèle",
-      "statement": "$ABC$ est acutangle, $E$ et $F$ sont les pieds des hauteurs issues de $B$ et $C$. Montrer que $\\widehat{AEF} = \\widehat{ABC}$.",
+      "statement": "$ABC$ est acutangle, $E$ et $F$ sont les pieds des hauteurs issues de $B$ et $C$. Montrer que $\\widehat{AEF} = \\widehat{ABC}$.\n\n![Pieds E et F des hauteurs issues de B et C](/olympiades/figures/ec-pieds-hauteurs.svg)",
       "hints": [
         "$B, C, E, F$ sont cocycliques.",
         "Dans un quadrilatère inscrit, un angle extérieur est égal à l’angle intérieur opposé."
@@ -143,7 +143,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Symétrique de l’orthocentre",
-      "statement": "$ABC$ est acutangle, d’orthocentre $H$. Montrer que le symétrique $H'$ de $H$ par rapport à $(BC)$ est sur le cercle circonscrit à $ABC$.",
+      "statement": "$ABC$ est acutangle, d’orthocentre $H$. Montrer que le symétrique $H'$ de $H$ par rapport à $(BC)$ est sur le cercle circonscrit à $ABC$.\n\n![Orthocentre H et son symétrique H′ par rapport à (BC)](/olympiades/figures/ec-symetrique-orthocentre.svg)",
       "hints": [
         "Montre que $\\widehat{BHC} = 180^\\circ - \\widehat{A}$.",
         "$\\widehat{BH'C} = \\widehat{BHC}$ par symétrie, et $H'$ est de l’autre côté de $(BC)$ par rapport à $A$."
@@ -154,7 +154,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Tangente et sécante",
-      "statement": "La tangente en $A$ au cercle circonscrit à $ABC$ coupe la droite $(BC)$ en $T$. Montrer que $TA^2 = TB \\cdot TC$.",
+      "statement": "La tangente en $A$ au cercle circonscrit à $ABC$ coupe la droite $(BC)$ en $T$. Montrer que $TA^2 = TB \\cdot TC$.\n\n![Tangente en A qui coupe (BC) en T](/olympiades/figures/ec-tangente-secante.svg)",
       "hints": [
         "Montre que les triangles $TAB$ et $TCA$ sont semblables.",
         "Angle tangente-corde."
@@ -165,7 +165,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Deux cercles sécants",
-      "statement": "Deux cercles se coupent en $A$ et $B$. Une droite passant par $A$ recoupe le premier cercle en $M$ et le second en $N$ (avec $A$ entre $M$ et $N$). Montrer que l’angle $\\widehat{MBN}$ ne dépend pas de la droite choisie.",
+      "statement": "Deux cercles se coupent en $A$ et $B$. Une droite passant par $A$ recoupe le premier cercle en $M$ et le second en $N$ (avec $A$ entre $M$ et $N$). Montrer que l’angle $\\widehat{MBN}$ ne dépend pas de la droite choisie.\n\n![Deux cercles sécants en A et B, droite (MN) passant par A](/olympiades/figures/ec-deux-cercles.svg)",
       "hints": [
         "$\\widehat{AMB}$ est un angle inscrit dans le premier cercle qui intercepte la corde $[AB]$.",
         "Dans le triangle $MBN$, deux angles sont constants."
@@ -176,7 +176,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Lemme du pôle sud",
-      "statement": "Soit $I$ le centre du cercle inscrit de $ABC$. La bissectrice $(AI)$ recoupe le cercle circonscrit en $M$. Montrer que $MB = MC = MI$.",
+      "statement": "Soit $I$ le centre du cercle inscrit de $ABC$. La bissectrice $(AI)$ recoupe le cercle circonscrit en $M$. Montrer que $MB = MC = MI$.\n\n![Centre I du cercle inscrit et point M sur le cercle circonscrit](/olympiades/figures/ec-pole-sud.svg)",
       "hints": [
         "$M$ est le milieu de l’arc $BC$ : $MB = MC$.",
         "Calcule $\\widehat{MBI}$ et $\\widehat{MIB}$."
@@ -188,7 +188,7 @@
       "seriesType": "entrainement",
       "stars": 4,
       "title": "Théorème de Brahmagupta",
-      "statement": "$ABCD$ est un quadrilatère convexe inscrit dont les diagonales sont perpendiculaires en $P$. La perpendiculaire à $(AB)$ passant par $P$ coupe $[CD]$ en $M$. Montrer que $M$ est le milieu de $[CD]$.",
+      "statement": "$ABCD$ est un quadrilatère convexe inscrit dont les diagonales sont perpendiculaires en $P$. La perpendiculaire à $(AB)$ passant par $P$ coupe $[CD]$ en $M$. Montrer que $M$ est le milieu de $[CD]$.\n\n![Quadrilatère inscrit à diagonales perpendiculaires](/olympiades/figures/ec-brahmagupta.svg)",
       "hints": [
         "Soit $H$ le pied de cette perpendiculaire sur $(AB)$. Compare $\\widehat{MPD}$ et $\\widehat{HPB}$.",
         "$\\widehat{HPB} = 90^\\circ - \\widehat{PBA} = \\widehat{PAB}$ dans le triangle rectangle $APB$.",
@@ -200,7 +200,7 @@
       "seriesType": "chasse-erreurs",
       "stars": 2,
       "title": "Le cercle de l’orthocentre",
-      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Dans un triangle acutangle $ABC$ d’orthocentre $H$, on note $E$ et $F$ les pieds des hauteurs issues de $B$ et de $C$. Montrer que $A, E, H, F$ sont cocycliques et calculer $\\widehat{AEF}$ en fonction des angles du triangle.\n\n*Solution de l’élève.*\n\n1. $\\widehat{AEH} = 90^\\circ$ et $\\widehat{AFH} = 90^\\circ$.\n2. Donc $\\widehat{AEH} + \\widehat{AFH} = 180^\\circ$ : le quadrilatère $AEHF$ a deux angles opposés supplémentaires, il est inscriptible.\n3. Le centre de ce cercle est le milieu de $[EF]$.\n4. De même, $B, C, E, F$ sont cocycliques, sur le cercle de diamètre $[BH]$.\n5. Dans le cercle $AEHF$, $\\widehat{AEF} = \\widehat{AHF}$.\n6. Dans le triangle $AFH$ rectangle en $F$, on trouve alors $\\widehat{AEF} = \\widehat{ACB}$.",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Dans un triangle acutangle $ABC$ d’orthocentre $H$, on note $E$ et $F$ les pieds des hauteurs issues de $B$ et de $C$. Montrer que $A, E, H, F$ sont cocycliques et calculer $\\widehat{AEF}$ en fonction des angles du triangle.\n\n![Points A, E, H, F sur un même cercle](/olympiades/figures/ec-cercle-orthocentre.svg)\n\n*Solution de l’élève.*\n\n1. $\\widehat{AEH} = 90^\\circ$ et $\\widehat{AFH} = 90^\\circ$.\n2. Donc $\\widehat{AEH} + \\widehat{AFH} = 180^\\circ$ : le quadrilatère $AEHF$ a deux angles opposés supplémentaires, il est inscriptible.\n3. Le centre de ce cercle est le milieu de $[EF]$.\n4. De même, $B, C, E, F$ sont cocycliques, sur le cercle de diamètre $[BH]$.\n5. Dans le cercle $AEHF$, $\\widehat{AEF} = \\widehat{AHF}$.\n6. Dans le triangle $AFH$ rectangle en $F$, on trouve alors $\\widehat{AEF} = \\widehat{ACB}$.",
       "hints": [
         "Ligne 3 : quel segment est vu sous un angle droit depuis $E$ et depuis $F$ ?",
         "Ligne 4 : depuis $E$ et $F$, sous quel angle voit-on $[BC]$ ?",
@@ -214,7 +214,7 @@
       "seriesType": "plus-loin",
       "stars": 3,
       "title": "Droite de Simson",
-      "statement": "Le point $P$ est sur l’arc $BC$ (ne contenant pas $A$) du cercle circonscrit au triangle $ABC$. On note $D$, $E$, $F$ les projetés orthogonaux de $P$ sur $(BC)$, $(CA)$, $(AB)$. Montrer que $D$, $E$, $F$ sont alignés.\n\n*On traitera la configuration où $D \\in [BC]$, $E \\in [CA]$ et $F$ est sur le prolongement de $[AB]$ au-delà de $B$.*",
+      "statement": "Le point $P$ est sur l’arc $BC$ (ne contenant pas $A$) du cercle circonscrit au triangle $ABC$. On note $D$, $E$, $F$ les projetés orthogonaux de $P$ sur $(BC)$, $(CA)$, $(AB)$. Montrer que $D$, $E$, $F$ sont alignés.\n\n*On traitera la configuration où $D \\in [BC]$, $E \\in [CA]$ et $F$ est sur le prolongement de $[AB]$ au-delà de $B$.*\n\n![Droite de Simson du point P](/olympiades/figures/ec-simson.svg)",
       "hints": [
         "$P, D, B, F$ sont sur le cercle de diamètre $[PB]$, et $P, D, C, E$ sur le cercle de diamètre $[PC]$.",
         "Montre que $\\widehat{BDF} = \\widehat{BPF}$ et $\\widehat{CDE} = \\widehat{CPE}$.",
@@ -228,7 +228,7 @@
       "seriesType": "plus-loin",
       "stars": 3,
       "title": "Point de Miquel",
-      "statement": "Les points $D$, $E$, $F$ sont sur les côtés $[BC]$, $[CA]$, $[AB]$ d’un triangle $ABC$. Montrer que les cercles circonscrits aux triangles $AEF$, $BFD$ et $CDE$ ont un point commun.\n\n*On traitera le cas où le second point d’intersection des deux premiers cercles est à l’intérieur du triangle.*",
+      "statement": "Les points $D$, $E$, $F$ sont sur les côtés $[BC]$, $[CA]$, $[AB]$ d’un triangle $ABC$. Montrer que les cercles circonscrits aux triangles $AEF$, $BFD$ et $CDE$ ont un point commun.\n\n*On traitera le cas où le second point d’intersection des deux premiers cercles est à l’intérieur du triangle.*\n\n![Cercles AEF, BFD, CDE et leur point commun M](/olympiades/figures/ec-miquel.svg)",
       "hints": [
         "Soit $M$ le second point commun des cercles $AEF$ et $BFD$. Exprime $\\widehat{FME}$ et $\\widehat{FMD}$.",
         "Calcule $\\widehat{DME}$ et compare-le à $\\widehat{C}$."
@@ -240,7 +240,7 @@
       "seriesType": "plus-loin",
       "stars": 3,
       "title": "Le symétrique de H par le milieu",
-      "statement": "$ABC$ est un triangle acutangle d’orthocentre $H$, $M$ est le milieu de $[BC]$ et $A'$ le point diamétralement opposé à $A$ sur le cercle circonscrit. Montrer que $M$ est le milieu de $[HA']$.",
+      "statement": "$ABC$ est un triangle acutangle d’orthocentre $H$, $M$ est le milieu de $[BC]$ et $A'$ le point diamétralement opposé à $A$ sur le cercle circonscrit. Montrer que $M$ est le milieu de $[HA']$.\n\n![Orthocentre H, milieu M de [BC] et point A′ diamétralement opposé à A](/olympiades/figures/ec-symetrique-milieu.svg)",
       "hints": [
         "$[AA']$ est un diamètre : que vaut $\\widehat{ABA'}$ ?",
         "Compare les directions de $(A'B)$ et $(CH)$, puis de $(A'C)$ et $(BH)$."
@@ -252,7 +252,7 @@
       "seriesType": "defi",
       "stars": 4,
       "title": "Théorème de Ptolémée",
-      "statement": "Montrer que si $ABCD$ est un quadrilatère convexe inscrit dans un cercle, alors\n$$AC \\cdot BD = AB \\cdot CD + AD \\cdot BC.$$",
+      "statement": "Montrer que si $ABCD$ est un quadrilatère convexe inscrit dans un cercle, alors\n$$AC \\cdot BD = AB \\cdot CD + AD \\cdot BC.$$\n\n![Quadrilatère inscrit ABCD et ses diagonales](/olympiades/figures/ec-ptolemee.svg)",
       "hints": [
         "Place $K$ sur $[AC]$ tel que $\\widehat{ABK} = \\widehat{DBC}$.",
         "Montre que les triangles $ABK$ et $DBC$ sont semblables, puis que $KBC$ et $ABD$ le sont.",
@@ -266,7 +266,7 @@
       "seriesType": "defi",
       "stars": 4,
       "title": "Tangentes au cercle de diamètre [BC]",
-      "statement": "$ABC$ est un triangle acutangle. Le cercle de diamètre $[BC]$ recoupe $[AC]$ en $E$ et $[AB]$ en $F$. Montrer que les tangentes à ce cercle en $E$ et en $F$ se coupent sur la hauteur issue de $A$.",
+      "statement": "$ABC$ est un triangle acutangle. Le cercle de diamètre $[BC]$ recoupe $[AC]$ en $E$ et $[AB]$ en $F$. Montrer que les tangentes à ce cercle en $E$ et en $F$ se coupent sur la hauteur issue de $A$.\n\n![Cercle de diamètre [BC] et tangentes en E et F](/olympiades/figures/ec-tangentes-diam-bc.svg)",
       "hints": [
         "$E$ et $F$ sont les pieds des hauteurs ; soit $H$ l’orthocentre et $N$ le milieu de $[AH]$. Que représente $N$ pour les points $A, E, H, F$ ?",
         "Avec $M$ milieu de $[BC]$, montre que $\\widehat{MEN} = 90^\\circ$.",

@@ -3,8 +3,19 @@
 // (sans slug : toutes les fiches ; avec des slugs : seulement celles-là).
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { fiches } from './fiches-data.mjs';
+import { ficheFigures } from '../figures/figures.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+/** Figure TikZ d'une fiche (générée par docs/olympiades/figures/build-figures.mjs), ou ''. */
+function figureFor(slug, where) {
+  const entry = ficheFigures.find((item) => item.slug === slug && (item.where || 'examples') === where);
+  if (!entry) return '';
+  const tikz = readFileSync(join(here, '..', 'figures', 'tikz', `${entry.name}.tex`), 'utf8').replace('[scale=0.75,', '[scale=0.62,');
+  return `\\begin{center}\n${tikz}\n\\end{center}\n`;
+}
 
 const root = process.argv[2];
 const out = join(root, 'public', 'olympiades', 'fiches');
@@ -35,6 +46,8 @@ function tex(f) {
 \\usepackage{fancyhdr}
 \\usepackage[french]{babel}
 \\usepackage[hidelinks]{hyperref}
+\\usepackage{tikz}
+\\definecolor{figink}{HTML}{1F2937}\\definecolor{figblue}{HTML}{2563EB}\\definecolor{figorange}{HTML}{EA580C}\\definecolor{figgray}{HTML}{9CA3AF}
 \\TeXXeTstate=1
 \\newfontfamily\\arabicfont[Script=Arabic]{Arial}
 \\newcommand{\\ar}[1]{{\\NoAutoSpacing\\arabicfont\\beginR #1\\endR}}
@@ -55,13 +68,13 @@ function tex(f) {
 \\begin{tcolorbox}[colback=niveau!6,colframe=niveau!50,arc=2mm]
 ${f.idea}
 \\end{tcolorbox}
-
+${figureFor(f.slug, 'idea')}
 \\rubrique{2. La méthode}
 ${list(f.method, 'enumerate')}
 
 \\rubrique{3. Exemples résolus}
 ${examples}
-${configurations}
+${figureFor(f.slug, 'examples')}${configurations}
 \\rubrique{4. Pièges à éviter}
 ${list(f.pitfalls)}
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226 192" width="226" height="192" role="img" aria-label="Diamètre [AB] et point M du cercle" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Diamètre [AB] et point M du cercle</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="113.0" cy="101.6" r="84.0" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="29.0,101.6 197.0,101.6 152.4,27.4" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 138.0 36.1 A 16.8 16.8 0 0 0 161.1 41.8" stroke="#2563eb" stroke-width="1.3" fill="none"/>
+<circle cx="29.0" cy="101.6" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="101.6" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="197.0" cy="101.6" r="2.6" fill="#1f2937"/>
+<text x="210.4" y="101.6" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="152.4" cy="27.4" r="2.6" fill="#1f2937"/>
+<text x="158.7" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">M</text>
+<circle cx="113.0" cy="101.6" r="2.6" fill="#1f2937"/>
+<text x="113.0" y="115.0" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">O</text>
+</svg>

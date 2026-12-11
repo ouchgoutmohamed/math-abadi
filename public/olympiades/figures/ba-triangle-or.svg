@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 134 183" width="134" height="183" role="img" aria-label="Triangle isocèle ABC d’angle 36° en A et bissectrice [BD]" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Triangle isocèle ABC d’angle 36° en A et bissectrice [BD]</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="67.0,29.0 25.0,158.2 109.0,158.2" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="25.0" y1="158.2" x2="93.0" y2="108.9" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 58.0 56.9 A 29.4 29.4 0 0 0 76.1 56.9" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<text x="67.0" y="71.8" font-size="13" fill="#ea580c" text-anchor="middle" dominant-baseline="central">36°</text>
+<path d="M 43.9 158.2 A 18.9 18.9 0 0 0 40.3 147.1" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<path d="M 43.7 144.7 A 23.1 23.1 0 0 0 32.2 136.3" stroke="#ea580c" stroke-width="1.3" fill="none"/>
+<circle cx="67.0" cy="29.0" r="2.6" fill="#1f2937"/>
+<text x="67.0" y="15.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="25.0" cy="158.2" r="2.6" fill="#1f2937"/>
+<text x="15.5" y="167.7" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="109.0" cy="158.2" r="2.6" fill="#1f2937"/>
+<text x="118.5" y="167.7" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+<circle cx="93.0" cy="108.9" r="2.6" fill="#1f2937"/>
+<text x="106.2" y="106.5" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">D</text>
+</svg>

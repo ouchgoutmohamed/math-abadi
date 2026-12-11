@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 257 248" width="257" height="248" role="img" aria-label="Tangente en A au cercle circonscrit et droite (EF)" font-family="'Latin Modern Roman', 'Cambria Math', 'Times New Roman', serif">
+<title>Tangente en A au cercle circonscrit et droite (EF)</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="135.3" cy="137.6" r="104.4" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<polygon points="101.7,38.7 38.7,177.3 231.9,177.3" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="38.7" y1="177.3" x2="141.4" y2="80.9" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="231.9" y1="177.3" x2="71.8" y2="104.5" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="141.4" y1="80.9" x2="71.8" y2="104.5" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="197.2" y1="6.3" x2="6.3" y2="71.2" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="101.7" cy="38.7" r="2.6" fill="#1f2937"/>
+<text x="101.7" y="25.3" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">A</text>
+<circle cx="38.7" cy="177.3" r="2.6" fill="#1f2937"/>
+<text x="29.2" y="186.8" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">B</text>
+<circle cx="231.9" cy="177.3" r="2.6" fill="#1f2937"/>
+<text x="241.4" y="186.8" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">C</text>
+<circle cx="141.4" cy="80.9" r="2.6" fill="#1f2937"/>
+<text x="153.0" y="74.2" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">E</text>
+<circle cx="71.8" cy="104.5" r="2.6" fill="#1f2937"/>
+<text x="59.2" y="100.0" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">F</text>
+<circle cx="135.3" cy="137.6" r="2.6" fill="#1f2937"/>
+<text x="135.3" y="151.1" font-size="17" font-style="italic" fill="#1f2937" text-anchor="middle" dominant-baseline="central">O</text>
+</svg>

@@ -541,6 +541,11 @@ export function renderOlympiadThemePage(theme: OlympiadTheme, exercises: Olympia
   return { meta: { title: fullTitle(title), description, path, type: 'article', jsonLd }, body };
 }
 
+/** Figures du site (Markdown « ![texte](/olympiades/figures/x.svg) », déjà échappé) : en vraie image. */
+function withFigures(escaped: string) {
+  return escaped.replace(/!\[([^\]]*)\]\((\/olympiades\/figures\/[a-z0-9-]+\.svg)\)/g, (_match, alt: string, src: string) => `<img src="${src}" alt="${alt}" loading="lazy" class="my-3">`);
+}
+
 /** Série d'exercices d'un thème : les énoncés seulement (indications et corrections restent à ouvrir dans la page). */
 export function renderOlympiadSeriesPage(theme: OlympiadTheme, seriesType: OlympiadSeriesType, exercises: OlympiadExercise[]): RenderedPage {
   const level = getOlympiadLevel(theme.levelId)!;
@@ -554,7 +559,7 @@ export function renderOlympiadSeriesPage(theme: OlympiadTheme, seriesType: Olymp
   const items = list
     .map(
       (exercise, index) =>
-        `<li class="space-y-1"><h2 class="text-lg font-bold text-text-primary">${label} ${index + 1}${exercise.title ? ` — ${escapeHtml(exercise.title)}` : ''}</h2><p class="text-text-secondary whitespace-pre-line">${escapeHtml(exercise.statement)}</p></li>`
+        `<li class="space-y-1"><h2 class="text-lg font-bold text-text-primary">${label} ${index + 1}${exercise.title ? ` — ${escapeHtml(exercise.title)}` : ''}</h2><p class="text-text-secondary whitespace-pre-line">${withFigures(escapeHtml(exercise.statement))}</p></li>`
     )
     .join('');
   const description = `${info.label} sur « ${theme.title} » (olympiades, niveau ${level.name}) : énoncés, indications et corrections.`;

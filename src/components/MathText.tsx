@@ -40,7 +40,7 @@ export function MathText({ children, inline = false, className }: MathTextProps)
   ) : (
     <div
       className={cn(
-        'leading-relaxed [&_p]:mb-3 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-3 [&_strong]:font-bold [&_.katex-display]:my-3 [&_.katex-display]:py-1 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden',
+        'leading-relaxed [&_p]:mb-3 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-3 [&_strong]:font-bold [&_.katex-display]:my-3 [&_.katex-display]:py-1 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_img]:block [&_img]:mx-auto [&_img]:my-3 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-border-light [&_img]:bg-white',
         className
       )}
     >

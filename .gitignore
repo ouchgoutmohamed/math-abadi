@@ -10,3 +10,7 @@ artifacts/
 .env*
 !.env.example
 !.env.production
+
+# Fichiers de compilation des figures et fiches olympiades
+docs/olympiades/figures/controle/
+docs/olympiades/fiches-methode/build/

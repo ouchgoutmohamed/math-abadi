@@ -1,0 +1,22 @@
+\begin{tikzpicture}[scale=0.75,line cap=round,line join=round,semithick]
+\draw[figgray] (0.000,0.000) circle (2.000);
+\draw[figink] (-1.286,-1.532) -- (1.286,-1.532) -- (2.000,0.000) -- (-1.286,1.532) -- cycle;
+\draw[figink] (-1.286,-1.532) -- (2.000,0.000);
+\draw[figink] (1.286,-1.532) -- (-1.286,1.532);
+\draw[figink,dashed] (0.000,0.000) -- (-1.286,-1.532);
+\draw[figink,dashed] (0.000,0.000) -- (1.286,-1.532);
+\draw[figorange] (-0.225,-0.268) arc[start angle=-130.00, delta angle=80.00, radius=0.350];
+\node[figorange,font=\footnotesize] at (0.000,-0.670) {$80^\circ$};
+\draw[figorange] (-0.900,1.072) arc[start angle=-50.00, delta angle=25.00, radius=0.600];
+\node[figorange,font=\footnotesize] at (-0.556,0.972) {$25^\circ$};
+\fill[figink] (0.000,0.000) circle (1.6pt);
+\node[figink] at (-0.160,0.277) {$O$};
+\fill[figink] (-1.286,-1.532) circle (1.6pt);
+\node[figink] at (-1.491,-1.777) {$A$};
+\fill[figink] (1.286,-1.532) circle (1.6pt);
+\node[figink] at (1.491,-1.777) {$B$};
+\fill[figink] (2.000,0.000) circle (1.6pt);
+\node[figink] at (2.320,0.000) {$C$};
+\fill[figink] (-1.286,1.532) circle (1.6pt);
+\node[figink] at (-1.491,1.777) {$D$};
+\end{tikzpicture}
