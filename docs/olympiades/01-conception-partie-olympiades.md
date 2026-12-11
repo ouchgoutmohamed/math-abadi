@@ -796,6 +796,9 @@ page `/olympiades/glossaire` avec recherche, pré-rendue côté serveur.
 
 ### Étape 3 — Élargir domaine par domaine
 - Gamma, Bêta, Alpha jusqu'à 4 thèmes par domaine (48 thèmes), en suivant le plan de séances.
+  **Commencé** : le domaine manquant de chaque niveau (Gamma algèbre « Calcul astucieux et priorités opératoires »,
+  Bêta algèbre « Identités remarquables et factorisations astucieuses », Alpha géométrie « Chasse aux angles avancée,
+  points cocycliques »), complets : 24 exercices, 2 jeux QCM, fiche méthode. 14 thèmes en ligne au total.
 - Ajouter les thèmes au rythme du club : un thème produit = une séance donnée.
 - Élite : un thème par mois. Université : dernier chantier (public plus restreint).
 
