@@ -131,7 +131,7 @@
       "seriesType": "entrainement",
       "stars": 2,
       "title": "Trapèze",
-      "statement": "$ABCD$ est un trapèze de bases $[AB]$ et $[CD]$ (avec $(AB) \\parallel (CD)$) et $\\widehat{DAB} = 70^\\circ$. Calculer $\\widehat{ADC}$.\n\n![Trapèze ABCD de bases [AB] et [CD]](/olympiades/figures/ba-trapeze.svg)",
+      "statement": "$ABCD$ est un trapèze de bases $[AB]$ et $[CD]$ (avec $(AB) \\parallel (CD)$) et $\\widehat{DAB} = 70^\\circ$. Calculer $\\widehat{ADC}$.\n\n![Trapèze ABCD de bases AB et CD](/olympiades/figures/ba-trapeze.svg)",
       "hints": [
         "Les angles $\\widehat{DAB}$ et $\\widehat{ADC}$ sont situés « du même côté » de la sécante $(AD)$."
       ],
@@ -141,7 +141,7 @@
       "seriesType": "entrainement",
       "stars": 2,
       "title": "Le triangle d’or",
-      "statement": "$ABC$ est isocèle en $A$ avec $\\widehat{A} = 36^\\circ$. La bissectrice de $\\widehat{B}$ coupe $[AC]$ en $D$. Montrer que les triangles $ABD$ et $BCD$ sont isocèles.\n\n![Triangle isocèle ABC d’angle 36° en A et bissectrice [BD]](/olympiades/figures/ba-triangle-or.svg)",
+      "statement": "$ABC$ est isocèle en $A$ avec $\\widehat{A} = 36^\\circ$. La bissectrice de $\\widehat{B}$ coupe $[AC]$ en $D$. Montrer que les triangles $ABD$ et $BCD$ sont isocèles.\n\n![Triangle isocèle ABC d’angle 36° en A et bissectrice BD](/olympiades/figures/ba-triangle-or.svg)",
       "hints": [
         "Calcule d’abord $\\widehat{B}$ et $\\widehat{C}$, puis $\\widehat{ABD}$ et $\\widehat{DBC}$.",
         "Dans $BCD$, calcule $\\widehat{BDC}$."
@@ -152,7 +152,7 @@
       "seriesType": "entrainement",
       "stars": 2,
       "title": "Angle dans un demi-cercle",
-      "statement": "$[AB]$ est un diamètre d’un cercle de centre $O$, et $M$ un point du cercle distinct de $A$ et $B$. Montrer que $\\widehat{AMB} = 90^\\circ$.\n\n![Diamètre [AB] et point M du cercle](/olympiades/figures/ba-demi-cercle.svg)",
+      "statement": "$[AB]$ est un diamètre d’un cercle de centre $O$, et $M$ un point du cercle distinct de $A$ et $B$. Montrer que $\\widehat{AMB} = 90^\\circ$.\n\n![Diamètre AB et point M du cercle](/olympiades/figures/ba-demi-cercle.svg)",
       "hints": [
         "$OA = OM = OB$ : quels triangles sont isocèles ?",
         "Note $\\alpha = \\widehat{OAM}$ et $\\beta = \\widehat{OBM}$, puis écris la somme des angles de $AMB$."
@@ -163,7 +163,7 @@
       "seriesType": "entrainement",
       "stars": 2,
       "title": "Médiane égale à la moitié du côté",
-      "statement": "Dans un triangle $ABC$, $M$ est le milieu de $[BC]$ et $MA = MB$. Montrer que le triangle est rectangle en $A$.\n\n![Triangle ABC, M milieu de [BC] et MA = MB](/olympiades/figures/ba-mediane.svg)",
+      "statement": "Dans un triangle $ABC$, $M$ est le milieu de $[BC]$ et $MA = MB$. Montrer que le triangle est rectangle en $A$.\n\n![Triangle ABC, M milieu de BC et MA = MB](/olympiades/figures/ba-mediane.svg)",
       "hints": [
         "Les triangles $MAB$ et $MAC$ sont isocèles en $M$."
       ],
@@ -183,7 +183,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Hauteur et bissectrice",
-      "statement": "$ABC$ est un triangle dont les angles $\\widehat{B}$ et $\\widehat{C}$ sont aigus, avec $\\widehat{B} > \\widehat{C}$. $H$ est le pied de la hauteur issue de $A$ et $D$ le point où la bissectrice de $\\widehat{A}$ coupe $[BC]$. Montrer que $\\widehat{HAD} = \\dfrac{\\widehat{B} - \\widehat{C}}{2}$.\n\n![Hauteur [AH] et bissectrice [AD] issues de A](/olympiades/figures/ba-hauteur-bissectrice.svg)",
+      "statement": "$ABC$ est un triangle dont les angles $\\widehat{B}$ et $\\widehat{C}$ sont aigus, avec $\\widehat{B} > \\widehat{C}$. $H$ est le pied de la hauteur issue de $A$ et $D$ le point où la bissectrice de $\\widehat{A}$ coupe $[BC]$. Montrer que $\\widehat{HAD} = \\dfrac{\\widehat{B} - \\widehat{C}}{2}$.\n\n![Hauteur AH et bissectrice AD issues de A](/olympiades/figures/ba-hauteur-bissectrice.svg)",
       "hints": [
         "Dans le triangle rectangle $ABH$, $\\widehat{BAH} = 90^\\circ - \\widehat{B}$.",
         "$\\widehat{BAD} = \\widehat{A}/2$ et $\\widehat{HAD} = \\widehat{BAD} - \\widehat{BAH}$.",
@@ -195,7 +195,7 @@
       "seriesType": "chasse-erreurs",
       "stars": 2,
       "title": "Hauteur et bissectrice",
-      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Dans le triangle $ABC$, $\\widehat{B} = 50^\\circ$ et $\\widehat{C} = 60^\\circ$. La hauteur issue de $A$ coupe $[BC]$ en $H$ et la bissectrice de $\\widehat{A}$ coupe $[BC]$ en $D$. Calculer $\\widehat{HAD}$.\n\n![Triangle ABC avec B = 50° et C = 60°, hauteur [AH] et bissectrice [AD]](/olympiades/figures/ba-chasse-hauteur.svg)\n\n*Solution de l’élève.*\n\n1. $\\widehat{A} = 180^\\circ - 50^\\circ - 60^\\circ = 70^\\circ$.\n2. Le triangle $ABH$ est rectangle en $H$, donc $\\widehat{BAH} = 90^\\circ - 60^\\circ = 30^\\circ$.\n3. $(AD)$ est la bissectrice, donc $\\widehat{BAD} = 70^\\circ \\div 2 = 35^\\circ$.\n4. Le point $H$ est entre $B$ et $D$, donc $\\widehat{HAD} = \\widehat{BAD} - \\widehat{BAH}$.\n5. $\\widehat{HAD} = 35^\\circ - 30^\\circ = 5^\\circ$.\n6. En général, $\\widehat{HAD} = \\dfrac{\\widehat{B} + \\widehat{C}}{2}$.",
+      "statement": "Un élève a rédigé la solution ci-dessous. Elle contient **3 erreurs**. Repère chaque ligne fausse et corrige-la.\n\n*Problème.* Dans le triangle $ABC$, $\\widehat{B} = 50^\\circ$ et $\\widehat{C} = 60^\\circ$. La hauteur issue de $A$ coupe $[BC]$ en $H$ et la bissectrice de $\\widehat{A}$ coupe $[BC]$ en $D$. Calculer $\\widehat{HAD}$.\n\n![Triangle ABC avec B = 50° et C = 60°, hauteur AH et bissectrice AD](/olympiades/figures/ba-chasse-hauteur.svg)\n\n*Solution de l’élève.*\n\n1. $\\widehat{A} = 180^\\circ - 50^\\circ - 60^\\circ = 70^\\circ$.\n2. Le triangle $ABH$ est rectangle en $H$, donc $\\widehat{BAH} = 90^\\circ - 60^\\circ = 30^\\circ$.\n3. $(AD)$ est la bissectrice, donc $\\widehat{BAD} = 70^\\circ \\div 2 = 35^\\circ$.\n4. Le point $H$ est entre $B$ et $D$, donc $\\widehat{HAD} = \\widehat{BAD} - \\widehat{BAH}$.\n5. $\\widehat{HAD} = 35^\\circ - 30^\\circ = 5^\\circ$.\n6. En général, $\\widehat{HAD} = \\dfrac{\\widehat{B} + \\widehat{C}}{2}$.",
       "hints": [
         "Ligne 2 : dans le triangle $ABH$, quels sont les deux autres angles que l’angle droit ?",
         "Ligne 4 : compare $\\widehat{BAH}$ et $\\widehat{BAD}$ une fois corrigés. Lequel des deux rayons est le plus proche de $(AB)$ ?",
@@ -210,7 +210,7 @@
       "seriesType": "plus-loin",
       "stars": 3,
       "title": "Hauteur et médiane dans un triangle rectangle",
-      "statement": "$ABC$ est rectangle en $A$, avec $\\widehat{B} > \\widehat{C}$. $H$ est le pied de la hauteur issue de $A$ et $M$ le milieu de $[BC]$. Montrer que $\\widehat{HAM} = \\widehat{B} - \\widehat{C}$.\n\n![Triangle ABC rectangle en A, hauteur [AH] et médiane [AM]](/olympiades/figures/ba-hauteur-mediane.svg)",
+      "statement": "$ABC$ est rectangle en $A$, avec $\\widehat{B} > \\widehat{C}$. $H$ est le pied de la hauteur issue de $A$ et $M$ le milieu de $[BC]$. Montrer que $\\widehat{HAM} = \\widehat{B} - \\widehat{C}$.\n\n![Triangle ABC rectangle en A, hauteur AH et médiane AM](/olympiades/figures/ba-hauteur-mediane.svg)",
       "hints": [
         "Dans un triangle rectangle, la médiane issue de l’angle droit vaut la moitié de l’hypoténuse : $MA = MB = MC$.",
         "Calcule $\\widehat{MAC}$ puis $\\widehat{HAC}$."
@@ -246,7 +246,7 @@
       "seriesType": "defi",
       "stars": 4,
       "title": "Le triangle 100°",
-      "statement": "$ABC$ est isocèle en $A$ avec $\\widehat{A} = 100^\\circ$. La bissectrice de $\\widehat{B}$ coupe $[AC]$ en $D$. Montrer que $BC = BD + AD$.\n\n![Triangle ABC isocèle en A d’angle 100°, bissectrice [BD]](/olympiades/figures/ba-triangle-100.svg)",
+      "statement": "$ABC$ est isocèle en $A$ avec $\\widehat{A} = 100^\\circ$. La bissectrice de $\\widehat{B}$ coupe $[AC]$ en $D$. Montrer que $BC = BD + AD$.\n\n![Triangle ABC isocèle en A d’angle 100°, bissectrice BD](/olympiades/figures/ba-triangle-100.svg)",
       "hints": [
         "Place $E$ sur $[BC]$ tel que $BE = BD$. Calcule les angles du triangle $BDE$, puis montre que $EC = ED$.",
         "Place $F$ sur $[BC]$ tel que $BF = BA$. Compare les triangles $ABD$ et $FBD$.",

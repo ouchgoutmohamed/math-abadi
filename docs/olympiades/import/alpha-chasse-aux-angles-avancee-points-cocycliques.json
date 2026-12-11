@@ -46,7 +46,7 @@
       "seriesType": "bon-depart",
       "stars": 1,
       "title": "Dans un demi-cercle",
-      "statement": "$[AB]$ est un diamètre d’un cercle et $C$ un point du cercle avec $\\widehat{CAB} = 35^\\circ$. Calculer $\\widehat{ABC}$.\n\n![Diamètre [AB] et point C du cercle](/olympiades/figures/ac-demi-cercle.svg)",
+      "statement": "$[AB]$ est un diamètre d’un cercle et $C$ un point du cercle avec $\\widehat{CAB} = 35^\\circ$. Calculer $\\widehat{ABC}$.\n\n![Diamètre AB et point C du cercle](/olympiades/figures/ac-demi-cercle.svg)",
       "hints": [
         "Que vaut $\\widehat{ACB}$ ?"
       ],
@@ -141,7 +141,7 @@
       "seriesType": "entrainement",
       "stars": 2,
       "title": "Deux cordes qui se coupent",
-      "statement": "Deux cordes $[AB]$ et $[CD]$ d’un cercle se coupent en un point $P$ intérieur au cercle. Montrer que $\\widehat{APC} = \\widehat{BAD} + \\widehat{ADC}$.\n\n![Deux cordes [AB] et [CD] qui se coupent en P](/olympiades/figures/ac-deux-cordes.svg)",
+      "statement": "Deux cordes $[AB]$ et $[CD]$ d’un cercle se coupent en un point $P$ intérieur au cercle. Montrer que $\\widehat{APC} = \\widehat{BAD} + \\widehat{ADC}$.\n\n![Deux cordes AB et CD qui se coupent en P](/olympiades/figures/ac-deux-cordes.svg)",
       "hints": [
         "$\\widehat{APC}$ est un angle extérieur du triangle $APD$."
       ],
@@ -151,7 +151,7 @@
       "seriesType": "entrainement",
       "stars": 2,
       "title": "Deux cercles de diamètres",
-      "statement": "$ABC$ est un triangle. Les cercles de diamètres $[AB]$ et $[AC]$ se recoupent en un point $H \\ne A$. Montrer que $H$ est sur $(BC)$ et que $(AH) \\perp (BC)$.\n\n![Cercles de diamètres [AB] et [AC]](/olympiades/figures/ac-deux-cercles-diam.svg)",
+      "statement": "$ABC$ est un triangle. Les cercles de diamètres $[AB]$ et $[AC]$ se recoupent en un point $H \\ne A$. Montrer que $H$ est sur $(BC)$ et que $(AH) \\perp (BC)$.\n\n![Cercles de diamètres AB et AC](/olympiades/figures/ac-deux-cercles-diam.svg)",
       "hints": [
         "Que valent $\\widehat{AHB}$ et $\\widehat{AHC}$ ?"
       ],
@@ -161,7 +161,7 @@
       "seriesType": "entrainement",
       "stars": 3,
       "title": "Angle à l’orthocentre",
-      "statement": "$ABC$ est un triangle acutangle d’orthocentre $H$. Montrer que $\\widehat{BHC} = 180^\\circ - \\widehat{A}$.\n\n![Triangle ABC, hauteurs [BE] et [CF] et orthocentre H](/olympiades/figures/ac-orthocentre.svg)",
+      "statement": "$ABC$ est un triangle acutangle d’orthocentre $H$. Montrer que $\\widehat{BHC} = 180^\\circ - \\widehat{A}$.\n\n![Triangle ABC, hauteurs BE et CF et orthocentre H](/olympiades/figures/ac-orthocentre.svg)",
       "hints": [
         "Soient $E$ et $F$ les pieds des hauteurs issues de $B$ et $C$. Que dire du quadrilatère $AFHE$ ?"
       ],
@@ -209,7 +209,7 @@
       "seriesType": "plus-loin",
       "stars": 3,
       "title": "Puissance d’un point",
-      "statement": "a) Deux cordes $[AB]$ et $[CD]$ se coupent en $P$. Montrer que $PA \\times PB = PC \\times PD$.\n\nb) Application : $PA = 4$, $PB = 6$ et $PC = 3$. Calculer $PD$.\n\n![Deux cordes [AB] et [CD] qui se coupent en P](/olympiades/figures/ac-deux-cordes.svg)",
+      "statement": "a) Deux cordes $[AB]$ et $[CD]$ se coupent en $P$. Montrer que $PA \\times PB = PC \\times PD$.\n\nb) Application : $PA = 4$, $PB = 6$ et $PC = 3$. Calculer $PD$.\n\n![Deux cordes AB et CD qui se coupent en P](/olympiades/figures/ac-deux-cordes.svg)",
       "hints": [
         "Compare les triangles $PAC$ et $PDB$.",
         "$\\widehat{PAC} = \\widehat{BAC} = \\widehat{BDC} = \\widehat{PDB}$ (angles inscrits)."

@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { figures, mockFigures } from './figures.mjs';
 
 const root = process.argv[2];
-const md = (f) => `![${f.title}](/olympiades/figures/${f.name}.svg)`;
+// Pas de crochets dans le texte alternatif : « ![…](…) » doit rester simple à reconnaître.
+const md = (f) => `![${f.title.replace(/[[\]]/g, '')}](/olympiades/figures/${f.name}.svg)`;
 function insert(text, image) {
   if (text.includes(image)) return text;
   const marker = '*Solution de l’élève.*';

@@ -240,7 +240,7 @@
       "seriesType": "plus-loin",
       "stars": 3,
       "title": "Le symétrique de H par le milieu",
-      "statement": "$ABC$ est un triangle acutangle d’orthocentre $H$, $M$ est le milieu de $[BC]$ et $A'$ le point diamétralement opposé à $A$ sur le cercle circonscrit. Montrer que $M$ est le milieu de $[HA']$.\n\n![Orthocentre H, milieu M de [BC] et point A′ diamétralement opposé à A](/olympiades/figures/ec-symetrique-milieu.svg)",
+      "statement": "$ABC$ est un triangle acutangle d’orthocentre $H$, $M$ est le milieu de $[BC]$ et $A'$ le point diamétralement opposé à $A$ sur le cercle circonscrit. Montrer que $M$ est le milieu de $[HA']$.\n\n![Orthocentre H, milieu M de BC et point A′ diamétralement opposé à A](/olympiades/figures/ec-symetrique-milieu.svg)",
       "hints": [
         "$[AA']$ est un diamètre : que vaut $\\widehat{ABA'}$ ?",
         "Compare les directions de $(A'B)$ et $(CH)$, puis de $(A'C)$ et $(BH)$."
@@ -266,7 +266,7 @@
       "seriesType": "defi",
       "stars": 4,
       "title": "Tangentes au cercle de diamètre [BC]",
-      "statement": "$ABC$ est un triangle acutangle. Le cercle de diamètre $[BC]$ recoupe $[AC]$ en $E$ et $[AB]$ en $F$. Montrer que les tangentes à ce cercle en $E$ et en $F$ se coupent sur la hauteur issue de $A$.\n\n![Cercle de diamètre [BC] et tangentes en E et F](/olympiades/figures/ec-tangentes-diam-bc.svg)",
+      "statement": "$ABC$ est un triangle acutangle. Le cercle de diamètre $[BC]$ recoupe $[AC]$ en $E$ et $[AB]$ en $F$. Montrer que les tangentes à ce cercle en $E$ et en $F$ se coupent sur la hauteur issue de $A$.\n\n![Cercle de diamètre BC et tangentes en E et F](/olympiades/figures/ec-tangentes-diam-bc.svg)",
       "hints": [
         "$E$ et $F$ sont les pieds des hauteurs ; soit $H$ l’orthocentre et $N$ le milieu de $[AH]$. Que représente $N$ pour les points $A, E, H, F$ ?",
         "Avec $M$ milieu de $[BC]$, montre que $\\widehat{MEN} = 90^\\circ$.",
