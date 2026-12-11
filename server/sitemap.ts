@@ -16,6 +16,7 @@ import {
   olympiadMockTestPath,
   olympiadThemePath,
 } from '../src/data/olympiadConfig';
+import { OLYMPIAD_GLOSSARY_PATH } from '../src/data/olympiadGlossary';
 import { OLYMPIAD_PARENTS_PATH, OLYMPIAD_TEACHERS_PATH } from '../src/data/olympiadGuides';
 import { queryPublished, type WithMeta } from './firestoreRest';
 
@@ -80,6 +81,7 @@ export function buildSitemapEntries(
   }
   entries.push({ path: OLYMPIAD_TEACHERS_PATH, priority: '0.6', changefreq: 'monthly' });
   entries.push({ path: OLYMPIAD_PARENTS_PATH, priority: '0.6', changefreq: 'monthly' });
+  entries.push({ path: OLYMPIAD_GLOSSARY_PATH, priority: '0.6', changefreq: 'monthly' });
   if (mockTests.length) {
     entries.push({ path: OLYMPIAD_MOCK_TESTS_PATH, priority: '0.7', changefreq: 'monthly', lastmod: latest(mockTests.map((item) => item.updateTime)) });
     for (const test of mockTests) {

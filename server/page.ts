@@ -15,6 +15,7 @@ import {
   renderDevoirPage,
   renderExamsPage,
   renderLessonPage,
+  renderOlympiadGlossaryPage,
   renderOlympiadHomePage,
   renderOlympiadParentsPage,
   renderOlympiadTeachersPage,
@@ -69,6 +70,10 @@ export async function resolvePage(path: string, query: URLSearchParams): Promise
   if (path === '/olympiades/enseignants') {
     const themes = await queryPublished<OlympiadTheme>('olympiadThemes');
     return { kind: 'page', rendered: renderOlympiadTeachersPage(themes) };
+  }
+  if (path === '/olympiades/glossaire') {
+    const themes = await queryPublished<OlympiadTheme>('olympiadThemes');
+    return { kind: 'page', rendered: renderOlympiadGlossaryPage(themes) };
   }
   if (path === '/olympiades/parents') {
     return { kind: 'page', rendered: renderOlympiadParentsPage() };

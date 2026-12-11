@@ -776,6 +776,8 @@ Objectif : une partie **utilisable et crédible** vite, puis élargir sans refai
 | Élite       | Inégalités classiques · Cocyclicité et chasse aux angles (2 thèmes, public restreint) |
 
 Puis : « Par où commencer ? », Glossaire (15 entrées), Calendrier de l'année en cours.
+**Glossaire fait** : 22 entrées (FR + AR, définition, exemple, thèmes liés) dans `src/data/olympiadGlossary.ts`,
+page `/olympiades/glossaire` avec recherche, pré-rendue côté serveur.
 
 ### Étape 2 — Rendre la partie vivante (avant la saison des épreuves)
 - 1 test blanc par niveau Gamma / Bêta / Alpha, au format de l'épreuve de l'année. **Fait** : collection
@@ -833,5 +835,7 @@ admin `MockTestList` / `MockTestForm` (exercices collés en JSON).
 Espaces Enseignants et Parents : `src/data/olympiadGuides.ts` (contenu, plans de séances reliés aux thèmes
 publiés par leur titre), `OlympiadTeachersPage`, `OlympiadParentsPage`, rendu serveur dans `server/render.ts`.
 
-Pas encore fait (étapes suivantes) : calendrier, glossaire,
+Glossaire : `src/data/olympiadGlossary.ts`, `OlympiadGlossaryPage`, rendu serveur `renderOlympiadGlossaryPage`.
+
+Pas encore fait (étapes suivantes) : calendrier,
 pages thème pré-rendues côté serveur (seul l'accueil Olympiades l'est), compteurs Firestore des indications et corrections.

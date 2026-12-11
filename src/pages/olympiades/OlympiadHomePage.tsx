@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Archive, ArrowRight, Compass, HeartHandshake, School, Timer, Trophy } from 'lucide-react';
+import { Archive, ArrowRight, BookA, Compass, HeartHandshake, School, Timer, Trophy } from 'lucide-react';
 import { SEO } from '../../components/SEO';
 import {
   OLYMPIAD_ANNALES_PATH,
@@ -16,6 +16,7 @@ import {
   type StartClass,
   type StartExperience,
 } from '../../data/olympiadConfig';
+import { OLYMPIAD_GLOSSARY_PATH } from '../../data/olympiadGlossary';
 import { OLYMPIAD_PARENTS_PATH, OLYMPIAD_TEACHERS_PATH } from '../../data/olympiadGuides';
 import { useDoneThemes } from '../../lib/olympiadProgress';
 import { cn } from '../../lib/utils';
@@ -202,7 +203,7 @@ const OlympiadHomePage = () => {
         </div>
       </div>
 
-      <nav aria-label="Espaces adultes" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <nav aria-label="Espaces adultes et glossaire" className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Link
           to={OLYMPIAD_TEACHERS_PATH}
           className="rounded-3xl border border-border bg-surface p-5 flex items-center gap-4 hover:border-primary transition-all group"
@@ -226,6 +227,19 @@ const OlympiadHomePage = () => {
           <span className="flex-1">
             <span className="block font-bold text-text-primary">Espace parents <span lang="ar" dir="rtl" className="text-text-secondary">· فضاء الآباء</span></span>
             <span className="block text-sm text-text-secondary">Cinq questions pour accompagner votre enfant, en français et en arabe.</span>
+          </span>
+          <ArrowRight className="w-5 h-5 text-text-tertiary group-hover:translate-x-1 group-hover:text-primary transition-all" />
+        </Link>
+        <Link
+          to={OLYMPIAD_GLOSSARY_PATH}
+          className="rounded-3xl border border-border bg-surface p-5 flex items-center gap-4 hover:border-primary transition-all group"
+        >
+          <span className="w-11 h-11 rounded-2xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+            <BookA className="w-6 h-6" />
+          </span>
+          <span className="flex-1">
+            <span className="block font-bold text-text-primary">Glossaire <span lang="ar" dir="rtl" className="text-text-secondary">· معجم المصطلحات</span></span>
+            <span className="block text-sm text-text-secondary">Les techniques olympiques : définition, exemple, thèmes.</span>
           </span>
           <ArrowRight className="w-5 h-5 text-text-tertiary group-hover:translate-x-1 group-hover:text-primary transition-all" />
         </Link>

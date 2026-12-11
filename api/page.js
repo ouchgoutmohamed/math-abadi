@@ -819,6 +819,176 @@ function numberedPlan(levelId) {
   }));
 }
 
+// src/data/olympiadGlossary.ts
+var OLYMPIAD_GLOSSARY_PATH = "/olympiades/glossaire";
+var th = (levelId, domain, title) => ({ levelId, domain, title });
+var ENTRIES = [
+  {
+    term: "Raisonnement par r\xE9currence",
+    termAr: "\u0627\u0644\u0628\u0631\u0647\u0627\u0646 \u0628\u0627\u0644\u062A\u0631\u062C\u0639",
+    definition: "Pour prouver une propri\xE9t\xE9 $P(n)$ pour tout entier $n \\ge n_0$ : on la v\xE9rifie pour $n_0$ (initialisation), puis on montre que $P(n)$ entra\xEEne $P(n+1)$ (h\xE9r\xE9dit\xE9).",
+    example: "$1 + 3 + \\dots + (2n-1) = n^2$ : vrai pour $n = 1$, et si c\u2019est vrai pour $n$, on ajoute $2n + 1$ : $n^2 + 2n + 1 = (n+1)^2$.",
+    themes: [th("beta", "combinatoire", "R\xE9currence (premiers pas)"), th("alpha", "algebre", "Suites et raisonnement par r\xE9currence"), th("alpha", "combinatoire", "R\xE9currence en combinatoire")]
+  },
+  {
+    term: "Raisonnement par l\u2019absurde",
+    termAr: "\u0627\u0644\u0628\u0631\u0647\u0627\u0646 \u0628\u0627\u0644\u062E\u0644\u0641",
+    definition: "On suppose le contraire de ce qu\u2019on veut d\xE9montrer et on en d\xE9duit une contradiction : la supposition \xE9tait donc fausse.",
+    example: "$\\sqrt2$ est irrationnel : si $\\sqrt2 = \\frac pq$ (fraction irr\xE9ductible), alors $p^2 = 2q^2$, donc $p$ est pair, puis $q$ aussi : contradiction.",
+    themes: [th("beta", "combinatoire", "Raisonnement par l\u2019absurde et logique")]
+  },
+  {
+    term: "Contrapos\xE9e",
+    termAr: "\u0627\u0644\u0627\u0633\u062A\u0644\u0632\u0627\u0645 \u0627\u0644\u0645\u0636\u0627\u062F \u0644\u0644\u0639\u0643\u0633",
+    definition: "\xAB Si $A$ alors $B$ \xBB \xE9quivaut \xE0 \xAB si non $B$ alors non $A$ \xBB. Il est parfois plus facile de d\xE9montrer la contrapos\xE9e.",
+    example: "\xAB Si $n^2$ est pair, alors $n$ est pair \xBB : on prouve plut\xF4t que si $n$ est impair, $n^2 = (2k+1)^2 = 2(2k^2 + 2k) + 1$ est impair.",
+    themes: [th("beta", "combinatoire", "Raisonnement par l\u2019absurde et logique")]
+  },
+  {
+    term: "Invariant",
+    termAr: "\u0627\u0644\u0644\u0627\u0645\u062A\u063A\u064A\u0631",
+    definition: "Une quantit\xE9 qui ne change pas quand on applique les op\xE9rations permises. Si elle diff\xE8re entre la situation de d\xE9part et la situation vis\xE9e, celle-ci est impossible \xE0 atteindre.",
+    example: "On remplace deux nombres $a$, $b$ du tableau par $a + b$ : la somme totale ne change pas, donc le dernier nombre est la somme de d\xE9part.",
+    themes: [th("beta", "combinatoire", "Invariants"), th("alpha", "combinatoire", "Invariants et monovariants"), th("elite", "combinatoire", "Invariants et monovariants (avanc\xE9)")]
+  },
+  {
+    term: "Monovariant",
+    termAr: "\u0627\u0644\u0645\u062A\u063A\u064A\u0631 \u0627\u0644\u0631\u062A\u064A\u0628",
+    definition: "Une quantit\xE9 qui varie toujours dans le m\xEAme sens (par exemple, elle diminue strictement). Elle sert \xE0 prouver qu\u2019un processus s\u2019arr\xEAte.",
+    example: "Un entier naturel qui diminue d\u2019au moins 1 \xE0 chaque \xE9tape ne peut pas diminuer ind\xE9finiment : le processus s\u2019arr\xEAte.",
+    themes: [th("alpha", "combinatoire", "Invariants et monovariants"), th("elite", "combinatoire", "Invariants et monovariants (avanc\xE9)")]
+  },
+  {
+    term: "Principe des tiroirs",
+    termAr: "\u0645\u0628\u062F\u0623 \u0627\u0644\u0623\u062F\u0631\u0627\u062C",
+    definition: "Si on range $n + 1$ objets dans $n$ tiroirs, un tiroir contient au moins 2 objets. Plus g\xE9n\xE9ralement, $N$ objets dans $k$ tiroirs : un tiroir en contient au moins $\\lceil N/k \\rceil$.",
+    example: "Parmi 13 personnes, deux sont n\xE9es le m\xEAme mois (13 objets, 12 tiroirs).",
+    themes: [th("gamma", "combinatoire", "Principe des tiroirs (d\xE9couverte)"), th("beta", "combinatoire", "Principe des tiroirs"), th("alpha", "combinatoire", "Principe des tiroirs (version avanc\xE9e)")]
+  },
+  {
+    term: "Principe extr\xE9mal",
+    termAr: "\u0627\u0644\u0645\u0628\u062F\u0623 \u0627\u0644\u0642\u0635\u0648\u064A",
+    definition: "On consid\xE8re un objet \xAB extr\xEAme \xBB (le plus grand, le plus petit, le plus long\u2026) : il poss\xE8de souvent une propri\xE9t\xE9 qui d\xE9bloque le probl\xE8me.",
+    example: "Dans un ensemble fini de points non tous align\xE9s, on prend la paire point\u2013droite de distance minimale pour obtenir une contradiction (th\xE9or\xE8me de Sylvester-Gallai).",
+    themes: [th("alpha", "combinatoire", "Principe extr\xE9mal"), th("elite", "combinatoire", "Principe extr\xE9mal et tiroirs (avanc\xE9)")]
+  },
+  {
+    term: "Double comptage",
+    termAr: "\u0627\u0644\u0639\u062F \u0627\u0644\u0645\u0632\u062F\u0648\u062C",
+    definition: "On compte la m\xEAme quantit\xE9 de deux fa\xE7ons diff\xE9rentes : les deux r\xE9sultats sont \xE9gaux, ce qui donne une \xE9galit\xE9 ou une contradiction.",
+    example: "Dans un groupe, la somme des nombres de poign\xE9es de main de chacun vaut le double du nombre de poign\xE9es de main : elle est donc paire.",
+    themes: [th("alpha", "combinatoire", "Bijections et double comptage"), th("elite", "combinatoire", "Double comptage et bijections (avanc\xE9)")]
+  },
+  {
+    term: "Bijection",
+    termAr: "\u0627\u0644\u062A\u0642\u0627\u0628\u0644",
+    definition: "Une correspondance qui associe \xE0 chaque \xE9l\xE9ment d\u2019un ensemble exactement un \xE9l\xE9ment d\u2019un autre, et r\xE9ciproquement : les deux ensembles ont alors le m\xEAme nombre d\u2019\xE9l\xE9ments.",
+    example: "Les parties d\u2019un ensemble \xE0 $n$ \xE9l\xE9ments correspondent aux mots de $n$ lettres \xAB oui / non \xBB : il y en a $2^n$.",
+    themes: [th("alpha", "combinatoire", "Bijections et double comptage"), th("elite", "combinatoire", "Double comptage et bijections (avanc\xE9)")]
+  },
+  {
+    term: "Parit\xE9",
+    termAr: "\u0627\u0644\u0632\u0648\u062C\u064A\u0629",
+    definition: "Un entier est pair ($2k$) ou impair ($2k + 1$). La parit\xE9 d\u2019une somme ne d\xE9pend que du nombre de termes impairs.",
+    example: "$1 + 2 + \\dots + 10 = 55$ est impair : en pla\xE7ant des signes $+$ ou $-$ devant ces nombres, on ne peut jamais obtenir $0$.",
+    themes: [th("gamma", "arithmetique", "Parit\xE9 : pair, impair"), th("gamma", "combinatoire", "Parit\xE9 et coloriages de damiers")]
+  },
+  {
+    term: "Coloriage",
+    termAr: "\u0627\u0644\u062A\u0644\u0648\u064A\u0646",
+    definition: "On colorie les cases (ou les points) astucieusement pour faire appara\xEEtre un invariant ou un comptage impossible.",
+    example: "Un \xE9chiquier priv\xE9 de deux coins oppos\xE9s a 30 cases d\u2019une couleur et 32 de l\u2019autre ; chaque domino couvre une case de chaque couleur : pavage impossible.",
+    themes: [th("gamma", "combinatoire", "Parit\xE9 et coloriages de damiers"), th("beta", "combinatoire", "Coloriages et pavages")]
+  },
+  {
+    term: "In\xE9galit\xE9 arithm\xE9tico-g\xE9om\xE9trique (IAG)",
+    termAr: "\u0645\u062A\u0641\u0627\u0648\u062A\u0629 \u0627\u0644\u0648\u0633\u0637\u064A\u0646 \u0627\u0644\u062D\u0633\u0627\u0628\u064A \u0648\u0627\u0644\u0647\u0646\u062F\u0633\u064A",
+    definition: "Pour des r\xE9els positifs, la moyenne arithm\xE9tique est au moins \xE9gale \xE0 la moyenne g\xE9om\xE9trique : $\\frac{a_1 + \\dots + a_n}{n} \\ge \\sqrt[n]{a_1 \\cdots a_n}$, avec \xE9galit\xE9 si et seulement si tous les $a_i$ sont \xE9gaux.",
+    example: "Pour $x > 0$ : $x + \\frac1x \\ge 2\\sqrt{x \\cdot \\frac1x} = 2$, avec \xE9galit\xE9 pour $x = 1$.",
+    themes: [th("beta", "algebre", "In\xE9galit\xE9s de base : $x^2\\ge 0$ et IAG \xE0 2 variables"), th("alpha", "algebre", "In\xE9galit\xE9 arithm\xE9tico-g\xE9om\xE9trique (IAG)"), th("elite", "algebre", "In\xE9galit\xE9s classiques : IAG, Cauchy-Schwarz, Titu")]
+  },
+  {
+    term: "In\xE9galit\xE9 de Cauchy-Schwarz",
+    termAr: "\u0645\u062A\u0641\u0627\u0648\u062A\u0629 \u0643\u0648\u0634\u064A-\u0634\u0641\u0627\u0631\u062A\u0632",
+    definition: "Pour tous r\xE9els : $(a_1b_1 + \\dots + a_nb_n)^2 \\le (a_1^2 + \\dots + a_n^2)(b_1^2 + \\dots + b_n^2)$, avec \xE9galit\xE9 quand les deux suites sont proportionnelles.",
+    example: "Si $x + 2y + 3z = 14$, alors $14^2 \\le 14\\,(x^2 + y^2 + z^2)$, donc $x^2 + y^2 + z^2 \\ge 14$.",
+    themes: [th("alpha", "algebre", "In\xE9galit\xE9 de Cauchy-Schwarz"), th("elite", "algebre", "In\xE9galit\xE9s classiques : IAG, Cauchy-Schwarz, Titu")]
+  },
+  {
+    term: "In\xE9galit\xE9 du r\xE9ordonnement",
+    termAr: "\u0645\u062A\u0641\u0627\u0648\u062A\u0629 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0631\u062A\u064A\u0628",
+    definition: "Si $a_1 \\le \\dots \\le a_n$ et $b_1 \\le \\dots \\le b_n$, la somme $a_1b_{\\sigma(1)} + \\dots + a_nb_{\\sigma(n)}$ est la plus grande quand les $b$ sont rang\xE9s dans le m\xEAme ordre que les $a$, la plus petite dans l\u2019ordre inverse.",
+    example: "Pour $a, b, c$ r\xE9els : $a^2 + b^2 + c^2 \\ge ab + bc + ca$ (on compare $a\\cdot a + b \\cdot b + c \\cdot c$ \xE0 $a \\cdot b + b \\cdot c + c \\cdot a$).",
+    themes: [th("elite", "algebre", "R\xE9ordonnement et Tchebychev")]
+  },
+  {
+    term: "T\xE9lescopage",
+    termAr: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u062A\u0644\u0633\u0643\u0648\u0628\u064A",
+    definition: "Quand chaque terme s\u2019\xE9crit comme une diff\xE9rence $u_{k+1} - u_k$, la somme se simplifie : seuls le premier et le dernier restent.",
+    example: "$\\frac{1}{1\\cdot2} + \\frac{1}{2\\cdot3} + \\dots + \\frac{1}{99\\cdot100} = \\left(1 - \\frac12\\right) + \\dots + \\left(\\frac1{99} - \\frac1{100}\\right) = \\frac{99}{100}$.",
+    themes: [th("beta", "algebre", "Sommes classiques et t\xE9lescopage"), th("alpha", "algebre", "Sommes, produits et t\xE9lescopage")]
+  },
+  {
+    term: "Congruence",
+    termAr: "\u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629",
+    definition: "$a \\equiv b \\pmod n$ signifie que $n$ divise $a - b$ (m\xEAme reste dans la division par $n$). On peut additionner, multiplier et \xE9lever \xE0 une puissance des congruences.",
+    example: "$10 \\equiv 1 \\pmod 9$, donc un nombre est congru \xE0 la somme de ses chiffres modulo $9$.",
+    themes: [th("beta", "arithmetique", "Restes et congruences (introduction)"), th("alpha", "arithmetique", "Congruences et calcul modulaire")]
+  },
+  {
+    term: "Petit th\xE9or\xE8me de Fermat",
+    termAr: "\u0645\u0628\u0631\u0647\u0646\u0629 \u0641\u064A\u0631\u0645\u0627 \u0627\u0644\u0635\u063A\u0631\u0649",
+    definition: "Si $p$ est premier et $p$ ne divise pas $a$, alors $a^{p-1} \\equiv 1 \\pmod p$. Pour tout entier $a$ : $a^p \\equiv a \\pmod p$.",
+    example: "$3^6 \\equiv 1 \\pmod 7$, donc $3^{2026} = (3^6)^{337} \\times 3^4 \\equiv 81 \\equiv 4 \\pmod 7$.",
+    themes: [th("alpha", "arithmetique", "Petit th\xE9or\xE8me de Fermat"), th("elite", "arithmetique", "Euler, Wilson et th\xE9or\xE8me chinois")]
+  },
+  {
+    term: "Th\xE9or\xE8me de B\xE9zout",
+    termAr: "\u0645\u0628\u0631\u0647\u0646\u0629 \u0628\u064A\u0632\u0648",
+    definition: "Les entiers $a$ et $b$ sont premiers entre eux si et seulement s\u2019il existe des entiers $u$ et $v$ tels que $au + bv = 1$. Plus g\xE9n\xE9ralement, $au + bv$ d\xE9crit les multiples de $\\text{pgcd}(a, b)$.",
+    example: "$3 \\times 5 - 2 \\times 7 = 1$ : $3$ est l\u2019inverse de $5$ modulo $7$.",
+    themes: [th("alpha", "arithmetique", "B\xE9zout, Gauss et \xE9quations $ax+by=c$")]
+  },
+  {
+    term: "Chasse aux angles",
+    termAr: "\u062A\u062A\u0628\u0639 \u0627\u0644\u0632\u0648\u0627\u064A\u0627",
+    definition: "On calcule les angles de la figure de proche en proche (somme des angles, parall\xE8les, triangles isoc\xE8les, angles inscrits) jusqu\u2019\xE0 obtenir l\u2019\xE9galit\xE9 voulue.",
+    example: "Dans un triangle $ABC$, les bissectrices de $\\widehat B$ et $\\widehat C$ se coupent en $I$ et $\\widehat{BIC} = 90^\\circ + \\frac{\\widehat A}{2}$.",
+    themes: [th("beta", "geometrie", "Chasse aux angles"), th("alpha", "geometrie", "Chasse aux angles avanc\xE9e, points cocycliques"), th("elite", "geometrie", "Cocyclicit\xE9 et chasse aux angles (niveau IMO)")]
+  },
+  {
+    term: "Points cocycliques",
+    termAr: "\u0627\u0644\u0646\u0642\u0637 \u0627\u0644\u0645\u062A\u062F\u0627\u0648\u0631\u0629",
+    definition: "Des points situ\xE9s sur un m\xEAme cercle. Quatre points $A, B, C, D$ (quadrilat\xE8re convexe) sont cocycliques si et seulement si $\\widehat A + \\widehat C = 180^\\circ$, ou si $[AB]$ est vu sous le m\xEAme angle depuis $C$ et $D$.",
+    example: "Les pieds $E$, $F$ des hauteurs issues de $B$ et $C$ voient $[BC]$ sous un angle droit : $B, C, E, F$ sont sur le cercle de diam\xE8tre $[BC]$.",
+    themes: [th("beta", "geometrie", "Angles inscrits et angles au centre"), th("alpha", "geometrie", "Chasse aux angles avanc\xE9e, points cocycliques"), th("elite", "geometrie", "Cocyclicit\xE9 et chasse aux angles (niveau IMO)")]
+  },
+  {
+    term: "Puissance d\u2019un point",
+    termAr: "\u0642\u0648\u0629 \u0646\u0642\u0637\u0629 \u0628\u0627\u0644\u0646\u0633\u0628\u0629 \u0644\u062F\u0627\u0626\u0631\u0629",
+    definition: "Pour un point $P$ et un cercle, le produit $PA \\cdot PB$ est le m\xEAme pour toute droite passant par $P$ qui coupe le cercle en $A$ et $B$ ; il vaut $PT^2$ si $(PT)$ est tangente.",
+    example: "Si la tangente en $A$ au cercle circonscrit coupe $(BC)$ en $T$, alors $TA^2 = TB \\cdot TC$.",
+    themes: [th("alpha", "geometrie", "Puissance d\u2019un point"), th("elite", "geometrie", "Puissance d\u2019un point et axe radical")]
+  },
+  {
+    term: "Homoth\xE9tie",
+    termAr: "\u0627\u0644\u062A\u062D\u0627\u0643\u064A",
+    definition: "La transformation de centre $O$ et de rapport $k$ qui envoie $M$ sur $M'$ tel que $\\overrightarrow{OM'} =k\\,\\overrightarrow{OM}$. Elle conserve les angles et multiplie les longueurs par $|k|$.",
+    example: "L\u2019homoth\xE9tie de centre le centre de gravit\xE9 $G$ et de rapport $-\\frac12$ envoie le triangle $ABC$ sur le triangle de ses milieux.",
+    themes: [th("alpha", "geometrie", "Similitudes et homoth\xE9ties"), th("elite", "geometrie", "Homoth\xE9ties et similitudes (avanc\xE9)")]
+  }
+];
+var GLOSSARY_ENTRIES = [...ENTRIES].sort((left, right) => left.term.localeCompare(right.term, "fr"));
+function glossaryAnchor(entry) {
+  return slugify(entry.term);
+}
+function glossaryThemes(entry, themes) {
+  return entry.themes.map((ref) => {
+    const slug = olympiadThemeSlug({ title: ref.title });
+    return themes.find((theme) => theme.levelId === ref.levelId && theme.domain === ref.domain && olympiadThemeSlug(theme) === slug);
+  }).filter((theme) => Boolean(theme));
+}
+
 // server/render.ts
 var CONTENT_AUTHOR = "Abdellah El Abbadi";
 function escapeHtml(value) {
@@ -1104,7 +1274,7 @@ function renderOlympiadTeachersPage(themes) {
         `<section><h2 class="text-2xl font-bold">1. Monter un club olympiade</h2>${club}</section>`,
         `<section><h2 class="text-2xl font-bold">2. Plan de 30 s\xE9ances</h2>${plans}</section>`,
         `<section><h2 class="text-2xl font-bold">3. D\xE9roul\xE9 type d\u2019une s\xE9ance (90 min)</h2><ul class="pl-6">${flow}</ul></section>`,
-        `<section><h2 class="text-2xl font-bold">5. Pr\xE9parer les inscriptions</h2>${list(REGISTRATION_TIPS)}</section>`,
+        `<section><h2 class="text-2xl font-bold">4. Pr\xE9parer les inscriptions</h2>${list(REGISTRATION_TIPS)}</section>`,
         `<p><a href="${OLYMPIAD_PARENTS_PATH}" class="font-bold text-primary underline">Espace parents</a></p>`
       ].join("")
     )
@@ -1132,6 +1302,30 @@ function renderOlympiadParentsPage() {
         `<section class="space-y-3">${faq("fr")}</section>`,
         `<section lang="ar" dir="rtl" class="space-y-3"><p>${escapeHtml(PARENTS_INTRO.ar)}</p>${faq("ar")}</section>`,
         `<p><a href="${OLYMPIAD_TEACHERS_PATH}" class="font-bold text-primary underline">Espace enseignants</a></p>`
+      ].join("")
+    )
+  };
+}
+function renderOlympiadGlossaryPage(themes) {
+  const crumbs = [{ name: "Accueil", path: "/" }, { name: "Olympiades", path: OLYMPIADS_PATH }, { name: "Glossaire", path: OLYMPIAD_GLOSSARY_PATH }];
+  const entries = GLOSSARY_ENTRIES.map((entry) => {
+    const linked = glossaryThemes(entry, themes).map((theme) => `<a href="${escapeHtml(olympiadThemePath(theme))}" class="text-primary underline">${escapeHtml(theme.title)}</a>`).join(" \xB7 ");
+    return `<dt id="${glossaryAnchor(entry)}" class="text-xl font-bold">${escapeHtml(entry.term)} <span lang="ar" dir="rtl">${escapeHtml(entry.termAr)}</span></dt><dd><p>${escapeHtml(entry.definition)}</p><p>Exemple : ${escapeHtml(entry.example)}</p>${linked ? `<p>\xC0 travailler : ${linked}</p>` : ""}</dd>`;
+  }).join("");
+  const description = "Les techniques des olympiades de math\xE9matiques en fran\xE7ais et en arabe : r\xE9currence, absurde, invariants, principe des tiroirs, IAG, Cauchy-Schwarz, congruences, Fermat, chasse aux angles\u2026";
+  const termsJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "DefinedTermSet",
+    name: "Glossaire des olympiades de math\xE9matiques",
+    hasDefinedTerm: GLOSSARY_ENTRIES.map((entry) => ({ "@type": "DefinedTerm", name: entry.term, alternateName: entry.termAr, url: `${SITE_URL}${OLYMPIAD_GLOSSARY_PATH}#${glossaryAnchor(entry)}` }))
+  };
+  return {
+    meta: { title: fullTitle("Glossaire des olympiades de math\xE9matiques"), description: truncateDescription(description), path: OLYMPIAD_GLOSSARY_PATH, jsonLd: [breadcrumbJsonLd(crumbs), termsJsonLd] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">Glossaire</h1><p class="text-text-secondary">${escapeHtml(description)}</p></header>`,
+        `<dl class="space-y-4">${entries}</dl>`
       ].join("")
     )
   };
@@ -1205,6 +1399,10 @@ async function resolvePage(path, query) {
   if (path === "/olympiades/enseignants") {
     const themes = await queryPublished("olympiadThemes");
     return { kind: "page", rendered: renderOlympiadTeachersPage(themes) };
+  }
+  if (path === "/olympiades/glossaire") {
+    const themes = await queryPublished("olympiadThemes");
+    return { kind: "page", rendered: renderOlympiadGlossaryPage(themes) };
   }
   if (path === "/olympiades/parents") {
     return { kind: "page", rendered: renderOlympiadParentsPage() };

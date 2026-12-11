@@ -401,6 +401,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           if (crumb === 'tests-blancs') return 'Tests blancs';
           if (crumb === 'enseignants') return 'Enseignants';
           if (crumb === 'parents') return 'Parents';
+          if (crumb === 'glossaire') return 'Glossaire';
           return getOlympiadLevel(crumb)?.name || crumb;
         }
         if (breadcrumbs[1] === 'tests-blancs') {

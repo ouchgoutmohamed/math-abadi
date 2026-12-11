@@ -22,7 +22,7 @@
       "destination": "/api/page?path=/:category"
     },
     {
-      "source": "/olympiades/:page(enseignants|parents)",
+      "source": "/olympiades/:page(enseignants|parents|glossaire)",
       "destination": "/api/page?path=/olympiades/:page"
     },
     {

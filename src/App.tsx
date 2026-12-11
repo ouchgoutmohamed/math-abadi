@@ -37,6 +37,7 @@ const OlympiadMockTestsPage = lazy(() => import('./pages/olympiades/OlympiadMock
 const OlympiadMockTestPage = lazy(() => import('./pages/olympiades/OlympiadMockTestPage'));
 const OlympiadTeachersPage = lazy(() => import('./pages/olympiades/OlympiadTeachersPage'));
 const OlympiadParentsPage = lazy(() => import('./pages/olympiades/OlympiadParentsPage'));
+const OlympiadGlossaryPage = lazy(() => import('./pages/olympiades/OlympiadGlossaryPage'));
 const DevoirRoute = lazy(() => import('./pages/SlugRoutes').then((module) => ({ default: module.DevoirRoute })));
 
 // Admin Pages
@@ -166,6 +167,7 @@ const AppRoutes = () => {
           <Route path="/olympiades/annales" element={<ExamsPage category="olympiade" />} />
           <Route path="/olympiades/enseignants" element={<OlympiadTeachersPage />} />
           <Route path="/olympiades/parents" element={<OlympiadParentsPage />} />
+          <Route path="/olympiades/glossaire" element={<OlympiadGlossaryPage />} />
           <Route path="/olympiades/tests-blancs" element={<OlympiadMockTestsPage />} />
           <Route path="/olympiades/tests-blancs/:levelId" element={<OlympiadMockTestsPage />} />
           <Route path="/olympiades/tests-blancs/:levelId/:number" element={<OlympiadMockTestPage />} />

@@ -48,6 +48,7 @@ import {
   findPlanTheme,
   numberedPlan,
 } from '../src/data/olympiadGuides';
+import { GLOSSARY_ENTRIES, OLYMPIAD_GLOSSARY_PATH, glossaryAnchor, glossaryThemes } from '../src/data/olympiadGlossary';
 
 /** Auteur des contenus (schema.org). */
 export const CONTENT_AUTHOR = 'Abdellah El Abbadi';
@@ -477,6 +478,35 @@ export function renderOlympiadParentsPage(): RenderedPage {
         `<section class="space-y-3">${faq('fr')}</section>`,
         `<section lang="ar" dir="rtl" class="space-y-3"><p>${escapeHtml(PARENTS_INTRO.ar)}</p>${faq('ar')}</section>`,
         `<p><a href="${OLYMPIAD_TEACHERS_PATH}" class="font-bold text-primary underline">Espace enseignants</a></p>`,
+      ].join('')
+    ),
+  };
+}
+
+/** /olympiades/glossaire : les entrées (le LaTeX reste en texte, KaTeX l'affiche côté navigateur). */
+export function renderOlympiadGlossaryPage(themes: OlympiadTheme[]): RenderedPage {
+  const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Olympiades', path: OLYMPIADS_PATH }, { name: 'Glossaire', path: OLYMPIAD_GLOSSARY_PATH }];
+  const entries = GLOSSARY_ENTRIES.map((entry) => {
+    const linked = glossaryThemes(entry, themes)
+      .map((theme) => `<a href="${escapeHtml(olympiadThemePath(theme))}" class="text-primary underline">${escapeHtml(theme.title)}</a>`)
+      .join(' · ');
+    return `<dt id="${glossaryAnchor(entry)}" class="text-xl font-bold">${escapeHtml(entry.term)} <span lang="ar" dir="rtl">${escapeHtml(entry.termAr)}</span></dt><dd><p>${escapeHtml(entry.definition)}</p><p>Exemple : ${escapeHtml(entry.example)}</p>${linked ? `<p>À travailler : ${linked}</p>` : ''}</dd>`;
+  }).join('');
+  const description = 'Les techniques des olympiades de mathématiques en français et en arabe : récurrence, absurde, invariants, principe des tiroirs, IAG, Cauchy-Schwarz, congruences, Fermat, chasse aux angles…';
+  const termsJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTermSet',
+    name: 'Glossaire des olympiades de mathématiques',
+    hasDefinedTerm: GLOSSARY_ENTRIES.map((entry) => ({ '@type': 'DefinedTerm', name: entry.term, alternateName: entry.termAr, url: `${SITE_URL}${OLYMPIAD_GLOSSARY_PATH}#${glossaryAnchor(entry)}` })),
+  };
+
+  return {
+    meta: { title: fullTitle('Glossaire des olympiades de mathématiques'), description: truncateDescription(description), path: OLYMPIAD_GLOSSARY_PATH, jsonLd: [breadcrumbJsonLd(crumbs), termsJsonLd] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">Glossaire</h1><p class="text-text-secondary">${escapeHtml(description)}</p></header>`,
+        `<dl class="space-y-4">${entries}</dl>`,
       ].join('')
     ),
   };
