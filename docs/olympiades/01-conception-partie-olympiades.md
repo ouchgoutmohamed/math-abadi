@@ -766,6 +766,8 @@ Objectif : une partie **utilisable et crédible** vite, puis élargir sans refai
 
 ### Étape 1 — 3 thèmes complets par niveau (11 thèmes)
 « Complet » = fiche méthode + bon départ + ardoise + entraînement + corrigés + 2 QCM.
+**Fiches méthode faites** pour les 11 thèmes : sources dans `fiches-methode/` (`node build-fiches.mjs <racine du site>`,
+xelatex), fichiers PDF et LaTeX servis par le site depuis `public/olympiades/fiches/`.
 « Chasse aux erreurs », « plus loin » et « défi » peuvent suivre en étape 2.
 
 | Niveau      | Thèmes prioritaires (un par domaine, les plus rentables en compétition)               |

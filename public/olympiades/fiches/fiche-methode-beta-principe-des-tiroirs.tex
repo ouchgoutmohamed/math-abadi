@@ -1,0 +1,68 @@
+% Fiche méthode — Principe des tiroirs (niveau Bêta). Abdellah El Abbadi, https://www.abdellahabadi.com/olympiades/beta/combinatoire/principe-des-tiroirs
+% Compilation : xelatex (le titre arabe utilise la police Arial ; changer \arabicfont si besoin).
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.6cm,bottom=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[french]{babel}
+\usepackage[hidelinks]{hyperref}
+\TeXXeTstate=1
+\newfontfamily\arabicfont[Script=Arabic]{Arial}
+\newcommand{\ar}[1]{{\NoAutoSpacing\arabicfont\beginR #1\endR}}
+\definecolor{niveau}{HTML}{2563EB}
+\newcommand{\rubrique}[1]{\par\medskip{\large\bfseries\color{niveau}#1}\par\smallskip}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\scriptsize\color{gray}Abadi Maths — Olympiades · \href{https://www.abdellahabadi.com/olympiades/beta/combinatoire/principe-des-tiroirs}{abdellahabadi.com/olympiades/beta/combinatoire/principe-des-tiroirs}}
+\begin{document}
+\begin{tcolorbox}[colback=niveau,colframe=niveau,coltext=white,arc=3mm,boxsep=2mm]
+{\small OLYMPIADES · Niveau Bêta (3AC, TC) · Combinatoire}\par\smallskip
+{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\LARGE\bfseries Fiche méthode — Principe des tiroirs\par}
+\hfill{\large \ar{مبدأ الأدراج}}
+\end{tcolorbox}
+
+\rubrique{1. L’idée}
+\begin{tcolorbox}[colback=niveau!6,colframe=niveau!50,arc=2mm]
+\textbf{Forme simple.} Si l'on range $n+1$ objets dans $n$ tiroirs, un tiroir contient au moins deux objets.
+
+\textbf{Forme générale.} Si l'on range $N$ objets dans $n$ tiroirs, un tiroir contient au moins $\left\lceil \dfrac{N}{n} \right\rceil$ objets ($\lceil x \rceil$ : le plus petit entier $\ge x$). De façon équivalente : si $N > k\,n$, un tiroir contient au moins $k+1$ objets.
+
+\emph{Preuve.} Si chaque tiroir contenait au plus $k$ objets, il y en aurait au plus $k\,n < N$.
+\end{tcolorbox}
+
+\rubrique{2. La méthode}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Repérer les objets} dont on veut trouver « deux pareils » (entiers, points, personnes…).
+  \item \textbf{Fabriquer les tiroirs} : c'est l'idée clé. Tiroirs fréquents : les \emph{restes} modulo $m$ ; des \emph{paires} de somme fixée ou d'éléments consécutifs ; des \emph{morceaux} d'une figure ; les couleurs, les parités des coordonnées.
+  \item \textbf{Compter} : plus d'objets que de tiroirs (ou plus de $k\,n$).
+  \item \textbf{Rédiger} : « $N$ objets, $n$ tiroirs, $N > n$ ; deux objets sont dans le même tiroir, c'est-à-dire … ; donc … ».
+\end{enumerate}
+
+\rubrique{3. Exemples résolus}
+\noindent\textbf{Exemple 1 — Mois de naissance.} Dans une classe de $30$ élèves, montrer qu'au moins $3$ élèves sont nés le même mois.\par
+\noindent\textit{Solution.} Objets : $30$ élèves ; tiroirs : $12$ mois. $30 > 2 \times 12$, donc un mois contient au moins $3$ élèves ($\lceil 30/12 \rceil = 3$).\par\medskip
+\noindent\textbf{Exemple 2 — Points dans un carré.} On place $5$ points dans un carré de côté $2$. Montrer que deux d'entre eux sont à une distance au plus $\sqrt2$.\par
+\noindent\textit{Solution.} On découpe le carré en $4$ carrés de côté $1$ (les tiroirs) : deux des $5$ points sont dans le même petit carré, dont la plus grande dimension est la diagonale $\sqrt2$.\par\medskip
+\noindent\textbf{Exemple 3 — Paires de somme 11.} On choisit $6$ nombres distincts dans $\{1, 2, \dots, 10\}$. Montrer que deux ont pour somme $11$. Est-ce encore vrai avec $5$ nombres ?\par
+\noindent\textit{Solution.} Tiroirs : $\{1,10\}, \{2,9\}, \{3,8\}, \{4,7\}, \{5,6\}$. Six nombres, cinq paires : deux nombres choisis forment une paire, de somme $11$. Avec $5$ nombres, $\{1,2,3,4,5\}$ ne convient pas : $6$ est le minimum.\par\medskip
+
+\rubrique{4. Pièges à éviter}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Le principe prouve l'\emph{existence}, sans dire quel tiroir ni quels objets.
+  \item Les tiroirs doivent couvrir \emph{tous} les cas (un point sur un bord commun : le placer dans l'un des deux morceaux).
+  \item Pour un minimum : preuve avec $N$ objets \emph{et} contre-exemple avec $N-1$ (le « pire des cas »).
+  \item Arrondir au-dessus : $\lceil 20/6 \rceil = 4$, pas $3$.
+\end{itemize}
+
+\rubrique{5. Quand y penser ?}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item « Montrer qu'il existe deux… », « au moins »
+  \item une différence divisible par $m$ (penser aux restes modulo $m$)
+  \item des points dans une figure et une distance à majorer
+\end{itemize}
+\end{document}

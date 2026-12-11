@@ -1,0 +1,68 @@
+% Fiche méthode — Somme des angles d’un triangle et d’un polygone (niveau Gamma). Abdellah El Abbadi, https://www.abdellahabadi.com/olympiades/gamma/geometrie/somme-des-angles-d-un-triangle-et-d-un-polygone
+% Compilation : xelatex (le titre arabe utilise la police Arial ; changer \arabicfont si besoin).
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.6cm,bottom=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[french]{babel}
+\usepackage[hidelinks]{hyperref}
+\TeXXeTstate=1
+\newfontfamily\arabicfont[Script=Arabic]{Arial}
+\newcommand{\ar}[1]{{\NoAutoSpacing\arabicfont\beginR #1\endR}}
+\definecolor{niveau}{HTML}{059669}
+\newcommand{\rubrique}[1]{\par\medskip{\large\bfseries\color{niveau}#1}\par\smallskip}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\scriptsize\color{gray}Abadi Maths — Olympiades · \href{https://www.abdellahabadi.com/olympiades/gamma/geometrie/somme-des-angles-d-un-triangle-et-d-un-polygone}{abdellahabadi.com/olympiades/gamma/geometrie/somme-des-angles-d-un-triangle-et-d-un-polygone}}
+\begin{document}
+\begin{tcolorbox}[colback=niveau,colframe=niveau,coltext=white,arc=3mm,boxsep=2mm]
+{\small OLYMPIADES · Niveau Gamma (1AC, 2AC) · Géométrie}\par\smallskip
+{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\LARGE\bfseries Fiche méthode — Somme des angles d’un triangle et d’un polygone\par}
+\hfill{\large \ar{مجموع زوايا مثلث ومضلع}}
+\end{tcolorbox}
+
+\rubrique{1. L’idée}
+\begin{tcolorbox}[colback=niveau!6,colframe=niveau!50,arc=2mm]
+\begin{itemize}[nosep]
+\item Dans un \textbf{triangle}, la somme des angles vaut $180^\circ$.
+\item Dans un \textbf{quadrilatère} convexe, elle vaut $360^\circ$ (deux triangles).
+\item Dans un \textbf{polygone convexe à $n$ côtés}, elle vaut $(n-2) \times 180^\circ$ ; s'il est \textbf{régulier}, chaque angle mesure $\dfrac{(n-2) \times 180^\circ}{n}$.
+\item L'\textbf{angle extérieur} d'un triangle est égal à la somme des deux angles intérieurs qui ne lui sont pas adjacents.
+\end{itemize}
+\end{tcolorbox}
+
+\rubrique{2. La méthode}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Faire une grande figure} et y reporter tous les angles connus. Ne jamais mesurer sur la figure.
+  \item \textbf{Nommer l'angle cherché} $x$ et exprimer les autres en fonction de $x$.
+  \item \textbf{Utiliser les outils} : somme des angles d'un triangle ou d'un polygone, angles à la base d'un triangle isocèle, angle plat ($180^\circ$), tour complet ($360^\circ$), angles opposés par le sommet.
+  \item \textbf{Résoudre l'équation} obtenue et vérifier que les angles trouvés sont positifs et cohérents.
+\end{enumerate}
+
+\rubrique{3. Exemples résolus}
+\noindent\textbf{Exemple 1 — Triangle isocèle.} Un triangle est isocèle et son angle au sommet mesure $40^\circ$. Calculer ses angles à la base.\par
+\noindent\textit{Solution.} Les deux angles à la base sont égaux : $2x + 40 = 180$, donc $x = 70^\circ$.\par\medskip
+\noindent\textbf{Exemple 2 — Angles en progression.} Les angles d'un triangle mesurent $x$, $2x$ et $3x$. Calculer $x$.\par
+\noindent\textit{Solution.} $x + 2x + 3x = 180$, donc $6x = 180$ et $x = 30^\circ$ : les angles mesurent $30^\circ$, $60^\circ$ et $90^\circ$ (triangle rectangle).\par\medskip
+\noindent\textbf{Exemple 3 — Hexagone régulier.} Combien mesure chaque angle d'un hexagone régulier ?\par
+\noindent\textit{Solution.} Somme : $(6 - 2) \times 180^\circ = 720^\circ$, partagée en $6$ angles égaux : $720 \div 6 = 120^\circ$.\par\medskip
+
+\rubrique{4. Pièges à éviter}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item La formule $(n-2) \times 180^\circ$ vaut pour un polygone \emph{convexe} ; compter les côtés avec soin.
+  \item Ne pas confondre angle intérieur et angle extérieur (ils sont supplémentaires : leur somme vaut $180^\circ$).
+  \item Un résultat négatif ou supérieur à $180^\circ$ pour un angle de triangle signale une erreur.
+\end{itemize}
+
+\rubrique{5. Quand y penser ?}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item un polygone régulier, un triangle isocèle ou équilatéral
+  \item des angles donnés « en fonction de $x$ »
+  \item plusieurs triangles qui se partagent un sommet ou un côté
+\end{itemize}
+\end{document}

@@ -1,0 +1,67 @@
+% Fiche méthode — Congruences et calcul modulaire (niveau Alpha). Abdellah El Abbadi, https://www.abdellahabadi.com/olympiades/alpha/arithmetique/congruences-et-calcul-modulaire
+% Compilation : xelatex (le titre arabe utilise la police Arial ; changer \arabicfont si besoin).
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.6cm,bottom=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[french]{babel}
+\usepackage[hidelinks]{hyperref}
+\TeXXeTstate=1
+\newfontfamily\arabicfont[Script=Arabic]{Arial}
+\newcommand{\ar}[1]{{\NoAutoSpacing\arabicfont\beginR #1\endR}}
+\definecolor{niveau}{HTML}{7C3AED}
+\newcommand{\rubrique}[1]{\par\medskip{\large\bfseries\color{niveau}#1}\par\smallskip}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\scriptsize\color{gray}Abadi Maths — Olympiades · \href{https://www.abdellahabadi.com/olympiades/alpha/arithmetique/congruences-et-calcul-modulaire}{abdellahabadi.com/olympiades/alpha/arithmetique/congruences-et-calcul-modulaire}}
+\begin{document}
+\begin{tcolorbox}[colback=niveau,colframe=niveau,coltext=white,arc=3mm,boxsep=2mm]
+{\small OLYMPIADES · Niveau Alpha (1BAC, 2BAC) · Arithmétique}\par\smallskip
+{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\LARGE\bfseries Fiche méthode — Congruences et calcul modulaire\par}
+\hfill{\large \ar{الموافقات والحساب بترديد}}
+\end{tcolorbox}
+
+\rubrique{1. L’idée}
+\begin{tcolorbox}[colback=niveau!6,colframe=niveau!50,arc=2mm]
+$a \equiv b \pmod n \iff n \mid a - b$. On additionne, multiplie et élève à une puissance des congruences.
+
+\textbf{Inverse.} $a$ a un inverse modulo $n$ (un $u$ avec $au \equiv 1$) si et seulement si $\mathrm{pgcd}(a, n) = 1$ (Bézout). On peut alors « diviser » par $a$.
+
+\textbf{Petit théorème de Fermat.} Si $p$ est premier et ne divise pas $a$ : $a^{p-1} \equiv 1 \pmod p$.
+\end{tcolorbox}
+
+\rubrique{2. La méthode}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Réduire la base} : remplacer le nombre par son reste (ou par un petit négatif).
+  \item \textbf{Réduire l'exposant} : trouver une puissance égale à $1$ (période, ou Fermat) et réduire l'exposant \emph{modulo cette période}.
+  \item \textbf{Résoudre $ax \equiv b$} : multiplier par l'inverse de $a$ (trouvé par essais ou par Bézout).
+  \item \textbf{Raisonner par cas} : dresser le tableau des valeurs modulo $n$ (carrés, cubes…) pour montrer qu'une équation est impossible.
+\end{enumerate}
+
+\rubrique{3. Exemples résolus}
+\noindent\textbf{Exemple 1 — Une grande puissance.} Reste de $3^{100}$ dans la division par $7$ ?\par
+\noindent\textit{Solution.} Fermat : $3^6 \equiv 1 \pmod 7$. $100 = 6 \times 16 + 4$, donc $3^{100} \equiv 3^4 = 81 \equiv 4 \pmod 7$. Le reste est $4$.\par\medskip
+\noindent\textbf{Exemple 2 — Une équation linéaire.} Résoudre $4x \equiv 3 \pmod 7$.\par
+\noindent\textit{Solution.} $4 \times 2 = 8 \equiv 1$ : l'inverse de $4$ est $2$. En multipliant par $2$ : $x \equiv 6 \pmod 7$. Vérification : $4 \times 6 = 24 \equiv 3$.\par\medskip
+\noindent\textbf{Exemple 3 — Une équation impossible.} Montrer que $x^2 \equiv -1 \pmod 7$ n'a pas de solution.\par
+\noindent\textit{Solution.} Les carrés modulo $7$ sont $0, 1, 4, 2$ (pour $x \equiv 0, \pm1, \pm2, \pm3$). Or $-1 \equiv 6$ n'en fait pas partie.\par\medskip
+
+\rubrique{4. Pièges à éviter}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item On ne divise par $a$ que si $a$ est premier avec le module ; sinon, on divise aussi le module.
+  \item L'exposant se réduit modulo la \emph{période} (par exemple $p - 1$), pas modulo $p$.
+  \item Donner les solutions sous la forme « $x \equiv \dots \pmod n$ », et toutes : modulo $10$, $6x \equiv 4$ a deux solutions.
+\end{itemize}
+
+\rubrique{5. Quand y penser ?}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item de grandes puissances, des restes à calculer
+  \item une équation diophantienne à prouver impossible
+  \item « pour tout entier $n$, … est divisible par … »
+\end{itemize}
+\end{document}

@@ -1,0 +1,63 @@
+% Fiche méthode — Invariants et monovariants (niveau Alpha). Abdellah El Abbadi, https://www.abdellahabadi.com/olympiades/alpha/combinatoire/invariants-et-monovariants
+% Compilation : xelatex (le titre arabe utilise la police Arial ; changer \arabicfont si besoin).
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.6cm,bottom=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[french]{babel}
+\usepackage[hidelinks]{hyperref}
+\TeXXeTstate=1
+\newfontfamily\arabicfont[Script=Arabic]{Arial}
+\newcommand{\ar}[1]{{\NoAutoSpacing\arabicfont\beginR #1\endR}}
+\definecolor{niveau}{HTML}{7C3AED}
+\newcommand{\rubrique}[1]{\par\medskip{\large\bfseries\color{niveau}#1}\par\smallskip}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\scriptsize\color{gray}Abadi Maths — Olympiades · \href{https://www.abdellahabadi.com/olympiades/alpha/combinatoire/invariants-et-monovariants}{abdellahabadi.com/olympiades/alpha/combinatoire/invariants-et-monovariants}}
+\begin{document}
+\begin{tcolorbox}[colback=niveau,colframe=niveau,coltext=white,arc=3mm,boxsep=2mm]
+{\small OLYMPIADES · Niveau Alpha (1BAC, 2BAC) · Combinatoire}\par\smallskip
+{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\LARGE\bfseries Fiche méthode — Invariants et monovariants\par}
+\hfill{\large \ar{اللامتغيرات والمتغيرات الرتيبة}}
+\end{tcolorbox}
+
+\rubrique{1. L’idée}
+\begin{tcolorbox}[colback=niveau!6,colframe=niveau!50,arc=2mm]
+\textbf{Invariant} : une quantité qui ne change pas quand on applique les opérations permises (somme, parité, reste modulo $k$, produit, somme des carrés, coloriage…). Si elle n'a pas la même valeur au départ et à l'arrivée voulue, l'arrivée est \emph{impossible}.
+
+\textbf{Monovariant} : une quantité qui varie toujours dans le même sens. Une quantité \emph{entière}, positive, qui diminue strictement à chaque étape ne peut pas diminuer indéfiniment : le processus \emph{s'arrête}.
+\end{tcolorbox}
+
+\rubrique{2. La méthode}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Jouer quelques coups} à la main pour sentir ce qui se passe.
+  \item \textbf{Chercher ce qui ne bouge pas} : tester la somme, la parité, le reste modulo $2, 3, \dots$, le produit, la somme des carrés.
+  \item \textbf{Prouver l'invariance} pour \emph{chaque} type de coup, puis comparer départ et arrivée.
+  \item \textbf{Pour l'arrêt} : trouver une quantité entière positive qui diminue strictement (ou un nombre fini d'états et une quantité qui augmente strictement).
+\end{enumerate}
+
+\rubrique{3. Exemples résolus}
+\noindent\textbf{Exemple 1 — Le dernier nombre.} On écrit $1, 2, \dots, 20$. Un coup : effacer deux nombres $a$ et $b$ et écrire $a + b - 1$. Quel est le dernier nombre ?\par
+\noindent\textit{Solution.} Soit $S$ la somme et $m$ le nombre de nombres. Un coup remplace $S$ par $S - 1$ et $m$ par $m - 1$ : $S - m$ est invariant. Au départ $210 - 20 = 190$ ; à la fin $x - 1 = 190$, donc $x = 191$.\par\medskip
+\noindent\textbf{Exemple 2 — L’algorithme s’arrête.} On part de deux entiers $a, b \ge 1$. Tant qu'ils sont différents, on remplace le plus grand par leur différence. Montrer que le processus s'arrête, et sur quoi.\par
+\noindent\textit{Solution.} \emph{Monovariant} : la somme reste un entier positif et diminue strictement à chaque coup, donc le processus s'arrête, sur deux nombres égaux $(d, d)$. \emph{Invariant} : $\mathrm{pgcd}(a, b) = \mathrm{pgcd}(a - b, b)$, donc $d = \mathrm{pgcd}(a, b)$.\par\medskip
+
+\rubrique{4. Pièges à éviter}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Un invariant prouve qu'une chose est impossible ; pour montrer qu'elle est possible, il faut une construction.
+  \item Vérifier l'invariance pour \emph{tous} les coups permis, pas seulement pour un exemple.
+  \item Une quantité qui diminue sans être entière (comme $\frac1n$) peut diminuer indéfiniment : il faut des valeurs entières ou en nombre fini.
+\end{itemize}
+
+\rubrique{5. Quand y penser ?}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item « peut-on atteindre… ? », « peut-on obtenir… ? »
+  \item une opération répétée sur un tableau, des jetons, des pièces
+  \item « montrer que le processus s'arrête »
+\end{itemize}
+\end{document}

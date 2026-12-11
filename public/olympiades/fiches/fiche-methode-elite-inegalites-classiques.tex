@@ -1,0 +1,66 @@
+% Fiche méthode — Inégalités classiques : IAG, Cauchy-Schwarz, Titu (niveau Élite). Abdellah El Abbadi, https://www.abdellahabadi.com/olympiades/elite/algebre/inegalites-classiques-iag-cauchy-schwarz-titu
+% Compilation : xelatex (le titre arabe utilise la police Arial ; changer \arabicfont si besoin).
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.6cm,bottom=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[french]{babel}
+\usepackage[hidelinks]{hyperref}
+\TeXXeTstate=1
+\newfontfamily\arabicfont[Script=Arabic]{Arial}
+\newcommand{\ar}[1]{{\NoAutoSpacing\arabicfont\beginR #1\endR}}
+\definecolor{niveau}{HTML}{EA580C}
+\newcommand{\rubrique}[1]{\par\medskip{\large\bfseries\color{niveau}#1}\par\smallskip}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\scriptsize\color{gray}Abadi Maths — Olympiades · \href{https://www.abdellahabadi.com/olympiades/elite/algebre/inegalites-classiques-iag-cauchy-schwarz-titu}{abdellahabadi.com/olympiades/elite/algebre/inegalites-classiques-iag-cauchy-schwarz-titu}}
+\begin{document}
+\begin{tcolorbox}[colback=niveau,colframe=niveau,coltext=white,arc=3mm,boxsep=2mm]
+{\small OLYMPIADES · Niveau Élite (PAMO, AMO, OFM, IMO) · Algèbre}\par\smallskip
+{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\LARGE\bfseries Fiche méthode — Inégalités classiques : IAG, Cauchy-Schwarz, Titu\par}
+\hfill{\large \ar{المتفاوتات الكلاسيكية}}
+\end{tcolorbox}
+
+\rubrique{1. L’idée}
+\begin{tcolorbox}[colback=niveau!6,colframe=niveau!50,arc=2mm]
+\begin{itemize}[nosep]
+\item \textbf{IAG} : $\dfrac{a_1 + \cdots + a_n}{n} \ge \sqrt[n]{a_1 \cdots a_n}$ pour $a_i \ge 0$.
+\item \textbf{Cauchy-Schwarz} : $\left(\sum a_i b_i\right)^2 \le \left(\sum a_i^2\right)\left(\sum b_i^2\right)$, égalité si les suites sont proportionnelles.
+\item \textbf{Titu (Engel)} : $\dfrac{x_1^2}{y_1} + \cdots + \dfrac{x_n^2}{y_n} \ge \dfrac{(x_1 + \cdots + x_n)^2}{y_1 + \cdots + y_n}$ pour $y_i > 0$.
+\item \textbf{Base} : $a^2 + b^2 + c^2 \ge ab + bc + ca$, donc $(a + b + c)^2 \ge 3(ab + bc + ca)$.
+\end{itemize}
+\end{tcolorbox}
+
+\rubrique{2. La méthode}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Deviner le cas d'égalité} (souvent $a = b = c$) : chaque étape doit le respecter.
+  \item \textbf{Homogénéiser ou normaliser} : utiliser la contrainte ($a + b + c = 3$, $abc = 1$) pour rendre tous les termes de même degré.
+  \item \textbf{Choisir l'outil} : des fractions $\frac{\text{carré}}{\cdot}$ $\to$ Titu (au besoin, écrire $\frac ab = \frac{a^2}{ab}$) ; un produit fixé $\to$ IAG ; des sommes de produits $\to$ Cauchy-Schwarz.
+  \item \textbf{Compléter un terme} pour l'IAG : par exemple $\dfrac{a^3}{b^2} + b + b \ge 3a$ (tangente au cas d'égalité).
+\end{enumerate}
+
+\rubrique{3. Exemples résolus}
+\noindent\textbf{Exemple 1 — Titu après multiplication.} Montrer que pour $x, y, z > 0$ : $\dfrac{x}{y + 2z} + \dfrac{y}{z + 2x} + \dfrac{z}{x + 2y} \ge 1$.\par
+\noindent\textit{Solution.} On écrit $\frac{x}{y + 2z} = \frac{x^2}{xy + 2xz}$. Par Titu, la somme est $\ge \frac{(x + y + z)^2}{3(xy + yz + zx)} \ge 1$, car $(x + y + z)^2 \ge 3(xy + yz + zx)$. Égalité pour $x = y = z$.\par\medskip
+\noindent\textbf{Exemple 2 — Utiliser la contrainte.} Pour $a, b > 0$ avec $a + b = 1$, montrer que $\left(1 + \dfrac1a\right)\left(1 + \dfrac1b\right) \ge 9$.\par
+\noindent\textit{Solution.} En développant : $1 + \frac{a + b}{ab} + \frac{1}{ab} = 1 + \frac{2}{ab}$. Par l'IAG, $ab \le \left(\frac{a + b}{2}\right)^2 = \frac14$, donc l'expression est $\ge 1 + 8 = 9$. Égalité pour $a = b = \frac12$.\par\medskip
+
+\rubrique{4. Pièges à éviter}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Titu et l'IAG demandent des dénominateurs ou des nombres \emph{positifs}.
+  \item Deux étapes dont les cas d'égalité sont différents donnent une borne qui n'est pas atteinte (et souvent fausse pour conclure).
+  \item Ne pas « remonter » une inégalité dans le mauvais sens : partir de ce qu'on sait vers ce qu'on veut.
+\end{itemize}
+
+\rubrique{5. Quand y penser ?}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item des sommes cycliques de fractions
+  \item une contrainte symétrique ($a + b + c = 1$, $abc = 1$)
+  \item un cas d'égalité évident pour $a = b = c$
+\end{itemize}
+\end{document}
