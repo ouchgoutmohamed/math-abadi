@@ -1,7 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -18,7 +17,6 @@ import OlympiadGlossaryPage from '@/src/pages/olympiades/OlympiadGlossaryPage';
 
 describe('Olympiades — glossaire', () => {
   it('lists the techniques, links online themes and filters by search', async () => {
-    const user = userEvent.setup();
     render(
       <HelmetProvider>
         <MemoryRouter>
@@ -31,13 +29,12 @@ describe('Olympiades — glossaire', () => {
     expect(within(entry).getByText('مبدأ الأدراج')).toBeInTheDocument();
     expect(await within(entry).findByRole('link', { name: /Principe des tiroirs/ })).toHaveAttribute('href', '/olympiades/beta/combinatoire/principe-des-tiroirs');
 
-    await user.type(screen.getByRole('searchbox', { name: 'Rechercher une technique' }), 'fermat');
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Rechercher une technique' }), { target: { value: 'fermat' } });
     expect(screen.getByText('Petit théorème de Fermat')).toBeInTheDocument();
     expect(screen.queryByText('Homothétie')).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Index alphabétique' })).not.toBeInTheDocument();
 
-    await user.clear(screen.getByRole('searchbox'));
-    await user.type(screen.getByRole('searchbox'), 'zzz');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzz' } });
     expect(screen.getByText(/Aucune technique ne correspond/)).toBeInTheDocument();
   });
 });

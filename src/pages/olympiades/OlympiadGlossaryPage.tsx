@@ -4,21 +4,65 @@ import { BookA, Search } from 'lucide-react';
 import { SEO } from '../../components/SEO';
 import { MathText } from '../../components/MathText';
 import { getOlympiadLevel, OLYMPIADS_PATH, olympiadThemePath } from '../../data/olympiadConfig';
-import { GLOSSARY_ENTRIES, glossaryAnchor, glossaryThemes, searchGlossary } from '../../data/olympiadGlossary';
+import type { OlympiadTheme } from '../../admin/types';
+import { GLOSSARY_ENTRIES, glossaryAnchor, glossaryThemes, searchGlossary, type GlossaryEntry } from '../../data/olympiadGlossary';
 import { cn } from '../../lib/utils';
 import { BackLink } from './OlympiadStates';
 import { useLevelThemes } from './useOlympiadData';
 
+const NO_THEMES: OlympiadTheme[] = [];
+
 function initial(term: string) {
-  return term.normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toUpperCase();
+  return term.normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase();
 }
+
+/** Une entrée : mémorisée, pour que la recherche ne recalcule pas le KaTeX des entrées restantes. */
+const GlossaryCard = React.memo(function GlossaryCard({ entry, themes }: { entry: GlossaryEntry; themes: OlympiadTheme[] }) {
+  const linked = glossaryThemes(entry, themes);
+  return (
+    <div id={glossaryAnchor(entry)} className="scroll-mt-24 rounded-3xl border border-border bg-surface p-5 md:p-6 space-y-3">
+      <dt className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span className="text-xl font-bold text-text-primary flex items-center gap-2">
+          <BookA className="w-5 h-5 text-primary shrink-0" />
+          {entry.term}
+        </span>
+        <span lang="ar" dir="rtl" className="text-lg font-bold text-text-secondary">{entry.termAr}</span>
+      </dt>
+      <dd className="space-y-3">
+        <MathText className="text-text-primary">{entry.definition}</MathText>
+        <div className="rounded-2xl bg-surface-muted p-4 text-sm">
+          <p className="text-xs font-bold uppercase tracking-widest text-text-tertiary mb-1">Exemple</p>
+          <MathText className="text-text-primary">{entry.example}</MathText>
+        </div>
+        {linked.length > 0 ? (
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-text-tertiary font-bold">À travailler :</span>
+            {linked.map((theme) => {
+              const level = getOlympiadLevel(theme.levelId);
+              return (
+                <Link
+                  key={theme.id}
+                  to={olympiadThemePath(theme)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border border-border hover:border-primary font-bold text-primary"
+                >
+                  <span className={cn('px-1.5 rounded-md text-[10px] text-white', level?.color.solid)}>{level?.name}</span>
+                  {theme.title}
+                </Link>
+              );
+            })}
+          </p>
+        ) : null}
+      </dd>
+    </div>
+  );
+});
 
 /** /olympiades/glossaire : les techniques olympiques, en français et en arabe, avec leurs thèmes. */
 const OlympiadGlossaryPage = () => {
   const { hash } = useLocation();
   const [query, setQuery] = useState('');
   const themesState = useLevelThemes();
-  const themes = themesState.status === 'ready' ? themesState.themes : [];
+  const themes = themesState.status === 'ready' ? themesState.themes : NO_THEMES;
   const entries = useMemo(() => searchGlossary(query), [query]);
   const letters = useMemo(() => [...new Set(GLOSSARY_ENTRIES.map((entry) => initial(entry.term)))], []);
 
@@ -79,45 +123,9 @@ const OlympiadGlossaryPage = () => {
           <p className="rounded-3xl border border-dashed border-border p-8 text-center text-text-secondary">Aucune technique ne correspond à « {query} ».</p>
         ) : (
           <dl className="space-y-4">
-            {entries.map((entry) => {
-              const linked = glossaryThemes(entry, themes);
-              return (
-                <div key={entry.term} id={glossaryAnchor(entry)} className="scroll-mt-24 rounded-3xl border border-border bg-surface p-5 md:p-6 space-y-3">
-                  <dt className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <span className="text-xl font-bold text-text-primary flex items-center gap-2">
-                      <BookA className="w-5 h-5 text-primary shrink-0" />
-                      {entry.term}
-                    </span>
-                    <span lang="ar" dir="rtl" className="text-lg font-bold text-text-secondary">{entry.termAr}</span>
-                  </dt>
-                  <dd className="space-y-3">
-                    <MathText className="text-text-primary">{entry.definition}</MathText>
-                    <div className="rounded-2xl bg-surface-muted p-4 text-sm">
-                      <p className="text-xs font-bold uppercase tracking-widest text-text-tertiary mb-1">Exemple</p>
-                      <MathText className="text-text-primary">{entry.example}</MathText>
-                    </div>
-                    {linked.length > 0 ? (
-                      <p className="flex flex-wrap items-center gap-2 text-sm">
-                        <span className="text-text-tertiary font-bold">À travailler :</span>
-                        {linked.map((theme) => {
-                          const level = getOlympiadLevel(theme.levelId);
-                          return (
-                            <Link
-                              key={theme.id}
-                              to={olympiadThemePath(theme)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border border-border hover:border-primary font-bold text-primary"
-                            >
-                              <span className={cn('px-1.5 rounded-md text-[10px] text-white', level?.color.solid)}>{level?.name}</span>
-                              {theme.title}
-                            </Link>
-                          );
-                        })}
-                      </p>
-                    ) : null}
-                  </dd>
-                </div>
-              );
-            })}
+            {entries.map((entry) => (
+              <GlossaryCard key={entry.term} entry={entry} themes={themes} />
+            ))}
           </dl>
         )}
       </div>
