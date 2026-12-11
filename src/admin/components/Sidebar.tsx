@@ -36,7 +36,7 @@ const MENU_ITEMS = [
   { label: 'Calendrier', icon: CalendarDays, path: '/admin/olympiades-calendrier' },
   { label: 'Annales olympiades', icon: Archive, path: '/admin/olympiades' },
   { label: 'Ressources', icon: Layers, path: '/admin/resources' },
-  { label: 'Examens nationaux', icon: BookCopy, path: '/admin/exams' },
+  { label: 'Examens', icon: BookCopy, path: '/admin/exams' },
   { label: 'Préparation au concours', icon: Landmark, path: '/admin/concours' },
   { label: 'Médiathèque', icon: ImageIcon, path: '/admin/media' },
   { label: 'Utilisateurs', icon: Users, path: '/admin/users' },

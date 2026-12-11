@@ -74,7 +74,7 @@ describe('admin shell components', () => {
       'Calendrier',
       'Annales olympiades',
       'Ressources',
-      'Examens nationaux',
+      'Examens',
       'Préparation au concours',
     ]);
 

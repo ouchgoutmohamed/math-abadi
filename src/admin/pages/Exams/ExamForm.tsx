@@ -10,6 +10,7 @@ import {
   type ExamLinks,
 } from '../../components/ExamDocumentsEditor';
 import { getExamDocuments, getLegacyExamLinks } from '../../../lib/examDocuments';
+import { EXAM_SCOPE_OPTIONS, MOROCCO_REGIONS, getExamScope } from '../../../data/examRegions';
 import { EXAM_SESSION_OPTIONS, type ExamCategory } from '../../types';
 import { EXAM_CATEGORIES } from '../../../lib/examCategories';
 import { normalizeExternalFileUrl, parseFirebaseErrorMessage } from '../../lib/utils';
@@ -61,6 +62,8 @@ const ExamForm = ({ category = 'national' }: { category?: ExamCategory }) => {
     correctionUrl: '',
     filePath: '',
     correctionPath: '',
+    scope: 'national',
+    region: '',
   });
 
   React.useEffect(() => {
@@ -101,6 +104,8 @@ const ExamForm = ({ category = 'national' }: { category?: ExamCategory }) => {
           correctionUrl: exam.correctionUrl || '',
           filePath: exam.filePath || '',
           correctionPath: exam.correctionPath || '',
+          scope: getExamScope(exam),
+          region: exam.region || '',
           createdAt: exam.createdAt,
           updatedAt: exam.updatedAt,
         });
@@ -208,6 +213,8 @@ const ExamForm = ({ category = 'national' }: { category?: ExamCategory }) => {
         subject: formData.subject || 'Mathématiques',
         category,
         organizer: isNational ? '' : (formData.organizer || '').trim(),
+        scope: isNational ? formData.scope || 'national' : 'national',
+        region: isNational && formData.scope === 'regional' ? formData.region || '' : '',
         fileUrl,
         filePath: '',
         correctionUrl,
@@ -307,6 +314,47 @@ const ExamForm = ({ category = 'national' }: { category?: ExamCategory }) => {
             </div>
           )}
         </div>
+
+        {isNational ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label htmlFor="exam-scope" className="text-sm font-bold text-text-primary">Type d’examen</label>
+              <select
+                id="exam-scope"
+                value={formData.scope || 'national'}
+                onChange={(event) =>
+                  setFormData((current) => ({ ...current, scope: event.target.value as Exam['scope'], region: '' }))
+                }
+                className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+              >
+                {EXAM_SCOPE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {formData.scope === 'regional' ? (
+              <div className="space-y-2">
+                <label htmlFor="exam-region" className="text-sm font-bold text-text-primary">Région</label>
+                <select
+                  id="exam-region"
+                  required
+                  value={formData.region || ''}
+                  onChange={(event) => setFormData((current) => ({ ...current, region: event.target.value }))}
+                  className="w-full px-4 py-3 bg-surface-muted border border-border-light rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="">Choisir une région</option>
+                  {MOROCCO_REGIONS.map((region) => (
+                    <option key={region.id} value={region.id}>
+                      {region.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-text-primary">Description</label>

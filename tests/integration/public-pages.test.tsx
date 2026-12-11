@@ -189,7 +189,7 @@ describe('Public pages integration', () => {
 
     renderPublic(<ExamsPage />);
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Examens nationaux' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Examens' })).toBeInTheDocument();
       expect(screen.getByText('Bac national 2025')).toBeInTheDocument();
     });
     expect(screen.queryByText('Olympiades 2025 – 1er tour')).not.toBeInTheDocument();

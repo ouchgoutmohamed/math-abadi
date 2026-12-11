@@ -343,7 +343,13 @@ export interface Exam extends BaseEntity {
   correctionPath?: string;
   /** Énoncé, indications et correction, chacun en PDF, Word et LaTeX. */
   documents?: ExamDocument[];
+  /** Rubrique Examens : examen national ou régional. */
+  scope?: ExamScope;
+  /** Examen régional : identifiant de la région (souss-massa, casablanca-settat…). */
+  region?: string;
 }
+
+export type ExamScope = 'national' | 'regional';
 
 export type ExamPart = 'enonce' | 'indications' | 'corrige';
 

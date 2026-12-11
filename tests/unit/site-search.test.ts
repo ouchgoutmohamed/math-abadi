@@ -49,3 +49,15 @@ describe('exam documents', () => {
     expect(getLegacyExamLinks(documents)).toEqual({ fileUrl: 'https://x/e.docx', correctionUrl: 'https://x/c.pdf' });
   });
 });
+
+describe('exam type (national / regional)', () => {
+  it('uses the saved type, else the region or the level', async () => {
+    const { getExamScope, getRegionName } = await import('@/src/data/examRegions');
+    expect(getExamScope({ scope: 'regional', region: 'souss-massa', levelId: '2bac' })).toBe('regional');
+    expect(getExamScope({ levelId: '2bac' })).toBe('national');
+    expect(getExamScope({ levelId: '3apic' })).toBe('regional');
+    expect(getExamScope({ levelId: '1bac' })).toBe('regional');
+    expect(getExamScope({ region: 'guelmim-oued-noun', levelId: '2bac' })).toBe('regional');
+    expect(getRegionName('laayoune-sakia-el-hamra')).toBe('Laâyoune-Sakia El Hamra');
+  });
+});

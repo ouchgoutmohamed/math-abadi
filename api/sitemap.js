@@ -7,16 +7,16 @@ var SITE_URL = "https://www.abdellahabadi.com";
 var EXAM_CATEGORIES = {
   national: {
     category: "national",
-    label: "Examens nationaux",
+    label: "Examens",
     publicPath: "/exams",
     adminPath: "/admin/exams",
     eyebrow: "Examens",
-    description: "Sujets d\u2019examens r\xE9gionaux et nationaux avec leurs corrig\xE9s, class\xE9s par niveau et par fili\xE8re.",
+    description: "Examens nationaux et r\xE9gionaux de math\xE9matiques avec leurs corrig\xE9s, class\xE9s par niveau, par fili\xE8re et par r\xE9gion.",
     seoDescription: "Sujets et corrections des examens nationaux et r\xE9gionaux de math\xE9matiques, publi\xE9s sur Abadi Maths.",
-    emptyMessage: "Les sujets d\u2019examens nationaux seront bient\xF4t disponibles.",
+    emptyMessage: "Les sujets d\u2019examens seront bient\xF4t disponibles.",
     searchPlaceholder: "Rechercher un examen...",
     itemLabel: "examen",
-    adminTitle: "Examens nationaux",
+    adminTitle: "Examens",
     adminDescription: "Sujets d\u2019examens r\xE9gionaux et nationaux et leurs corrections.",
     addLabel: "Ajouter un examen"
   },

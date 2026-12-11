@@ -80,11 +80,26 @@ describe('Layout footer integration', () => {
     const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
     expect(within(nav).getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([
       'Accueil',
-      'Olympiades',
-      'Examens nationaux',
       'Préparation au concours',
     ]);
-    expect(within(nav).getByRole('link', { name: 'Olympiades' })).toHaveAttribute('aria-current', 'page');
+    // Cours, Devoirs, Olympiades et Examens ont un menu déroulant.
+    expect(within(nav).getAllByRole('button').map((button) => button.textContent?.trim())).toEqual([
+      'Cours',
+      'Devoirs',
+      'Olympiades',
+      'Examens',
+    ]);
+
+    // Olympiades : les niveaux Gamma, Bêta, Alpha…
+    await userEvent.click(within(nav).getByRole('button', { name: /Olympiades/ }));
+    expect(within(nav).getByRole('link', { name: /Gamma/ })).toHaveAttribute('href', '/olympiades/gamma');
+    expect(within(nav).getByRole('link', { name: /Bêta/ })).toHaveAttribute('href', '/olympiades/beta');
+
+    // Examens : nationaux, et régionaux par région.
+    await userEvent.click(within(nav).getByRole('button', { name: /Examens/ }));
+    expect(within(nav).getByRole('link', { name: /Examens nationaux/ })).toHaveAttribute('href', '/exams?type=national');
+    expect(within(nav).getByRole('link', { name: 'Souss-Massa' })).toHaveAttribute('href', '/exams?type=regional&region=souss-massa');
+    expect(within(nav).getByRole('link', { name: 'Guelmim-Oued Noun' })).toBeInTheDocument();
 
     await userEvent.click(within(nav).getByRole('button', { name: /Cours/ }));
     const cycles = within(nav).getByRole('group', { name: 'Cycle' });

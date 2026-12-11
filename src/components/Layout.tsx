@@ -18,18 +18,22 @@ import { BrandLogo } from './BrandLogo';
 import { ProgrammeExplorer } from './ProgrammeExplorer';
 import { ThemeToggle } from './ThemeToggle';
 import { SiteSearch } from './SiteSearch';
+import { ExamsMenu, OlympiadsMenu } from './HeaderMenus';
 import { FacebookIcon, InstagramIcon, LinkedInIcon, TikTokIcon, XIcon, YouTubeIcon } from './SocialIcons';
 
 /** Menu principal, dans l'ordre voulu (après Accueil et Cours). */
 const MAIN_LINKS = [
   { to: '/exercises', label: 'Devoirs' },
   { to: '/olympiades', label: 'Olympiades' },
-  { to: '/exams', label: 'Examens nationaux' },
+  { to: '/exams', label: 'Examens' },
   { to: '/concours', label: 'Préparation au concours' },
 ];
 
 /** Liens simples du menu : Cours et Devoirs ont leur propre menu déroulant. */
 const NAV_LINKS = MAIN_LINKS.filter((link) => link.to !== '/exercises');
+
+/** Sur ordinateur, Olympiades et Examens ont aussi leur menu déroulant. */
+const DESKTOP_LINKS = NAV_LINKS.filter((link) => link.to !== '/olympiades' && link.to !== '/exams');
 
 const desktopLinkClass = (isActive: boolean) =>
   cn(
@@ -477,7 +481,33 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <ProgrammeExplorer variant="menu" target="devoirs" showLessonPreview defaultCycleId={devoirsCycleId} onNavigate={closeMenus} />
             </MegaMenu>
 
-            {NAV_LINKS.map((link) => (
+            <MegaMenu
+              id="olympiades"
+              label="Olympiades"
+              isActive={breadcrumbs[0] === 'olympiades'}
+              openMenu={activeMegaMenu}
+              setOpenMenu={setActiveMegaMenu}
+              allHref="/olympiades"
+              allLabel="Toutes les olympiades"
+              onNavigate={closeMenus}
+            >
+              <OlympiadsMenu onNavigate={closeMenus} />
+            </MegaMenu>
+
+            <MegaMenu
+              id="examens"
+              label="Examens"
+              isActive={breadcrumbs[0] === 'exams'}
+              openMenu={activeMegaMenu}
+              setOpenMenu={setActiveMegaMenu}
+              allHref="/exams"
+              allLabel="Tous les examens"
+              onNavigate={closeMenus}
+            >
+              <ExamsMenu onNavigate={closeMenus} />
+            </MegaMenu>
+
+            {DESKTOP_LINKS.map((link) => (
               <NavLink key={link.to} to={link.to} className={({ isActive }) => desktopLinkClass(isActive)}>
                 {link.label}
               </NavLink>
