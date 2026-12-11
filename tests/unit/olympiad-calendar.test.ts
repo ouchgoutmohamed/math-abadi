@@ -14,7 +14,10 @@ describe('calendrier des olympiades', () => {
     expect(isIsoDate('14/03/2027')).toBe(false);
     expect(todayIso(new Date(2026, 11, 11, 23, 59))).toBe('2026-12-11');
     expect(formatDateFr('2027-03-14')).toBe('14 mars 2027');
-    expect(formatDateRange('2027-07-10', '2027-07-20')).toBe('10 juillet au 20 juillet 2027');
+    expect(formatDateRange('2027-07-10', '2027-07-20')).toBe('10 au 20 juillet 2027');
+    expect(formatDateRange('2027-04-28', '2027-05-03')).toBe('28 avril au 3 mai 2027');
+    expect(formatDateRange('2026-12-28', '2027-01-02')).toBe('28 décembre 2026 au 2 janvier 2027');
+    expect(formatDateRange('2027-05-01', '2027-05-01')).toBe('1 mai 2027');
     expect(formatDateRange('2027-07-10')).toBe('10 juillet 2027');
     expect(daysUntil('2027-01-01', '2026-12-11')).toBe(21);
   });

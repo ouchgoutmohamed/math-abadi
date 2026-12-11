@@ -841,8 +841,9 @@ function formatDateFr(value, withYear = true) {
   });
 }
 function formatDateRange(start, end) {
-  if (!isIsoDate(end) || end === start) return formatDateFr(start);
-  const sameYear = start?.slice(0, 4) === end.slice(0, 4);
+  if (!isIsoDate(end) || end === start || !isIsoDate(start)) return formatDateFr(start);
+  if (start.slice(0, 7) === end.slice(0, 7)) return `${Number(start.slice(8, 10))} au ${formatDateFr(end)}`;
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
   return `${formatDateFr(start, !sameYear)} au ${formatDateFr(end)}`;
 }
 function eventPhase(event, today = todayIso()) {

@@ -33,8 +33,10 @@ export function formatDateFr(value?: string, withYear = true) {
 
 /** « 10 au 20 juillet 2027 », ou une seule date. */
 export function formatDateRange(start?: string, end?: string) {
-  if (!isIsoDate(end) || end === start) return formatDateFr(start);
-  const sameYear = start?.slice(0, 4) === end.slice(0, 4);
+  if (!isIsoDate(end) || end === start || !isIsoDate(start)) return formatDateFr(start);
+  // « 4 au 12 mai 2027 », « 28 avril au 3 mai 2027 », « 28 décembre 2026 au 2 janvier 2027 ».
+  if (start.slice(0, 7) === end.slice(0, 7)) return `${Number(start.slice(8, 10))} au ${formatDateFr(end)}`;
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
   return `${formatDateFr(start, !sameYear)} au ${formatDateFr(end)}`;
 }
 
