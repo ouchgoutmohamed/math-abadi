@@ -81,7 +81,6 @@ describe('Layout footer integration', () => {
     expect(within(nav).getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([
       'Accueil',
       'Olympiades',
-      'Ressources',
       'Examens nationaux',
       'Préparation au concours',
     ]);

@@ -24,7 +24,6 @@ import { FacebookIcon, InstagramIcon, LinkedInIcon, TikTokIcon, XIcon, YouTubeIc
 const MAIN_LINKS = [
   { to: '/exercises', label: 'Devoirs' },
   { to: '/olympiades', label: 'Olympiades' },
-  { to: '/resources', label: 'Ressources' },
   { to: '/exams', label: 'Examens nationaux' },
   { to: '/concours', label: 'Préparation au concours' },
 ];
