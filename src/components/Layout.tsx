@@ -475,7 +475,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               allLabel="Tous les devoirs"
               onNavigate={closeMenus}
             >
-              <ProgrammeExplorer variant="menu" target="devoirs" defaultCycleId={devoirsCycleId} onNavigate={closeMenus} />
+              <ProgrammeExplorer variant="menu" target="devoirs" showLessonPreview defaultCycleId={devoirsCycleId} onNavigate={closeMenus} />
             </MegaMenu>
 
             {NAV_LINKS.map((link) => (
