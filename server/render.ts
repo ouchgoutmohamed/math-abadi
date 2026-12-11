@@ -3,7 +3,7 @@
  * (title, description, canonical, Open Graph, JSON-LD) et contenu visible de la leçon, du devoir
  * ou du niveau. React remplace ensuite ce contenu par la page interactive habituelle.
  */
-import type { CompetitionEvent, Course, DocumentCategory, Exam, ExamCategory, Exercise, OlympiadTheme, Resource } from '../src/admin/types';
+import type { CompetitionEvent, Course, DocumentCategory, Exam, ExamCategory, Exercise, OlympiadExercise, OlympiadTheme, Resource } from '../src/admin/types';
 import { DOCUMENT_CATEGORY_OPTIONS } from '../src/admin/types';
 import { BRAND_LOGO_URL, BRAND_NAME, SITE_URL } from '../src/lib/brand';
 import { getDevoirDocuments, groupDevoirVariants } from '../src/lib/devoirDocuments';
@@ -30,10 +30,18 @@ import {
   OLYMPIAD_COMPETITIONS,
   OLYMPIAD_LEVELS,
   olympiadLevelPath,
+  OLYMPIAD_DOCUMENT_TYPES,
+  OLYMPIAD_DOCUMENT_TYPE_ORDER,
   OLYMPIAD_DOMAINS,
+  OLYMPIAD_SERIES_TYPE_ORDER,
   getOlympiadLevel,
+  olympiadQuizPath,
+  olympiadSeriesPath,
   olympiadThemePath,
   sortOlympiadThemes,
+  starsLabel,
+  type OlympiadLevelId,
+  type OlympiadSeriesType,
 } from '../src/data/olympiadConfig';
 import {
   CLUB_GUIDE,
@@ -404,6 +412,161 @@ export function renderOlympiadHomePage(themes: OlympiadTheme[]): RenderedPage {
         `<p class="text-text-secondary">${escapeHtml(description)}</p></header>`,
         levels,
         `<p><a href="/olympiades/annales" class="font-bold text-primary underline">Annales des olympiades</a></p>`,
+      ].join('')
+    ),
+  };
+}
+
+// ---------- Olympiades : niveau, thème, série ----------
+
+function olympiadLevelCrumbs(levelId: string): Crumb[] {
+  const level = getOlympiadLevel(levelId);
+  return [
+    { name: 'Accueil', path: '/' },
+    { name: 'Olympiades', path: OLYMPIADS_PATH },
+    { name: level?.name || levelId, path: olympiadLevelPath(levelId) },
+  ];
+}
+
+function olympiadThemeCrumbs(theme: OlympiadTheme): Crumb[] {
+  return [...olympiadLevelCrumbs(theme.levelId), { name: theme.title, path: olympiadThemePath(theme) }];
+}
+
+/** /olympiades/beta (et /olympiades/beta/combinatoire, même page) : les thèmes publiés, domaine par domaine. */
+export function renderOlympiadLevelPage(levelId: OlympiadLevelId, themes: OlympiadTheme[]): RenderedPage {
+  const level = getOlympiadLevel(levelId)!;
+  const path = olympiadLevelPath(level.id);
+  const crumbs = olympiadLevelCrumbs(level.id);
+  const sorted = sortOlympiadThemes(themes.filter((theme) => theme.levelId === level.id));
+  const domains = level.domains
+    .map((domain) => {
+      const list = sorted.filter((theme) => theme.domain === domain);
+      return `<section class="space-y-2"><h2 class="text-2xl font-bold text-text-primary">${escapeHtml(OLYMPIAD_DOMAINS[domain].label)}</h2><p class="text-text-secondary">${escapeHtml(OLYMPIAD_DOMAINS[domain].description)}</p>${
+        list.length
+          ? `<ol class="list-decimal pl-6">${list.map((theme) => `<li><a href="${escapeHtml(olympiadThemePath(theme))}" class="text-primary underline">${escapeHtml(theme.title)}</a>${theme.keywords?.length ? ` – ${escapeHtml(theme.keywords.join(', '))}` : ''}</li>`).join('')}</ol>`
+          : '<p>Les thèmes de ce domaine arrivent bientôt.</p>'
+      }</section>`;
+    })
+    .join('');
+  const competitions = level.competitions.map((competition) => OLYMPIAD_COMPETITIONS[competition]).join(', ');
+  const description = `Préparer les olympiades de mathématiques, niveau ${level.name} (${level.classes}) : algèbre, arithmétique, combinatoire et géométrie, thème par thème.`;
+
+  return {
+    meta: { title: fullTitle(`Olympiades – niveau ${level.name} (${level.classes})`), description: truncateDescription(description), path, jsonLd: [breadcrumbJsonLd(crumbs)] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">${escapeHtml(level.name)} — ${escapeHtml(level.tagline)}</h1>`,
+        `<p class="text-text-secondary"><strong>${escapeHtml(level.classes)}</strong> · Compétitions : ${escapeHtml(competitions)}</p></header>`,
+        domains,
+      ].join('')
+    ),
+  };
+}
+
+/** Page d'un thème : présentation, documents (versions élève), séries d'exercices, jeux QCM. */
+export function renderOlympiadThemePage(theme: OlympiadTheme, exercises: OlympiadExercise[], resources: Resource[]): RenderedPage {
+  const level = getOlympiadLevel(theme.levelId)!;
+  const path = olympiadThemePath(theme);
+  const crumbs = olympiadThemeCrumbs(theme);
+  const keywords = theme.keywords || [];
+  const domain = OLYMPIAD_DOMAINS[theme.domain]?.label || theme.domain;
+  const title = `${theme.title} – Olympiades ${level.name}`;
+  const description = truncateDescription(
+    `${theme.title} (olympiades, niveau ${level.name}, ${domain}) : fiche méthode, exercices avec indications et corrections${keywords.length ? ` – ${keywords.join(', ')}` : ''}.`
+  );
+
+  // Les versions professeur restent hors de la page publique pré-rendue.
+  const documents = resources.filter((resource) => resource.type !== 'quiz' && resource.audience !== 'professeur');
+  const documentRows = OLYMPIAD_DOCUMENT_TYPE_ORDER.flatMap((type) =>
+    documents
+      .filter((resource) => (resource.seriesType || 'fiche-methode') === type)
+      .map((resource) => {
+        const links = formatLinks(resource);
+        return links ? `<li><strong>${escapeHtml(OLYMPIAD_DOCUMENT_TYPES[type].label)}</strong> – ${escapeHtml(resource.title)} : ${links}</li>` : '';
+      })
+  ).filter(Boolean);
+  const series = OLYMPIAD_SERIES_TYPE_ORDER.map((type) => {
+    const count = exercises.filter((exercise) => exercise.seriesType === type).length;
+    return count
+      ? `<li><a href="${escapeHtml(olympiadSeriesPath(theme, type))}" class="font-bold text-primary underline">${escapeHtml(OLYMPIAD_DOCUMENT_TYPES[type].label)}</a> (${count}) – ${escapeHtml(OLYMPIAD_DOCUMENT_TYPES[type].description)}</li>`
+      : '';
+  }).filter(Boolean);
+  const quizzes = resources
+    .filter((resource) => resource.type === 'quiz')
+    .map((resource) => `<li><a href="${escapeHtml(olympiadQuizPath(theme, resource.id))}" class="text-primary underline">${escapeHtml(resource.title)}</a></li>`);
+  const competitions = (theme.competitions || []).map((competition) => OLYMPIAD_COMPETITIONS[competition]).filter(Boolean);
+
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      '@id': `${SITE_URL}${path}#theme`,
+      name: theme.title,
+      alternateName: theme.titleAr || undefined,
+      description,
+      url: `${SITE_URL}${path}`,
+      inLanguage: 'fr',
+      learningResourceType: 'Thème d’olympiade',
+      educationalLevel: `${level.name} (${level.classes})`,
+      about: { '@type': 'Thing', name: `Mathématiques – ${domain}` },
+      teaches: keywords.length ? keywords : undefined,
+      isAccessibleForFree: true,
+      author,
+      publisher,
+    },
+    breadcrumbJsonLd(crumbs),
+  ];
+
+  const body = page(
+    [
+      breadcrumbHtml(crumbs),
+      `<header class="space-y-4"><p class="text-xs font-bold uppercase tracking-widest text-secondary">Olympiades · ${escapeHtml(level.name)} · ${escapeHtml(domain)}</p>`,
+      `<h1 class="text-4xl md:text-5xl font-bold text-text-primary leading-tight">${escapeHtml(theme.title)}</h1>`,
+      theme.titleAr ? `<p lang="ar" dir="rtl" class="text-2xl font-bold text-text-secondary">${escapeHtml(theme.titleAr)}</p>` : '',
+      `<p class="text-text-secondary">Difficulté : ${escapeHtml(starsLabel(theme.stars))}${theme.sessions ? ` · ${theme.sessions} séance${theme.sessions > 1 ? 's' : ''}` : ''}${competitions.length ? ` · Compétitions : ${escapeHtml(competitions.join(', '))}` : ''}</p>`,
+      keywords.length
+        ? `<ul aria-label="Mots-clés du thème" class="flex flex-wrap gap-3">${keywords.map((keyword) => `<li class="px-3 py-1 bg-surface-strong text-text-secondary rounded-full text-xs font-bold">${escapeHtml(keyword)}</li>`).join('')}</ul>`
+        : '',
+      theme.summary ? `<p class="text-text-secondary leading-relaxed">${escapeHtml(theme.summary)}</p>` : '',
+      `</header>`,
+      `<section class="space-y-3"><h2 class="text-2xl font-bold text-text-primary">Documents du thème</h2>${
+        documentRows.length ? `<ul class="space-y-2 text-text-secondary">${documentRows.join('')}</ul>` : '<p>Les documents de ce thème seront bientôt disponibles.</p>'
+      }</section>`,
+      series.length ? `<section class="space-y-3"><h2 class="text-2xl font-bold text-text-primary">Exercices en ligne</h2><ul class="space-y-2">${series.join('')}</ul></section>` : '',
+      quizzes.length ? `<section class="space-y-3"><h2 class="text-2xl font-bold text-text-primary">S’entraîner</h2><ul class="space-y-2">${quizzes.join('')}</ul></section>` : '',
+    ].join('')
+  );
+
+  return { meta: { title: fullTitle(title), description, path, type: 'article', jsonLd }, body };
+}
+
+/** Série d'exercices d'un thème : les énoncés seulement (indications et corrections restent à ouvrir dans la page). */
+export function renderOlympiadSeriesPage(theme: OlympiadTheme, seriesType: OlympiadSeriesType, exercises: OlympiadExercise[]): RenderedPage {
+  const level = getOlympiadLevel(theme.levelId)!;
+  const info = OLYMPIAD_DOCUMENT_TYPES[seriesType];
+  const path = olympiadSeriesPath(theme, seriesType);
+  const crumbs = [...olympiadThemeCrumbs(theme), { name: info.label, path }];
+  const list = exercises
+    .filter((exercise) => exercise.seriesType === seriesType)
+    .sort((left, right) => (left.order || 0) - (right.order || 0));
+  const label = seriesType === 'ardoise' ? 'Question' : 'Exercice';
+  const items = list
+    .map(
+      (exercise, index) =>
+        `<li class="space-y-1"><h2 class="text-lg font-bold text-text-primary">${label} ${index + 1}${exercise.title ? ` — ${escapeHtml(exercise.title)}` : ''}</h2><p class="text-text-secondary whitespace-pre-line">${escapeHtml(exercise.statement)}</p></li>`
+    )
+    .join('');
+  const description = `${info.label} sur « ${theme.title} » (olympiades, niveau ${level.name}) : énoncés, indications et corrections.`;
+
+  return {
+    meta: { title: fullTitle(`${info.label} – ${theme.title} – Olympiades ${level.name}`), description: truncateDescription(description), path, jsonLd: [breadcrumbJsonLd(crumbs)] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        `<header class="space-y-2"><h1 class="text-3xl md:text-4xl font-bold text-text-primary">${escapeHtml(info.label)}</h1><p class="text-text-secondary">${escapeHtml(theme.title)} · ${escapeHtml(level.name)} — ${escapeHtml(info.description)}</p></header>`,
+        list.length ? `<ol class="space-y-6">${items}</ol>` : '<p>Les exercices de cette série arrivent bientôt.</p>',
+        `<p><a href="${escapeHtml(olympiadThemePath(theme))}" class="font-bold text-primary underline">Retour au thème « ${escapeHtml(theme.title)} »</a></p>`,
       ].join('')
     ),
   };

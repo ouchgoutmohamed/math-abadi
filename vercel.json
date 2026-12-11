@@ -22,6 +22,14 @@
       "destination": "/api/page?path=/:category"
     },
     {
+      "source": "/olympiades/:level(gamma|beta|alpha|elite|universite)",
+      "destination": "/api/page?path=/olympiades/:level"
+    },
+    {
+      "source": "/olympiades/:level(gamma|beta|alpha|elite|universite)/:rest*",
+      "destination": "/api/page?path=/olympiades/:level/:rest*"
+    },
+    {
       "source": "/olympiades/:page(enseignants|parents|glossaire|calendrier)",
       "destination": "/api/page?path=/olympiades/:page"
     },

@@ -6,7 +6,8 @@
  * - Anciennes adresses (/curriculum/…/course/ID, /curriculum/lycee/tc, /exercises/ID) : redirection 301.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { CompetitionEvent, Course, Exam, ExamCategory, Exercise, OlympiadTheme, Resource } from '../src/admin/types';
+import type { CompetitionEvent, Course, Exam, ExamCategory, Exercise, OlympiadExercise, OlympiadTheme, Resource } from '../src/admin/types';
+import { findOlympiadTheme, getOlympiadLevel, isOlympiadDomain, isOlympiadSeriesType } from '../src/data/olympiadConfig';
 import { devoirPath, findBySlug, lessonPath, levelPath, parseSectionSlug } from '../src/lib/seoRoutes';
 import { getAcademicFilieres, getAcademicLevel } from '../src/data/academicConfig';
 import { getPublished, queryPublished } from './firestoreRest';
@@ -18,6 +19,9 @@ import {
   renderOlympiadCalendarPage,
   renderOlympiadGlossaryPage,
   renderOlympiadHomePage,
+  renderOlympiadLevelPage,
+  renderOlympiadSeriesPage,
+  renderOlympiadThemePage,
   renderOlympiadParentsPage,
   renderOlympiadTeachersPage,
   renderSectionPage,
@@ -82,6 +86,21 @@ export async function resolvePage(path: string, query: URLSearchParams): Promise
   }
   if (path === '/olympiades/parents') {
     return { kind: 'page', rendered: renderOlympiadParentsPage() };
+  }
+
+  // Olympiades : niveau (et onglet de domaine), thème, série d'exercices. Les jeux QCM restent côté navigateur.
+  const olympiadLevel = segments[0] === 'olympiades' ? getOlympiadLevel(segments[1]) : null;
+  if (olympiadLevel) {
+    if (segments.length > 5 || (segments.length === 5 && !isOlympiadSeriesType(segments[4]))) return { kind: 'spa', status: 200 };
+    if (segments.length === 3 && !isOlympiadDomain(segments[2])) return { kind: 'spa', status: 404 };
+    const themes = await queryPublished<OlympiadTheme>('olympiadThemes', { levelId: olympiadLevel.id });
+    if (segments.length <= 3) return { kind: 'page', rendered: renderOlympiadLevelPage(olympiadLevel.id, themes) };
+    const theme = findOlympiadTheme(themes, segments[2], segments[3]);
+    if (!theme) return { kind: 'spa', status: 404 };
+    const exercises = await queryPublished<OlympiadExercise>('olympiadExercises', { themeId: theme.id });
+    if (segments.length === 5) return { kind: 'page', rendered: renderOlympiadSeriesPage(theme, segments[4] as OlympiadExercise['seriesType'], exercises) };
+    const resources = await queryPublished<Resource>('resources', { courseId: theme.id });
+    return { kind: 'page', rendered: renderOlympiadThemePage(theme, exercises, resources) };
   }
 
   const examCategory = EXAM_PATHS[`/${segments.join('/')}`];

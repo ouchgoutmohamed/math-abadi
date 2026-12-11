@@ -320,6 +320,9 @@ function olympiadThemeSlug(theme) {
 function olympiadThemePath(theme) {
   return `${olympiadLevelPath(theme.levelId)}/${theme.domain}/${olympiadThemeSlug(theme)}`;
 }
+function olympiadSeriesPath(theme, seriesType) {
+  return `${olympiadThemePath(theme)}/${seriesType}`;
+}
 
 // src/data/olympiadGlossary.ts
 var OLYMPIAD_GLOSSARY_PATH = "/olympiades/glossaire";
@@ -577,7 +580,7 @@ function day(value) {
 function latest(values) {
   return values.filter(Boolean).sort().pop();
 }
-function buildSitemapEntries(courses, exercises, exams, olympiadThemes = [], mockTests = []) {
+function buildSitemapEntries(courses, exercises, exams, olympiadThemes = [], mockTests = [], olympiadExercises = []) {
   const entries = [
     { path: "/", priority: "1.0", changefreq: "daily", lastmod: latest([...courses, ...exercises].map((item) => item.updateTime)) },
     { path: "/curriculum", priority: "0.8", changefreq: "weekly" },
@@ -611,6 +614,11 @@ function buildSitemapEntries(courses, exercises, exams, olympiadThemes = [], moc
   }
   for (const theme of olympiadThemes) {
     entries.push({ path: olympiadThemePath(theme), priority: "0.8", changefreq: "weekly", lastmod: theme.updateTime });
+    const own = olympiadExercises.filter((exercise) => exercise.themeId === theme.id);
+    for (const seriesType of new Set(own.map((exercise) => exercise.seriesType))) {
+      const list = own.filter((exercise) => exercise.seriesType === seriesType);
+      entries.push({ path: olympiadSeriesPath(theme, seriesType), priority: "0.6", changefreq: "monthly", lastmod: latest(list.map((item) => item.updateTime)) });
+    }
   }
   entries.push({ path: OLYMPIAD_TEACHERS_PATH, priority: "0.6", changefreq: "monthly" });
   entries.push({ path: OLYMPIAD_PARENTS_PATH, priority: "0.6", changefreq: "monthly" });
@@ -643,18 +651,19 @@ ${urls}
 }
 async function handler(_req, res) {
   try {
-    const [courses, exercises, exams, olympiadThemes, mockTests] = await Promise.all([
+    const [courses, exercises, exams, olympiadThemes, mockTests, olympiadExercises] = await Promise.all([
       queryPublished("courses"),
       queryPublished("exercises"),
       queryPublished("exams"),
       // Règles pas encore publiées ou collection vide : le reste du plan du site reste servi.
       queryPublished("olympiadThemes").catch(() => []),
-      queryPublished("olympiadMockTests").catch(() => [])
+      queryPublished("olympiadMockTests").catch(() => []),
+      queryPublished("olympiadExercises").catch(() => [])
     ]);
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
-    res.end(buildSitemapXml(buildSitemapEntries(courses, exercises, exams, olympiadThemes, mockTests)));
+    res.end(buildSitemapXml(buildSitemapEntries(courses, exercises, exams, olympiadThemes, mockTests, olympiadExercises)));
   } catch (error) {
     console.error("Sitemap failed:", error);
     res.statusCode = 503;
