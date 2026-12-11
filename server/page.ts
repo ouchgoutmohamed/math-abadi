@@ -16,6 +16,8 @@ import {
   renderExamsPage,
   renderLessonPage,
   renderOlympiadHomePage,
+  renderOlympiadParentsPage,
+  renderOlympiadTeachersPage,
   renderSectionPage,
   type RenderedPage,
 } from './render';
@@ -63,6 +65,13 @@ export async function resolvePage(path: string, query: URLSearchParams): Promise
   if (path === '/olympiades') {
     const themes = await queryPublished<OlympiadTheme>('olympiadThemes');
     return { kind: 'page', rendered: renderOlympiadHomePage(themes) };
+  }
+  if (path === '/olympiades/enseignants') {
+    const themes = await queryPublished<OlympiadTheme>('olympiadThemes');
+    return { kind: 'page', rendered: renderOlympiadTeachersPage(themes) };
+  }
+  if (path === '/olympiades/parents') {
+    return { kind: 'page', rendered: renderOlympiadParentsPage() };
   }
 
   const examCategory = EXAM_PATHS[`/${segments.join('/')}`];

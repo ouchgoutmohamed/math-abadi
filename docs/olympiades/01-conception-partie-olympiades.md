@@ -783,7 +783,10 @@ Puis : « Par où commencer ? », Glossaire (15 entrées), Calendrier de l'anné
   admin « Tests blancs » ; sujets dans `import/tests-blancs/`. Format (durée, nombre d'exercices) à vérifier chaque année.
 - Annales : liens officiels des 3 à 5 dernières années pour MMC Junior et Ministère, puis
   PAMO et IMO ; mes corrections en commençant par les problèmes 1 et 2 (les plus accessibles).
-- Espace Parents et Espace Enseignants (guide club + plan 30 séances Bêta).
+- Espace Parents et Espace Enseignants (guide club + plan 30 séances Bêta). **Fait** : `/olympiades/parents`
+  (FR + AR) et `/olympiades/enseignants` (guide du club, plans de 30 séances Gamma / Bêta / Alpha, déroulé,
+  fiches professeur, inscriptions). Contenu fixe dans `src/data/olympiadGuides.ts` (pas de collection
+  `olympiadPages` pour l'instant), pages pré-rendues côté serveur.
 - Compléter les 11 thèmes : chasse aux erreurs, plus loin, défi. **Fait** : 6 exercices par thème
   (1 chasse aux erreurs, 3 plus loin, 2 défis), fichiers d'import dans `import/etape2/`.
 
@@ -827,5 +830,8 @@ Tests blancs : collection `olympiadMockTests` (règle Firestore à publier comme
 `OlympiadMockTestsPage` / `OlympiadMockTestPage` (chrono gardé dans le navigateur, auto-évaluation, thèmes à revoir),
 admin `MockTestList` / `MockTestForm` (exercices collés en JSON).
 
-Pas encore fait (étapes suivantes) : calendrier, espaces Enseignants / Parents, glossaire,
+Espaces Enseignants et Parents : `src/data/olympiadGuides.ts` (contenu, plans de séances reliés aux thèmes
+publiés par leur titre), `OlympiadTeachersPage`, `OlympiadParentsPage`, rendu serveur dans `server/render.ts`.
+
+Pas encore fait (étapes suivantes) : calendrier, glossaire,
 pages thème pré-rendues côté serveur (seul l'accueil Olympiades l'est), compteurs Firestore des indications et corrections.

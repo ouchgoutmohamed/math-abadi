@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Archive, ArrowRight, Compass, Timer, Trophy } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Archive, ArrowRight, Compass, HeartHandshake, School, Timer, Trophy } from 'lucide-react';
 import { SEO } from '../../components/SEO';
 import {
   OLYMPIAD_ANNALES_PATH,
@@ -16,6 +16,7 @@ import {
   type StartClass,
   type StartExperience,
 } from '../../data/olympiadConfig';
+import { OLYMPIAD_PARENTS_PATH, OLYMPIAD_TEACHERS_PATH } from '../../data/olympiadGuides';
 import { useDoneThemes } from '../../lib/olympiadProgress';
 import { cn } from '../../lib/utils';
 import { useLevelThemes } from './useOlympiadData';
@@ -30,7 +31,7 @@ function StartFinder() {
   const level = classe ? getOlympiadLevel(recommendOlympiadLevel(classe, experience)) : null;
 
   return (
-    <section aria-labelledby="start-title" className="bg-surface rounded-[32px] border border-border shadow-sm p-6 md:p-8 space-y-5">
+    <section id="par-ou-commencer" aria-labelledby="start-title" className="scroll-mt-24 bg-surface rounded-[32px] border border-border shadow-sm p-6 md:p-8 space-y-5">
       <div className="flex items-center gap-3">
         <div className="w-11 h-11 rounded-2xl bg-secondary-soft text-secondary flex items-center justify-center shrink-0">
           <Compass className="w-6 h-6" />
@@ -81,7 +82,13 @@ function StartFinder() {
 }
 
 const OlympiadHomePage = () => {
+  const { hash } = useLocation();
   const themesState = useLevelThemes();
+
+  // Lien « Par où commencer ? » depuis une autre page : le routeur ne descend pas seul jusqu'à l'ancre.
+  useEffect(() => {
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+  }, [hash]);
   const { done } = useDoneThemes();
   const counts = useMemo(() => {
     const themes = themesState.status === 'ready' ? themesState.themes : [];
@@ -179,7 +186,7 @@ const OlympiadHomePage = () => {
               Faire un test <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </span>
           </Link>
-            <Link
+          <Link
             to={OLYMPIAD_ANNALES_PATH}
             className="flex-1 rounded-[32px] border border-border bg-surface shadow-sm p-6 flex flex-col gap-3 hover:border-primary transition-all group"
           >
@@ -192,8 +199,37 @@ const OlympiadHomePage = () => {
               Voir les sujets <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </span>
           </Link>
-          </div>
+        </div>
       </div>
+
+      <nav aria-label="Espaces adultes" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Link
+          to={OLYMPIAD_TEACHERS_PATH}
+          className="rounded-3xl border border-border bg-surface p-5 flex items-center gap-4 hover:border-primary transition-all group"
+        >
+          <span className="w-11 h-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <School className="w-6 h-6" />
+          </span>
+          <span className="flex-1">
+            <span className="block font-bold text-text-primary">Espace enseignants</span>
+            <span className="block text-sm text-text-secondary">Monter un club, plan de 30 séances, fiches professeur.</span>
+          </span>
+          <ArrowRight className="w-5 h-5 text-text-tertiary group-hover:translate-x-1 group-hover:text-primary transition-all" />
+        </Link>
+        <Link
+          to={OLYMPIAD_PARENTS_PATH}
+          className="rounded-3xl border border-border bg-surface p-5 flex items-center gap-4 hover:border-primary transition-all group"
+        >
+          <span className="w-11 h-11 rounded-2xl bg-secondary-soft text-secondary flex items-center justify-center shrink-0">
+            <HeartHandshake className="w-6 h-6" />
+          </span>
+          <span className="flex-1">
+            <span className="block font-bold text-text-primary">Espace parents <span lang="ar" dir="rtl" className="text-text-secondary">· فضاء الآباء</span></span>
+            <span className="block text-sm text-text-secondary">Cinq questions pour accompagner votre enfant, en français et en arabe.</span>
+          </span>
+          <ArrowRight className="w-5 h-5 text-text-tertiary group-hover:translate-x-1 group-hover:text-primary transition-all" />
+        </Link>
+      </nav>
     </div>
   );
 };

@@ -321,6 +321,45 @@ function olympiadThemePath(theme) {
   return `${olympiadLevelPath(theme.levelId)}/${theme.domain}/${olympiadThemeSlug(theme)}`;
 }
 
+// src/data/olympiadGuides.ts
+var OLYMPIAD_TEACHERS_PATH = "/olympiades/enseignants";
+var OLYMPIAD_PARENTS_PATH = "/olympiades/parents";
+var t = (domain, title, extra = {}) => ({ theme: { domain, title }, ...extra });
+var methode = (label) => ({ label });
+var SESSION_PLANS = {
+  gamma: [
+    { month: "Octobre", sessions: [t("algebre", "Calcul astucieux et priorit\xE9s op\xE9ratoires"), t("arithmetique", "Parit\xE9 : pair, impair"), t("combinatoire", "Compter avec m\xE9thode : listes et arbres"), t("geometrie", "Angles : oppos\xE9s, alternes-internes, correspondants")] },
+    { month: "Novembre", sessions: [t("arithmetique", "Multiples, diviseurs et crit\xE8res de divisibilit\xE9"), t("combinatoire", "Principe des tiroirs (d\xE9couverte)"), t("geometrie", "Somme des angles d\u2019un triangle et d\u2019un polygone"), t("algebre", "Fractions : calculs malins et comparaisons")] },
+    { month: "D\xE9cembre", sessions: [t("combinatoire", "Logique : vrais, menteurs et tableaux"), t("arithmetique", "Division euclidienne et restes"), { mockTest: 1 }] },
+    { month: "Janvier", sessions: [methode("Correction du test blanc n\xB01"), t("geometrie", "Triangles particuliers (isoc\xE8le, \xE9quilat\xE9ral)"), t("algebre", "Puissances et \xE9critures astucieuses"), t("combinatoire", "Parit\xE9 et coloriages de damiers")] },
+    { month: "F\xE9vrier", sessions: [t("arithmetique", "Nombres premiers et d\xE9composition"), t("geometrie", "P\xE9rim\xE8tres et aires : formules et d\xE9coupages"), t("algebre", "\xC9quations du premier degr\xE9 et mise en \xE9quation"), t("combinatoire", "Chemins dans un quadrillage")] },
+    { month: "Mars", sessions: [t("arithmetique", "Chiffre des unit\xE9s d\u2019une puissance"), t("geometrie", "Sym\xE9tries axiale et centrale"), t("algebre", "Probl\xE8mes d\u2019\xE2ges, de vitesses et de partages"), { mockTest: 2 }] },
+    { month: "Avril", sessions: [methode("Correction du test blanc n\xB02"), t("combinatoire", "Calendriers, horloges et cycles"), t("geometrie", "Th\xE9or\xE8me de Pythagore (premiers probl\xE8mes)"), t("combinatoire", "Jeux \xE0 deux joueurs : strat\xE9gie gagnante")] },
+    { month: "Mai", sessions: [methode("Annales en conditions r\xE9elles (1)"), methode("Annales en conditions r\xE9elles (2)"), methode("Bilan de l\u2019ann\xE9e et d\xE9fis pour l\u2019\xE9t\xE9")] }
+  ],
+  beta: [
+    { month: "Octobre", sessions: [methode("R\xE9diger une preuve : hypoth\xE8ses, \xE9tapes, conclusion"), t("arithmetique", "Parit\xE9 : pair, impair", { theme: { domain: "arithmetique", title: "Parit\xE9 : pair, impair", levelId: "gamma" }, note: "r\xE9vision Gamma" }), t("combinatoire", "Principes additif et multiplicatif"), t("geometrie", "Chasse aux angles")] },
+    { month: "Novembre", sessions: [t("arithmetique", "Divisibilit\xE9 et factorisation ($a^2-b^2$, $a^n-b^n$)"), t("combinatoire", "Principe des tiroirs", { note: "2 s\xE9ances" }), t("combinatoire", "Principe des tiroirs", { note: "suite : plus loin et d\xE9fis" }), t("algebre", "Identit\xE9s remarquables et factorisations astucieuses")] },
+    { month: "D\xE9cembre", sessions: [t("arithmetique", "Restes et congruences (introduction)"), t("geometrie", "Th\xE9or\xE8me de Pythagore et calculs de longueurs"), { mockTest: 1 }] },
+    { month: "Janvier", sessions: [methode("Correction du test blanc n\xB01"), t("combinatoire", "Invariants"), t("algebre", "Racines carr\xE9es et radicaux"), t("geometrie", "Th\xE9or\xE8me de Thal\xE8s et triangles semblables")] },
+    { month: "F\xE9vrier", sessions: [t("algebre", "In\xE9galit\xE9s de base : $x^2\\ge 0$ et IAG \xE0 2 variables"), t("arithmetique", "Carr\xE9s parfaits et restes modulo 3, 4, 8"), t("geometrie", "Angles inscrits et angles au centre"), t("combinatoire", "Arrangements, permutations, combinaisons simples")] },
+    { month: "Mars", sessions: [t("combinatoire", "Raisonnement par l\u2019absurde et logique"), t("geometrie", "Aires et rapports d\u2019aires"), t("arithmetique", "\xC9quations diophantiennes simples (factorisation)"), { mockTest: 2 }] },
+    { month: "Avril", sessions: [methode("Correction du test blanc n\xB02"), t("combinatoire", "Coloriages et pavages"), t("algebre", "Sommes classiques et t\xE9lescopage"), t("combinatoire", "Jeux : positions gagnantes et perdantes")] },
+    { month: "Mai", sessions: [methode("Annales en conditions r\xE9elles (1)"), methode("Annales en conditions r\xE9elles (2)"), methode("Bilan de l\u2019ann\xE9e et d\xE9fis pour l\u2019\xE9t\xE9")] }
+  ],
+  alpha: [
+    { month: "Octobre", sessions: [methode("R\xE9diger une preuve : r\xE9currence, absurde, contrapos\xE9e"), t("algebre", "In\xE9galit\xE9 arithm\xE9tico-g\xE9om\xE9trique (IAG)"), t("arithmetique", "Congruences et calcul modulaire"), t("geometrie", "Chasse aux angles avanc\xE9e, points cocycliques")] },
+    { month: "Novembre", sessions: [t("combinatoire", "Invariants et monovariants"), t("algebre", "In\xE9galit\xE9 de Cauchy-Schwarz"), t("arithmetique", "B\xE9zout, Gauss et \xE9quations $ax+by=c$"), t("combinatoire", "D\xE9nombrement avanc\xE9 et formule du bin\xF4me")] },
+    { month: "D\xE9cembre", sessions: [t("arithmetique", "Petit th\xE9or\xE8me de Fermat"), t("geometrie", "Similitudes et homoth\xE9ties"), { mockTest: 1 }] },
+    { month: "Janvier", sessions: [methode("Correction du test blanc n\xB01"), t("algebre", "Suites et raisonnement par r\xE9currence"), t("combinatoire", "Principe des tiroirs (version avanc\xE9e)"), t("geometrie", "Puissance d\u2019un point")] },
+    { month: "F\xE9vrier", sessions: [t("algebre", "Polyn\xF4mes : racines et relations de Vi\xE8te"), t("arithmetique", "\xC9quations diophantiennes : factoriser, modulo, encadrer"), t("combinatoire", "Bijections et double comptage"), t("geometrie", "Lois des sinus et d\u2019Al-Kashi")] },
+    { month: "Mars", sessions: [t("combinatoire", "Principe extr\xE9mal"), t("algebre", "\xC9quations fonctionnelles (introduction)"), t("geometrie", "Ceva et M\xE9n\xE9la\xFCs"), { mockTest: 2 }] },
+    { month: "Avril", sessions: [methode("Correction du test blanc n\xB02"), t("arithmetique", "Valuations $p$-adiques et factorielles (Legendre)"), t("combinatoire", "Graphes (introduction)"), t("geometrie", "In\xE9galit\xE9s g\xE9om\xE9triques")] },
+    { month: "Mai", sessions: [methode("Annales en conditions r\xE9elles (1)"), methode("Annales en conditions r\xE9elles (2)"), methode("Bilan de l\u2019ann\xE9e et d\xE9fis pour l\u2019\xE9t\xE9")] }
+  ]
+};
+var PLAN_LEVEL_IDS = Object.keys(SESSION_PLANS);
+
 // server/firestoreRest.ts
 var PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "gen-lang-client-0119614386";
 var DATABASE_ID = process.env.FIREBASE_DATABASE_ID || "ai-studio-e0739e51-9a37-4f5e-bdda-f858a3b0087c";
@@ -409,6 +448,8 @@ function buildSitemapEntries(courses, exercises, exams, olympiadThemes = [], moc
   for (const theme of olympiadThemes) {
     entries.push({ path: olympiadThemePath(theme), priority: "0.8", changefreq: "weekly", lastmod: theme.updateTime });
   }
+  entries.push({ path: OLYMPIAD_TEACHERS_PATH, priority: "0.6", changefreq: "monthly" });
+  entries.push({ path: OLYMPIAD_PARENTS_PATH, priority: "0.6", changefreq: "monthly" });
   if (mockTests.length) {
     entries.push({ path: OLYMPIAD_MOCK_TESTS_PATH, priority: "0.7", changefreq: "monthly", lastmod: latest(mockTests.map((item) => item.updateTime)) });
     for (const test of mockTests) {

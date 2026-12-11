@@ -22,6 +22,10 @@
       "destination": "/api/page?path=/:category"
     },
     {
+      "source": "/olympiades/:page(enseignants|parents)",
+      "destination": "/api/page?path=/olympiades/:page"
+    },
+    {
       "source": "/olympiades/annales",
       "destination": "/api/page?path=/olympiades/annales"
     },

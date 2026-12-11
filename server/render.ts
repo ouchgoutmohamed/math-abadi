@@ -30,9 +30,24 @@ import {
   OLYMPIAD_COMPETITIONS,
   OLYMPIAD_LEVELS,
   olympiadLevelPath,
+  OLYMPIAD_DOMAINS,
+  getOlympiadLevel,
   olympiadThemePath,
   sortOlympiadThemes,
 } from '../src/data/olympiadConfig';
+import {
+  CLUB_GUIDE,
+  OLYMPIAD_PARENTS_PATH,
+  OLYMPIAD_TEACHERS_PATH,
+  PARENTS_FAQ,
+  PARENTS_INTRO,
+  PLAN_LEVEL_IDS,
+  REGISTRATION_TIPS,
+  SESSION_FLOW,
+  TEACHERS_INTRO,
+  findPlanTheme,
+  numberedPlan,
+} from '../src/data/olympiadGuides';
 
 /** Auteur des contenus (schema.org). */
 export const CONTENT_AUTHOR = 'Abdellah El Abbadi';
@@ -387,6 +402,81 @@ export function renderOlympiadHomePage(themes: OlympiadTheme[]): RenderedPage {
         `<p class="text-text-secondary">${escapeHtml(description)}</p></header>`,
         levels,
         `<p><a href="/olympiades/annales" class="font-bold text-primary underline">Annales des olympiades</a></p>`,
+      ].join('')
+    ),
+  };
+}
+
+/** /olympiades/enseignants : guide du club, plans de séances (thèmes en ligne liés), déroulé, inscriptions. */
+export function renderOlympiadTeachersPage(themes: OlympiadTheme[]): RenderedPage {
+  const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Olympiades', path: OLYMPIADS_PATH }, { name: 'Enseignants', path: OLYMPIAD_TEACHERS_PATH }];
+  const list = (items: string[]) => `<ul class="list-disc pl-6">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+  const club = CLUB_GUIDE.map((part) => `<h3 class="font-bold">${escapeHtml(part.title)}</h3>${list(part.points)}`).join('');
+  const plans = PLAN_LEVEL_IDS.map((levelId) => {
+    const level = getOlympiadLevel(levelId);
+    const months = numberedPlan(levelId)
+      .map((month) => {
+        const sessions = month.sessions
+          .map(({ number, session }) => {
+            let label = session.label || '';
+            if (session.mockTest) label = `Test blanc n°${session.mockTest}`;
+            if (session.theme) {
+              const theme = findPlanTheme(themes, levelId, session);
+              const name = `${session.theme.title} (${OLYMPIAD_DOMAINS[session.theme.domain].label})`;
+              return `<li>S${number} – ${theme ? `<a href="${escapeHtml(olympiadThemePath(theme))}" class="text-primary underline">${escapeHtml(name)}</a>` : escapeHtml(name)}</li>`;
+            }
+            return `<li>S${number} – ${escapeHtml(label)}</li>`;
+          })
+          .join('');
+        return `<h4 class="font-bold">${escapeHtml(month.month)}</h4><ul class="pl-6">${sessions}</ul>`;
+      })
+      .join('');
+    return `<h3 class="text-xl font-bold">${escapeHtml(level?.name || levelId)} (${escapeHtml(level?.classes || '')})</h3>${months}`;
+  }).join('');
+  const flow = SESSION_FLOW.map((step) => `<li>${step.minutes} min – ${escapeHtml(step.activity)} (${escapeHtml(step.seriesLabel)})</li>`).join('');
+  const description = 'Animer un club olympiade de mathématiques : organisation, plan de 30 séances pour Gamma, Bêta et Alpha, déroulé d’une séance de 90 minutes, fiches professeur.';
+
+  return {
+    meta: { title: fullTitle('Espace enseignants – Olympiades de mathématiques'), description: truncateDescription(description), path: OLYMPIAD_TEACHERS_PATH, jsonLd: [breadcrumbJsonLd(crumbs)] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">Espace enseignants</h1><p class="text-text-secondary">${escapeHtml(TEACHERS_INTRO)}</p></header>`,
+        `<section><h2 class="text-2xl font-bold">1. Monter un club olympiade</h2>${club}</section>`,
+        `<section><h2 class="text-2xl font-bold">2. Plan de 30 séances</h2>${plans}</section>`,
+        `<section><h2 class="text-2xl font-bold">3. Déroulé type d’une séance (90 min)</h2><ul class="pl-6">${flow}</ul></section>`,
+        `<section><h2 class="text-2xl font-bold">4. Préparer les inscriptions</h2>${list(REGISTRATION_TIPS)}</section>`,
+        `<p><a href="${OLYMPIAD_PARENTS_PATH}" class="font-bold text-primary underline">Espace parents</a></p>`,
+      ].join('')
+    ),
+  };
+}
+
+/** /olympiades/parents : les cinq questions, en français puis en arabe. */
+export function renderOlympiadParentsPage(): RenderedPage {
+  const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Olympiades', path: OLYMPIADS_PATH }, { name: 'Parents', path: OLYMPIAD_PARENTS_PATH }];
+  const faq = (lang: 'fr' | 'ar') =>
+    PARENTS_FAQ.map((item, index) => {
+      const question = lang === 'fr' ? item.question : item.questionAr;
+      const answer = lang === 'fr' ? item.answer : item.answerAr;
+      return `<h2 class="text-xl font-bold">${index + 1}. ${escapeHtml(question)}</h2>${answer.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}`;
+    }).join('');
+  const description = 'Olympiades de mathématiques : c’est quoi, pour qui, comment s’inscrire, comment aider son enfant à la maison et ce qu’il y gagne. En français et en arabe.';
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: PARENTS_FAQ.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer.join(' ') } })),
+  };
+
+  return {
+    meta: { title: fullTitle('Espace parents – Olympiades de mathématiques'), description: truncateDescription(description), path: OLYMPIAD_PARENTS_PATH, jsonLd: [breadcrumbJsonLd(crumbs), faqJsonLd] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">Espace parents</h1><p class="text-text-secondary">${escapeHtml(PARENTS_INTRO.fr)}</p></header>`,
+        `<section class="space-y-3">${faq('fr')}</section>`,
+        `<section lang="ar" dir="rtl" class="space-y-3"><p>${escapeHtml(PARENTS_INTRO.ar)}</p>${faq('ar')}</section>`,
+        `<p><a href="${OLYMPIAD_TEACHERS_PATH}" class="font-bold text-primary underline">Espace enseignants</a></p>`,
       ].join('')
     ),
   };

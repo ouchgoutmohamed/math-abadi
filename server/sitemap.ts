@@ -16,6 +16,7 @@ import {
   olympiadMockTestPath,
   olympiadThemePath,
 } from '../src/data/olympiadConfig';
+import { OLYMPIAD_PARENTS_PATH, OLYMPIAD_TEACHERS_PATH } from '../src/data/olympiadGuides';
 import { queryPublished, type WithMeta } from './firestoreRest';
 
 type Entry = { path: string; lastmod?: string; priority: string; changefreq: string };
@@ -77,6 +78,8 @@ export function buildSitemapEntries(
   for (const theme of olympiadThemes) {
     entries.push({ path: olympiadThemePath(theme), priority: '0.8', changefreq: 'weekly', lastmod: theme.updateTime });
   }
+  entries.push({ path: OLYMPIAD_TEACHERS_PATH, priority: '0.6', changefreq: 'monthly' });
+  entries.push({ path: OLYMPIAD_PARENTS_PATH, priority: '0.6', changefreq: 'monthly' });
   if (mockTests.length) {
     entries.push({ path: OLYMPIAD_MOCK_TESTS_PATH, priority: '0.7', changefreq: 'monthly', lastmod: latest(mockTests.map((item) => item.updateTime)) });
     for (const test of mockTests) {

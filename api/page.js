@@ -578,6 +578,13 @@ var OLYMPIAD_LEVELS = [
     order: 5
   }
 ];
+var OLYMPIAD_DOMAINS = {
+  algebre: { label: "Alg\xE8bre", labelAr: "\u0627\u0644\u062C\u0628\u0631", description: "In\xE9galit\xE9s, \xE9quations, polyn\xF4mes, suites" },
+  arithmetique: { label: "Arithm\xE9tique", labelAr: "\u0627\u0644\u062D\u0633\u0627\u0628\u064A\u0627\u062A", description: "Divisibilit\xE9, congruences, nombres premiers, \xE9quations diophantiennes" },
+  combinatoire: { label: "Combinatoire", labelAr: "\u0627\u0644\u062A\u0648\u0641\u064A\u0642\u064A\u0627\u062A", description: "D\xE9nombrement, principe des tiroirs, invariants, r\xE9currence, jeux" },
+  geometrie: { label: "G\xE9om\xE9trie", labelAr: "\u0627\u0644\u0647\u0646\u062F\u0633\u0629", description: "Angles, triangles, cercles, transformations, longueurs et aires" },
+  analyse: { label: "Analyse", labelAr: "\u0627\u0644\u062A\u062D\u0644\u064A\u0644", description: "Suites, fonctions, int\xE9grales, s\xE9ries" }
+};
 var OLYMPIAD_DOCUMENT_TYPES = {
   "fiche-methode": { label: "Fiche m\xE9thode", labelAr: "\u0628\u0637\u0627\u0642\u0629 \u0645\u0646\u0647\u062C\u064A\u0629", description: "Id\xE9es cl\xE9s et exemples r\xE9solus", className: "bg-info-soft text-info" },
   "bon-depart": { label: "Pour un bon d\xE9part", labelAr: "\u0627\u0646\u0637\u0644\u0627\u0642\u0629 \u062C\u064A\u062F\u0629", description: "Exercices courts pour entrer dans le th\xE8me", className: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
@@ -632,6 +639,184 @@ function sortOlympiadThemes(themes) {
     if (byDomain) return byDomain;
     return (left.order || 0) - (right.order || 0) || left.title.localeCompare(right.title, "fr");
   });
+}
+
+// src/data/olympiadGuides.ts
+var OLYMPIAD_TEACHERS_PATH = "/olympiades/enseignants";
+var OLYMPIAD_PARENTS_PATH = "/olympiades/parents";
+var PARENTS_INTRO = {
+  fr: "Votre enfant s\u2019int\xE9resse aux olympiades de math\xE9matiques, ou son professeur le lui propose ? Voici l\u2019essentiel en cinq questions.",
+  ar: "\u0647\u0644 \u064A\u0647\u062A\u0645 \u0637\u0641\u0644\u0643\u0645 \u0628\u0623\u0648\u0644\u0645\u0628\u064A\u0627\u062F \u0627\u0644\u0631\u064A\u0627\u0636\u064A\u0627\u062A\u060C \u0623\u0648 \u0627\u0642\u062A\u0631\u062D\u0647 \u0639\u0644\u064A\u0647 \u0623\u0633\u062A\u0627\u0630\u0647\u061F \u0625\u0644\u064A\u0643\u0645 \u0627\u0644\u0623\u0633\u0627\u0633\u064A \u0641\u064A \u062E\u0645\u0633\u0629 \u0623\u0633\u0626\u0644\u0629."
+};
+var PARENTS_FAQ = [
+  {
+    question: "C\u2019est quoi, une olympiade de math\xE9matiques ?",
+    answer: [
+      "Un concours de r\xE9solution de probl\xE8mes. On n\u2019y demande pas d\u2019appliquer une le\xE7on par c\u0153ur : il faut chercher, essayer des cas, trouver une id\xE9e, puis r\xE9diger une solution compl\xE8te.",
+      "Les probl\xE8mes utilisent les math\xE9matiques de la classe, mais de fa\xE7on inattendue. Il existe des \xE9preuves \xE0 plusieurs \xE9tapes (\xE9tablissement, r\xE9gion, national), et les meilleurs \xE9l\xE8ves peuvent ensuite repr\xE9senter le pays dans des comp\xE9titions internationales."
+    ],
+    questionAr: "\u0645\u0627 \u0647\u0648 \u0623\u0648\u0644\u0645\u0628\u064A\u0627\u062F \u0627\u0644\u0631\u064A\u0627\u0636\u064A\u0627\u062A\u061F",
+    answerAr: [
+      "\u0645\u0628\u0627\u0631\u0627\u0629 \u0641\u064A \u062D\u0644\u0651 \u0627\u0644\u0645\u0633\u0627\u0626\u0644. \u0644\u0627 \u064A\u064F\u0637\u0644\u0628 \u0641\u064A\u0647\u0627 \u062A\u0637\u0628\u064A\u0642 \u062F\u0631\u0633 \u0645\u062D\u0641\u0648\u0638\u060C \u0628\u0644 \u0627\u0644\u0628\u062D\u062B \u0648\u062A\u062C\u0631\u064A\u0628 \u062D\u0627\u0644\u0627\u062A \u0648\u0625\u064A\u062C\u0627\u062F \u0641\u0643\u0631\u0629 \u062B\u0645 \u062A\u062D\u0631\u064A\u0631 \u062D\u0644\u0651 \u0643\u0627\u0645\u0644.",
+      "\u062A\u0639\u062A\u0645\u062F \u0627\u0644\u0645\u0633\u0627\u0626\u0644 \u0639\u0644\u0649 \u0631\u064A\u0627\u0636\u064A\u0627\u062A \u0627\u0644\u0642\u0633\u0645 \u0644\u0643\u0646 \u0628\u0637\u0631\u064A\u0642\u0629 \u063A\u064A\u0631 \u0645\u0623\u0644\u0648\u0641\u0629. \u062A\u064F\u0646\u0638\u064E\u0651\u0645 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A \u0639\u0644\u0649 \u0639\u062F\u0629 \u0645\u0631\u0627\u062D\u0644 (\u0627\u0644\u0645\u0624\u0633\u0633\u0629\u060C \u0627\u0644\u062C\u0647\u0629\u060C \u0627\u0644\u0648\u0637\u0646\u064A)\u060C \u0648\u064A\u0645\u0643\u0646 \u0644\u0623\u0641\u0636\u0644 \u0627\u0644\u062A\u0644\u0627\u0645\u064A\u0630 \u0628\u0639\u062F \u0630\u0644\u0643 \u062A\u0645\u062B\u064A\u0644 \u0627\u0644\u0628\u0644\u0627\u062F \u0641\u064A \u0645\u0628\u0627\u0631\u064A\u0627\u062A \u062F\u0648\u0644\u064A\u0629."
+    ]
+  },
+  {
+    question: "Pour qui ?",
+    answer: [
+      "Pour tout \xE9l\xE8ve curieux qui aime chercher, du coll\xE8ge \xE0 l\u2019universit\xE9. Il n\u2019est pas n\xE9cessaire d\u2019\xEAtre le premier de la classe : la pers\xE9v\xE9rance compte plus que la vitesse.",
+      "Le site propose cinq niveaux (Gamma, B\xEAta, Alpha, \xC9lite, Universit\xE9). Le questionnaire \xAB Par o\xF9 commencer ? \xBB indique le bon niveau en deux questions."
+    ],
+    questionAr: "\u0644\u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u0623\u0648\u0644\u0645\u0628\u064A\u0627\u062F\u061F",
+    answerAr: [
+      "\u0644\u0643\u0644 \u062A\u0644\u0645\u064A\u0630 \u0641\u0636\u0648\u0644\u064A \u064A\u062D\u0628 \u0627\u0644\u0628\u062D\u062B\u060C \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u064A \u0625\u0644\u0649 \u0627\u0644\u062C\u0627\u0645\u0639\u0629. \u0644\u064A\u0633 \u0645\u0646 \u0627\u0644\u0636\u0631\u0648\u0631\u064A \u0623\u0646 \u064A\u0643\u0648\u0646 \u0627\u0644\u0623\u0648\u0644 \u0641\u064A \u0627\u0644\u0642\u0633\u0645: \u0627\u0644\u0645\u062B\u0627\u0628\u0631\u0629 \u0623\u0647\u0645 \u0645\u0646 \u0627\u0644\u0633\u0631\u0639\u0629.",
+      "\u064A\u0642\u062A\u0631\u062D \u0627\u0644\u0645\u0648\u0642\u0639 \u062E\u0645\u0633\u0629 \u0645\u0633\u062A\u0648\u064A\u0627\u062A (\u063A\u0627\u0645\u0627\u060C \u0628\u064A\u062A\u0627\u060C \u0623\u0644\u0641\u0627\u060C \u0627\u0644\u0646\u062E\u0628\u0629\u060C \u0627\u0644\u062C\u0627\u0645\u0639\u0629). \u0648\u064A\u062D\u062F\u062F \u0627\u0633\u062A\u0628\u064A\u0627\u0646 \xAB\u0645\u0646 \u0623\u064A\u0646 \u0623\u0628\u062F\u0623\u061F\xBB \u0627\u0644\u0645\u0633\u062A\u0648\u0649 \u0627\u0644\u0645\u0646\u0627\u0633\u0628 \u0641\u064A \u0633\u0624\u0627\u0644\u064A\u0646."
+    ]
+  },
+  {
+    question: "Combien \xE7a co\xFBte ? Comment s\u2019inscrire ?",
+    answer: [
+      "Tout le contenu de ce site est gratuit et ne demande aucun compte.",
+      "L\u2019inscription aux \xE9preuves passe en g\xE9n\xE9ral par l\u2019\xE9tablissement : le plus simple est d\u2019en parler au professeur de math\xE9matiques, qui conna\xEEt les dates et le r\xE8glement de l\u2019ann\xE9e."
+    ],
+    questionAr: "\u0643\u0645 \u064A\u0643\u0644\u0641 \u0630\u0644\u0643\u061F \u0648\u0643\u064A\u0641 \u064A\u062A\u0645 \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u061F",
+    answerAr: [
+      "\u0643\u0644 \u0645\u062D\u062A\u0648\u0649 \u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u0642\u0639 \u0645\u062C\u0627\u0646\u064A \u0648\u0644\u0627 \u064A\u062A\u0637\u0644\u0628 \u0623\u064A \u062D\u0633\u0627\u0628.",
+      "\u064A\u062A\u0645 \u0627\u0644\u062A\u0633\u062C\u064A\u0644 \u0641\u064A \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631\u0627\u062A \u0639\u0627\u062F\u0629 \u0639\u0628\u0631 \u0627\u0644\u0645\u0624\u0633\u0633\u0629: \u0627\u0644\u0623\u0633\u0647\u0644 \u0647\u0648 \u0627\u0644\u062D\u062F\u064A\u062B \u0645\u0639 \u0623\u0633\u062A\u0627\u0630 \u0627\u0644\u0631\u064A\u0627\u0636\u064A\u0627\u062A \u0627\u0644\u0630\u064A \u064A\u0639\u0631\u0641 \u062A\u0648\u0627\u0631\u064A\u062E \u0627\u0644\u0633\u0646\u0629 \u0648\u0642\u0627\u0646\u0648\u0646\u0647\u0627."
+    ]
+  },
+  {
+    question: "Comment aider mon enfant \xE0 la maison ?",
+    answer: [
+      "Un peu, mais r\xE9guli\xE8rement : deux s\xE9ances de 30 minutes par semaine valent mieux qu\u2019un long apr\xE8s-midi de temps en temps.",
+      "Encouragez la recherche plut\xF4t que le r\xE9sultat. Rester bloqu\xE9 fait partie du travail : sur ce site, l\u2019\xE9l\xE8ve ouvre d\u2019abord une indication, et la correction ne vient qu\u2019apr\xE8s. \xC9vitez de lui donner la solution trop vite.",
+      "Demandez-lui d\u2019expliquer ce qu\u2019il a essay\xE9 : raconter son id\xE9e \xE0 voix haute aide \xE0 la clarifier. Un cahier de recherche, o\xF9 il garde ses essais, montre ses progr\xE8s au fil des semaines."
+    ],
+    questionAr: "\u0643\u064A\u0641 \u0623\u0633\u0627\u0639\u062F \u0637\u0641\u0644\u064A \u0641\u064A \u0627\u0644\u0628\u064A\u062A\u061F",
+    answerAr: [
+      "\u0642\u0644\u064A\u0644\u064B\u0627 \u0648\u0644\u0643\u0646 \u0628\u0627\u0646\u062A\u0638\u0627\u0645: \u062D\u0635\u062A\u0627\u0646 \u0645\u0646 30 \u062F\u0642\u064A\u0642\u0629 \u0641\u064A \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0623\u0641\u0636\u0644 \u0645\u0646 \u0638\u0647\u064A\u0631\u0629 \u0637\u0648\u064A\u0644\u0629 \u0645\u0646 \u062D\u064A\u0646 \u0644\u0622\u062E\u0631.",
+      "\u0634\u062C\u0651\u0639\u0648\u0627 \u0627\u0644\u0628\u062D\u062B \u0628\u062F\u0644 \u0627\u0644\u0646\u062A\u064A\u062C\u0629. \u0627\u0644\u062A\u0648\u0642\u0641 \u0623\u0645\u0627\u0645 \u0645\u0633\u0623\u0644\u0629 \u062C\u0632\u0621 \u0645\u0646 \u0627\u0644\u0639\u0645\u0644: \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u0642\u0639 \u064A\u0641\u062A\u062D \u0627\u0644\u062A\u0644\u0645\u064A\u0630 \u0623\u0648\u0644\u064B\u0627 \u0625\u0634\u0627\u0631\u0629\u060C \u0648\u0644\u0627 \u064A\u0623\u062A\u064A \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0625\u0644\u0627 \u0628\u0639\u062F \u0630\u0644\u0643. \u062A\u062C\u0646\u0628\u0648\u0627 \u0625\u0639\u0637\u0627\u0621\u0647 \u0627\u0644\u062D\u0644 \u0628\u0633\u0631\u0639\u0629.",
+      "\u0627\u0637\u0644\u0628\u0648\u0627 \u0645\u0646\u0647 \u0623\u0646 \u064A\u0634\u0631\u062D \u0645\u0627 \u062C\u0631\u0651\u0628\u0647: \u0627\u0644\u062D\u062F\u064A\u062B \u0639\u0646 \u0627\u0644\u0641\u0643\u0631\u0629 \u0628\u0635\u0648\u062A \u0639\u0627\u0644\u064D \u064A\u0633\u0627\u0639\u062F \u0639\u0644\u0649 \u062A\u0648\u0636\u064A\u062D\u0647\u0627. \u0648\u062F\u0641\u062A\u0631 \u0628\u062D\u062B \u064A\u062D\u062A\u0641\u0638 \u0641\u064A\u0647 \u0628\u0645\u062D\u0627\u0648\u0644\u0627\u062A\u0647 \u064A\u064F\u0638\u0647\u0631 \u062A\u0642\u062F\u0645\u0647 \u0623\u0633\u0628\u0648\u0639\u064B\u0627 \u0628\u0639\u062F \u0623\u0633\u0628\u0648\u0639."
+    ]
+  },
+  {
+    question: "Qu\u2019est-ce qu\u2019il y gagne ?",
+    answer: [
+      "Une fa\xE7on de raisonner qui sert dans toutes les mati\xE8res : chercher m\xE9thodiquement, justifier chaque \xE9tape, r\xE9diger clairement.",
+      "De la pers\xE9v\xE9rance et de la confiance en soi, car on apprend \xE0 ne pas abandonner devant un probl\xE8me difficile. Les r\xE9sultats aux olympiades sont aussi appr\xE9ci\xE9s dans un dossier scolaire, et le club est l\u2019occasion de rencontrer d\u2019autres \xE9l\xE8ves passionn\xE9s."
+    ],
+    questionAr: "\u0645\u0627\u0630\u0627 \u064A\u0633\u062A\u0641\u064A\u062F \u0645\u0646 \u0630\u0644\u0643\u061F",
+    answerAr: [
+      "\u0637\u0631\u064A\u0642\u0629 \u062A\u0641\u0643\u064A\u0631 \u062A\u0646\u0641\u0639 \u0641\u064A \u0643\u0644 \u0627\u0644\u0645\u0648\u0627\u062F: \u0627\u0644\u0628\u062D\u062B \u0628\u0645\u0646\u0647\u062C\u064A\u0629\u060C \u0648\u062A\u0639\u0644\u064A\u0644 \u0643\u0644 \u062E\u0637\u0648\u0629\u060C \u0648\u0627\u0644\u062A\u062D\u0631\u064A\u0631 \u0627\u0644\u0648\u0627\u0636\u062D.",
+      "\u0627\u0644\u0645\u062B\u0627\u0628\u0631\u0629 \u0648\u0627\u0644\u062B\u0642\u0629 \u0628\u0627\u0644\u0646\u0641\u0633\u060C \u0644\u0623\u0646\u0647 \u064A\u062A\u0639\u0644\u0645 \u0623\u0644\u0627 \u064A\u0633\u062A\u0633\u0644\u0645 \u0623\u0645\u0627\u0645 \u0645\u0633\u0623\u0644\u0629 \u0635\u0639\u0628\u0629. \u0643\u0645\u0627 \u062A\u064F\u0642\u062F\u064E\u0651\u0631 \u0646\u062A\u0627\u0626\u062C \u0627\u0644\u0623\u0648\u0644\u0645\u0628\u064A\u0627\u062F \u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u062F\u0631\u0627\u0633\u064A\u060C \u0648\u0627\u0644\u0646\u0627\u062F\u064A \u0641\u0631\u0635\u0629 \u0644\u0644\u0642\u0627\u0621 \u062A\u0644\u0627\u0645\u064A\u0630 \u0622\u062E\u0631\u064A\u0646 \u0634\u063A\u0648\u0641\u064A\u0646."
+    ]
+  }
+];
+var TEACHERS_INTRO = "Tout ce qu\u2019il faut pour animer un club olympiade dans votre \xE9tablissement : organisation, d\xE9roul\xE9 d\u2019une s\xE9ance, plan de 30 s\xE9ances par niveau et documents professeur.";
+var CLUB_GUIDE = [
+  {
+    title: "Recruter les \xE9l\xE8ves",
+    points: [
+      "Ouvrir le club \xE0 tous les volontaires, sans s\xE9lection sur les notes : la motivation compte plus que la moyenne.",
+      "Annoncer le club en classe et par affiche, avec un exemple de probl\xE8me amusant.",
+      "Premi\xE8re s\xE9ance : une Ardoise de questions flash pour situer chacun, puis former des groupes de 10 \xE0 20 \xE9l\xE8ves du m\xEAme niveau."
+    ]
+  },
+  {
+    title: "Horaires et rythme",
+    points: [
+      "Une s\xE9ance de 90 minutes par semaine, d\u2019octobre \xE0 mai : environ 30 s\xE9ances.",
+      "Choisir un cr\xE9neau sans cours (mercredi apr\xE8s-midi, samedi matin\u2026) et le garder toute l\u2019ann\xE9e.",
+      "Pr\xE9voir deux tests blancs en conditions r\xE9elles, puis les annales le dernier mois."
+    ]
+  },
+  {
+    title: "Mat\xE9riel",
+    points: [
+      "Un tableau, et si possible un vid\xE9oprojecteur pour afficher l\u2019Ardoise et les jeux QCM.",
+      "Un cahier de recherche par \xE9l\xE8ve : il y garde ses essais, pas seulement les solutions.",
+      "Les \xE9nonc\xE9s imprim\xE9s (fichiers PDF ou Word de chaque th\xE8me) et le corrig\xE9 professeur."
+    ]
+  },
+  {
+    title: "Autorisations",
+    points: [
+      "Pr\xE9senter le projet \xE0 la direction (objectifs, horaires, salle) et obtenir son accord \xE9crit.",
+      "Informer les parents, surtout si la s\xE9ance a lieu hors des heures de cours ; la page Parents du site peut leur \xEAtre transmise.",
+      "Tenir une liste de pr\xE9sence : elle sert aussi \xE0 pr\xE9parer les inscriptions aux \xE9preuves."
+    ]
+  },
+  {
+    title: "Suivre les progr\xE8s",
+    points: [
+      "Le d\xE9fi de la semaine, rendu par \xE9crit \xE0 la s\xE9ance suivante, entra\xEEne \xE0 la r\xE9daction.",
+      "Les \xE9l\xE8ves cochent les th\xE8mes faits sur le site : leur progression reste dans leur navigateur, sans compte.",
+      "Apr\xE8s chaque test blanc, une s\xE9ance de correction : chaque \xE9l\xE8ve refait l\u2019exercice qu\u2019il a rat\xE9."
+    ]
+  }
+];
+var SESSION_FLOW = [
+  { minutes: 10, activity: "Ardoise : questions flash projet\xE9es, r\xE9ponses sur l\u2019ardoise", seriesLabel: "Ardoise" },
+  { minutes: 15, activity: "Id\xE9e cl\xE9 du th\xE8me : la fiche m\xE9thode et un exemple trait\xE9 ensemble", seriesLabel: "Fiche m\xE9thode" },
+  { minutes: 20, activity: "Exercices en bin\xF4mes", seriesLabel: "Pour un bon d\xE9part" },
+  { minutes: 30, activity: "Recherche individuelle, puis mise en commun au tableau", seriesLabel: "Entra\xEEnement" },
+  { minutes: 10, activity: "Chasse aux erreurs ou r\xE9daction d\u2019une solution", seriesLabel: "Chasse aux erreurs" },
+  { minutes: 5, activity: "D\xE9fi de la semaine, \xE0 rendre la s\xE9ance suivante", seriesLabel: "D\xE9fi olympique" }
+];
+var REGISTRATION_TIPS = [
+  "V\xE9rifier chaque ann\xE9e le r\xE8glement officiel et les dates des \xE9preuves : ils changent d\u2019une \xE9dition \xE0 l\u2019autre.",
+  "Pr\xE9parer t\xF4t la liste des \xE9l\xE8ves avec leur classe ; les inscriptions passent en g\xE9n\xE9ral par l\u2019\xE9tablissement.",
+  "Faire passer au moins un test blanc en temps r\xE9el avant l\u2019\xE9preuve, et expliquer comment les copies sont not\xE9es.",
+  "Rappeler aux \xE9l\xE8ves qu\u2019une solution partielle bien r\xE9dig\xE9e rapporte des points : il faut tout \xE9crire."
+];
+var t = (domain, title, extra = {}) => ({ theme: { domain, title }, ...extra });
+var methode = (label) => ({ label });
+var SESSION_PLANS = {
+  gamma: [
+    { month: "Octobre", sessions: [t("algebre", "Calcul astucieux et priorit\xE9s op\xE9ratoires"), t("arithmetique", "Parit\xE9 : pair, impair"), t("combinatoire", "Compter avec m\xE9thode : listes et arbres"), t("geometrie", "Angles : oppos\xE9s, alternes-internes, correspondants")] },
+    { month: "Novembre", sessions: [t("arithmetique", "Multiples, diviseurs et crit\xE8res de divisibilit\xE9"), t("combinatoire", "Principe des tiroirs (d\xE9couverte)"), t("geometrie", "Somme des angles d\u2019un triangle et d\u2019un polygone"), t("algebre", "Fractions : calculs malins et comparaisons")] },
+    { month: "D\xE9cembre", sessions: [t("combinatoire", "Logique : vrais, menteurs et tableaux"), t("arithmetique", "Division euclidienne et restes"), { mockTest: 1 }] },
+    { month: "Janvier", sessions: [methode("Correction du test blanc n\xB01"), t("geometrie", "Triangles particuliers (isoc\xE8le, \xE9quilat\xE9ral)"), t("algebre", "Puissances et \xE9critures astucieuses"), t("combinatoire", "Parit\xE9 et coloriages de damiers")] },
+    { month: "F\xE9vrier", sessions: [t("arithmetique", "Nombres premiers et d\xE9composition"), t("geometrie", "P\xE9rim\xE8tres et aires : formules et d\xE9coupages"), t("algebre", "\xC9quations du premier degr\xE9 et mise en \xE9quation"), t("combinatoire", "Chemins dans un quadrillage")] },
+    { month: "Mars", sessions: [t("arithmetique", "Chiffre des unit\xE9s d\u2019une puissance"), t("geometrie", "Sym\xE9tries axiale et centrale"), t("algebre", "Probl\xE8mes d\u2019\xE2ges, de vitesses et de partages"), { mockTest: 2 }] },
+    { month: "Avril", sessions: [methode("Correction du test blanc n\xB02"), t("combinatoire", "Calendriers, horloges et cycles"), t("geometrie", "Th\xE9or\xE8me de Pythagore (premiers probl\xE8mes)"), t("combinatoire", "Jeux \xE0 deux joueurs : strat\xE9gie gagnante")] },
+    { month: "Mai", sessions: [methode("Annales en conditions r\xE9elles (1)"), methode("Annales en conditions r\xE9elles (2)"), methode("Bilan de l\u2019ann\xE9e et d\xE9fis pour l\u2019\xE9t\xE9")] }
+  ],
+  beta: [
+    { month: "Octobre", sessions: [methode("R\xE9diger une preuve : hypoth\xE8ses, \xE9tapes, conclusion"), t("arithmetique", "Parit\xE9 : pair, impair", { theme: { domain: "arithmetique", title: "Parit\xE9 : pair, impair", levelId: "gamma" }, note: "r\xE9vision Gamma" }), t("combinatoire", "Principes additif et multiplicatif"), t("geometrie", "Chasse aux angles")] },
+    { month: "Novembre", sessions: [t("arithmetique", "Divisibilit\xE9 et factorisation ($a^2-b^2$, $a^n-b^n$)"), t("combinatoire", "Principe des tiroirs", { note: "2 s\xE9ances" }), t("combinatoire", "Principe des tiroirs", { note: "suite : plus loin et d\xE9fis" }), t("algebre", "Identit\xE9s remarquables et factorisations astucieuses")] },
+    { month: "D\xE9cembre", sessions: [t("arithmetique", "Restes et congruences (introduction)"), t("geometrie", "Th\xE9or\xE8me de Pythagore et calculs de longueurs"), { mockTest: 1 }] },
+    { month: "Janvier", sessions: [methode("Correction du test blanc n\xB01"), t("combinatoire", "Invariants"), t("algebre", "Racines carr\xE9es et radicaux"), t("geometrie", "Th\xE9or\xE8me de Thal\xE8s et triangles semblables")] },
+    { month: "F\xE9vrier", sessions: [t("algebre", "In\xE9galit\xE9s de base : $x^2\\ge 0$ et IAG \xE0 2 variables"), t("arithmetique", "Carr\xE9s parfaits et restes modulo 3, 4, 8"), t("geometrie", "Angles inscrits et angles au centre"), t("combinatoire", "Arrangements, permutations, combinaisons simples")] },
+    { month: "Mars", sessions: [t("combinatoire", "Raisonnement par l\u2019absurde et logique"), t("geometrie", "Aires et rapports d\u2019aires"), t("arithmetique", "\xC9quations diophantiennes simples (factorisation)"), { mockTest: 2 }] },
+    { month: "Avril", sessions: [methode("Correction du test blanc n\xB02"), t("combinatoire", "Coloriages et pavages"), t("algebre", "Sommes classiques et t\xE9lescopage"), t("combinatoire", "Jeux : positions gagnantes et perdantes")] },
+    { month: "Mai", sessions: [methode("Annales en conditions r\xE9elles (1)"), methode("Annales en conditions r\xE9elles (2)"), methode("Bilan de l\u2019ann\xE9e et d\xE9fis pour l\u2019\xE9t\xE9")] }
+  ],
+  alpha: [
+    { month: "Octobre", sessions: [methode("R\xE9diger une preuve : r\xE9currence, absurde, contrapos\xE9e"), t("algebre", "In\xE9galit\xE9 arithm\xE9tico-g\xE9om\xE9trique (IAG)"), t("arithmetique", "Congruences et calcul modulaire"), t("geometrie", "Chasse aux angles avanc\xE9e, points cocycliques")] },
+    { month: "Novembre", sessions: [t("combinatoire", "Invariants et monovariants"), t("algebre", "In\xE9galit\xE9 de Cauchy-Schwarz"), t("arithmetique", "B\xE9zout, Gauss et \xE9quations $ax+by=c$"), t("combinatoire", "D\xE9nombrement avanc\xE9 et formule du bin\xF4me")] },
+    { month: "D\xE9cembre", sessions: [t("arithmetique", "Petit th\xE9or\xE8me de Fermat"), t("geometrie", "Similitudes et homoth\xE9ties"), { mockTest: 1 }] },
+    { month: "Janvier", sessions: [methode("Correction du test blanc n\xB01"), t("algebre", "Suites et raisonnement par r\xE9currence"), t("combinatoire", "Principe des tiroirs (version avanc\xE9e)"), t("geometrie", "Puissance d\u2019un point")] },
+    { month: "F\xE9vrier", sessions: [t("algebre", "Polyn\xF4mes : racines et relations de Vi\xE8te"), t("arithmetique", "\xC9quations diophantiennes : factoriser, modulo, encadrer"), t("combinatoire", "Bijections et double comptage"), t("geometrie", "Lois des sinus et d\u2019Al-Kashi")] },
+    { month: "Mars", sessions: [t("combinatoire", "Principe extr\xE9mal"), t("algebre", "\xC9quations fonctionnelles (introduction)"), t("geometrie", "Ceva et M\xE9n\xE9la\xFCs"), { mockTest: 2 }] },
+    { month: "Avril", sessions: [methode("Correction du test blanc n\xB02"), t("arithmetique", "Valuations $p$-adiques et factorielles (Legendre)"), t("combinatoire", "Graphes (introduction)"), t("geometrie", "In\xE9galit\xE9s g\xE9om\xE9triques")] },
+    { month: "Mai", sessions: [methode("Annales en conditions r\xE9elles (1)"), methode("Annales en conditions r\xE9elles (2)"), methode("Bilan de l\u2019ann\xE9e et d\xE9fis pour l\u2019\xE9t\xE9")] }
+  ]
+};
+var PLAN_LEVEL_IDS = Object.keys(SESSION_PLANS);
+function findPlanTheme(themes, planLevelId, session) {
+  const ref = session.theme;
+  if (!ref) return null;
+  const levelId = ref.levelId || planLevelId;
+  const slug = olympiadThemeSlug({ title: ref.title });
+  return themes.find((theme) => theme.levelId === levelId && theme.domain === ref.domain && olympiadThemeSlug(theme) === slug) || null;
+}
+function numberedPlan(levelId) {
+  let number = 0;
+  return SESSION_PLANS[levelId].map((month) => ({
+    month: month.month,
+    sessions: month.sessions.map((session) => ({ number: ++number, session }))
+  }));
 }
 
 // server/render.ts
@@ -887,6 +1072,70 @@ function renderOlympiadHomePage(themes) {
     )
   };
 }
+function renderOlympiadTeachersPage(themes) {
+  const crumbs = [{ name: "Accueil", path: "/" }, { name: "Olympiades", path: OLYMPIADS_PATH }, { name: "Enseignants", path: OLYMPIAD_TEACHERS_PATH }];
+  const list = (items) => `<ul class="list-disc pl-6">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+  const club = CLUB_GUIDE.map((part) => `<h3 class="font-bold">${escapeHtml(part.title)}</h3>${list(part.points)}`).join("");
+  const plans = PLAN_LEVEL_IDS.map((levelId) => {
+    const level = getOlympiadLevel(levelId);
+    const months = numberedPlan(levelId).map((month) => {
+      const sessions = month.sessions.map(({ number, session }) => {
+        let label = session.label || "";
+        if (session.mockTest) label = `Test blanc n\xB0${session.mockTest}`;
+        if (session.theme) {
+          const theme = findPlanTheme(themes, levelId, session);
+          const name = `${session.theme.title} (${OLYMPIAD_DOMAINS[session.theme.domain].label})`;
+          return `<li>S${number} \u2013 ${theme ? `<a href="${escapeHtml(olympiadThemePath(theme))}" class="text-primary underline">${escapeHtml(name)}</a>` : escapeHtml(name)}</li>`;
+        }
+        return `<li>S${number} \u2013 ${escapeHtml(label)}</li>`;
+      }).join("");
+      return `<h4 class="font-bold">${escapeHtml(month.month)}</h4><ul class="pl-6">${sessions}</ul>`;
+    }).join("");
+    return `<h3 class="text-xl font-bold">${escapeHtml(level?.name || levelId)} (${escapeHtml(level?.classes || "")})</h3>${months}`;
+  }).join("");
+  const flow = SESSION_FLOW.map((step) => `<li>${step.minutes} min \u2013 ${escapeHtml(step.activity)} (${escapeHtml(step.seriesLabel)})</li>`).join("");
+  const description = "Animer un club olympiade de math\xE9matiques : organisation, plan de 30 s\xE9ances pour Gamma, B\xEAta et Alpha, d\xE9roul\xE9 d\u2019une s\xE9ance de 90 minutes, fiches professeur.";
+  return {
+    meta: { title: fullTitle("Espace enseignants \u2013 Olympiades de math\xE9matiques"), description: truncateDescription(description), path: OLYMPIAD_TEACHERS_PATH, jsonLd: [breadcrumbJsonLd(crumbs)] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">Espace enseignants</h1><p class="text-text-secondary">${escapeHtml(TEACHERS_INTRO)}</p></header>`,
+        `<section><h2 class="text-2xl font-bold">1. Monter un club olympiade</h2>${club}</section>`,
+        `<section><h2 class="text-2xl font-bold">2. Plan de 30 s\xE9ances</h2>${plans}</section>`,
+        `<section><h2 class="text-2xl font-bold">3. D\xE9roul\xE9 type d\u2019une s\xE9ance (90 min)</h2><ul class="pl-6">${flow}</ul></section>`,
+        `<section><h2 class="text-2xl font-bold">5. Pr\xE9parer les inscriptions</h2>${list(REGISTRATION_TIPS)}</section>`,
+        `<p><a href="${OLYMPIAD_PARENTS_PATH}" class="font-bold text-primary underline">Espace parents</a></p>`
+      ].join("")
+    )
+  };
+}
+function renderOlympiadParentsPage() {
+  const crumbs = [{ name: "Accueil", path: "/" }, { name: "Olympiades", path: OLYMPIADS_PATH }, { name: "Parents", path: OLYMPIAD_PARENTS_PATH }];
+  const faq = (lang) => PARENTS_FAQ.map((item, index) => {
+    const question = lang === "fr" ? item.question : item.questionAr;
+    const answer = lang === "fr" ? item.answer : item.answerAr;
+    return `<h2 class="text-xl font-bold">${index + 1}. ${escapeHtml(question)}</h2>${answer.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}`;
+  }).join("");
+  const description = "Olympiades de math\xE9matiques : c\u2019est quoi, pour qui, comment s\u2019inscrire, comment aider son enfant \xE0 la maison et ce qu\u2019il y gagne. En fran\xE7ais et en arabe.";
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: PARENTS_FAQ.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer.join(" ") } }))
+  };
+  return {
+    meta: { title: fullTitle("Espace parents \u2013 Olympiades de math\xE9matiques"), description: truncateDescription(description), path: OLYMPIAD_PARENTS_PATH, jsonLd: [breadcrumbJsonLd(crumbs), faqJsonLd] },
+    body: page(
+      [
+        breadcrumbHtml(crumbs),
+        `<header class="space-y-4"><h1 class="text-4xl md:text-5xl font-bold text-text-primary">Espace parents</h1><p class="text-text-secondary">${escapeHtml(PARENTS_INTRO.fr)}</p></header>`,
+        `<section class="space-y-3">${faq("fr")}</section>`,
+        `<section lang="ar" dir="rtl" class="space-y-3"><p>${escapeHtml(PARENTS_INTRO.ar)}</p>${faq("ar")}</section>`,
+        `<p><a href="${OLYMPIAD_TEACHERS_PATH}" class="font-bold text-primary underline">Espace enseignants</a></p>`
+      ].join("")
+    )
+  };
+}
 function upsertMeta(html, pattern, tag) {
   return pattern.test(html) ? html.replace(pattern, tag) : html.replace("</head>", `    ${tag}
   </head>`);
@@ -952,6 +1201,13 @@ async function resolvePage(path, query) {
   if (path === "/olympiades") {
     const themes = await queryPublished("olympiadThemes");
     return { kind: "page", rendered: renderOlympiadHomePage(themes) };
+  }
+  if (path === "/olympiades/enseignants") {
+    const themes = await queryPublished("olympiadThemes");
+    return { kind: "page", rendered: renderOlympiadTeachersPage(themes) };
+  }
+  if (path === "/olympiades/parents") {
+    return { kind: "page", rendered: renderOlympiadParentsPage() };
   }
   const examCategory = EXAM_PATHS[`/${segments.join("/")}`];
   if (examCategory) {
