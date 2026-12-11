@@ -67,9 +67,10 @@ const OlympiadGlossaryPage = () => {
   const letters = useMemo(() => [...new Set(GLOSSARY_ENTRIES.map((entry) => initial(entry.term)))], []);
 
   // Lien vers une entrée depuis une autre page : le routeur ne descend pas seul jusqu'à l'ancre.
+  // On recommence une fois les thèmes chargés : leurs liens allongent les entrées du dessus.
   useEffect(() => {
     if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
-  }, [hash]);
+  }, [hash, themesState.status]);
 
   return (
     <div className="container mx-auto px-4 py-10 md:py-12">
